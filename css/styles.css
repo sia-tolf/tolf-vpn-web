@@ -2077,10 +2077,11 @@ html[data-tolf-ui="vpn"] body:not(.manual-setup-open) .header-switchers{display:
  border:1px solid transparent; border-radius:7px; color:var(--secondary); background:transparent;
 }
 #myVpnPlatforms .platform-button.active {
- color:var(--text); background:var(--card); border-color:var(--border); box-shadow:none;
+ color:var(--text); background:var(--card); border-color:#aab3c2; box-shadow:none;
 }
 #myVpnPlatforms .platform-icon { width:16px; height:16px; flex:0 0 16px; fill:currentColor; }
 
 @media (prefers-color-scheme: dark) {
- #myVpnPlatforms .platform-switcher { border-color:#647184; }
+ #myVpnPlatforms .platform-switcher,
+ #myVpnPlatforms .platform-button.active { border-color:#647184; }
 }
