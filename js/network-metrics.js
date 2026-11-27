@@ -1,6 +1,6 @@
 // Each pair is stored once; orient both rates from the selected ingress.
 function networkPairsForIngress(pairs, ingress) {
-  if (!['riga', 'moscow', 'us'].includes(ingress)) return [];
+  if (!['riga', 'moscow', 'us', 'spb'].includes(ingress)) return [];
   return ['riga', 'moscow', 'us'].filter(id => id !== ingress).map(target => {
     const pair = pairs.find(p => (p.source === ingress && p.target === target) ||
       (p.target === ingress && p.source === target));
@@ -14,10 +14,10 @@ function networkPairsForIngress(pairs, ingress) {
 (() => {
   let pairs = [], unavailable = false;
   const copy = () => ({
-    ru: {latency:'Задержка', speed:'Скорость', pair:'Соединение', forward:'Прямое направление', reverse:'Обратное направление', measured:'Замер', missing:'Нет замера', stale:'устарел', failed:'Измерения недоступны', riga:'Рига', moscow:'Москва', us:'Нью-Йорк'},
-    en: {latency:'Latency', speed:'Speed', pair:'Connection', forward:'Forward direction', reverse:'Reverse direction', measured:'Measured', missing:'Not measured', stale:'outdated', failed:'Measurements unavailable', riga:'Riga', moscow:'Moscow', us:'New York'},
-    lv: {latency:'Aizture', speed:'Ātrums', pair:'Savienojums', forward:'Tiešais virziens', reverse:'Pretējais virziens', measured:'Mērīts', missing:'Nav mērījuma', stale:'novecojis', failed:'Mērījumi nav pieejami', riga:'Rīga', moscow:'Maskava', us:'Ņujorka'}
-  }[document.documentElement.lang] || {latency:'Latency', speed:'Speed', pair:'Connection', forward:'Forward direction', reverse:'Reverse direction', measured:'Measured', missing:'Not measured', stale:'outdated', failed:'Measurements unavailable', riga:'Riga', moscow:'Moscow', us:'New York'});
+    ru: {latency:'Задержка', speed:'Скорость', pair:'Соединение', forward:'Прямое направление', reverse:'Обратное направление', measured:'Замер', missing:'Нет замера', stale:'устарел', failed:'Измерения недоступны', riga:'Рига', moscow:'Москва', us:'Нью-Йорк', spb:'Санкт-Петербург'},
+    en: {latency:'Latency', speed:'Speed', pair:'Connection', forward:'Forward direction', reverse:'Reverse direction', measured:'Measured', missing:'Not measured', stale:'outdated', failed:'Measurements unavailable', riga:'Riga', moscow:'Moscow', us:'New York', spb:'Saint Petersburg'},
+    lv: {latency:'Aizture', speed:'Ātrums', pair:'Savienojums', forward:'Tiešais virziens', reverse:'Pretējais virziens', measured:'Mērīts', missing:'Nav mērījuma', stale:'novecojis', failed:'Mērījumi nav pieejami', riga:'Rīga', moscow:'Maskava', us:'Ņujorka', spb:'Sanktpēterburga'}
+  }[document.documentElement.lang] || {latency:'Latency', speed:'Speed', pair:'Connection', forward:'Forward direction', reverse:'Reverse direction', measured:'Measured', missing:'Not measured', stale:'outdated', failed:'Measurements unavailable', riga:'Riga', moscow:'Moscow', us:'New York', spb:'Saint Petersburg'});
   const node = (tag, className, text) => {
     const el = document.createElement(tag); el.className = className;
     if (text !== undefined) el.textContent = text;
@@ -36,7 +36,7 @@ function networkPairsForIngress(pairs, ingress) {
     };
     const metric = (value, unit, decimals) => Number.isFinite(value) && value >= 0 ? `${value.toFixed(decimals)} ${unit}` : c.missing;
     container.replaceChildren();
-    if (!['riga', 'moscow', 'us'].includes(ingress)) {
+    if (!['riga', 'moscow', 'us', 'spb'].includes(ingress)) {
       container.appendChild(node('p', 'measurement-note', t('measurementChooseEntry')));
       const status = document.getElementById('networkMetricMeasuredAt');
       if (status) status.textContent = '';
