@@ -9,7 +9,10 @@ const elements = {networkMetrics:element(), networkMetricMeasuredAt:element(), w
 const pairs = [
   {source:'riga',target:'moscow',forward_mbps:100,reverse_mbps:200},
   {source:'riga',target:'us',rtt_ms:111.2,measured_at:new Date().toISOString(),throughput_measured_at:'2000-01-01T00:00:00Z',forward_mbps:300,reverse_mbps:400},
-  {source:'moscow',target:'us',forward_mbps:500,reverse_mbps:600}
+  {source:'moscow',target:'us',forward_mbps:500,reverse_mbps:600},
+  {source:'spb',target:'riga',forward_mbps:700,reverse_mbps:800},
+  {source:'spb',target:'moscow',forward_mbps:900,reverse_mbps:1000},
+  {source:'spb',target:'us',forward_mbps:1100,reverse_mbps:1200}
 ];
 let ready;
 const context = vm.createContext({
@@ -21,13 +24,18 @@ const context = vm.createContext({
   fetch:async()=>({ok:true,json:async()=>({pairs})})
 });
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/network-metrics.js'),'utf8'),context);
-for(const source of ['riga','moscow','us']) {
+for(const source of ['riga','moscow','us','spb']) {
   const result=context.networkPairsForIngress(pairs,source);
-  assert.equal(result.length,2);
+  assert.equal(result.length,3);
   assert.ok(result.every(p=>p.source===source && p.target!==source));
   const us=result.find(p=>p.target==='us');
   if(source==='riga') assert.equal(us.forward_mbps,300);
 }
+const spb=context.networkPairsForIngress(pairs,'spb');
+assert.deepEqual(Array.from(spb,p=>p.target),['riga','moscow','us']);
+assert.equal(spb[0].forward_mbps,700);assert.equal(spb[0].reverse_mbps,800);
+assert.equal(context.networkPairsForIngress(pairs,'riga')[2].forward_mbps,800);
+assert.equal(context.networkPairsForIngress(pairs,'riga')[2].reverse_mbps,700);
 const us=context.networkPairsForIngress(pairs,'us');
 assert.equal(us[0].forward_mbps,400);assert.equal(us[0].reverse_mbps,300);
 assert.equal(us[1].forward_mbps,600);assert.equal(us[1].reverse_mbps,500);
@@ -43,7 +51,7 @@ assert.equal(context.networkPairsForIngress([], 'us')[0].forward_mbps,undefined)
   assert.deepEqual(table().children[1].children[0].children.map(x=>x.textContent),
     ['Соединение','Задержка','Прямое направление','Обратное направление']);
   assert.ok(table().children[1].children[0].children.every(x=>x.attrs.scope==='col'));
-  assert.equal(rows().length,2);
+  assert.equal(rows().length,3);
   assert.equal(rows()[0].children[0].textContent,'Нью-Йорк ↔ Рига');
   assert.equal(rows()[0].children[0].attrs.scope,'row');
   assert.equal(rows()[0].children[1].children[1].textContent,'111.2 ms');

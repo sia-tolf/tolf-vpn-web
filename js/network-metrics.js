@@ -1,7 +1,7 @@
 // Each pair is stored once; orient both rates from the selected ingress.
 function networkPairsForIngress(pairs, ingress) {
   if (!['riga', 'moscow', 'us', 'spb'].includes(ingress)) return [];
-  return ['riga', 'moscow', 'us'].filter(id => id !== ingress).map(target => {
+  return ['riga', 'moscow', 'us', 'spb'].filter(id => id !== ingress).map(target => {
     const pair = pairs.find(p => (p.source === ingress && p.target === target) ||
       (p.target === ingress && p.source === target));
     if (!pair) return {source: ingress, target};
