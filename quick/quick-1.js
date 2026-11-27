@@ -10,7 +10,7 @@ const deviceQuickBlocked=['ios','android','windows'].includes(requestedPlatform)
 const requestedProtocol=new URL(location.href).searchParams.get('protocol');
 const protocol=requestedProtocol==='anyconnect' || (!requestedProtocol&&get('quickProtocol')==='anyconnect')?'anyconnect':'ikev2';
 const requestedIngress=new URL(location.href).searchParams.get('ingress') || get('quickIngress', null);
-const OC_HOSTS={riga:'oc-riga.tolf.is:443',moscow:'oc.tolf.is:4443',us:'oc-us.tolf.is:4443'};
+const OC_HOSTS={spb:'oc-spb.tolf.is:4443',riga:'oc-riga.tolf.is:443',moscow:'oc.tolf.is:4443',us:'oc-us.tolf.is:4443'};
 const ocHostAllowed=(id,host)=>host===OC_HOSTS[id]||(id==='us'&&host==='oc-us-moscow.tolf.is:4443');
 let ocGrant=null,ocPoint=null,ocDevice=null,ocConfirmed=false,ocImported=false,accountId=null,ocExpiryTimer=null;
 let ocWindowsManual=false,ocWindowsCommand='';
@@ -27,6 +27,7 @@ if(deviceQuickBlocked&&requestedPlatform!=='windows'){
  QUICK_TEXT.en.windowsQuickOnly='Open vpn.tolf.is on your '+device+' device, select the desired protocol and “Quick setup”. Setup runs on the device where the website is open.';
  QUICK_TEXT.lv.windowsQuickOnly='Atveriet vpn.tolf.is '+device+' ierīcē, atlasiet vajadzīgo protokolu un “Ātrā iestatīšana”. Iestatīšana notiek ierīcē, kurā atvērta vietne.';
 }
+for(const [language,city] of Object.entries({ru:'Санкт-Петербург',en:'Saint Petersburg',lv:'Sanktpēterburga'}))QUICK_TEXT[language].spb=city;
 for(const [language,city] of Object.entries({ru:'Нью-Йорк',en:'New York',lv:'Ņujorka'}))QUICK_TEXT[language].us=city;
 for(const [language,messages] of Object.entries({
  ru:{ocGrantInvalid:'Не удалось проверить ответ с сертификатом. Код проверки:',ocDownloadFailed:'Не удалось скачать сертификат. Нажмите «Получить сертификат» и повторите скачивание.'},
@@ -98,7 +99,7 @@ function render() {
    const url = ocDevice ? new URL(API+'/oc/access/devices/'+encodeURIComponent(ocDevice.id)+'/ios.mobileconfig') : null;
    if (url) url.searchParams.set('ingress', server);
    options.replaceChildren(window.tolfIosButtons.create({checked:iosButtons, disabled:busy, lang,
-     vpnName:ocDevice ? 'TOLF '+({moscow:'Moscow',riga:'Riga',us:'New York'}[server])+' AnyConnect' : null,
+     vpnName:ocDevice ? 'TOLF '+({moscow:'Moscow',riga:'Riga',spb:'Saint Petersburg',us:'New York'}[server])+' AnyConnect' : null,
      url:url?.href, includeInstall:true, saveHost:$('iosProfileSave'), onChange:checked => {iosButtons = checked; saveIosSetup(); put('quickIosButtons', checked ? 'true' : ''); render();}
    }));
  }
@@ -368,7 +369,7 @@ function renderOcDelivery(){
  $('ocWindowsCommandPanel').hidden=!automatic||!ocWindowsCommand||!ocGrantValid(ocGrant);
  $('ocWindowsCommand').value=ocGrantValid(ocGrant)?ocWindowsCommand:'';
  $('ocApp').href=nativePlatform==='ios'?'https://apps.apple.com/app/id1135064690':nativePlatform==='android'?'https://play.google.com/store/apps/details?id=com.cisco.anyconnect.vpn.android.avf':'https://www.infradead.org/openconnect-gui/download/openconnect-gui-1.6.2-win64.exe';
- const prefix='TOLF '+({riga:'Riga',moscow:'Moscow',us:'New York'}[server])+' ';
+ const prefix='TOLF '+({riga:'Riga',moscow:'Moscow',spb:'Saint Petersburg',us:'New York'}[server])+' ';
  const name=ocDevice.connectionNames?.[server]||Array.from(prefix+ocDevice.label).slice(0,24).join('').trimEnd();
  $('ocConnection').href='anyconnect://create/?'+new URLSearchParams({name,host:ocPoint.host,usecert:'true',certcommonname:ocDevice.username,netroam:'true'});
  $('ocServer').textContent=t(server)+': '+ocPoint.host;

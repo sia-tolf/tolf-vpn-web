@@ -120,13 +120,13 @@
   let importedDeviceId = null;
   let ingressId = 'moscow';
   const INGRESS_COPY = {
-    ru:{label:'Точка входа',moscow:'Москва',riga:'Рига',us:'Нью-Йорк',help:'Для Москвы, Риги и Нью-Йорка используются разные соединения и один сертификат этого доступа. Чтобы сменить точку входа, выключите VPN в Cisco Secure Client, выберите другое соединение и включите VPN.'},
-    en:{label:'Entry point',moscow:'Moscow',riga:'Riga',us:'New York',help:'Moscow, Riga and New York use separate connections and the same access certificate. To switch entry points, disconnect VPN in Cisco Secure Client, select the other connection and reconnect.'},
-    lv:{label:'Ieejas punkts',moscow:'Maskava',riga:'Rīga',us:'Ņujorka',help:'Maskavai, Rīgai un Ņujorkai ir atsevišķi savienojumi ar vienu šīs piekļuves sertifikātu. Lai mainītu ieejas punktu, Cisco Secure Client atvienojiet VPN, izvēlieties otru savienojumu un pievienojieties vēlreiz.'}
+    ru:{label:'Точка входа',moscow:'Москва',riga:'Рига',us:'Нью-Йорк',spb:'Санкт-Петербург',help:'Для точек входа используются разные соединения и один сертификат этого доступа. Чтобы сменить точку входа, выключите VPN в Cisco Secure Client, выберите другое соединение и включите VPN.'},
+    en:{label:'Entry point',moscow:'Moscow',riga:'Riga',us:'New York',spb:'Saint Petersburg',help:'Entry points use separate connections and the same access certificate. To switch entry points, disconnect VPN in Cisco Secure Client, select the other connection and reconnect.'},
+    lv:{label:'Ieejas punkts',moscow:'Maskava',riga:'Rīga',us:'Ņujorka',spb:'Sanktpēterburga',help:'Ieejas punktiem ir atsevišķi savienojumi ar vienu šīs piekļuves sertifikātu. Lai mainītu ieejas punktu, Cisco Secure Client atvienojiet VPN, izvēlieties otru savienojumu un pievienojieties vēlreiz.'}
   };
   const ingressCopy = () => INGRESS_COPY[document.documentElement.lang] || INGRESS_COPY.en;
   const ingresses = () => (capabilities?.ingresses || [{id:'moscow',host:'oc.tolf.is:4443'}])
-    .filter(item => item.id === 'moscow' && item.host === 'oc.tolf.is:4443' || item.id === 'riga' && item.host === 'oc-riga.tolf.is:443' || item.id === 'us' && ['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443'].includes(item.host));
+    .filter(item => item.id === 'spb' && item.host === 'oc-spb.tolf.is:4443' || item.id === 'moscow' && item.host === 'oc.tolf.is:4443' || item.id === 'riga' && item.host === 'oc-riga.tolf.is:443' || item.id === 'us' && ['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443'].includes(item.host));
   const ingress = () => ingresses().find(item => item.id === ingressId) || ingresses()[0] || {id:'moscow',host:'oc.tolf.is:4443'};
   function selectIngress(id) {
     if (busy || loading || !ingresses().some(item => item.id === id) || ingressId === id) return;
@@ -223,7 +223,7 @@
   const path = id => "/oc/access/devices/" + encodeURIComponent(id);
   function connectionUri(d) {
     const point = ingress();
-    const prefix = 'TOLF ' + ({moscow:'Moscow',riga:'Riga',us:'New York'}[point.id]) + ' ';
+    const prefix = 'TOLF ' + ({moscow:'Moscow',riga:'Riga',spb:'Saint Petersburg',us:'New York'}[point.id]) + ' ';
     const name = d.connectionNames?.[point.id] || Array.from(prefix + d.label).slice(0,24).join("").trimEnd();
     const params = {name, host:point.host, usecert:"true", certcommonname:d.username, netroam:"true"};
     return "anyconnect://create/?" + Object.entries(params).map(([key,value]) =>
@@ -505,7 +505,7 @@
         const actions = element("div", null, "oc-actions oc-ios-install");
         const install = link(c.iosInstall, window.tolfIosButtons.profileUrl(location, iosButtons), true);
         const options = window.tolfIosButtons.create({checked:iosButtons, disabled:busy || loading,
-          vpnName:"TOLF " + ({moscow:"Moscow",riga:"Riga",us:"New York"}[ingress().id]) + " AnyConnect",
+          vpnName:"TOLF " + ({moscow:"Moscow",riga:"Riga",spb:"Saint Petersburg",us:"New York"}[ingress().id]) + " AnyConnect",
           url:location, includeInstall:true, saveHost:destinations, onChange:checked => { iosButtons = checked; saveSetup(); actions.hidden = checked; install.hidden = checked; install.href = window.tolfIosButtons.profileUrl(location, checked); }
         });
         if (options) root.append(options);

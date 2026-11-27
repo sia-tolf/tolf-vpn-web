@@ -27,7 +27,7 @@ function t(key, replacements = {}) {
   url.searchParams.delete("server"); url.searchParams.delete("mode");
   history.replaceState(null, "", url.pathname + url.search + url.hash);
   let busy = false;
-  const hasServer = () => ["riga", "moscow", "us"].includes(server.value);
+  const hasServer = () => ["riga", "moscow", "us", "spb"].includes(server.value);
   const hasSelection = () => hasServer() && ["direct", "vpn"].includes(mode.value);
   const vpnUnavailable = () => mode.value === "vpn" && typeof MEASUREMENT_TARGETS !== "undefined" && MEASUREMENT_TARGETS[server.value]?.vpnReady === false;
   window.updateMeasurementControls = running => {
@@ -50,7 +50,7 @@ function t(key, replacements = {}) {
       button.classList.toggle("active", active); button.setAttribute("aria-pressed", String(active));
     }
     document.getElementById("measurementBack").href = "../?lang=" + currentLanguage;
-    const cityKey = {riga:"cityRiga", moscow:"cityMoscow", us:"cityNewYork"}[server.value];
+    const cityKey = {riga:"cityRiga", moscow:"cityMoscow", us:"cityNewYork", spb:"citySaintPetersburg"}[server.value];
     vpnConfirmationText.textContent = hasServer() ? t("measurementVpnConnected", {city:t(cityKey)}) : "";
     document.getElementById("measurementModeHelp").textContent = t(!hasSelection() ? "measurementChooseBoth" : vpnUnavailable() ? "measurementVpnNotReady" : mode.value === "direct" ? "measurementDirectHelp" : "measurementVpnHelp");
     renderConnectionTestTarget();

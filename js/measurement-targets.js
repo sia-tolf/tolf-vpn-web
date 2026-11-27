@@ -1,5 +1,11 @@
 // Measurement addresses describe a destination, independently of the UI protocol.
 const MEASUREMENT_TARGETS = {
+  spb: {
+    nameKey: "citySaintPetersburg",
+    vpnReady: false,
+    servers: ["https://ikev2-spb.tolf.is:8443/"],
+    directServers: ["https://ikev2-spb.tolf.is:8443/"]
+  },
   us: {
     nameKey: "cityNewYork",
     vpnReady: true,

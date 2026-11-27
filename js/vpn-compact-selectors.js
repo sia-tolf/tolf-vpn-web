@@ -8,9 +8,9 @@
 
   const lang=()=>((document.documentElement.lang||"en").toLowerCase());
   const COPY={
-    en:{protocol:"Protocol",chooseProtocol:"Choose a protocol",chooseEntry:"Choose an entry point",entry:"VPN Entry Point",riga:"Riga",moscow:"Moscow",us:"New York",recommended:"Recommended",measuring:"Measuring…",unavailable:"—",unsupported:"Available with AnyConnect or Windows",notReady:"Not available"},
-    ru:{protocol:"Протокол",chooseProtocol:"Выберите протокол",chooseEntry:"Выберите точку входа",entry:"Точка входа VPN",riga:"Рига",moscow:"Москва",us:"Нью-Йорк",recommended:"Рекомендуется",measuring:"Измерение…",unavailable:"—",unsupported:"Доступен в AnyConnect или Windows",notReady:"Недоступен"},
-    lv:{protocol:"Protokols",chooseProtocol:"Izvēlieties protokolu",chooseEntry:"Izvēlieties ieejas punktu",entry:"VPN ieejas punkts",riga:"Rīga",moscow:"Maskava",us:"Ņujorka",recommended:"Ieteicams",measuring:"Mērīšana…",unavailable:"—",unsupported:"Pieejams ar AnyConnect vai Windows",notReady:"Nav pieejams"}
+    en:{protocol:"Protocol",chooseProtocol:"Choose a protocol",chooseEntry:"Choose an entry point",entry:"VPN Entry Point",riga:"Riga",moscow:"Moscow",us:"New York",spb:"Saint Petersburg",recommended:"Recommended",measuring:"Measuring…",unavailable:"—",unsupported:"Available with AnyConnect or Windows",notReady:"Not available"},
+    ru:{protocol:"Протокол",chooseProtocol:"Выберите протокол",chooseEntry:"Выберите точку входа",entry:"Точка входа VPN",riga:"Рига",moscow:"Москва",us:"Нью-Йорк",spb:"Санкт-Петербург",recommended:"Рекомендуется",measuring:"Измерение…",unavailable:"—",unsupported:"Доступен в AnyConnect или Windows",notReady:"Недоступен"},
+    lv:{protocol:"Protokols",chooseProtocol:"Izvēlieties protokolu",chooseEntry:"Izvēlieties ieejas punktu",entry:"VPN ieejas punkts",riga:"Rīga",moscow:"Maskava",us:"Ņujorka",spb:"Sanktpēterburga",recommended:"Ieteicams",measuring:"Mērīšana…",unavailable:"—",unsupported:"Pieejams ar AnyConnect vai Windows",notReady:"Nav pieejams"}
   };
   const tr=()=>COPY[lang()]||COPY.en;
 
@@ -159,7 +159,7 @@
     const windowsIke=transport==="ikev2" && typeof currentPlatform!=="undefined" && currentPlatform==="windows";
     const winSelect=document.getElementById("windowsDeviceServer");
     const current=chosenEntry();
-    const allowed=transport==="anyconnect"?(window.ocAccess?.ingresses?.()||[{id:"moscow"}]).map(x=>x.id):windowsIke?[...winSelect.options].filter(x=>!x.disabled).map(x=>x.value):["riga","moscow",...(window.tolfMobileIkev2Ready?["us"]:[])];
+    const allowed=transport==="anyconnect"?(window.ocAccess?.ingresses?.()||[{id:"moscow"}]).map(x=>x.id):windowsIke?[...winSelect.options].filter(x=>!x.disabled).map(x=>x.value):["riga","moscow",...(window.tolfMobileIkev2Ready?["us"]:[]),...(window.tolfMobileSpbReady?["spb"]:[])];
     const recommended=(typeof recommendedEntryPoint!=="undefined"?recommendedEntryPoint:null);
     entryRecommendation.textContent=allowed.includes(recommended)?tr().recommended+": "+tr()[recommended]:"";
     const shadowrocket=window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket';
@@ -169,7 +169,7 @@
     for(const element of document.querySelectorAll("#anyConnectAccess,.vpn-profile-actions,#windowsPanel")){
       element.inert=pending;
     }
-    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...["riga","moscow","us"].map(x=>({
+    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...["riga","moscow","us","spb"].map(x=>({
       value:x,label:tr()[x],disabled:!allowed.includes(x),
       meta:allowed.includes(x)?"":(x==="us"&&transport==="ikev2"&&!windowsIke?tr().unsupported:tr().notReady),
       badge:allowed.includes(x)&&x===recommended?"("+tr().recommended+")":""

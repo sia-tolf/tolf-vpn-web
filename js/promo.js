@@ -52,7 +52,7 @@ function renderPromoState() {
 }
 
 function applyServerAccess(data) {
-  allowedServers = ["riga", "moscow", ...(window.tolfMobileIkev2Ready ? ["us"] : [])];
+  allowedServers = ["riga", "moscow", ...(window.tolfMobileIkev2Ready ? ["us"] : []), ...(window.tolfMobileSpbReady ? ["spb"] : [])];
   promoRedeemed = Boolean(data.promoRedeemed);
   promoPending = Boolean(data.promoPending);
 
@@ -134,9 +134,10 @@ promoInput.addEventListener(
 fetch(API + "/vpn/capabilities", {cache:"no-store",credentials:"omit"})
   .then(response => { if (!response.ok) throw new Error("Capabilities unavailable"); return response.json(); })
   .then(data => {
+    window.tolfMobileSpbReady = data.mobileIkev2SaintPetersburg === true && data.servers?.includes("spb");
     window.tolfMobileIkev2Ready = data.mobileIkev2NewYork === true && data.servers?.includes("us");
-    allowedServers = ["riga", "moscow", ...(window.tolfMobileIkev2Ready ? ["us"] : [])];
+    allowedServers = ["riga", "moscow", ...(window.tolfMobileIkev2Ready ? ["us"] : []), ...(window.tolfMobileSpbReady ? ["spb"] : [])];
     updateServerAvailability();
     window.dispatchEvent(new Event("vpncapabilitieschange"));
   })
-  .catch(() => { window.tolfMobileIkev2Ready = false; });
+  .catch(() => { window.tolfMobileIkev2Ready = false; window.tolfMobileSpbReady = false; });

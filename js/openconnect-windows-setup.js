@@ -20,7 +20,7 @@ function parseExclusions(input){
 }
 
 function windowsSetupCommand(grant,point,mode="auto",exclusions=[]){
- const cities={moscow:"Moscow",riga:"Riga",us:"New York"},modes={auto:"Auto",ru:"RU",lv:"LV",us:"US",yt:"YT"};
+ const cities={moscow:"Moscow",riga:"Riga",spb:"Saint Petersburg",us:"New York"},modes={auto:"Auto",ru:"RU",lv:"LV",us:"US",yt:"YT"};
  if(!cities[point.id]||!modes[mode]||!({moscow:["oc.tolf.is:4443"],riga:["oc-riga.tolf.is:443"],us:["oc-us.tolf.is:4443","oc-us-moscow.tolf.is:4443"]}[point.id]||[]).includes(point.host))throw Error("Invalid Windows setup selection");
  const cert=new URL(grant.certificateUrl);
  if(!/^[a-f0-9-]{36}$/.test(grant.deviceId)||grant.username!=="tolf-oc-"+grant.deviceId.replaceAll("-","")||cert.origin!=="https://api.tolf.is"||cert.search||cert.hash||cert.username||cert.password||!/^\/oc\/access\/import\/[A-Za-z0-9_-]{43}\.p12$/.test(cert.pathname))throw Error("Invalid Windows certificate grant");

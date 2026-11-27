@@ -110,6 +110,11 @@
   function copy() {
     const us = {ru:['Весь трафик','→ Нью-Йорк'],en:['All traffic','→ New York'],lv:['Visa datplūsma','→ Ņujorka']}[lang()];
     const c = {...COPY[lang()],us};
+    if (window.ocAccess?.ingress?.().id === 'spb') {
+      const all = {ru:'→ Санкт-Петербург',en:'→ Saint Petersburg',lv:'→ Sanktpēterburga'}[lang()];
+      const rest = {ru:'остальное → Санкт-Петербург',en:'rest → Saint Petersburg',lv:'pārējais → Sanktpēterburga'}[lang()];
+      return {...c, auto:[c.auto[0],all], ru:[c.ru[0],all], yt:[c.yt[0],rest]};
+    }
     if (window.ocAccess?.ingress?.().id !== 'us') return c;
     const rest = {ru:'остальное → Нью-Йорк',en:'rest → New York',lv:'pārējais → Ņujorka'}[lang()];
     return {...c, auto:[c.auto[0],rest], yt:[c.yt[0],rest]};
@@ -315,7 +320,7 @@
       }
       if (typeof vpnServerName !== 'undefined' && vpnServerName) {
         const city = typeof t === 'function' ? t(point === 'riga' ? 'cityRiga' : 'cityMoscow') : point === 'riga' ? 'Riga' : 'Moscow';
-        vpnServerName.textContent = point === 'us' ? ({ru:'Нью-Йорк',en:'New York',lv:'Ņujorka'}[lang()]) : city + ', ' + (point === 'riga' ? copy().rigaCountry : copy().country);
+        vpnServerName.textContent = point === 'spb' ? ({ru:"Санкт-Петербург",en:"Saint Petersburg",lv:"Sanktpēterburga"}[lang()]) : point === 'us' ? ({ru:'Нью-Йорк',en:'New York',lv:'Ņujorka'}[lang()]) : city + ', ' + (point === 'riga' ? copy().rigaCountry : copy().country);
       }
       if (typeof vpnServerHost !== 'undefined' && vpnServerHost) vpnServerHost.textContent = '';
       if (typeof serverRow !== 'undefined' && serverRow) serverRow.classList.remove('hidden');
@@ -337,7 +342,9 @@
 
       const ny = document.getElementById("serverNewYork");
       if (ny) ny.disabled = !window.tolfMobileIkev2Ready;
-      const restore = ikev2Server === "us" && window.tolfMobileIkev2Ready ? ny : ikev2Server === "moscow" ? moscow : riga;
+      const spb = document.getElementById("serverSaintPetersburg");
+      if (spb) spb.disabled = !window.tolfMobileSpbReady;
+      const restore = ikev2Server === "spb" && window.tolfMobileSpbReady ? spb : ikev2Server === "us" && window.tolfMobileIkev2Ready ? ny : ikev2Server === "moscow" ? moscow : riga;
       if (restore && !restore.checked) {
         restore.checked = true;
         if (typeof updateSelectedServerAddress === "function") {

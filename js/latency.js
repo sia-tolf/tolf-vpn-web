@@ -1,11 +1,12 @@
 const LATENCY_TARGETS = {
   riga: latencyRiga,
   moscow: latencyMoscow,
+  spb: null,
   us: null
 };
 
 let entryPointLatencyRequest = 0;
-const entryPointLatencyValues = { riga: null, moscow: null, us: null };
+const entryPointLatencyValues = { riga: null, moscow: null, spb: null, us: null };
 let entryPointLatencyMeasuring = false;
 
 function renderLatency(target, value) {
@@ -36,7 +37,8 @@ async function measureEntryPointLatencies() {
   entryPointLatencyMeasuring = false;
   entryPointLatencyValues.riga = results[0]?.pingT ?? null;
   entryPointLatencyValues.moscow = results[1]?.pingT ?? null;
-  entryPointLatencyValues.us = results[2]?.pingT ?? null;
+  entryPointLatencyValues.spb = results[2]?.pingT ?? null;
+  entryPointLatencyValues.us = results[3]?.pingT ?? null;
   renderEntryPointLatencyLabels();
   if (typeof setEntryPointLatencies === "function") {
     setEntryPointLatencies(entryPointLatencyValues);

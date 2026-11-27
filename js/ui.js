@@ -50,7 +50,7 @@ function renderLocalIdSettings() {
   localIdInput.value =
     localIdValues[server] || "";
 
-  localIdInput.placeholder = server === "us" ? "auto" : t(
+  localIdInput.placeholder = ["us", "spb"].includes(server) ? "auto" : t(
     server === "riga"
       ? "localIdDefaultRiga"
       : "localIdDefaultMoscow"

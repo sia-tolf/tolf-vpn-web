@@ -1,4 +1,10 @@
 I18N.ru = {
+  citySaintPetersburg: "Санкт-Петербург",
+  windowsServerSpb: "Санкт-Петербург",
+  windowsServerSpbUnavailable: "Санкт-Петербург — пока недоступен",
+  routingSpbAuto: "Весь трафик → Санкт-Петербург",
+  routingSpbRu: "Весь трафик → Санкт-Петербург",
+  routingSpbYt: "YouTube → Рига; остальной трафик → Санкт-Петербург",
   entryAddressCompact: "Адрес:",
   entryPointRecommendedShort: "Рекомендуется",
   appleClientSettings: "Параметры клиента Apple",

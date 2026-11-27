@@ -1,4 +1,10 @@
 I18N.lv = {
+  citySaintPetersburg: "Sanktpēterburga",
+  windowsServerSpb: "Sanktpēterburga",
+  windowsServerSpbUnavailable: "Sanktpēterburga — vēl nav pieejams",
+  routingSpbAuto: "Visa datplūsma → Sanktpēterburga",
+  routingSpbRu: "Visa datplūsma → Sanktpēterburga",
+  routingSpbYt: "YouTube → Rīga; pārējā datplūsma → Sanktpēterburga",
   entryAddressCompact: "Adrese:",
   entryPointRecommendedShort: "Ieteicams",
   appleClientSettings: "Apple klienta iestatījumi",

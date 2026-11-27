@@ -1,4 +1,10 @@
 I18N.en = {
+  citySaintPetersburg: "Saint Petersburg",
+  windowsServerSpb: "Saint Petersburg",
+  windowsServerSpbUnavailable: "Saint Petersburg — not available yet",
+  routingSpbAuto: "All traffic → Saint Petersburg",
+  routingSpbRu: "All traffic → Saint Petersburg",
+  routingSpbYt: "YouTube → Riga; other traffic → Saint Petersburg",
   entryAddressCompact: "Address:",
   entryPointRecommendedShort: "Recommended",
   appleClientSettings: "Apple client settings",

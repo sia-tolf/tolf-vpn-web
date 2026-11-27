@@ -1,6 +1,7 @@
 const API = "https://api.tolf.is";
 
 const SERVERS = {
+  spb: { host: "ikev2-spb.tolf.is", nameKey: "citySaintPetersburg" },
   us: { host: "ikev2-us.tolf.is", nameKey: "cityNewYork" },
   riga: { host: "ikev2-riga.tolf.is", nameKey: "rigaLatvia" },
   moscow: { host: "ikev2.tolf.is", nameKey: "moscowRussia" },
@@ -10,6 +11,7 @@ const SERVERS = {
 const I18N = {};
 
 const LOCAL_ID_OPTIONS = {
+  spb: { auto: "routingSpbAuto", ru: "routingSpbRu", lv: "routingLv", yt: "routingSpbYt" },
   us: { auto: "routingUsAuto", ru: "routingRu", lv: "routingLv", yt: "routingUsYt" },
   riga: { sr: "routingRigaSr", ru: "routingRu", yt: "routingYt" },
   moscow: {
@@ -22,12 +24,14 @@ const LOCAL_ID_OPTIONS = {
 };
 
 const LOCAL_ID_DEFAULTS = {
+  spb: "auto",
   us: "auto",
   riga: "sr",
   moscow: ""
 };
 
 let localIdValues = {
+  spb: "",
   us: "",
   riga: "",
   moscow: ""

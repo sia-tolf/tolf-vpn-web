@@ -6,7 +6,7 @@ function appleProfileRoutingName() {
 
 
 function defaultAppleProfileName() {
-  const city = ({riga:"Riga",moscow:"Moscow",us:"New York"})[getSelectedServerKey()];
+  const city = ({riga:"Riga",moscow:"Moscow",spb:"Saint Petersburg",us:"New York"})[getSelectedServerKey()];
   const localId = getSelectedLocalId() || "";
   return `TOLF ${city} IKEv2 ${appleProfileRoutingName()}`;
 }

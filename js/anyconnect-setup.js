@@ -17,12 +17,12 @@
   let certificateImported = false;
   let ingressId = 'moscow';
   const INGRESS_TEXT = {
-    ru:{label:'Точка входа',moscow:'Москва',riga:'Рига',us:'Нью-Йорк',help:'Соединения Москвы, Риги и Нью-Йорка используют один сертификат этого доступа. Для смены точки входа выключите VPN в Cisco Secure Client, выберите другое соединение и включите VPN.'},
-    en:{label:'Entry point',moscow:'Moscow',riga:'Riga',us:'New York',help:'Moscow, Riga and New York connections use the same access certificate. To switch entry points, disconnect VPN in Cisco Secure Client, select the other connection and reconnect.'},
-    lv:{label:'Ieejas punkts',moscow:'Maskava',riga:'Rīga',us:'Ņujorka',help:'Maskavas, Rīgas un Ņujorkas savienojumi izmanto vienu šīs piekļuves sertifikātu. Lai mainītu ieejas punktu, Cisco Secure Client atvienojiet VPN, izvēlieties otru savienojumu un pievienojieties vēlreiz.'}
+    ru:{label:'Точка входа',moscow:'Москва',riga:'Рига',us:'Нью-Йорк',spb:'Санкт-Петербург',help:'Соединения всех точек входа используют один сертификат этого доступа. Для смены точки входа выключите VPN в Cisco Secure Client, выберите другое соединение и включите VPN.'},
+    en:{label:'Entry point',moscow:'Moscow',riga:'Riga',us:'New York',spb:'Saint Petersburg',help:'All entry point connections use the same access certificate. To switch entry points, disconnect VPN in Cisco Secure Client, select the other connection and reconnect.'},
+    lv:{label:'Ieejas punkts',moscow:'Maskava',riga:'Rīga',us:'Ņujorka',spb:'Sanktpēterburga',help:'Visu ieejas punktu savienojumi izmanto vienu šīs piekļuves sertifikātu. Lai mainītu ieejas punktu, Cisco Secure Client atvienojiet VPN, izvēlieties otru savienojumu un pievienojieties vēlreiz.'}
   };
   const connections = () => {
-    const points = Array.isArray(info?.connections) ? info.connections.filter(item => item.id === 'moscow' && item.host === 'oc.tolf.is:4443' || item.id === 'riga' && item.host === 'oc-riga.tolf.is:443' || item.id === 'us' && ['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443'].includes(item.host)) : [];
+    const points = Array.isArray(info?.connections) ? info.connections.filter(item => item.id === 'spb' && item.host === 'oc-spb.tolf.is:4443' || item.id === 'moscow' && item.host === 'oc.tolf.is:4443' || item.id === 'riga' && item.host === 'oc-riga.tolf.is:443' || item.id === 'us' && ['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443'].includes(item.host)) : [];
     return points.length ? points : [{id:'moscow',host:info?.server || 'oc.tolf.is:4443',connectionUri:info?.connectionUri}];
   };
   const connection = () => connections().find(item => item.id === ingressId) || connections()[0];
