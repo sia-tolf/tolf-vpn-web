@@ -644,7 +644,7 @@ function credentialText() {
 }
 document.getElementById('downloadCredentialsButton').addEventListener('click', () => {
   const address = URL.createObjectURL(new Blob([credentialText()], {type:'text/plain;charset=utf-8'}));
-  const link = document.createElement('a'); link.href = address; link.download = 'TOLF-account-recovery.txt';
+  const link = document.createElement('a'); link.href = address; link.download = savedCredentials ? savedCredentials.username + '_TOLF_credentials.txt' : 'TOLF-account-recovery.txt';
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(address), 1000);
 });

@@ -224,7 +224,7 @@
     }catch(error){if(token===epoch)announce(words.en[error.message]?error.message:'error',true);}
     finally{if(token===epoch){busy=false;render();}}
   });
-  $('srSaveCredentials').addEventListener('click',()=>{if(savedCredentials)download(new File(['\uFEFF',TolfShadowrocketConfig.credentialsText(savedCredentials.username,savedCredentials.password)],'TOLF_account.txt',{type:'text/plain;charset=utf-8'}));});
+  $('srSaveCredentials').addEventListener('click',()=>{if(savedCredentials)download(new File(['\uFEFF',TolfShadowrocketConfig.credentialsText(savedCredentials.username,savedCredentials.password)],savedCredentials.username+'_TOLF_credentials.txt',{type:'text/plain;charset=utf-8'}));});
   $('srShareConfig').addEventListener('click',async()=>{if(!configFile)return;try{await navigator.share({files:[configFile]});}catch(error){if(error.name!=='AbortError')announce('error',true);}});
   $('srDownloadConfig').addEventListener('click',()=>{if(configFile){download(configFile);announce('fileRequested');}});
   $('srBack').addEventListener('click',()=>{configFile=null;announce('');render();});

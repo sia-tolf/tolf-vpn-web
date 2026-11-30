@@ -53,7 +53,7 @@ window.clearAccountPassword=()=>{
 function message(key){$('apMessage').textContent=tr(key);}
 async function exportDetails(){
  if(!details)return;
- const file=new File(['\uFEFF',$('apCredentials').value.replace(/\n/g,'\r\n')],'TOLF-account-sign-in.txt',{type:'text/plain;charset=utf-8'});
+ const file=new File(['\uFEFF',$('apCredentials').value.replace(/\n/g,'\r\n')],details.username+'_TOLF_credentials.txt',{type:'text/plain;charset=utf-8'});
  if(canShareFile()){
   try{await navigator.share({files:[file]});message('downloaded');}
   catch(error){if(error.name!=='AbortError')message('error');}
