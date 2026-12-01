@@ -150,7 +150,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    const downloadPromise=page.waitForEvent('download');await page.locator('#srDownloadConfig').click();const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'TOLF_Shadowrocket_test-user.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
-    const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('FINAL,PROXY'));
+    const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('FINAL,TOLF'));
    }
    for(const platform of ['Android','Windows']){
     await page.locator('#platform'+platform).click();

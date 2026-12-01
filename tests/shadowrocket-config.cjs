@@ -8,10 +8,19 @@ assert.match(content,/TOLF_New_York = openconnect, oc-us-moscow\.tolf\.is, 4443/
 assert.match(content,/TOLF_Saint_Petersburg = openconnect, oc-spb\.tolf\.is, 4443, user=test-user, password=Test_only-2026!@, udp=1/);
 assert(!content.includes('oc-us.tolf.is'));
 assert.match(content,/dns-server = 10\.254\.0\.53#proxy/);
-assert(!content.includes('[Proxy Group]'));
-assert.match(content,/FINAL,PROXY/);
-assert(!content.includes(',TOLF'));
-assert(content.indexOf('10.254.0.53/32,PROXY')<content.indexOf('10.0.0.0/8,DIRECT'));
+assert(content.includes('[Proxy Group]'));
+assert.match(content,/FINAL,TOLF/);
+const groups = content.split('[Proxy Group]\n')[1].split('\n\n')[0].split('\n');
+const check = 'url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8';
+assert.deepEqual(groups, [
+  'Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, ' + check,
+  'Saint_Petersburg_First = fallback, TOLF_Saint_Petersburg, TOLF_Moscow, ' + check,
+  'TOLF = select, Moscow_First, Saint_Petersburg_First, TOLF_Riga, TOLF_New_York, select=0'
+]);
+assert(content.includes('IP-CIDR,10.254.0.53/32,TOLF,no-resolve'));
+assert(content.includes('dns-server = 10.254.0.53#proxy=TOLF'));
+assert(content.includes('fallback-dns-server = 10.254.0.53#proxy=TOLF'));
+assert(content.indexOf('10.254.0.53/32,TOLF')<content.indexOf('10.0.0.0/8,DIRECT'));
 assert.match(content,/DOMAIN-SUFFIX,tolf\.is,DIRECT/);
 for(const value of ['pass, udp=0',' leading-space','trailing-space ','with space','with"quote','with\\slash','with#comment','password\n[Rule]\nFINAL,DIRECT']) {
   assert.equal(config.supportsPassword(value),false);
@@ -24,7 +33,7 @@ assert.throws(()=>config.build('injected,invalid','Test_only-2026!@'));
 const credentials=config.credentialsText('test-user','Test_only-2026!@');
 assert(credentials.includes('https://vpn.tolf.is/auth/'));
 assert(credentials.includes('test-user')&&credentials.includes('Test_only-2026!@'));
-console.log('PASS: four endpoints, selected Home routing, own DNS, direct public service domains, credential injection prevention and explicit manual fallback');
+console.log('PASS: four endpoints, ordered regional failover, own DNS, direct public service domains, credential injection prevention and explicit manual fallback');
 
 for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  const output=config.build('test-user','Test_only-2026!@',false,countries);
@@ -32,10 +41,10 @@ for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
   const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';
   const enabled=countries.includes(suffix==='lv'?'LV':'RU');
   assert.equal(output.includes(rule),enabled,rule+' / '+countries);
-  if(enabled) {assert.equal(output.split(rule).length-1,1);assert(output.indexOf(rule)<output.indexOf('FINAL,PROXY'));}
+  if(enabled) {assert.equal(output.split(rule).length-1,1);assert(output.indexOf(rule)<output.indexOf('FINAL,TOLF'));}
  }
  assert.match(output,/dns-direct-system = true/);
- assert(output.indexOf('10.254.0.53/32,PROXY')<output.indexOf('10.0.0.0\/8,DIRECT'));
+ assert(output.indexOf('10.254.0.53/32,TOLF')<output.indexOf('10.0.0.0\/8,DIRECT'));
 }
 assert.equal(new URL('https://пример.рф').hostname.split('.').pop(),'xn--p1ai');
 for(const bad of [null,'RU',['US'],['RU\nFINAL,DIRECT']])assert.throws(()=>config.build('test-user','Test_only-2026!@',false,bad));
