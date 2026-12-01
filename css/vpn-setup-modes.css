@@ -80,7 +80,7 @@ body:not([data-vpn-setup-mode="manual"]) #quickSetupCard #quickSetupLink { borde
 #quickSetupCard #srPrepare { width:100%;min-width:0;max-width:none;height:auto;padding:10px 16px; }
 #quickSetupCard #shadowrocketSetup .sr-file-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch; }
 #quickSetupCard :is(#srShareConfig,#srDownloadConfig,#srBack) { width:100%;min-width:0;max-width:none;height:auto;padding:10px 8px; }
-#quickSetupCard #srBack { width:calc((100% - 10px)/2); }
+#quickSetupCard :is(#srConfigFilename,#srInstructions) { overflow-wrap:anywhere; }
 #quickSetupCard #shadowrocketSetup .sr-field > span:first-child { color:var(--tolf-muted);font-size:13px;font-weight:400; }
 #quickSetupCard #shadowrocketSetup h3 { font-size:18px;font-weight:600; }
 #quickSetupCard #shadowrocketSetup .sr-note { color:var(--tolf-muted); }
