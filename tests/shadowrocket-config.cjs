@@ -2,9 +2,10 @@ const assert=require('node:assert/strict');
 require('../js/shadowrocket-config.js');
 const config=globalThis.TolfShadowrocketConfig;
 const content=config.build('test-user','Test_only-2026!@');
-assert.equal((content.match(/ = openconnect,/g)||[]).length,3);
+assert.equal((content.match(/ = openconnect,/g)||[]).length,4);
 assert.match(content,/TOLF_Moscow = openconnect, oc\.tolf\.is, 4443, user=test-user, password=Test_only-2026!@, udp=1/);
 assert.match(content,/TOLF_New_York = openconnect, oc-us-moscow\.tolf\.is, 4443/);
+assert.match(content,/TOLF_Saint_Petersburg = openconnect, oc-spb\.tolf\.is, 4443, user=test-user, password=Test_only-2026!@, udp=1/);
 assert(!content.includes('oc-us.tolf.is'));
 assert.match(content,/dns-server = 10\.254\.0\.53#proxy/);
 assert(!content.includes('[Proxy Group]'));
@@ -17,13 +18,13 @@ for(const value of ['pass, udp=0',' leading-space','trailing-space ','with space
   assert.throws(()=>config.build('test-user',value));
   const fallback=config.build('test-user',value,true);
   assert(!fallback.includes(value));
-  assert.equal((fallback.match(/password=, udp=1/g)||[]).length,3);
+  assert.equal((fallback.match(/password=, udp=1/g)||[]).length,4);
 }
 assert.throws(()=>config.build('injected,invalid','Test_only-2026!@'));
 const credentials=config.credentialsText('test-user','Test_only-2026!@');
 assert(credentials.includes('https://vpn.tolf.is/auth/'));
 assert(credentials.includes('test-user')&&credentials.includes('Test_only-2026!@'));
-console.log('PASS: three endpoints, selected Home routing, own DNS, direct public service domains, credential injection prevention and explicit manual fallback');
+console.log('PASS: four endpoints, selected Home routing, own DNS, direct public service domains, credential injection prevention and explicit manual fallback');
 
 for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  const output=config.build('test-user','Test_only-2026!@',false,countries);

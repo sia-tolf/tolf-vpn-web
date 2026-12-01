@@ -64,7 +64,7 @@ if(require.main===module)(async()=>{
  q('srConfigForm').dispatchEvent(new w.Event('submit',{cancelable:true}));await f.settle();
  assert(!q('srReady').hidden);assert.equal(calls.filter(x=>x.path==='/password/verify').length,1,'Verify the current password without asking the user to enter it again');
  q('srDownloadConfig').click();assert.equal(files[1].name,'TOLF_Shadowrocket.conf');
- const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,3);assert.match(text,/FINAL,PROXY/);
+ const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,PROXY/);
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(!q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  w.currentPlatform='windows';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();assert(q('iosManualClients').hidden);
@@ -83,9 +83,9 @@ if(require.main===module)(async()=>{
  e.q('srManualPasswordAccept').checked=true;e.q('srManualPasswordAccept').dispatchEvent(new e.w.Event('change'));
  e.q('srConfigForm').dispatchEvent(new e.w.Event('submit',{cancelable:true}));await e.settle();
  assert(!e.q('srReady').hidden&&!e.q('srManualStep').hidden);
- e.q('srDownloadConfig').click();const manual=await e.files[0].text();assert(!manual.includes('Valid_password'));assert.equal((manual.match(/password=, udp=1/g)||[]).length,3);
+ e.q('srDownloadConfig').click();const manual=await e.files[0].text();assert(!manual.includes('Valid_password'));assert.equal((manual.match(/password=, udp=1/g)||[]).length,4);
  assert.equal(e.calls.filter(x=>x.path==='/password/set').length,0,'An existing password is never replaced');
  e.w.dispatchEvent(new e.w.CustomEvent('tolf:account-state',{detail:null}));assert.equal(e.q('srPassword').value,'');assert(e.q('srReady').hidden);
  e.dom.window.close();
- console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, three-server import, explicit password fallback, platform resets and secret cleanup');
+ console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, four-server import, explicit password fallback, platform resets and secret cleanup');
 })().catch(error=>{console.error(error);process.exit(1);});

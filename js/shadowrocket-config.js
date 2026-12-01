@@ -4,7 +4,8 @@
   const nodes = Object.freeze([
     Object.freeze({name:'TOLF_Moscow', host:'oc.tolf.is', port:4443}),
     Object.freeze({name:'TOLF_Riga', host:'oc-riga.tolf.is', port:443}),
-    Object.freeze({name:'TOLF_New_York', host:'oc-us-moscow.tolf.is', port:4443})
+    Object.freeze({name:'TOLF_New_York', host:'oc-us-moscow.tolf.is', port:4443}),
+    Object.freeze({name:'TOLF_Saint_Petersburg', host:'oc-spb.tolf.is', port:4443})
   ]);
   // Preserve the on-device-tested, unquoted node syntax. Do not guess escaping
   // for delimiters: those accounts import the same file and enter the password in-app.
