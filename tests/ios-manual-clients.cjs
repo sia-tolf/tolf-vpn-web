@@ -64,7 +64,7 @@ if(require.main===module)(async()=>{
  q('srConfigForm').dispatchEvent(new w.Event('submit',{cancelable:true}));await f.settle();
  assert(!q('srReady').hidden);assert.equal(calls.filter(x=>x.path==='/password/verify').length,1,'Verify the current password without asking the user to enter it again');
  q('srDownloadConfig').click();assert.equal(files[1].name,'TOLF_Shadowrocket_test-user.conf');
- const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,PROXY/);
+ const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,TOLF/);
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(!q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  w.currentPlatform='windows';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();assert(q('iosManualClients').hidden);
