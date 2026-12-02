@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru" data-tolf-ui="vpn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>TOLF — четырёхсерверный тест AnyConnect</title>
+  <link rel="stylesheet" href="css/styles.css?v=20261130-platform-outer-height">
+  <link rel="stylesheet" href="tolf-buttons.20260917-3.css">
+  <style>
+    main { max-width: 540px; margin: 32px auto; padding: 0 20px; }
+    main h1 { text-align: left; }
+    #devices { display: grid; gap: 12px; margin: 24px 0; }
+    #devices > a { min-width: 0; width: 100%; box-sizing: border-box; height: auto; min-height: 48px; padding: 12px 16px; }
+    #status:empty { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AnyConnect — четыре сервера</h1>
+    <p>Выберите свой существующий доступ. Один тестовый профиль установит четыре VPN-подключения с общим клиентским сертификатом.</p>
+    <p id="status" role="status">Загрузка доступов…</p>
+    <div id="devices"></div>
+    <a id="return" class="button-link secondary" href="https://vpn.tolf.is/">Вернуться в TOLF</a>
+  </main>
+  <script>
+    (async () => {
+      const status = document.getElementById("status");
+      const devices = document.getElementById("devices");
+      const origin = "https://api.tolf.is";
+      try {
+        const response = await fetch(origin + "/oc/access/devices", {
+          credentials: "include", cache: "no-store", referrerPolicy: "no-referrer"
+        });
+        if (response.status === 401 || response.status === 403) {
+          status.textContent = "Откройте TOLF и войдите в аккаунт, затем обновите эту страницу.";
+          return;
+        }
+        if (!response.ok) throw new Error("request_failed");
+        const result = await response.json();
+        const active = (Array.isArray(result.devices) ? result.devices : []).filter(device =>
+          device.state === "active" && typeof device.id === "string" && typeof device.label === "string");
+        if (!active.length) {
+          status.textContent = "В вашем аккаунте нет активных доступов AnyConnect.";
+          return;
+        }
+        status.textContent = "";
+        for (const device of active) {
+          const link = document.createElement("a");
+          link.className = "button-link primary";
+          link.textContent = "Установить четыре сервера — " + device.label;
+          link.href = origin + "/oc/access/devices/" + encodeURIComponent(device.id) + "/ios-all.mobileconfig";
+          devices.append(link);
+        }
+      } catch {
+        status.textContent = "Не удалось загрузить доступы. Обновите страницу.";
+      }
+    })();
+  </script>
+</body>
+</html>
