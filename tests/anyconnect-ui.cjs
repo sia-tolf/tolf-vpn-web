@@ -148,7 +148,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   modes[0].click();await settle();
   assert(modes[0].attributes['data-tooltip'].includes('Рига'),'Auto keeps the original Riga default');
   const customMenus=descendants(ids.anyConnectAccess).filter(n=>n.className==='vpn-dropdown');
-  assert.equal(customMenus.length,2,'device and ingress use shared dropdown renderer');
+  assert.equal(customMenus.length,1,'iOS has a device dropdown but no ingress dropdown');
   const opener=customMenus[0].querySelector('.vpn-dropdown-button');
   opener.events.click({stopPropagation(){}});
   assert.equal(opener.attributes['aria-expanded'],'true');
@@ -159,32 +159,9 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   // iPhone now uses one authenticated MobileConfig with a linked certificate.
   const iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
   assert(iosInstall,'a single profile installation button is offered on iOS');
-  assert(iosInstall.href.includes('/oc/access/devices/one/ios.mobileconfig?ingress=moscow'));
-  const fourServerInstall=descendants(ids.anyConnectAccess).find(n=>n.id==='ocIosAllPilot');
-  assert(fourServerInstall,'four-server pilot is visible without a query flag');
-  assert.equal(fourServerInstall.href,'https://api.tolf.is/oc/access/devices/one/ios-all.mobileconfig');
-  const option = descendants(ids.anyConnectAccess).find(n=>n.tagName==='input'&&n.type==='checkbox');
-  const details = descendants(ids.anyConnectAccess).find(n=>n.className==='ios-vpn-buttons-details');
-  assert.equal(option.checked, false);
-  assert.equal(details.hidden, true);
-  assert(!new URL(iosInstall.href).searchParams.has('buttons'));
-  option.checked = true; option.events.change();
-  assert.equal(details.hidden, false);
-  assert.equal(new URL(iosInstall.href).searchParams.get('buttons'), 'true');
-  assert(details.textContent.includes('TOLF Moscow'));
-  assert(iosInstall.hidden, 'ordinary installation hidden while bundle selected');
-  assert.deepEqual(descendants(details).filter(n=>n.tagName==='a').map(n=>n.textContent), ['Добавить команду «TOLF Moscow AnyConnect»']);
-  for (const mode of ['control']) {
-    const shortcut=descendants(details).find(n=>n.tagName==='a'&&n.textContent==='Добавить команду «TOLF Moscow AnyConnect»');
-    assert(shortcut);
-    assert.equal(shortcut.href, 'https://www.icloud.com/shortcuts/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
-    shortcut.click();
-    button(details,'Команда добавлена — продолжить').click();
-  }
-  assert(descendants(details).some(n=>n.tagName==='a'&&n.textContent==='Установить профиль'));
-  option.checked = false; option.events.change();
-  assert(!new URL(iosInstall.href).searchParams.has('buttons'));
-  assert(!iosInstall.hidden);
+  assert.equal(iosInstall.href,'https://api.tolf.is/oc/access/devices/one/ios-all.mobileconfig');
+  assert(!descendants(ids.anyConnectAccess).some(n=>n.id==='ocIosAllPilot'||n.id==='ocIngress'||n.type==='checkbox'));
+  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Сохранить MobileConfig'&&n.href===iosInstall.href));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect'));
   c.currentPlatform='android';
@@ -367,7 +344,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
 
   let usPanel=descendants(ids.anyConnectAccess);
   assert(!usPanel.some(n=>n.type==='checkbox'),'US must not install another city shortcut');
-  const usInstall=usPanel.find(n=>n.href?.includes('ios.mobileconfig?ingress=us'));
+  const usInstall=usPanel.find(n=>n.href?.includes('ios-all.mobileconfig'));
   assert(usInstall && !usInstall.hidden);
   assert(!new URL(usInstall.href).searchParams.has('buttons'));
   c.currentPlatform='android'; window.dispatchEvent(new c.Event('vpnplatformchange'));

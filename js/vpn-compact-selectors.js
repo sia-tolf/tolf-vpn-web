@@ -86,7 +86,7 @@
   window.tolfManualEntry={
     selected:chosenEntry,
     ensure(){
-      if(window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')return true;
+      if((window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&currentPlatform==='ios'&&window.getVpnTransport?.()==='anyconnect'))return true;
       if(!document.body.classList.contains("manual-setup-open")||chosenEntry())return true;
       entryDD.field.querySelector(".vpn-dropdown-button").focus();
       return false;
@@ -162,7 +162,7 @@
     const allowed=transport==="anyconnect"?(window.ocAccess?.ingresses?.()||[{id:"moscow"}]).map(x=>x.id):windowsIke?[...winSelect.options].filter(x=>!x.disabled).map(x=>x.value):["riga","moscow",...(window.tolfMobileIkev2Ready?["us"]:[]),...(window.tolfMobileSpbReady?["spb"]:[])];
     const recommended=(typeof recommendedEntryPoint!=="undefined"?recommendedEntryPoint:null);
     entryRecommendation.textContent=allowed.includes(recommended)?tr().recommended+": "+tr()[recommended]:"";
-    const shadowrocket=window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket';
+    const shadowrocket=(window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&currentPlatform==='ios'&&window.getVpnTransport?.()==='anyconnect');
     const pending=!shadowrocket&&(!current||!allowed.includes(current));
     entryDD.field.hidden=Boolean(shadowrocket)||!transport;
     document.getElementById("vpnCard").classList.toggle("manual-entry-pending",pending);

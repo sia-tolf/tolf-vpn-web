@@ -95,24 +95,9 @@
       docs: "Cisco instrukcija", name: "Mana ierīce"
     }
   };
-  Object.assign(COPY.ru, {
-    iosInstall: "Установить профиль AnyConnect",
-    iosAllPilot: "Установить четыре сервера (тест)",
-    iosAllPilotHelp: "Один сертификат и четыре тестовых подключения. Автоматическое подключение отключено.",
-    iosInstallHelp: "Одним MobileConfig устанавливаются соединение, сертификат и автоматическое подключение. После загрузки подтвердите установку в настройках iPhone или iPad.",
-  });
-  Object.assign(COPY.en, {
-    iosInstall: "Install AnyConnect profile",
-    iosAllPilot: "Install four servers (test)",
-    iosAllPilotHelp: "One certificate and four test connections. On Demand is disabled.",
-    iosInstallHelp: "One MobileConfig installs the connection, certificate and automatic On Demand. Confirm the profile in iPhone or iPad Settings.",
-  });
-  Object.assign(COPY.lv, {
-    iosInstall: "Instalēt AnyConnect profilu",
-    iosAllPilot: "Instalēt četrus serverus (tests)",
-    iosAllPilotHelp: "Viens sertifikāts un četri testa savienojumi. Automātiskā pieslēgšanās ir izslēgta.",
-    iosInstallHelp: "Viens MobileConfig instalē savienojumu, sertifikātu un automātisku pieslēgšanos. Apstipriniet profilu iPhone vai iPad iestatījumos.",
-  });
+  Object.assign(COPY.ru, {iosInstall: "Установить профиль AnyConnect", iosInstallHelp: "Один MobileConfig устанавливает четыре подключения и один сертификат. Подтвердите установку в настройках iPhone или iPad и выберите сервер в Cisco Secure Client.", iosSave: "Сохранить MobileConfig"});
+  Object.assign(COPY.en, {iosInstall: "Install AnyConnect profile", iosInstallHelp: "One MobileConfig installs four connections and one certificate. Confirm installation in iPhone or iPad Settings and choose a server in Cisco Secure Client.", iosSave: "Save MobileConfig"});
+  Object.assign(COPY.lv, {iosInstall: "Instalēt AnyConnect profilu", iosInstallHelp: "Viens MobileConfig instalē četrus savienojumus un vienu sertifikātu. Apstipriniet instalēšanu iPhone vai iPad iestatījumos un izvēlieties serveri Cisco Secure Client.", iosSave: "Saglabāt MobileConfig"});
   let account = null, devices = [], selectedId = null, capabilities = null;
   let grant = null, busy = false, loading = false, epoch = 0, message = "", error = false;
   let deviceName = "", creationRequest = null, addingDevice = false;
@@ -252,17 +237,15 @@
     if (url.startsWith("https://") && !url.startsWith(API)) { node.target = "_blank"; node.rel = "noopener noreferrer"; }
     return node;
   }
-  let iosButtons = false;
   const setupKey = () => "tolfOcSetup:" + account?.userId;
   function savedSetup() {
     try { return JSON.parse(sessionStorage.getItem(setupKey())) || {}; } catch { return {}; }
   }
   function saveSetup() {
     if (!account || loading) return;
-    try { sessionStorage.setItem(setupKey(), JSON.stringify({selectedId, ingressId, iosButtons})); } catch {}
+    try { sessionStorage.setItem(setupKey(), JSON.stringify({selectedId, ingressId})); } catch {}
   }
   function choose(id) {
-    iosButtons = false;
     confirmedDeviceId = null;
     importedDeviceId = null;
     transferGrant = null; clearTimeout(transferTimer);
@@ -369,7 +352,6 @@
     if (results[1].status === "fulfilled") {
       devices = results[1].value.devices.filter(d => d.state !== "revoked");
       if (!devices.some(d => d.id === selectedId)) {
-        iosButtons = false;
         selectedId = incomingDevice ? devices.find(d => d.id === incomingDevice)?.id || null : null;
         if (incomingDevice && !selectedId) { message = deliveryCopy().missing; error = true; }
         grant = null;
@@ -493,7 +475,7 @@
     if (d) {
       const delivery = deliveryCopy();
       const connectionSettings = element('div', null, 'oc-connection-settings');
-      if (ingresses().length > 1) {
+      if (currentPlatform !== 'ios' && ingresses().length > 1) {
         const field = element('div', null, 'oc-ingress-field');
         const label = element('label', ingressCopy().label); label.htmlFor = 'ocIngressDropdownButton';
         const select = element('select'); select.id = 'ocIngress'; select.disabled = busy || loading;
@@ -502,27 +484,32 @@
         field.append(label, compactSelect(select, ingressCopy().label)); connectionSettings.append(field);
       }
       const destinations = element("div", null, "oc-actions oc-import-actions oc-destinations");
+      if (currentPlatform === 'ios') connectionSettings.classList.add('oc-four-server');
       if (routingControls) connectionSettings.append(routingControls);
       root.append(connectionSettings);
       if (currentPlatform === "ios") {
         // Direct authenticated GET: Safari receives an installable CMS-signed
         // MobileConfig with both the certificate and the Cisco VPN.
-        const location = API + path(d.id) + "/ios.mobileconfig?ingress=" + encodeURIComponent(ingress().id);
+        const location = API + path(d.id) + "/ios-all.mobileconfig";
         const actions = element("div", null, "oc-actions oc-ios-install");
-        const install = link(c.iosInstall, window.tolfIosButtons.profileUrl(location, iosButtons), true);
-        const options = window.tolfIosButtons.create({checked:iosButtons, disabled:busy || loading,
-          vpnName:"TOLF " + ({moscow:"Moscow",riga:"Riga",spb:"Saint Petersburg",us:"New York"}[ingress().id]) + " AnyConnect",
-          url:location, includeInstall:true, saveHost:destinations, onChange:checked => { iosButtons = checked; saveSetup(); actions.hidden = checked; install.hidden = checked; install.href = window.tolfIosButtons.profileUrl(location, checked); }
-        });
-        if (options) root.append(options);
-        actions.hidden = iosButtons; install.hidden = iosButtons;
-        actions.append(install);
+        actions.append(link(c.iosInstall, location, true));
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
-        const pilot = element("div", null, "oc-actions oc-ios-install");
-        const pilotLink = link(c.iosAllPilot, API + path(d.id) + "/ios-all.mobileconfig");
-        pilotLink.id = "ocIosAllPilot";
-        pilot.append(pilotLink);
-        root.append(pilot, element("p", c.iosAllPilotHelp, "oc-note"));
+        const save = link(c.iosSave, location);
+        save.addEventListener("click", async event => {
+          event.preventDefault();
+          if (save.dataset.busy) return;
+          save.dataset.busy = "true";
+          try {
+            const response = await fetch(location, {credentials:"include", cache:"no-store"});
+            if (!response.ok) throw Error("Profile download failed");
+            const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:"application/octet-stream"}));
+            const a = element("a"); a.href = url; a.download = "TOLF-AnyConnect.mobileconfig";
+            document.body.append(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } catch { message = c.failed; error = true; render(); }
+          finally { delete save.dataset.busy; }
+        });
+        destinations.append(save);
       }
       for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
         if (currentPlatform === "ios" && destination === "local") continue;
@@ -690,7 +677,6 @@
     const saved = account ? savedSetup() : {};
     selectedId = incomingDevice || null;
     ingressId = ['moscow','riga','us'].includes(saved.ingressId) ? saved.ingressId : 'moscow';
-    iosButtons = !!incomingDevice && saved.iosButtons === true && incomingDevice === saved.selectedId;
     setupDestination = incomingDevice ? "local" : null; transferNotice = "";
     confirmedDeviceId = null;
     importedDeviceId = null;

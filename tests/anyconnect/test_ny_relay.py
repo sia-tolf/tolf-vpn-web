@@ -51,7 +51,7 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(len(vpns),4)
         self.assertEqual({vpn["VPN"]["RemoteAddress"] for vpn in vpns},
                          {value["host"] for value in catalog.values()})
-        self.assertEqual(len({vpn["UserDefinedName"] for vpn in vpns}),4)
+        self.assertEqual({vpn["UserDefinedName"] for vpn in vpns}, {"TOLF Moscow","TOLF Riga","TOLF New York","TOLF Saint Petersburg"})
         self.assertEqual(len({vpn["PayloadUUID"] for vpn in vpns}),4)
         for vpn in vpns:
             self.assertEqual(vpn["VPN"]["PayloadCertificateUUID"],certificate["PayloadUUID"])

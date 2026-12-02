@@ -118,11 +118,11 @@ def make_all_ingress_pilot(row, authority, catalog):
     certificate.update(
         PayloadIdentifier=prefix + "identity",
         PayloadUUID=cert_uuid,
-        PayloadDisplayName="TOLF AnyConnect certificate (four-server test)",
+        PayloadDisplayName="TOLF AnyConnect certificate",
     )
     vpns = []
     for key, city in ALL_PILOT_ENTRIES:
-        name = "TOLF Pilot " + city
+        name = "TOLF " + city
         vpn = {
             **template,
             "PayloadIdentifier": prefix + "vpn." + key,
@@ -141,8 +141,8 @@ def make_all_ingress_pilot(row, authority, catalog):
     profile.update(
         PayloadIdentifier=prefix + "config",
         PayloadUUID=stable("profile"),
-        PayloadDisplayName="TOLF AnyConnect — four servers (test)",
-        PayloadDescription="One device certificate and four test VPN connections. Automatic connection is disabled.",
+        PayloadDisplayName="TOLF AnyConnect — four servers",
+        PayloadDescription="One device certificate and four VPN connections. Automatic connection is disabled.",
         PayloadContent=[certificate, *vpns],
     )
     return plistlib.dumps(profile, fmt=plistlib.FMT_XML, sort_keys=False)

@@ -243,3 +243,10 @@ body.manual-setup-open #ciscoClientInstall[data-confirmed="true"] { display:none
 #anyConnectAccess:empty{display:none!important}
 
 #ciscoClientInstall .cisco-install-link .oc-copy-glyph::after{background:var(--card)}
+
+#anyConnectAccess .oc-connection-settings.oc-four-server {grid-template-columns:minmax(0,1fr);}
+#anyConnectAccess .oc-four-server .oc-device-routing {grid-template-columns:minmax(0,1fr);}
+#anyConnectAccess .oc-four-server .oc-device-routing .row-label {grid-column:1;grid-row:1;text-align:left;}
+#anyConnectAccess .oc-four-server .oc-device-routing #anyConnectModeSelector {grid-column:1;grid-row:2;width:100%;justify-self:stretch;margin:0;}
+#anyConnectAccess .oc-four-server #anyConnectModeSelector .anyconnect-mode-button {flex:1;}
+#anyConnectAccess .oc-four-server .oc-device-routing .anyconnect-mode-meta {grid-column:1;grid-row:3;}

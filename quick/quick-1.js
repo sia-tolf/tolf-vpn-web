@@ -57,7 +57,6 @@ const windowsCommandFile=command=>window.TolfWindowsSetup.file(command);
 function accountAuth(mode) { persist(); window.location.assign('/auth/?mode='+mode+'&next=quick&lang='+lang); }
 let busy = false, authenticated = false, ready = false, locked = false, choicesOpened = false, profile = '', messageKey = '', failed = false;
 let server = null;
-let iosButtons = get('quickIosButtons') === 'true';
 let platform = deviceQuickBlocked?requestedPlatform:nativePlatform;
 
 const clientHandoff=(()=>{
@@ -91,18 +90,9 @@ $('passkeyName').value = suggestedPasskeyName;
 function message(key, error = false) { messageKey = key; failed = error; render(); }
 function persist() { if(protocol==='anyconnect')put('quickIngress',requestedIngress); put('quickServer', server); put('quickPlatform', platform);put('quickProtocol',protocol); }
 function render() {
- $('prepare').hidden = protocol === 'anyconnect' && nativePlatform === 'ios' && iosButtons && !!ocDevice;
- const options = $('iosVpnButtons');
+ $('prepare').hidden = false;
+ $('iosVpnButtons').hidden = true;
  $('iosProfileSave').replaceChildren();
- options.hidden = !(protocol === 'anyconnect' && nativePlatform === 'ios') || !clientReady();
- if (!options.hidden) {
-   const url = ocDevice ? new URL(API+'/oc/access/devices/'+encodeURIComponent(ocDevice.id)+'/ios.mobileconfig') : null;
-   if (url) url.searchParams.set('ingress', server);
-   options.replaceChildren(window.tolfIosButtons.create({checked:iosButtons, disabled:busy, lang,
-     vpnName:ocDevice ? 'TOLF '+({moscow:'Moscow',riga:'Riga',spb:'Saint Petersburg',us:'New York'}[server])+' AnyConnect' : null,
-     url:url?.href, includeInstall:true, saveHost:$('iosProfileSave'), onChange:checked => {iosButtons = checked; saveIosSetup(); put('quickIosButtons', checked ? 'true' : ''); render();}
-   }));
- }
  document.documentElement.lang = lang;
  $('quickProtocolName').textContent=protocol==='anyconnect'?'AnyConnect':'IKEv2';
  const back=document.getElementById('backHome');
@@ -129,7 +119,7 @@ function render() {
  $('login').textContent = accountText[lang][1];
  document.querySelectorAll('[data-lang]').forEach(el => { el.setAttribute('aria-pressed', String(el.dataset.lang === lang)); el.disabled = busy; });
  $('deviceSummary').textContent = platform === 'ios' ? 'iPhone / iPad' : platform === 'android' ? 'Android' : platform==='windows'?'Windows':t('unsupportedDevice');
- $('platform').value = platform||''; $('server').textContent = server?t(server):'—';
+ $('platform').value = platform||''; $('server').textContent = server?t(server):'—'; $('serverLabel').parentElement.hidden = protocol==='anyconnect' && nativePlatform==='ios';
  $('message').textContent = t(messageKey); $('message').className = failed ? 'error' : '';
  for (const id of ['change','platform','server']) $(id).disabled = busy || locked;
  $('change').hidden = true; $('choices').hidden = true;
@@ -195,7 +185,7 @@ async function loadAccount() {
    const point=caps.ingresses?.find(p=>p.id===saved.server);
    const list=await api('/oc/access/devices');
    const device=list.devices?.find(d=>d.id===saved.device && d.state==='active' && Date.parse(d.expires_at)>Date.now());
-   if(point && ocHostAllowed(saved.server,point.host) && device){server=saved.server;ocPoint=point;ocDevice=device;iosButtons=saved.buttons===true;persist();}
+   if(point && ocHostAllowed(saved.server,point.host) && device){server=saved.server;ocPoint=point;ocDevice=device;persist();}
    else put(ocKey('setup'),'');
   }
  }
@@ -203,7 +193,7 @@ async function loadAccount() {
 }
 function saveIosSetup(){
  if(accountId && ocDevice && nativePlatform==='ios')
-  put(ocKey('setup'),JSON.stringify({server,device:ocDevice.id,buttons:iosButtons,expires:Date.now()+7200000}));
+  put(ocKey('setup'),JSON.stringify({server,device:ocDevice.id,expires:Date.now()+7200000}));
 }
 async function initialize() {
  const number=++loadNumber;
@@ -269,7 +259,7 @@ $('copyCode').onclick=()=>copy('code');$('copyLink').onclick=()=>copy('profileLi
 $('copyChromeSettings').onclick=()=>copy('chromeSettings');
 $('share').onclick=async()=>{try{await navigator.share({title:'TOLF VPN',url:profile});}catch(e){if(e.name!=='AbortError')message('failed',true);}};
 window.addEventListener('pagehide',()=>{ocWindowsCommand='';$('ocWindowsCommand').value='';clearTimeout(ocExpiryTimer);ocGrant=null;$('ocPassword').value='';$('ocImport').removeAttribute('href');});
-window.addEventListener('pageshow',e=>{if(!e.persisted)render();if(e.persisted && nativePlatform==='ios' && iosButtons && ocDevice){render();return;}if(e.persisted){profile='';ocGrant=null;ocDevice=null;ocConfirmed=false;ocImported=false;$('code').value='';initialize();}});
+window.addEventListener('pageshow',e=>{if(!e.persisted)render();if(e.persisted && nativePlatform==='ios' && ocDevice){render();return;}if(e.persisted){profile='';ocGrant=null;ocDevice=null;ocConfirmed=false;ocImported=false;$('code').value='';initialize();}});
 
 function ocKey(suffix){return 'quickOc:'+accountId+':'+nativePlatform+':'+suffix;}
 // POST /import issues a fresh two-hour grant. The server enforces expiry;
@@ -321,18 +311,12 @@ async function prepareOc(){
 
  if(nativePlatform==='ios'){
   saveIosSetup();
-  const url=new URL(API+'/oc/access/devices/'+encodeURIComponent(ocDevice.id)+'/ios.mobileconfig');
-  url.searchParams.set('ingress',server);
+  const url=new URL(API+'/oc/access/devices/'+encodeURIComponent(ocDevice.id)+'/ios-all.mobileconfig');
   locked=false;
   // Single real user click on the Quick Setup primary action:
   // prepare/reuse device identity, then navigate to authenticated
   // HTTPS MobileConfig directly. No extra page or PKCS12 import.
-  if (iosButtons) {
-    panels('preparePanel');
-    message('');
-    return;
-  }
-  window.location.assign(window.tolfIosButtons.profileUrl(url.href, false));
+  window.location.assign(url.href);
   message('started');
   return;
  }
