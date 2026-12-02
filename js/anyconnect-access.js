@@ -119,7 +119,13 @@
   let copyNotice = null, copyNoticeTimer = null;
   let downloadedPackage = null;
   let statusBadge = null;
-  const incomingDevice = new URLSearchParams(window.location?.search || "").get("ocDevice");
+  const setupQuery = new URLSearchParams(window.location?.search || "");
+  const incomingDevice = setupQuery.get("ocDevice");
+  let fourServerPilot = setupQuery.get("anyconnectPilot") === "all";
+  try {
+    if (fourServerPilot) sessionStorage.setItem("tolfAnyConnectFourPilot", "1");
+    else fourServerPilot = sessionStorage.getItem("tolfAnyConnectFourPilot") === "1";
+  } catch {}
   let setupDestination = null, transferNotice = "";
   let setupSteps = null;
   let confirmedDeviceId = null;
@@ -518,8 +524,7 @@
         actions.hidden = iosButtons; install.hidden = iosButtons;
         actions.append(install);
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
-        if (new URLSearchParams(window.location?.search || "").get("anyconnectPilot") === "all" &&
-            ["moscow", "riga", "us", "spb"].every(id => ingresses().some(point => point.id === id))) {
+        if (fourServerPilot) {
           const pilot = element("div", null, "oc-actions oc-ios-install");
           const pilotLink = link(c.iosAllPilot, API + path(d.id) + "/ios-all.mobileconfig");
           pilotLink.id = "ocIosAllPilot";
