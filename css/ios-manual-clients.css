@@ -71,3 +71,8 @@ body.ios-manual-setup .ios-manual-client-body > #iosManualShared > .vpn-entry-fi
 .ike-bundle-options label {display:block;margin-top:10px;}
 .ike-bundle-options select {display:block;width:100%;max-width:100%;}
 body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#appleProfileNameSettings,label[for="localIdInput"],#localIdInput,#localIdHelp,#localIdChoices,#localIdRoutingHint,[data-i18n="localIdInstallNote"],#onDemandSection) {display:none!important;}
+
+.ike-local-id-legend {margin-top:16px;font-size:14px;line-height:1.45;}
+.ike-local-id-legend dl {margin:6px 0 0;}
+.ike-local-id-legend dt {font-weight:600;margin-top:8px;}
+.ike-local-id-legend dd {margin:2px 0 0;}

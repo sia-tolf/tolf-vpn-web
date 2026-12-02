@@ -157,6 +157,7 @@
     panelLanguage=lang();
     bundleSummary.textContent=(allCopy[lang()]||allCopy.en)[1];
     bundlePanel.replaceChildren(bundleSummary);
+    const explanations = new Map();
     for (const city of fourCities) {
       const row=document.createElement("label"), select=document.createElement("select");
       select.className="settings-input";
@@ -164,7 +165,13 @@
         if (!bundleModes[city].includes(mode)) continue;
         const option=document.createElement("option");
         option.value=mode;
-        option.textContent=(mode || t("localIdEmpty"))+" — "+t(key);
+        const shortName = mode === "" ? "empty" : mode === "auto" ? "auto" : mode.toUpperCase();
+        option.textContent = shortName;
+        const description = t(key).replace(/^[^—]{1,14} — /, "");
+        if (!explanations.has(shortName)) explanations.set(shortName, new Map());
+        const routes = explanations.get(shortName);
+        if (!routes.has(description)) routes.set(description, []);
+        routes.get(description).push(tr()[city]);
         select.append(option);
       }
       select.value=bundleValues[city] ?? LOCAL_ID_DEFAULTS[city];
@@ -172,6 +179,26 @@
       row.append(tr()[city],select);
       bundlePanel.append(row);
     }
+    const legend = document.createElement("section");
+    legend.className = "ike-local-id-legend";
+    const title = document.createElement("strong");
+    title.textContent = ({ru:"Что означают режимы", en:"Mode guide", lv:"Režīmu skaidrojums"})[lang()];
+    legend.append(title);
+    const list = document.createElement("dl");
+    for (const name of ["empty", "SR", "auto", "RU", "LV", "YT"]) {
+      const routes = explanations.get(name);
+      if (!routes) continue;
+      const term = document.createElement("dt");
+      term.textContent = name;
+      list.append(term);
+      for (const [description, cities] of routes) {
+        const meaning = document.createElement("dd");
+        meaning.textContent = (cities.length === fourCities.length ? "" : cities.join(", ")+": ") + description;
+        list.append(meaning);
+      }
+    }
+    legend.append(list);
+    bundlePanel.append(legend);
   }
   const entryRecommendation=document.createElement("span");
   entryRecommendation.className="vpn-entry-recommendation";
