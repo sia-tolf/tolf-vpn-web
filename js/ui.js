@@ -78,8 +78,9 @@ function renderLocalIdSettings() {
 function getProfileSelection() {
   if (window.tolfManualEntry && !window.tolfManualEntry.ensure()) return null;
   if (currentPlatform === "windows") return null;
-  const server = getSelectedServerKey();
-  const localId = getSelectedLocalId();
+  const bundle = window.tolfIkeBundle?.selected();
+  const server = bundle ? "riga" : getSelectedServerKey();
+  const localId = bundle ? window.tolfIkeBundle.modes().riga : getSelectedLocalId();
 
   if (!Object.hasOwn(LOCAL_ID_OPTIONS[server], localId)) {
     renderLocalIdSettings();
@@ -101,7 +102,8 @@ function getProfileSelection() {
     localId,
     platform: currentPlatform,
     language: currentLanguage,
-    ...settings
+    ...settings,
+    ...(bundle ? {localIds:window.tolfIkeBundle.modes(), profileName:"", onDemandEnabled:false, onDemandRules:[]} : {})
   };
 }
 

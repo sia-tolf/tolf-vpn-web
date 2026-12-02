@@ -65,3 +65,9 @@ body.ios-manual-setup .ios-manual-client-body > #iosManualShared > .vpn-entry-fi
 @media (min-width: 760px) {
  #shadowrocketSetup .sr-direct-settings { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px; }
 }
+
+.ike-bundle-options {margin:12px 0;}
+.ike-bundle-options summary {cursor:pointer;}
+.ike-bundle-options label {display:block;margin-top:10px;}
+.ike-bundle-options select {display:block;width:100%;max-width:100%;}
+body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#appleProfileNameSettings,label[for="localIdInput"],#localIdInput,#localIdHelp,#localIdChoices,#localIdRoutingHint,[data-i18n="localIdInstallNote"],#onDemandSection) {display:none!important;}

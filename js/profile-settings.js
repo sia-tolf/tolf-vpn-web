@@ -251,7 +251,7 @@ function getProfileSettingsSelection() {
 
   if (servers === null) return null;
 
-  const onDemand = readOnDemandRules({ focus: true });
+  const onDemand = window.tolfIkeBundle?.selected() ? {enabled:false,rules:[]} : readOnDemandRules({ focus: true });
 
   if (!onDemand) return null;
 

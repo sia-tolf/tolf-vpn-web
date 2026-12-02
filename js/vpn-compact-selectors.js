@@ -68,6 +68,37 @@
   // Explicit choice belongs to this platform/protocol, never to a default.
   const entryChoices=new Map();
   const contextKey=()=> (typeof currentPlatform!=="undefined"?currentPlatform:"ios")+":"+(window.getVpnTransport?.()||"");
+  const allCopy = {
+    en: ["All four servers", "Local ID by server"],
+    ru: ["Все четыре сервера", "Local ID по серверам"],
+    lv: ["Visi četri serveri", "Katra servera Local ID"]
+  };
+  const fourCities = ["riga","moscow","us","spb"];
+  const bundleValues = {};
+  let bundleModes=null;
+  let bundleOptionsLoading=false;
+  let nextOptionsAttempt=0;
+  async function loadBundleOptions() {
+    if (bundleModes || bundleOptionsLoading || Date.now()<nextOptionsAttempt) return;
+    bundleOptionsLoading=true;
+    try {
+      const result=await apiRequest("/vpn/ikev2-all/options",{cache:"no-store"});
+      if (fourCities.every(city=>result.localIds?.[city]?.includes(LOCAL_ID_DEFAULTS[city]))) {
+        bundleModes=result.localIds;
+      }
+    } catch { nextOptionsAttempt=Date.now()+30000; }
+    finally { bundleOptionsLoading=false; }
+  }
+  const supportsBundle = () => window.tolfIosManual?.active() &&
+    window.tolfIosManual.client() === "native" && window.getVpnTransport?.() === "ikev2" &&
+    window.tolfMobileIkev2Ready && window.tolfMobileSpbReady && bundleModes;
+  function bundleSelected() {
+    return Boolean(supportsBundle() && entryChoices.get(contextKey()) === "all");
+  }
+  window.tolfIkeBundle = {
+    selected: bundleSelected,
+    modes: () => Object.fromEntries(fourCities.map(city => [city, bundleValues[city] ?? LOCAL_ID_DEFAULTS[city]]))
+  };
   function actualEntry(){
     if(window.getVpnTransport?.()==="anyconnect")return window.ocAccess?.ingress?.().id||"";
     if(typeof currentPlatform!=="undefined"&&currentPlatform==="windows")return document.getElementById("windowsDeviceServer")?.value||"";
@@ -75,7 +106,7 @@
   }
   function chosenEntry(){
     const value=entryChoices.get(contextKey())||"";
-    return value&&value===actualEntry()?value:"";
+    return bundleSelected() ? "all" : value&&value===actualEntry()?value:"";
   }
   function acceptEntry(value){
     if(actualEntry()!==value)return;
@@ -94,6 +125,12 @@
   };
 
   const entryDD=makeDropdown("vpnEntryDropdown",tr().entry,[],value=>{
+    if (value === "all" && supportsBundle()) {
+      entryChoices.set(contextKey(), "all");
+      setInstallLink(null);
+      sync();
+      return;
+    }
     if(window.getVpnTransport?.()==="anyconnect"){window.ocAccess?.selectIngress?.(value);acceptEntry(value);setTimeout(sync,0);return;}
     if(typeof currentPlatform!=="undefined" && currentPlatform==="windows"){
       const select=document.getElementById("windowsDeviceServer");
@@ -107,6 +144,35 @@
   });
   entryDD.field.classList.add("vpn-entry-field");
   document.getElementById("ciscoClientInstall").before(entryDD.field);
+  const bundlePanel=document.createElement("details");
+  const bundleSummary=document.createElement("summary");
+  bundlePanel.className="ike-bundle-options"; bundlePanel.hidden=true;
+  bundlePanel.append(bundleSummary);
+  entryDD.field.append(bundlePanel);
+  let panelLanguage="";
+  function renderBundlePanel(show) {
+    document.body.classList.toggle("ike-four-selected",show);
+    bundlePanel.hidden=!show;
+    if (!show || panelLanguage===lang()) return;
+    panelLanguage=lang();
+    bundleSummary.textContent=(allCopy[lang()]||allCopy.en)[1];
+    bundlePanel.replaceChildren(bundleSummary);
+    for (const city of fourCities) {
+      const row=document.createElement("label"), select=document.createElement("select");
+      select.className="settings-input";
+      for (const [mode,key] of Object.entries(LOCAL_ID_OPTIONS[city])) {
+        if (!bundleModes[city].includes(mode)) continue;
+        const option=document.createElement("option");
+        option.value=mode;
+        option.textContent=(mode || t("localIdEmpty"))+" — "+t(key);
+        select.append(option);
+      }
+      select.value=bundleValues[city] ?? LOCAL_ID_DEFAULTS[city];
+      select.addEventListener("change",()=>{bundleValues[city]=select.value;setInstallLink(null);});
+      row.append(tr()[city],select);
+      bundlePanel.append(row);
+    }
+  }
   const entryRecommendation=document.createElement("span");
   entryRecommendation.className="vpn-entry-recommendation";
   entryRecommendation.setAttribute("aria-live","polite");
@@ -163,13 +229,17 @@
     const recommended=(typeof recommendedEntryPoint!=="undefined"?recommendedEntryPoint:null);
     entryRecommendation.textContent=allowed.includes(recommended)?tr().recommended+": "+tr()[recommended]:"";
     const shadowrocket=(window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&currentPlatform==='ios'&&window.getVpnTransport?.()==='anyconnect');
+    const offerBundle = p==="ios" && setupMode==="manual" && transport==="ikev2" && window.tolfIosManual?.client()==="native";
+    if (offerBundle) loadBundleOptions();
+    if (supportsBundle()) allowed.push("all");
+    renderBundlePanel(bundleSelected());
     const pending=!shadowrocket&&(!current||!allowed.includes(current));
     entryDD.field.hidden=Boolean(shadowrocket)||!transport;
     document.getElementById("vpnCard").classList.toggle("manual-entry-pending",pending);
     for(const element of document.querySelectorAll("#anyConnectAccess,.vpn-profile-actions,#windowsPanel")){
       element.inert=pending;
     }
-    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...["riga","moscow","us","spb"].map(x=>({
+    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...(offerBundle?[{value:"all",label:(allCopy[lang()]||allCopy.en)[0],disabled:!supportsBundle()}]:[]),...["riga","moscow","us","spb"].map(x=>({
       value:x,label:tr()[x],disabled:!allowed.includes(x),
       meta:allowed.includes(x)?"":(x==="us"&&transport==="ikev2"&&!windowsIke?tr().unsupported:tr().notReady),
       badge:allowed.includes(x)&&x===recommended?"("+tr().recommended+")":""

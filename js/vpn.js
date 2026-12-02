@@ -678,6 +678,18 @@ function setVpnBusy(value) {
   }
 }
 
+async function issueIkeProfile(action, selection) {
+  const {localIds, ...single} = selection;
+  if (!localIds) return apiRequest("/vpn/"+action,{method:"POST",body:JSON.stringify(single)});
+  let result = {};
+  if (action !== "profile") {
+    result = await apiRequest("/vpn/"+action,{method:"POST",body:JSON.stringify(single)});
+    if (result.vpn) showVpn(result.vpn);
+  }
+  const combined = await apiRequest("/vpn/ikev2-all",{method:"POST",body:JSON.stringify(selection)});
+  return {...result, ...combined};
+}
+
 createVpnButton.addEventListener("click", async () => {
   try {
     if (vpnBusy) return;
@@ -694,10 +706,7 @@ createVpnButton.addEventListener("click", async () => {
     vpnMessage.textContent = t("creatingVpn");
     vpnMessage.className = "message";
 
-    const data = await apiRequest("/vpn/create", {
-      method: "POST",
-      body: JSON.stringify(selection)
-    });
+    const data = await issueIkeProfile("create", selection);
 
     showVpn({ ...data.vpn, server: data.vpn?.server || server });
     setInstallLink(data.profileUrl);
@@ -721,9 +730,7 @@ generateProfileButton.addEventListener("click", async () => {
   vpnMessage.textContent = t("generatingInstall");
   vpnMessage.className = "message";
   try {
-    const data = await apiRequest("/vpn/profile", {
-      method: "POST", body: JSON.stringify(selection)
-    });
+    const data = await issueIkeProfile("profile", selection);
     if (!data.profileUrl) throw new Error(t("installLinkNotReturned"));
     setInstallLink(data.profileUrl);
     vpnMessage.textContent = t("installLinkReady");
@@ -789,9 +796,7 @@ rotatePasswordButton.addEventListener("click", async () => {
   vpnMessage.textContent = t("changingVpnPassword");
   vpnMessage.className = "message";
   try {
-    const data = await apiRequest("/vpn/rotate", {
-      method: "POST", body: JSON.stringify(selection)
-    });
+    const data = await issueIkeProfile("rotate", selection);
     if (!data.profileUrl) throw new Error(t("newProfileNotReturned"));
     setInstallLink(data.profileUrl);
     vpnMessage.textContent = t("vpnPasswordChanged");
