@@ -122,7 +122,11 @@
 
   // The iOS profile includes all four connections; no ingress is selected on the website.
   function spbAutoDescription() {
-    return {en:"All traffic → St Petersburg", ru:"Весь трафик → Санкт-Петербург", lv:"Visa datplūsma → Sanktpēterburga"}[lang()];
+    return {
+      en: "RU → St Petersburg, rest → Riga",
+      ru: "RU → Санкт-Петербург, остальное → Рига",
+      lv: "RU → Sanktpēterburga, pārējais → Rīga"
+    }[lang()];
   }
 
   function allIngressAutoDescription() {
