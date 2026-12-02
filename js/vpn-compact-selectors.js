@@ -156,6 +156,14 @@
     if (!show || panelLanguage===lang()) return;
     panelLanguage=lang();
     bundleSummary.textContent=(allCopy[lang()]||allCopy.en)[1];
+    const explanation = document.createElement("span");
+    explanation.className = "ike-local-id-explanation";
+    explanation.textContent = ({
+      ru: "Local ID — идентификатор, которым устройство представляется VPN-серверу при подключении по IKEv2. В TOLF выбранное значение определяет, куда этот сервер направит трафик.",
+      en: "Local ID is the identifier your device presents to the VPN server when connecting with IKEv2. In TOLF, the value you choose determines how that server routes your traffic.",
+      lv: "Local ID ir identifikators, ko ierīce uzrāda VPN serverim, veidojot IKEv2 savienojumu. TOLF izvēlētā vērtība nosaka, kā šis serveris maršrutē datplūsmu."
+    })[lang()] || "Local ID identifies the IKEv2 client. In TOLF it also selects the routing mode.";
+    bundleSummary.append(explanation);
     bundlePanel.replaceChildren(bundleSummary);
     const explanations = new Map();
     for (const city of fourCities) {

@@ -76,3 +76,5 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 .ike-local-id-legend dl {margin:6px 0 0;}
 .ike-local-id-legend dt {font-weight:600;margin-top:8px;}
 .ike-local-id-legend dd {margin:2px 0 0;}
+
+.ike-local-id-explanation {display:block;margin-top:4px;font-size:14px;font-weight:400;line-height:1.45;color:var(--secondary);}

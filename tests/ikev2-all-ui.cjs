@@ -28,6 +28,7 @@ const { JSDOM } = require('jsdom');
     assert.equal(w.tolfManualEntry.selected(),'all');
     const panel = d.querySelector('.ike-bundle-options');
     assert(!panel.hidden && !panel.open);
+    assert.match(panel.querySelector("summary .ike-local-id-explanation").textContent, /IKEv2/);
     const selects = [...panel.querySelectorAll('select')];
     assert.deepEqual(selects.map(s=>s.value), ['sr','','auto','auto']);
     assert(![...selects[0].options].some(o=>o.value==='yt'));
