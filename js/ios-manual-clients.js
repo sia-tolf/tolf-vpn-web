@@ -15,9 +15,9 @@
     lv:{directTitle:'Domēni bez VPN',directRU:'Krievijas domēni',directLV:'Latvijas domēni',directRecommended:'Ieteicams',directHelp:'Atlasītie domēni izmanto jūsu parasto IP adresi, netērējot TOLF datu apjomu. Izvēle tiek saglabāta šim kontam šajā pārlūkā.',directTravel:'Ceļojot lejupielādētā faila noteikumi automātiski nemainās.',directHintRU:'Pēc IP adreses iesakām Krievijas domēnus. Ja VPN ir ieslēgts, noteiktā valsts var būt tā servera valsts.',directHintLV:'Pēc IP adreses iesakām Latvijas domēnus. Ja VPN ir ieslēgts, noteiktā valsts var būt tā servera valsts.',directSummary:'Bez VPN: '}
   };
   const installWords = {
-    ru:{installLink:'Установить в Shadowrocket',renewLink:'Создать новую ссылку',manualTitle:'Ручная установка файла',manualIntro:'Эти действия нужны только при ручной загрузке файла через кнопку «Скачать».',directNext:'После установки выберите сервер в группе TOLF в Shadowrocket и включите соединение.',resumeHelp:'Для создания новой ссылки повторно введите пароль. Остальные настройки сохранены.',linkHelp:'Одноразовая ссылка действительна 5 минут. Конфигурация с паролем временно хранится в памяти сервера.',linkUnavailable:'Ссылка недоступна. Можно скачать файл или подготовить установку заново.'},
-    en:{installLink:'Install in Shadowrocket',renewLink:'Create a new link',manualTitle:'Manual file installation',manualIntro:'Follow these steps only when downloading the file manually using Download.',directNext:'After installation, choose a server in the TOLF group in Shadowrocket and connect.',resumeHelp:'Enter your password again to create a new link. Your other settings are saved.',linkHelp:'The one-time link is valid for 5 minutes. The configuration with credentials is kept temporarily in server memory.',linkUnavailable:'The link is unavailable. Download the file or prepare the installation again.'},
-    lv:{installLink:'Instalēt Shadowrocket',renewLink:'Izveidot jaunu saiti',manualTitle:'Manuāla faila instalēšana',manualIntro:'Šīs darbības veiciet tikai tad, ja manuāli lejupielādējat failu ar pogu Lejupielādēt.',directNext:'Pēc instalēšanas Shadowrocket grupā TOLF izvēlieties serveri un ieslēdziet savienojumu.',resumeHelp:'Lai izveidotu jaunu saiti, ievadiet paroli vēlreiz. Pārējie iestatījumi ir saglabāti.',linkHelp:'Vienreizējā saite ir derīga 5 minūtes. Konfigurācija ar paroli īslaicīgi tiek glabāta servera atmiņā.',linkUnavailable:'Saite nav pieejama. Lejupielādējiet failu vai sagatavojiet instalēšanu vēlreiz.'}
+    ru:{installLink:'Установить в Shadowrocket',renewLink:'Создать новую ссылку',manualTitle:'Ручная установка файла',manualIntro:'Эти действия нужны только при ручной загрузке файла через кнопку «Скачать».',directNext:'После установки выберите сервер в группе TOLF в Shadowrocket и включите соединение.',resumeHelp:'Для создания новой ссылки повторно введите пароль. Остальные настройки сохранены.',additionalInfo:'Дополнительная информация',linkHelp:'Одноразовая ссылка действительна 5 минут.',linkStorage:'Конфигурация с паролем временно хранится в памяти сервера.',linkUnavailable:'Ссылка недоступна. Можно скачать файл или подготовить установку заново.'},
+    en:{installLink:'Install in Shadowrocket',renewLink:'Create a new link',manualTitle:'Manual file installation',manualIntro:'Follow these steps only when downloading the file manually using Download.',directNext:'After installation, choose a server in the TOLF group in Shadowrocket and connect.',resumeHelp:'Enter your password again to create a new link. Your other settings are saved.',additionalInfo:'Additional information',linkHelp:'The one-time link is valid for 5 minutes.',linkStorage:'The configuration with credentials is kept temporarily in server memory.',linkUnavailable:'The link is unavailable. Download the file or prepare the installation again.'},
+    lv:{installLink:'Instalēt Shadowrocket',renewLink:'Izveidot jaunu saiti',manualTitle:'Manuāla faila instalēšana',manualIntro:'Šīs darbības veiciet tikai tad, ja manuāli lejupielādējat failu ar pogu Lejupielādēt.',directNext:'Pēc instalēšanas Shadowrocket grupā TOLF izvēlieties serveri un ieslēdziet savienojumu.',resumeHelp:'Lai izveidotu jaunu saiti, ievadiet paroli vēlreiz. Pārējie iestatījumi ir saglabāti.',additionalInfo:'Papildu informācija',linkHelp:'Vienreizējā saite ir derīga 5 minūtes.',linkStorage:'Konfigurācija ar paroli īslaicīgi tiek glabāta servera atmiņā.',linkUnavailable:'Saite nav pieejama. Lejupielādējiet failu vai sagatavojiet instalēšanu vēlreiz.'}
   };
   const tr = key => (installWords[document.documentElement.lang] || installWords.en)[key] || (directWords[document.documentElement.lang] || directWords.en)[key] || (words[document.documentElement.lang] || words.en)[key] || words.en[key] || key;
   const shared = document.createElement('div'); shared.id='iosManualShared';
@@ -73,11 +73,15 @@
           <legend data-sr-text="directTitle"></legend>
           <label class="sr-check sr-direct-option"><input id="srDirectRu" type="checkbox"><span class="sr-direct-label"><span data-sr-text="directRU"></span> <small id="srDirectRuRecommended" class="sr-direct-badge" data-sr-text="directRecommended" hidden></small><small class="sr-direct-domains">.ru, .su, .рф</small></span></label>
           <label class="sr-check sr-direct-option"><input id="srDirectLv" type="checkbox"><span class="sr-direct-label"><span data-sr-text="directLV"></span> <small id="srDirectLvRecommended" class="sr-direct-badge" data-sr-text="directRecommended" hidden></small><small class="sr-direct-domains">.lv</small></span></label>
+        </fieldset>
+        <details id="srAdditionalInfo"><summary data-sr-text="additionalInfo"></summary>
           <p id="srDirectHint" class="sr-note" role="status" aria-live="polite" hidden></p>
           <p id="srDirectHelp" class="sr-note" data-sr-text="directHelp"></p>
           <p id="srDirectTravel" class="sr-note" data-sr-text="directTravel"></p>
-        </fieldset>
-        <p class="sr-note" data-sr-text="configHelp"></p><p class="sr-note" data-sr-text="sync"></p>
+          <p class="sr-note" data-sr-text="configHelp"></p>
+          <p class="sr-note" data-sr-text="sync"></p>
+          <p id="srLinkStorage" class="sr-note" data-sr-text="linkStorage" hidden></p>
+        </details>
         <p id="srLinkHelp" class="sr-note" data-sr-text="linkHelp" hidden></p><p id="srResumeHelp" class="sr-note" data-sr-text="resumeHelp" hidden></p>
         <div class="sr-actions"><button id="srPrepare" class="primary" type="submit" disabled data-sr-text="prepare"></button></div>
       </form>
@@ -194,6 +198,7 @@
     $('srManualPassword').hidden=!needsManual;
     $('srPrepare').disabled=busy||!$('srInstalled').checked||$('srPassword').value.length<1||(needsManual&&!$('srManualPasswordAccept').checked);
     $('srLinkHelp').hidden=!remoteInstallAvailable;
+    $('srLinkStorage').hidden=!remoteInstallAvailable;
     $('srResumeHelp').hidden=!resumeLinkSetup;
     $('srPrepare').textContent=tr(resumeLinkSetup&&remoteInstallAvailable?'renewLink':'prepare');
     const readyToInstall=Boolean(configFile&&installLink&&Date.now()<installExpires);
@@ -227,6 +232,7 @@
     finally{if(token===epoch){loading=false;render();}}
   }
   function clearSecrets() {
+    $('srAdditionalInfo').open=false;
     savedCredentials=null;configFile=null;manualFile=false;fileDirectCountries=[];
     remoteInstallAvailable=false;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;
     for(const id of ['srNewUsername','srNewPassword','srRepeatPassword','srPassword','srUsername']){$(id).value='';if($(id).type==='text'&&id.includes('Password'))$(id).type='password';}
@@ -327,7 +333,7 @@
     }
     download(file);announce('fileRequested');
   });
-  $('srBack').addEventListener('click',()=>{forgetInstallResume();configFile=null;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;announce('');render();});
+  $('srBack').addEventListener('click',()=>{$('srAdditionalInfo').open=false;forgetInstallResume();configFile=null;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;announce('');render();});
   $('srRetry').addEventListener('click',loadPasswordAccount);
   $('srOpenNative').addEventListener('click',()=>selectClient('native'));
   for(const id of ['srDirectRu','srDirectLv'])$(id).addEventListener('change',saveDirectPreferences);

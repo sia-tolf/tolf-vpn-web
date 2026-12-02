@@ -99,6 +99,13 @@ if(require.main===module)(async()=>{
  assert.equal(direct.q('srPrepareLink'),null);
  assert.equal(direct.q('srConfigForm').querySelectorAll('button[type=submit]').length,1);
  assert.equal(direct.q('srPrepare').textContent,'Prepare Configuration');
+ assert.equal(direct.q('srAdditionalInfo').open,false);
+ assert.equal(direct.q('srAdditionalInfo').querySelector('summary').textContent,'Additional information');
+ assert.equal(direct.q('srLinkHelp').textContent,'The one-time link is valid for 5 minutes.');
+ assert(!direct.q('srLinkHelp').hidden);
+ assert(direct.q('srAdditionalInfo').contains(direct.q('srLinkStorage')));
+ assert(!direct.q('srAdditionalInfo').contains(direct.q('srLinkHelp')));
+ assert(direct.q('srAdditionalInfo').contains(direct.q('srDirectHelp')));
  direct.q('srInstalled').checked=true;direct.q('srPassword').value='Personal-Test42';
  direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srDirectLv').checked=true;
  direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepare')}));

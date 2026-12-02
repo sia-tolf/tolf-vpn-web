@@ -139,6 +139,14 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     return (values[0]+.05)/(values[1]+.05);
    });
    assert(badgeContrast>=4.5,'Small recommendation text must remain legible in both themes: '+badgeContrast);
+   assert.equal(await page.locator('#srAdditionalInfo').evaluate(el=>el.open),false);
+   assert.equal(await page.locator('#srLinkHelp').isVisible(),true);
+   assert.equal(await page.locator('#srDirectHelp').isVisible(),false);
+   await page.locator('#srAdditionalInfo summary').click();
+   assert.equal(await page.locator('#srDirectHelp').isVisible(),true);
+   assert.equal(await page.locator('#srLinkStorage').isVisible(),true);
+   await page.locator('#srAdditionalInfo summary').click();
+   assert.equal(await page.locator('#srLinkStorage').isVisible(),false);
    await page.locator('#srDirectRu').check();await page.locator('#srDirectLv').check();
    await page.locator('#srInstalled').check();
    await page.screenshot({path:'/tmp/tolf-shadowrocket-prepare-'+width+'-'+colorScheme+'.png',fullPage:true});
