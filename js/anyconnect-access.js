@@ -119,13 +119,7 @@
   let copyNotice = null, copyNoticeTimer = null;
   let downloadedPackage = null;
   let statusBadge = null;
-  const setupQuery = new URLSearchParams(window.location?.search || "");
-  const incomingDevice = setupQuery.get("ocDevice");
-  let fourServerPilot = setupQuery.get("anyconnectPilot") === "all";
-  try {
-    if (fourServerPilot) sessionStorage.setItem("tolfAnyConnectFourPilot", "1");
-    else fourServerPilot = sessionStorage.getItem("tolfAnyConnectFourPilot") === "1";
-  } catch {}
+  const incomingDevice = new URLSearchParams(window.location?.search || "").get("ocDevice");
   let setupDestination = null, transferNotice = "";
   let setupSteps = null;
   let confirmedDeviceId = null;
@@ -524,13 +518,11 @@
         actions.hidden = iosButtons; install.hidden = iosButtons;
         actions.append(install);
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
-        if (fourServerPilot) {
-          const pilot = element("div", null, "oc-actions oc-ios-install");
-          const pilotLink = link(c.iosAllPilot, API + path(d.id) + "/ios-all.mobileconfig");
-          pilotLink.id = "ocIosAllPilot";
-          pilot.append(pilotLink);
-          root.append(pilot, element("p", c.iosAllPilotHelp, "oc-note"));
-        }
+        const pilot = element("div", null, "oc-actions oc-ios-install");
+        const pilotLink = link(c.iosAllPilot, API + path(d.id) + "/ios-all.mobileconfig");
+        pilotLink.id = "ocIosAllPilot";
+        pilot.append(pilotLink);
+        root.append(pilot, element("p", c.iosAllPilotHelp, "oc-note"));
       }
       for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
         if (currentPlatform === "ios" && destination === "local") continue;

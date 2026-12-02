@@ -160,6 +160,9 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   const iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
   assert(iosInstall,'a single profile installation button is offered on iOS');
   assert(iosInstall.href.includes('/oc/access/devices/one/ios.mobileconfig?ingress=moscow'));
+  const fourServerInstall=descendants(ids.anyConnectAccess).find(n=>n.id==='ocIosAllPilot');
+  assert(fourServerInstall,'four-server pilot is visible without a query flag');
+  assert.equal(fourServerInstall.href,'https://api.tolf.is/oc/access/devices/one/ios-all.mobileconfig');
   const option = descendants(ids.anyConnectAccess).find(n=>n.tagName==='input'&&n.type==='checkbox');
   const details = descendants(ids.anyConnectAccess).find(n=>n.className==='ios-vpn-buttons-details');
   assert.equal(option.checked, false);
