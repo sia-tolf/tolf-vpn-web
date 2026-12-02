@@ -15,9 +15,9 @@
     lv:{directTitle:'Domēni bez VPN',directRU:'Krievijas domēni',directLV:'Latvijas domēni',directRecommended:'Ieteicams',directHelp:'Atlasītie domēni izmanto jūsu parasto IP adresi, netērējot TOLF datu apjomu. Izvēle tiek saglabāta šim kontam šajā pārlūkā.',directTravel:'Ceļojot lejupielādētā faila noteikumi automātiski nemainās.',directHintRU:'Pēc IP adreses iesakām Krievijas domēnus. Ja VPN ir ieslēgts, noteiktā valsts var būt tā servera valsts.',directHintLV:'Pēc IP adreses iesakām Latvijas domēnus. Ja VPN ir ieslēgts, noteiktā valsts var būt tā servera valsts.',directSummary:'Bez VPN: '}
   };
   const installWords = {
-    ru:{prepareLink:'Подготовить установку по ссылке',installLink:'Установить в Shadowrocket',linkHelp:'Одноразовая ссылка действительна 5 минут. Конфигурация с паролем временно хранится в памяти сервера.',linkUnavailable:'Ссылка недоступна. Можно скачать файл или подготовить установку заново.'},
-    en:{prepareLink:'Prepare link installation',installLink:'Install in Shadowrocket',linkHelp:'The one-time link is valid for 5 minutes. The configuration with credentials is kept temporarily in server memory.',linkUnavailable:'The link is unavailable. Download the file or prepare the installation again.'},
-    lv:{prepareLink:'Sagatavot instalēšanu ar saiti',installLink:'Instalēt Shadowrocket',linkHelp:'Vienreizējā saite ir derīga 5 minūtes. Konfigurācija ar paroli īslaicīgi tiek glabāta servera atmiņā.',linkUnavailable:'Saite nav pieejama. Lejupielādējiet failu vai sagatavojiet instalēšanu vēlreiz.'}
+    ru:{prepareLink:'Подготовить установку по ссылке',installLink:'Установить в Shadowrocket',renewLink:'Создать новую ссылку',resumeHelp:'Для создания новой ссылки повторно введите пароль. Остальные настройки сохранены.',linkHelp:'Одноразовая ссылка действительна 5 минут. Конфигурация с паролем временно хранится в памяти сервера.',linkUnavailable:'Ссылка недоступна. Можно скачать файл или подготовить установку заново.'},
+    en:{prepareLink:'Prepare link installation',installLink:'Install in Shadowrocket',renewLink:'Create a new link',resumeHelp:'Enter your password again to create a new link. Your other settings are saved.',linkHelp:'The one-time link is valid for 5 minutes. The configuration with credentials is kept temporarily in server memory.',linkUnavailable:'The link is unavailable. Download the file or prepare the installation again.'},
+    lv:{prepareLink:'Sagatavot instalēšanu ar saiti',installLink:'Instalēt Shadowrocket',renewLink:'Izveidot jaunu saiti',resumeHelp:'Lai izveidotu jaunu saiti, ievadiet paroli vēlreiz. Pārējie iestatījumi ir saglabāti.',linkHelp:'Vienreizējā saite ir derīga 5 minūtes. Konfigurācija ar paroli īslaicīgi tiek glabāta servera atmiņā.',linkUnavailable:'Saite nav pieejama. Lejupielādējiet failu vai sagatavojiet instalēšanu vēlreiz.'}
   };
   const tr = key => (installWords[document.documentElement.lang] || installWords.en)[key] || (directWords[document.documentElement.lang] || directWords.en)[key] || (words[document.documentElement.lang] || words.en)[key] || words.en[key] || key;
   const shared = document.createElement('div'); shared.id='iosManualShared';
@@ -78,12 +78,12 @@
           <p id="srDirectTravel" class="sr-note" data-sr-text="directTravel"></p>
         </fieldset>
         <p class="sr-note" data-sr-text="configHelp"></p><p class="sr-note" data-sr-text="sync"></p>
-        <p id="srLinkHelp" class="sr-note" data-sr-text="linkHelp" hidden></p>
+        <p id="srLinkHelp" class="sr-note" data-sr-text="linkHelp" hidden></p><p id="srResumeHelp" class="sr-note" data-sr-text="resumeHelp" hidden></p>
         <div class="sr-actions"><button id="srPrepareLink" class="primary" type="submit" hidden disabled data-sr-text="prepareLink"></button><button id="srPrepare" class="primary" type="submit" disabled data-sr-text="prepare"></button></div>
       </form>
     </div>
     <div id="srReady" hidden><h3 data-sr-text="ready"></h3><p id="srConfigFilename"></p><p id="srDirectSummary" class="sr-note" hidden></p>
-      <div id="srInstallLinkRow" class="sr-actions" hidden><a id="srInstallLink" class="button-link primary" rel="noreferrer" data-sr-text="installLink"></a></div>
+      <div id="srInstallLinkRow" class="sr-actions" hidden><a id="srInstallLink" class="button-link primary" rel="noreferrer" data-sr-text="installLink"></a><button id="srRenewInstallLink" class="primary" type="button" data-sr-text="renewLink" hidden></button></div>
       <div class="sr-actions sr-file-actions"><button id="srShareConfig" class="primary" type="button" data-sr-text="share"></button><button id="srDownloadConfig" class="secondary" type="button" data-sr-text="download"></button></div>
       <p id="srFilePrivate" class="sr-note" data-sr-text="filePrivate"></p><p id="srManualStep" data-sr-text="manualStep" hidden></p><ol id="srInstructions"></ol>
       <div class="sr-actions"><button id="srBack" type="button" class="secondary" data-sr-text="back"></button></div>
@@ -93,7 +93,7 @@
   panels.shadowrocket.body.append(sr);
   let client=null, account=null, login=null, loaded=false, loading=false, busy=false, epoch=0;
   let savedCredentials=null, configFile=null, manualFile=false, messageKey='', fileDirectCountries=[];
-  let remoteInstallAvailable=false, installLink=null, installExpires=0;
+  let remoteInstallAvailable=false, installLink=null, installExpires=0, linkRequested=false, resumeLinkSetup=false;
   let directStorageKey=null, countryHint=null, countryLookupStarted=false;
   const directMemory=new Map();
   const active=()=>currentPlatform==='ios'&&document.body.classList.contains('manual-setup-open');
@@ -135,7 +135,29 @@
     if(active()&&client){const expected=client==='native'?'ikev2':'anyconnect';if(window.getVpnTransport?.()!==expected)$(expected==='ikev2'?'vpnTransportIkev2':'vpnTransportAnyConnect').click();}
   }
   function announce(key,error=false) {messageKey=key;$('srMessage').textContent=key?tr(key):'';$('srMessage').classList.toggle('error',error);}
+  const installResumeKey='tolfShadowrocketInstallResume';
+  function forgetInstallResume() {
+    try {sessionStorage.removeItem(installResumeKey);} catch {}
+  }
+  function rememberInstallResume() {
+    if(!account?.userId)return;
+    try {sessionStorage.setItem(installResumeKey,JSON.stringify({accountId:String(account.userId)}));} catch {}
+  }
+  function restoreInstallResume() {
+    if(!account||currentPlatform!=='ios')return false;
+    try {
+      const saved=JSON.parse(sessionStorage.getItem(installResumeKey));
+      if(!saved)return false;
+      if(saved.accountId!==String(account.userId)){forgetInstallResume();return false;}
+    } catch {return false;}
+    resumeLinkSetup=true;
+    $('srInstalled').checked=true;
+    window.tolfSetupMode?.select('manual');
+    if(client!=='shadowrocket')selectClient('shadowrocket');
+    return true;
+  }
   function selectClient(id) {
+    if(client==='shadowrocket'&&id!=='shadowrocket')forgetInstallResume();
     client=id;
     if (id) $(id==='native'?'vpnTransportIkev2':'vpnTransportAnyConnect').click();
     render();window.dispatchEvent(new Event('tolf:manual-client-change'));
@@ -172,15 +194,21 @@
     $('srPrepare').disabled=busy||!$('srInstalled').checked||$('srPassword').value.length<1||(needsManual&&!$('srManualPasswordAccept').checked);
     $('srPrepareLink').hidden=!remoteInstallAvailable;
     $('srLinkHelp').hidden=!remoteInstallAvailable;
+    $('srResumeHelp').hidden=!resumeLinkSetup;
+    $('srPrepareLink').textContent=tr(resumeLinkSetup?'renewLink':'prepareLink');
     $('srPrepareLink').disabled=$('srPrepare').disabled;
     $('srPrepare').classList.toggle('primary',!remoteInstallAvailable);
     $('srPrepare').classList.toggle('secondary',remoteInstallAvailable);
     const readyToInstall=Boolean(configFile&&installLink&&Date.now()<installExpires);
-    $('srInstallLinkRow').hidden=!readyToInstall;
+    const canRenew=Boolean(configFile&&linkRequested&&!readyToInstall);
+    $('srInstallLinkRow').hidden=!readyToInstall&&!canRenew;
+    $('srInstallLink').hidden=!readyToInstall;
+    $('srRenewInstallLink').hidden=!canRenew;
+    $('srRenewInstallLink').disabled=busy;
     if(readyToInstall)$('srInstallLink').setAttribute('href','shadowrocket://config/add/'+installLink);
     else $('srInstallLink').removeAttribute('href');
-    $('srShareConfig').classList.toggle('primary',!readyToInstall);
-    $('srShareConfig').classList.toggle('secondary',readyToInstall);
+    $('srShareConfig').classList.toggle('primary',!readyToInstall&&!canRenew);
+    $('srShareConfig').classList.toggle('secondary',readyToInstall||canRenew);
     $('srInstalled').disabled=busy;
     let canShare=false;
     try {canShare=Boolean(configFile&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[configFile]}));} catch {}
@@ -205,14 +233,15 @@
   }
   function clearSecrets() {
     savedCredentials=null;configFile=null;manualFile=false;fileDirectCountries=[];
-    remoteInstallAvailable=false;installLink=null;installExpires=0;
+    remoteInstallAvailable=false;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;
     for(const id of ['srNewUsername','srNewPassword','srRepeatPassword','srPassword','srUsername']){$(id).value='';if($(id).type==='text'&&id.includes('Password'))$(id).type='password';}
     $('srInstalled').checked=false;$('srManualPasswordAccept').checked=false;
   }
   function setAccount(data) {
     if(account?.userId===data?.userId&&account){account=data;render();return;}
+    if(account)forgetInstallResume();
     epoch++;clearSecrets();account=data?.authenticated?data:null;restoreDirectPreferences();login=null;loaded=false;loading=false;busy=false;announce('');$('srRetry').hidden=true;render();
-    if(account&&active()&&client==='shadowrocket'){loadCountryHint();loadPasswordAccount();}
+    if(account){restoreInstallResume();if(active()&&client==='shadowrocket'){loadCountryHint();loadPasswordAccount();}}
   }
   function download(file) {
     const url=URL.createObjectURL(file),link=document.createElement('a');link.href=url;link.download=file.name;
@@ -230,6 +259,19 @@
     }catch(error){if(token===epoch){if(error.message==='account_password_exists'){loaded=false;await loadPasswordAccount();}announce(words.en[error.message]?error.message:'error',true);}}
     finally{if(token===epoch){busy=false;render();}}
   });
+  function acceptInstallLink(result) {
+    installLink=null;installExpires=0;
+    const path=result.shadowrocketInstallUrl;
+    const ttl=result.shadowrocketInstallExpiresIn;
+    const prefix='https://config.tolf.is/shadowrocket-install/';
+    if(typeof path==='string'&&path.startsWith(prefix)&&path.endsWith('/'+configFile.name)&&
+       /^[A-Za-z0-9_-]{43}$/.test(path.slice(prefix.length,-configFile.name.length-1))&&
+       Number.isInteger(ttl)&&ttl>0&&ttl<=300) {
+      installLink=path;installExpires=Date.now()+ttl*1000;
+      setTimeout(()=>{if(Date.now()>=installExpires)render();},ttl*1000+100);
+    }
+    announce(!installLink?'linkUnavailable':'');
+  }
   $('srConfigForm').addEventListener('submit',async event=>{
     event.preventDefault();if(busy||$('srPrepare').disabled||!event.currentTarget.reportValidity())return;
     const token=epoch,password=$('srPassword').value,username=login,directCountries=selectedDirectCountries();
@@ -248,26 +290,38 @@
       const content=TolfShadowrocketConfig.build(username,password,manualFile,directCountries);
       fileDirectCountries=directCountries;saveDirectPreferences();
       configFile=new File([content],'TOLF_Shadowrocket_'+username+'.conf',{type:'text/plain;charset=utf-8'});
-      installLink=null;installExpires=0;
-      if(useLink) {
-        const path=result.shadowrocketInstallUrl;
-        const ttl=result.shadowrocketInstallExpiresIn;
-        const prefix='https://config.tolf.is/shadowrocket-install/';
-        if(typeof path==='string'&&path.startsWith(prefix)&&path.endsWith('/'+configFile.name)&&
-           /^[A-Za-z0-9_-]{43}$/.test(path.slice(prefix.length,-configFile.name.length-1))&&
-           Number.isInteger(ttl)&&ttl>0&&ttl<=300) {
-          installLink=path;installExpires=Date.now()+ttl*1000;
-          setTimeout(()=>{if(Date.now()>=installExpires)render();},ttl*1000+100);
-        }
-      }
-      announce(useLink&&!installLink?'linkUnavailable':'');
+      installLink=null;installExpires=0;linkRequested=useLink;resumeLinkSetup=false;
+      if(useLink)acceptInstallLink(result);
+      else announce('');
     }catch(error){if(token===epoch)announce(words.en[error.message]?error.message:'error',true);}
+    finally{if(token===epoch){busy=false;render();}}
+  });
+  $('srInstallLink').addEventListener('click',event=>{
+    if(!installLink||Date.now()>=installExpires){event.preventDefault();render();return;}
+    // Let Safari follow the original anchor before removing its href.
+    rememberInstallResume();
+    installLink=null;installExpires=0;
+    setTimeout(render,0);
+  });
+  $('srRenewInstallLink').addEventListener('click',async()=>{
+    if(busy||!configFile||!login||!linkRequested)return;
+    const token=epoch,file=configFile,username=login,password=$('srPassword').value;
+    if(!password){configFile=null;resumeLinkSetup=true;render();return;}
+    busy=true;announce('working');render();
+    try{
+      const result=await apiRequest('/password/verify',{method:'POST',body:JSON.stringify({
+        password,shadowrocketInstall:{directCountries:fileDirectCountries,manualPassword:manualFile}
+      })});
+      if(token!==epoch||configFile!==file)return;
+      if(result.username!==username)throw new Error('account_changed');
+      acceptInstallLink(result);
+    }catch(error){if(token===epoch&&configFile===file)announce(words.en[error.message]?error.message:'error',true);}
     finally{if(token===epoch){busy=false;render();}}
   });
   $('srSaveCredentials').addEventListener('click',()=>{if(savedCredentials)download(new File(['\uFEFF',TolfShadowrocketConfig.credentialsText(savedCredentials.username,savedCredentials.password)],savedCredentials.username+'_TOLF_credentials.txt',{type:'text/plain;charset=utf-8'}));});
   $('srShareConfig').addEventListener('click',async()=>{if(!configFile)return;try{await navigator.share({files:[configFile]});}catch(error){if(error.name!=='AbortError')announce('error',true);}});
   $('srDownloadConfig').addEventListener('click',()=>{if(configFile){download(configFile);announce('fileRequested');}});
-  $('srBack').addEventListener('click',()=>{configFile=null;installLink=null;installExpires=0;announce('');render();});
+  $('srBack').addEventListener('click',()=>{forgetInstallResume();configFile=null;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;announce('');render();});
   $('srRetry').addEventListener('click',loadPasswordAccount);
   $('srOpenNative').addEventListener('click',()=>selectClient('native'));
   for(const id of ['srDirectRu','srDirectLv'])$(id).addEventListener('change',saveDirectPreferences);
@@ -277,11 +331,20 @@
   for(const button of sr.querySelectorAll('[data-sr-toggle]'))button.addEventListener('click',()=>{const field=$(button.dataset.srToggle);field.type=field.type==='password'?'text':'password';render();});
   window.addEventListener('tolf:account-state',event=>setAccount(event.detail));
   window.addEventListener('tolf:vpn-state',render);
-  window.addEventListener('vpnplatformchange',()=>{if(currentPlatform!=='ios'){$('srInstalled').checked=false;configFile=null;installLink=null;installExpires=0;}restoreClientProtocol();render();window.dispatchEvent(new Event('tolf:manual-client-change'));});
+  window.addEventListener('vpnplatformchange',()=>{if(currentPlatform!=='ios'){forgetInstallResume();$('srInstalled').checked=false;configFile=null;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;}restoreClientProtocol();render();window.dispatchEvent(new Event('tolf:manual-client-change'));});
   window.addEventListener('vpntransportchange',render);
-  window.addEventListener('tolf:setup-mode-change',()=>{restoreClientProtocol();render();window.dispatchEvent(new Event('tolf:manual-client-change'));});
-  window.addEventListener('pagehide',()=>{epoch++;clearSecrets();loaded=false;login=null;loading=false;busy=false;render();});
-  window.addEventListener('pageshow',event=>{if(event.persisted&&account&&active()&&client==='shadowrocket')loadPasswordAccount();});
+  window.addEventListener('tolf:setup-mode-change',()=>{if(!active()&&client==='shadowrocket')forgetInstallResume();restoreClientProtocol();render();window.dispatchEvent(new Event('tolf:manual-client-change'));});
+  window.addEventListener('pagehide',()=>{
+    const retry=Boolean(account&&active()&&client==='shadowrocket'&&(linkRequested||resumeLinkSetup));
+    epoch++;clearSecrets();resumeLinkSetup=retry;loaded=false;login=null;loading=false;busy=false;render();
+  });
+  window.addEventListener('pageshow',event=>{
+    if((event.persisted||resumeLinkSetup)&&account&&active()&&client==='shadowrocket'){
+      if(resumeLinkSetup)$('srInstalled').checked=true;
+      loadPasswordAccount();
+    }
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
   new MutationObserver(render).observe(document.body,{attributes:true,attributeFilter:['class']});
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   setAccount(window.tolfAccountState||null);render();

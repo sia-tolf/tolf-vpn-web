@@ -1,10 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false}={}) {
+async function fixture({existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
- const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='';
+ const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='',issuedLinks=0;
  if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
+ if(sessionResume)w.sessionStorage.setItem('tolfShadowrocketInstallResume',sessionResume);
  if(storageUnavailable)Object.defineProperty(w,'localStorage',{get(){throw new Error('storage_unavailable');}});
  w.currentPlatform='ios';w.lastVpnState={configured:true};w.tolfAccountState={authenticated:true,userId:'account-one'};
  w.recommendedEntryPoint='moscow';w.entryPointChangedManually=false;
@@ -22,7 +23,7 @@ async function fixture({existing=false,country=null,directPreferences=null,stora
    if(path==='/password/capabilities')return {verifyAccountPassword:true,createOnly:true,shadowrocketInstall:remoteInstall};
    if(path==='/password/account')return {enabled:Boolean(login),username:login};
    if(path==='/password/set'){assert.equal(body.createOnly,true);assert.equal(login,null);login=body.username;return {username:login};}
-   if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login,...(body.shadowrocketInstall?{shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300}:{})};}
+   if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login,...(body.shadowrocketInstall?{shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+(String.fromCharCode(65+issuedLinks++).repeat(43))+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300}:{})};}
    throw Error('Unexpected API '+path);
  };
  for(const name of ['Ikev2','AnyConnect'])d.getElementById('vpnTransport'+name).addEventListener('click',()=>{transport=name==='Ikev2'?'ikev2':'anyconnect';d.documentElement.dataset.vpnTransport=transport;w.dispatchEvent(new w.Event('vpntransportchange'));});
@@ -99,6 +100,46 @@ if(require.main===module)(async()=>{
  assert(!direct.q('srInstallLinkRow').hidden);
  assert.equal(direct.q('srInstallLink').getAttribute('href'),'shadowrocket://config/add/https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF_Shadowrocket_existing-user.conf');
  assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
+ direct.q('srInstallLink').addEventListener('click',event=>event.preventDefault());
+ direct.q('srInstallLink').click();await direct.settle();
+ assert(direct.q('srInstallLink').hidden);
+ assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
+ assert(!direct.q('srRenewInstallLink').hidden);
+ const marker=direct.w.sessionStorage.getItem('tolfShadowrocketInstallResume');
+ assert.deepEqual(JSON.parse(marker),{accountId:'account-one'});
+ const reload=await fixture({existing:true,remoteInstall:true,sessionResume:marker,directPreferences:['LV']});
+ await reload.settle();
+ assert(reload.d.body.classList.contains('manual-setup-open'));
+ assert.equal(reload.w.tolfIosManual.client(),'shadowrocket');
+ assert(reload.q('srInstalled').checked&&reload.q('srDirectLv').checked);
+ assert.equal(reload.q('srPassword').value,'');
+ assert(!reload.q('srResumeHelp').hidden);
+ reload.dom.window.close();
+ const other=await fixture({existing:true,remoteInstall:true,sessionResume:'{"accountId":"other-account"}'});
+ await other.settle();
+ assert.equal(other.w.sessionStorage.getItem('tolfShadowrocketInstallResume'),null);
+ assert(!other.d.body.classList.contains('manual-setup-open'));
+ other.dom.window.close();
+ direct.q('srRenewInstallLink').click();await direct.settle();
+ assert(!direct.q('srInstallLink').hidden&&direct.q('srRenewInstallLink').hidden);
+ assert.match(direct.q('srInstallLink').getAttribute('href'),new RegExp('/'+'B'.repeat(43)+'/'));
+ assert.equal(direct.calls.filter(item=>item.path==='/password/verify').length,2);
+ assert.deepEqual(direct.calls.filter(item=>item.path==='/password/verify').at(-1).body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
+ const originalNow=direct.w.Date.now;
+ direct.w.Date.now=()=>originalNow()+301000;
+ direct.d.documentElement.lang='ru';await direct.settle();
+ assert(direct.q('srInstallLink').hidden&&!direct.q('srRenewInstallLink').hidden);
+ direct.w.Date.now=originalNow;
+ direct.q('srInstallLink').click();await direct.settle();
+ direct.w.dispatchEvent(new direct.w.PageTransitionEvent('pagehide',{persisted:true}));
+ assert.equal(direct.q('srPassword').value,'');
+ direct.w.dispatchEvent(new direct.w.PageTransitionEvent('pageshow',{persisted:true}));await direct.settle();
+ assert(direct.q('srInstalled').checked&&direct.q('srDirectLv').checked);
+ assert(!direct.q('srResumeHelp').hidden);
+ assert.equal(direct.q('srPrepareLink').textContent,'Создать новую ссылку');
+ direct.q('srPassword').value='Personal-Test42';direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));
+ direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepareLink')}));await direct.settle();
+ assert(!direct.q('srInstallLink').hidden);
  direct.q('srBack').click();assert(direct.q('srInstallLinkRow').hidden);assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
  direct.dom.window.close();
  console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, four-server import, explicit password fallback, platform resets and secret cleanup');
