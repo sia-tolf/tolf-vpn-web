@@ -35,6 +35,37 @@ with patch.dict(sys.modules, {
     profile = load("relay_mobileconfig", "tolf_oc_mobileconfig.py")
 
 class RelayTests(unittest.TestCase):
+    def test_four_ingress_pilot_shares_one_identity(self):
+        catalog = {**catalog_fixture.LEGACY,
+                   "spb": {"host":"oc-spb.tolf.is:4443","name":"Saint Petersburg"}}
+        row = {"id":"7c6f1f95-ada3-4d0a-a2d3-6d019a703264","label":"Test"}
+        calls = []
+        def bundle(device):
+            calls.append(device["id"])
+            return b"dummy-p12", "test"
+        authority = types.SimpleNamespace(bundle=bundle)
+        first = plistlib.loads(profile.make_all_ingress_pilot(row,authority,catalog))
+        self.assertEqual(calls,[row["id"]])
+        certificate,*vpns = first["PayloadContent"]
+        self.assertEqual(certificate["PayloadType"],"com.apple.security.pkcs12")
+        self.assertEqual(len(vpns),4)
+        self.assertEqual({vpn["VPN"]["RemoteAddress"] for vpn in vpns},
+                         {value["host"] for value in catalog.values()})
+        self.assertEqual(len({vpn["UserDefinedName"] for vpn in vpns}),4)
+        self.assertEqual(len({vpn["PayloadUUID"] for vpn in vpns}),4)
+        for vpn in vpns:
+            self.assertEqual(vpn["VPN"]["PayloadCertificateUUID"],certificate["PayloadUUID"])
+            self.assertEqual(vpn["VPN"]["OnDemandEnabled"],0)
+            self.assertNotIn("OnDemandRules",vpn["VPN"])
+        second = plistlib.loads(profile.make_all_ingress_pilot(row,authority,catalog))
+        single = plistlib.loads(profile.make_combined_profile(row,authority,catalog["riga"]["host"],"Riga",production=True,catalog=catalog))
+        self.assertEqual(first["PayloadUUID"],second["PayloadUUID"])
+        self.assertEqual([v["PayloadUUID"] for v in first["PayloadContent"]],
+                         [v["PayloadUUID"] for v in second["PayloadContent"]])
+        all_ids = {v["PayloadUUID"] for v in [first,*first["PayloadContent"]]}
+        single_ids = {v["PayloadUUID"] for v in [single,*single["PayloadContent"]]}
+        self.assertTrue(all_ids.isdisjoint(single_ids))
+
     def test_country_selection_and_stable_profile_identity(self):
         catalog = {"moscow":{"host":"oc.tolf.is:4443","name":"Moscow"},
                    "riga":{"host":"oc-riga.tolf.is:443","name":"Riga"},

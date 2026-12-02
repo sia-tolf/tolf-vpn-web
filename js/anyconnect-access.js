@@ -97,14 +97,20 @@
   };
   Object.assign(COPY.ru, {
     iosInstall: "Установить профиль AnyConnect",
+    iosAllPilot: "Установить четыре сервера (тест)",
+    iosAllPilotHelp: "Один сертификат и четыре тестовых подключения. Автоматическое подключение отключено.",
     iosInstallHelp: "Одним MobileConfig устанавливаются соединение, сертификат и автоматическое подключение. После загрузки подтвердите установку в настройках iPhone или iPad.",
   });
   Object.assign(COPY.en, {
     iosInstall: "Install AnyConnect profile",
+    iosAllPilot: "Install four servers (test)",
+    iosAllPilotHelp: "One certificate and four test connections. On Demand is disabled.",
     iosInstallHelp: "One MobileConfig installs the connection, certificate and automatic On Demand. Confirm the profile in iPhone or iPad Settings.",
   });
   Object.assign(COPY.lv, {
     iosInstall: "Instalēt AnyConnect profilu",
+    iosAllPilot: "Instalēt četrus serverus (tests)",
+    iosAllPilotHelp: "Viens sertifikāts un četri testa savienojumi. Automātiskā pieslēgšanās ir izslēgta.",
     iosInstallHelp: "Viens MobileConfig instalē savienojumu, sertifikātu un automātisku pieslēgšanos. Apstipriniet profilu iPhone vai iPad iestatījumos.",
   });
   let account = null, devices = [], selectedId = null, capabilities = null;
@@ -512,6 +518,14 @@
         actions.hidden = iosButtons; install.hidden = iosButtons;
         actions.append(install);
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
+        if (new URLSearchParams(window.location?.search || "").get("anyconnectPilot") === "all" &&
+            ["moscow", "riga", "us", "spb"].every(id => ingresses().some(point => point.id === id))) {
+          const pilot = element("div", null, "oc-actions oc-ios-install");
+          const pilotLink = link(c.iosAllPilot, API + path(d.id) + "/ios-all.mobileconfig");
+          pilotLink.id = "ocIosAllPilot";
+          pilot.append(pilotLink);
+          root.append(pilot, element("p", c.iosAllPilotHelp, "oc-note"));
+        }
       }
       for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
         if (currentPlatform === "ios" && destination === "local") continue;

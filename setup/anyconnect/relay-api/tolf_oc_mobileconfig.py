@@ -91,6 +91,63 @@ def make_combined_profile(row, authority, ingress, entry_name, production=False,
     return plistlib.dumps(profile, fmt=plistlib.FMT_XML, sort_keys=False)
 
 
+ALL_PILOT_ENTRIES = (
+    ("moscow", "Moscow"),
+    ("riga", "Riga"),
+    ("us", "New York"),
+    ("spb", "Saint Petersburg"),
+)
+
+
+def make_all_ingress_pilot(row, authority, catalog):
+    """An independent removable profile with one identity and four VPN entries."""
+    if any(key not in catalog for key, _ in ALL_PILOT_ENTRIES):
+        raise ValueError("Four entry points are required")
+
+    first_key, first_name = ALL_PILOT_ENTRIES[0]
+    profile = plistlib.loads(make_combined_profile(
+        row, authority, catalog[first_key]["host"], first_name, catalog=catalog))
+    certificate, template = profile["PayloadContent"]
+
+    def stable(kind):
+        return str(uuid.uuid5(uuid.NAMESPACE_URL,
+            "https://tolf.is/ios/anyconnect/" + row["id"] + "/all-pilot/" + kind)).upper()
+
+    prefix = "is.tolf.anyconnect.ios.allpilot." + row["id"].replace("-", "") + "."
+    cert_uuid = stable("certificate")
+    certificate.update(
+        PayloadIdentifier=prefix + "identity",
+        PayloadUUID=cert_uuid,
+        PayloadDisplayName="TOLF AnyConnect certificate (four-server test)",
+    )
+    vpns = []
+    for key, city in ALL_PILOT_ENTRIES:
+        name = "TOLF Pilot " + city
+        vpn = {
+            **template,
+            "PayloadIdentifier": prefix + "vpn." + key,
+            "PayloadUUID": stable("vpn/" + key),
+            "PayloadDisplayName": name,
+            "UserDefinedName": name,
+            "VPN": {
+                **template["VPN"],
+                "RemoteAddress": catalog[key]["host"],
+                "PayloadCertificateUUID": cert_uuid,
+                "OnDemandEnabled": 0,
+            },
+        }
+        vpns.append(vpn)
+
+    profile.update(
+        PayloadIdentifier=prefix + "config",
+        PayloadUUID=stable("profile"),
+        PayloadDisplayName="TOLF AnyConnect — four servers (test)",
+        PayloadDescription="One device certificate and four test VPN connections. Automatic connection is disabled.",
+        PayloadContent=[certificate, *vpns],
+    )
+    return plistlib.dumps(profile, fmt=plistlib.FMT_XML, sort_keys=False)
+
+
 def register_combined_test(app, authenticate, record, authority, database, enabled_nodes, catalog=None):
     """Authenticated token issuance, short-lived unauthenticated Safari download."""
     catalog = catalog or LEGACY
@@ -156,6 +213,23 @@ def register_combined_test(app, authenticate, record, authority, database, enabl
         return Response(signed, media_type="application/x-apple-aspen-config", headers={
             "Cache-Control": "private, no-store, no-transform",
             "Content-Disposition": 'attachment; filename="TOLF-AnyConnect.mobileconfig"',
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+        })
+
+
+    @app.get("/oc/access/devices/{device_id}/ios-all.mobileconfig")
+    def download_all_ios_pilot(device_id: str, request: Request):
+        user = authenticate(request)
+        row = record(user, device_id, True)
+        if any(key not in enabled_nodes for key, _ in ALL_PILOT_ENTRIES):
+            raise HTTPException(409, "All four entry points must be enabled")
+        selected_catalog = request_catalog(catalog, request)
+        unsigned = make_all_ingress_pilot(row, authority, selected_catalog)
+        from tolf_profiles import _sign_apple_profile
+        return Response(_sign_apple_profile(unsigned), media_type="application/x-apple-aspen-config", headers={
+            "Cache-Control": "private, no-store, no-transform",
+            "Content-Disposition": 'attachment; filename="TOLF-AnyConnect-Four-Servers-Test.mobileconfig"',
             "Referrer-Policy": "no-referrer",
             "X-Content-Type-Options": "nosniff",
         })
