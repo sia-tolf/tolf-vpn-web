@@ -120,6 +120,16 @@
     return {...c, auto:[c.auto[0],rest], yt:[c.yt[0],rest]};
   }
 
+  // The iOS profile includes all four connections; no ingress is selected on the website.
+  function allIngressAutoDescription() {
+    const labels = {
+      en: ["Moscow", "Riga", "New York", "St Petersburg", "RU → Moscow", "rest → Riga", "rest → New York", "rest → St Petersburg"],
+      ru: ["Москва", "Рига", "Нью-Йорк", "Санкт-Петербург", "RU → Москва", "остальное → Рига", "остальное → Нью-Йорк", "остальное → Санкт-Петербург"],
+      lv: ["Maskava", "Rīga", "Ņujorka", "Sanktpēterburga", "RU → Maskava", "pārējais → Rīga", "pārējais → Ņujorka", "pārējais → Sanktpēterburga"]
+    }[lang()];
+    return [0, 1, 2, 3].map((i) => labels[i] + ":\n" + labels[4] + ", " + labels[i < 2 ? 5 : i === 2 ? 6 : 7]).join("\n\n");
+  }
+
   function selectedServer() {
     return Array.from(typeof serverInputs !== "undefined" ? serverInputs : [])
       .find(input => input.checked)?.value || null;
@@ -148,7 +158,9 @@
       button.setAttribute("aria-checked", String(active));
       const labels = {ru: {ru:"Россия",lv:"Рига",us:"Нью-Йорк",yt:"YouTube"}, en:{ru:"Russia",lv:"Riga",us:"New York",yt:"YouTube"}, lv:{ru:"Krievija",lv:"Rīga",us:"Ņujorka",yt:"YouTube"}}[lang()];
       if (labels[button.dataset.mode]) button.textContent = labels[button.dataset.mode];
-      const description = button.dataset.mode === "us" && typeof currentPlatform !== "undefined" && currentPlatform === "ios"
+      const description = button.dataset.mode === "auto" && typeof currentPlatform !== "undefined" && currentPlatform === "ios"
+        ? allIngressAutoDescription()
+        : button.dataset.mode === "us" && typeof currentPlatform !== "undefined" && currentPlatform === "ios"
         ? {en:"All traffic → New York (Moscow entry only)",ru:"Весь трафик → Нью-Йорк (только при входе через Москву)",lv:"Visa datplūsma → Ņujorka (tikai caur Maskavu)"}[lang()]
         : (c[button.dataset.mode] || []).join("\n");
       button.setAttribute("data-tooltip", description);

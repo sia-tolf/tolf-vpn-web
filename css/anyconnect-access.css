@@ -256,3 +256,5 @@ body.manual-setup-open #ciscoClientInstall[data-confirmed="true"] { display:none
 @media(max-width:420px) {
  #anyConnectAccess .oc-four-server .oc-device-routing #anyConnectModeSelector .anyconnect-mode-button {font-size:11px;padding-inline:3px;}
 }
+
+#anyConnectAccess .oc-four-server #anyConnectModeAuto::after {left:0;right:auto;max-width:min(300px,calc(100vw - 64px));}

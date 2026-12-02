@@ -149,7 +149,8 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   assert(usButton.classList.contains('tooltip-open'));
   assert.equal(calls.filter(x=>x[0]==='POST').length,postsBefore);
   modes[0].click();await settle();
-  assert(modes[0].attributes['data-tooltip'].includes('Рига'),'Auto keeps the original Riga default');
+  assert(modes[0].attributes['data-tooltip'].includes('Рига'),'Auto describes Riga');
+  for (const city of ['Москва:', 'Рига:', 'Нью-Йорк:', 'Санкт-Петербург:']) assert(modes[0].attributes['data-tooltip'].includes(city));
   const customMenus=descendants(ids.anyConnectAccess).filter(n=>n.className==='vpn-dropdown');
   assert.equal(customMenus.length,1,'iOS has a device dropdown but no ingress dropdown');
   const opener=customMenus[0].querySelector('.vpn-dropdown-button');
