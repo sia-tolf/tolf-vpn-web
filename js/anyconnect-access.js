@@ -662,7 +662,11 @@
     }
     const status = element("p", message === errorCopy().limit ? "" : message, "oc-message" + (error ? " oc-error" : ""));
     status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); root.append(status);
-    if (currentPlatform !== "windows") root.append(link(c.docs, GUIDE));
+    if (currentPlatform !== "windows") {
+      const docs = link(c.docs, GUIDE);
+      docs.classList.add("oc-docs");
+      root.append(docs);
+    }
   }
   window.setAnyConnectAccount = data => {
     if (account?.userId === data?.userId && account) {

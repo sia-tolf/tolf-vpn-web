@@ -39,7 +39,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
 (async () => {
   const ids = {};
   for (const name of ['vpnTransportSelector','vpnTransportIkev2','vpnTransportAnyConnect','vpnOverviewTitle',
-    'vpnStatus','usernameRow','vpnUsername','anyConnectModeRow','anyConnectModeLabel','anyConnectModeHelp',
+    'vpnStatus','serverRow','usernameRow','vpnUsername','anyConnectModeRow','anyConnectModeLabel','anyConnectModeHelp',
     'anyConnectModeStatus','anyConnectModeSelector','anyConnectAccess','serverRiga','serverMoscow','networkMetrics','networkMetricMeasuredAt']) ids[name] = new Element();
   ids.serverRiga.value='riga';ids.serverRiga.checked=true;ids.serverMoscow.value='moscow';
   const modes = ['auto','ru','lv','us','yt'].map(mode => { const n = new Element('button'); n.dataset.mode = mode; return n; });
@@ -88,7 +88,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     throw Error('Unexpected endpoint: '+p);
   }
   const storage = new Map();
-  const c = vm.createContext({sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window,document,API:'https://api.tolf.is',currentPlatform:'ios',
+  const c = vm.createContext({sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},window,document,API:'https://api.tolf.is',currentPlatform:'ios',serverRow:ids.serverRow,
     serverInputs:[ids.serverRiga,ids.serverMoscow],
     allowedServers:['riga','moscow'],
     console,crypto:require('node:crypto').webcrypto,Date,Promise,
@@ -129,6 +129,9 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   chooseAccess(first.id);await settle();
   const usButton=modes.find(n=>n.dataset.mode==='us');
   assert(!usButton.classList.contains('hidden'));
+  assert.deepEqual(modes.map(n=>n.textContent),['Авто','Россия','Рига','Нью-Йорк','YouTube']);
+  assert(ids.serverRow.classList.contains('hidden'),'iOS AnyConnect overview has no entry point');
+  assert(descendants(ids.anyConnectAccess).some(n=>n.classList.contains('oc-docs')),'Cisco documentation has full-width styling');
   usButton.click();await settle();
   assert(usButton.classList.contains('active'),'US uses the normal selected segment style');
   assert(usButton.attributes['data-tooltip'].includes('Нью-Йорк'));
