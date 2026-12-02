@@ -64,10 +64,10 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
      case '/windows/devices':data={devices:[]};break;
      case '/vpn/capabilities':data={mobileIkev2NewYork:true,servers:['riga','moscow','us']};break;
      case '/entry-point-recommendation':data={entryPoint:'moscow'};break;
-     case '/password/capabilities':data={version:1,verifyAccountPassword:true,createOnly:true};break;
+     case '/password/capabilities':data={version:1,verifyAccountPassword:true,createOnly:true,shadowrocketInstall:true};break;
      case '/password/account':data={enabled:Boolean(login),username:login};break;
      case '/password/set':assert.equal(payload.createOnly,true);login=payload.username;data={username:login};break;
-     case '/password/verify':assert.equal(payload.password,'Test_only_2026');data={username:login};break;
+     case '/password/verify':assert.equal(payload.password,'Test_only_2026');data={username:login,shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+'A'.repeat(43)+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300};break;
      default:unknown.add(url.pathname);status=404;data={detail:'test_endpoint_not_required'};
     }
     return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
@@ -142,12 +142,22 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.locator('#srDirectRu').check();await page.locator('#srDirectLv').check();
    await page.locator('#srInstalled').check();
    await page.screenshot({path:'/tmp/tolf-shadowrocket-prepare-'+width+'-'+colorScheme+'.png',fullPage:true});
-   await page.locator('#srPrepare').click();await page.locator('#srReady').waitFor({state:'visible'});
-   await page.locator('#srShareConfig').evaluate(el=>{el.hidden=false;});
+   await page.locator('#srPrepareLink').click();await page.locator('#srReady').waitFor({state:'visible'});
+   assert.equal(await page.locator('#srDownloadConfig').count(),0);
+   const installRect=await page.locator('#srInstallLink').boundingBox();
+   const downloadRect=await page.locator('#srShareConfig').boundingBox();
+   assert(installRect&&downloadRect&&Math.abs(installRect.width-downloadRect.width)<1&&Math.abs(installRect.y-downloadRect.y)<1,
+     'Install and Download must have equal widths and be on the same row');
+   assert.equal(await page.locator('#srManualInstructions').evaluate(el=>el.open),false);
+   await page.locator('#srManualInstructions summary').click();
+   assert.equal(await page.locator('#srInstructions').isVisible(),true);
+   await page.locator('#srManualInstructions summary').click();
+   assert.equal(await page.locator('#srInstructions').isVisible(),false);
+   await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
    await page.screenshot({path:'/tmp/tolf-shadowrocket-ready-'+width+'-'+colorScheme+'.png',fullPage:true});
    await auditButtons('shadowrocket-file');
    const overflow=await page.evaluate(()=>({width:innerWidth,content:document.documentElement.scrollWidth}));assert(overflow.content<=overflow.width,JSON.stringify(overflow));
-   const downloadPromise=page.waitForEvent('download');await page.locator('#srDownloadConfig').click();const download=await downloadPromise;
+   const downloadPromise=page.waitForEvent('download');await page.locator('#srShareConfig').click();const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'TOLF_Shadowrocket_test-user.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
     const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('FINAL,TOLF'));

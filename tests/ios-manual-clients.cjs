@@ -64,7 +64,11 @@ if(require.main===module)(async()=>{
  assert(!q('srPrepare').disabled);
  q('srConfigForm').dispatchEvent(new w.Event('submit',{cancelable:true}));await f.settle();
  assert(!q('srReady').hidden);assert.equal(calls.filter(x=>x.path==='/password/verify').length,1,'Verify the current password without asking the user to enter it again');
- q('srDownloadConfig').click();assert.equal(files[1].name,'TOLF_Shadowrocket_test-user.conf');
+ assert.equal(q('srShareConfig').textContent,'Скачать');
+ assert.equal(q('srDownloadConfig'),null);
+ assert.equal(q('srManualInstructions').open,false);
+ assert.equal(q('srManualInstructions').querySelector('summary').textContent,'Ручная установка файла');
+ q('srShareConfig').click();assert.equal(files[1].name,'TOLF_Shadowrocket_test-user.conf');
  const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,TOLF/);
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(!q('iosManualShared').hidden);assert(!q('srInstalled').checked);
@@ -84,7 +88,7 @@ if(require.main===module)(async()=>{
  e.q('srManualPasswordAccept').checked=true;e.q('srManualPasswordAccept').dispatchEvent(new e.w.Event('change'));
  e.q('srConfigForm').dispatchEvent(new e.w.Event('submit',{cancelable:true}));await e.settle();
  assert(!e.q('srReady').hidden&&!e.q('srManualStep').hidden);
- e.q('srDownloadConfig').click();const manual=await e.files[0].text();assert(!manual.includes('Valid_password'));assert.equal((manual.match(/password=, udp=1/g)||[]).length,4);
+ e.q('srShareConfig').click();const manual=await e.files[0].text();assert(!manual.includes('Valid_password'));assert.equal((manual.match(/password=, udp=1/g)||[]).length,4);
  assert.equal(e.calls.filter(x=>x.path==='/password/set').length,0,'An existing password is never replaced');
  e.w.dispatchEvent(new e.w.CustomEvent('tolf:account-state',{detail:null}));assert.equal(e.q('srPassword').value,'');assert(e.q('srReady').hidden);
  e.dom.window.close();
@@ -98,6 +102,15 @@ if(require.main===module)(async()=>{
  direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepareLink')}));
  await direct.settle();
  assert(!direct.q('srInstallLinkRow').hidden);
+ assert.equal(direct.q('srInstallLinkRow').parentElement,direct.q('srShareConfig').parentElement);
+ assert(!direct.q('srShareConfig').hidden);
+ assert.equal(direct.q('srManualInstructions').open,false);
+ let sharedFile;
+ Object.defineProperty(direct.w.navigator,'canShare',{configurable:true,value:()=>true});
+ Object.defineProperty(direct.w.navigator,'share',{configurable:true,value:async data=>{sharedFile=data.files[0];}});
+ direct.q('srShareConfig').click();await direct.settle();
+ assert.equal(sharedFile.name,'TOLF_Shadowrocket_existing-user.conf');
+ assert.equal(direct.files.length,0,'Use native file sharing when supported');
  assert.equal(direct.q('srInstallLink').getAttribute('href'),'shadowrocket://config/add/https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF_Shadowrocket_existing-user.conf');
  assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
  direct.q('srInstallLink').addEventListener('click',event=>event.preventDefault());

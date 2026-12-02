@@ -23,7 +23,7 @@ function check(f,id,value) {f.q(id).checked=value;f.q(id).dispatchEvent(new f.w.
   assert.deepEqual(JSON.parse(stored),{version:1,countries:['RU','LV']});
   f.q('srPassword').value='Test_only_2026_Secret';check(f,'srInstalled',true);
   f.q('srConfigForm').dispatchEvent(new f.w.Event('submit',{cancelable:true}));await f.settle();
-  f.q('srDownloadConfig').click();const content=await f.files[0].text();
+  f.q('srShareConfig').click();const content=await f.files[0].text();
   for(const suffix of ['ru','su','xn--p1ai','lv'])assert(content.includes('DOMAIN-SUFFIX,'+suffix+',DIRECT'));
   assert.equal(f.q('srDirectSummary').textContent,'Без VPN: .ru, .su, .рф, .lv');
   assert(!stored.includes('Secret')&&!stored.includes('existing-user'),'Persistence contains only non-secret country choices');
