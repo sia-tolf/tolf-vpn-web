@@ -96,10 +96,12 @@ if(require.main===module)(async()=>{
  const direct=await fixture({existing:true,remoteInstall:true});
  direct.q('manualSetupLink').click();await direct.settle();
  direct.w.tolfIosManual.select('shadowrocket');await direct.settle();
- assert(!direct.q('srPrepareLink').hidden);
+ assert.equal(direct.q('srPrepareLink'),null);
+ assert.equal(direct.q('srConfigForm').querySelectorAll('button[type=submit]').length,1);
+ assert.equal(direct.q('srPrepare').textContent,'Prepare Configuration');
  direct.q('srInstalled').checked=true;direct.q('srPassword').value='Personal-Test42';
  direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srDirectLv').checked=true;
- direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepareLink')}));
+ direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepare')}));
  await direct.settle();
  assert(!direct.q('srInstallLinkRow').hidden);
  assert.equal(direct.q('srInstallLinkRow').parentElement,direct.q('srShareConfig').parentElement);
@@ -149,9 +151,9 @@ if(require.main===module)(async()=>{
  direct.w.dispatchEvent(new direct.w.PageTransitionEvent('pageshow',{persisted:true}));await direct.settle();
  assert(direct.q('srInstalled').checked&&direct.q('srDirectLv').checked);
  assert(!direct.q('srResumeHelp').hidden);
- assert.equal(direct.q('srPrepareLink').textContent,'Создать новую ссылку');
+ assert.equal(direct.q('srPrepare').textContent,'Создать новую ссылку');
  direct.q('srPassword').value='Personal-Test42';direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));
- direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepareLink')}));await direct.settle();
+ direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepare')}));await direct.settle();
  assert(!direct.q('srInstallLink').hidden);
  direct.q('srBack').click();assert(direct.q('srInstallLinkRow').hidden);assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
  direct.dom.window.close();

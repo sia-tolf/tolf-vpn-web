@@ -142,7 +142,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.locator('#srDirectRu').check();await page.locator('#srDirectLv').check();
    await page.locator('#srInstalled').check();
    await page.screenshot({path:'/tmp/tolf-shadowrocket-prepare-'+width+'-'+colorScheme+'.png',fullPage:true});
-   await page.locator('#srPrepareLink').click();await page.locator('#srReady').waitFor({state:'visible'});
+   await page.locator('#srPrepare').click();await page.locator('#srReady').waitFor({state:'visible'});
    assert.equal(await page.locator('#srDownloadConfig').count(),0);
    const installRect=await page.locator('#srInstallLink').boundingBox();
    const downloadRect=await page.locator('#srShareConfig').boundingBox();
