@@ -113,7 +113,7 @@
     if (window.ocAccess?.ingress?.().id === 'spb') {
       const all = {ru:'→ Санкт-Петербург',en:'→ Saint Petersburg',lv:'→ Sanktpēterburga'}[lang()];
       const rest = {ru:'остальное → Санкт-Петербург',en:'rest → Saint Petersburg',lv:'pārējais → Sanktpēterburga'}[lang()];
-      return {...c, auto:[c.auto[0],all], ru:[c.ru[0],all], yt:[c.yt[0],rest]};
+      return {...c, auto:[spbAutoDescription()], ru:[c.ru[0],all], yt:[c.yt[0],rest]};
     }
     if (window.ocAccess?.ingress?.().id !== 'us') return c;
     const rest = {ru:'остальное → Нью-Йорк',en:'rest → New York',lv:'pārējais → Ņujorka'}[lang()];
@@ -121,13 +121,19 @@
   }
 
   // The iOS profile includes all four connections; no ingress is selected on the website.
+  function spbAutoDescription() {
+    return {en:"All traffic → St Petersburg", ru:"Весь трафик → Санкт-Петербург", lv:"Visa datplūsma → Sanktpēterburga"}[lang()];
+  }
+
   function allIngressAutoDescription() {
     const labels = {
-      en: ["Moscow", "Riga", "New York", "St Petersburg", "RU → Moscow", "rest → Riga", "rest → New York", "rest → St Petersburg"],
-      ru: ["Москва", "Рига", "Нью-Йорк", "Санкт-Петербург", "RU → Москва", "остальное → Рига", "остальное → Нью-Йорк", "остальное → Санкт-Петербург"],
-      lv: ["Maskava", "Rīga", "Ņujorka", "Sanktpēterburga", "RU → Maskava", "pārējais → Rīga", "pārējais → Ņujorka", "pārējais → Sanktpēterburga"]
+      en: ["Moscow", "Riga", "New York", "St Petersburg", "RU → Moscow", "rest → Riga", "rest → New York"],
+      ru: ["Москва", "Рига", "Нью-Йорк", "Санкт-Петербург", "RU → Москва", "остальное → Рига", "остальное → Нью-Йорк"],
+      lv: ["Maskava", "Rīga", "Ņujorka", "Sanktpēterburga", "RU → Maskava", "pārējais → Rīga", "pārējais → Ņujorka"]
     }[lang()];
-    return [0, 1, 2, 3].map((i) => labels[i] + ":\n" + labels[4] + ", " + labels[i < 2 ? 5 : i === 2 ? 6 : 7]).join("\n\n");
+    const rows = [0, 1, 2].map(i => labels[i] + ":\n" + labels[4] + ", " + labels[i === 2 ? 6 : 5]);
+    rows.push(labels[3] + ":\n" + spbAutoDescription());
+    return rows.join("\n\n");
   }
 
   function selectedServer() {
