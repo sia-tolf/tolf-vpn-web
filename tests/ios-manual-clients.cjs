@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({existing=false,country=null,directPreferences=null,storageUnavailable=false}={}) {
+async function fixture({existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false}={}) {
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
  const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='';
  if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
@@ -19,10 +19,10 @@ async function fixture({existing=false,country=null,directPreferences=null,stora
  w.apiRequest=async(path,options={})=>{
    const body=options.body?JSON.parse(options.body):null;calls.push({path,body});
    if(path==='/client-country')return {countryCode:country};
-   if(path==='/password/capabilities')return {verifyAccountPassword:true,createOnly:true};
+   if(path==='/password/capabilities')return {verifyAccountPassword:true,createOnly:true,shadowrocketInstall:remoteInstall};
    if(path==='/password/account')return {enabled:Boolean(login),username:login};
    if(path==='/password/set'){assert.equal(body.createOnly,true);assert.equal(login,null);login=body.username;return {username:login};}
-   if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login};}
+   if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login,...(body.shadowrocketInstall?{shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300}:{})};}
    throw Error('Unexpected API '+path);
  };
  for(const name of ['Ikev2','AnyConnect'])d.getElementById('vpnTransport'+name).addEventListener('click',()=>{transport=name==='Ikev2'?'ikev2':'anyconnect';d.documentElement.dataset.vpnTransport=transport;w.dispatchEvent(new w.Event('vpntransportchange'));});
@@ -87,5 +87,19 @@ if(require.main===module)(async()=>{
  assert.equal(e.calls.filter(x=>x.path==='/password/set').length,0,'An existing password is never replaced');
  e.w.dispatchEvent(new e.w.CustomEvent('tolf:account-state',{detail:null}));assert.equal(e.q('srPassword').value,'');assert(e.q('srReady').hidden);
  e.dom.window.close();
+
+ const direct=await fixture({existing:true,remoteInstall:true});
+ direct.q('manualSetupLink').click();await direct.settle();
+ direct.w.tolfIosManual.select('shadowrocket');await direct.settle();
+ assert(!direct.q('srPrepareLink').hidden);
+ direct.q('srInstalled').checked=true;direct.q('srPassword').value='Personal-Test42';
+ direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srDirectLv').checked=true;
+ direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepareLink')}));
+ await direct.settle();
+ assert(!direct.q('srInstallLinkRow').hidden);
+ assert.equal(direct.q('srInstallLink').getAttribute('href'),'shadowrocket://config/add/https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF_Shadowrocket_existing-user.conf');
+ assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
+ direct.q('srBack').click();assert(direct.q('srInstallLinkRow').hidden);assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
+ direct.dom.window.close();
  console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, four-server import, explicit password fallback, platform resets and secret cleanup');
 })().catch(error=>{console.error(error);process.exit(1);});

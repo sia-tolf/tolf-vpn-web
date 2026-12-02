@@ -10,7 +10,7 @@ import uuid
 from contextlib import contextmanager
 from datetime import timedelta
 from fastapi import HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 VERSION = 1
 N = 131072
@@ -47,6 +47,83 @@ def derive(value, salt):
         return hashlib.scrypt(value.encode('utf-8'), salt=salt, n=N, r=8, p=1, dklen=32, maxmem=256*1024*1024)
     finally:
         KDF_SLOTS.release()
+
+
+SHADOWROCKET_TTL = 300
+SHADOWROCKET_TEMPLATE = """# TOLF Shadowrocket
+__TOLF_HEADER__
+
+[General]
+bypass-system = true
+skip-proxy = localhost, *.local, *.lan, *.home.arpa, 127.0.0.1, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16
+tun-excluded-routes = 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32
+dns-server = 10.254.0.53#proxy=TOLF
+fallback-dns-server = 10.254.0.53#proxy=TOLF
+proxy-dns-server = system
+dns-direct-system = true
+ipv6 = false
+prefer-ipv6 = false
+private-ip-answer = true
+icmp-auto-reply = true
+udp-policy-not-supported-behaviour = REJECT
+
+[Proxy]
+TOLF_Moscow = openconnect, oc.tolf.is, 4443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
+TOLF_Riga = openconnect, oc-riga.tolf.is, 443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
+TOLF_New_York = openconnect, oc-us-moscow.tolf.is, 4443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
+TOLF_Saint_Petersburg = openconnect, oc-spb.tolf.is, 4443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
+
+[Proxy Group]
+Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8
+Saint_Petersburg_First = fallback, TOLF_Saint_Petersburg, TOLF_Moscow, url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8
+TOLF = select, Moscow_First, Saint_Petersburg_First, TOLF_Riga, TOLF_New_York, select=0
+
+[Rule]
+DOMAIN-SUFFIX,tolf.is,DIRECT
+IP-CIDR,10.254.0.53/32,TOLF,no-resolve
+DOMAIN-SUFFIX,local,DIRECT
+DOMAIN-SUFFIX,lan,DIRECT
+DOMAIN-SUFFIX,home.arpa,DIRECT
+IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
+__TOLF_DIRECT__FINAL,TOLF
+
+[Host]
+localhost = 127.0.0.1
+
+[MITM]
+enable = false
+"""
+SHADOWROCKET_MARKERS = re.compile(r'__TOLF_(?:HEADER|USERNAME|PASSWORD|DIRECT)__')
+
+
+def shadowrocket_content(name, value, options):
+    if not isinstance(options, dict):
+        raise HTTPException(400, 'invalid_shadowrocket_options')
+    countries = options.get('directCountries')
+    manual = options.get('manualPassword')
+    if not isinstance(countries, list) or len(countries) > 2 or any(c not in ('RU', 'LV') for c in countries) or not isinstance(manual, bool):
+        raise HTTPException(400, 'invalid_shadowrocket_options')
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{2,31}', name):
+        raise HTTPException(400, 'invalid_username')
+    if not manual and (not value or value != value.strip() or any(ch.isspace() or ord(ch) < 32 or ord(ch) in (34, 35, 39, 44, 59, 92, 127, 65279) for ch in value)):
+        raise HTTPException(400, 'manual_password_required')
+    direct = []
+    if 'RU' in countries:
+        direct.extend(('DOMAIN-SUFFIX,ru,DIRECT', 'DOMAIN-SUFFIX,su,DIRECT', 'DOMAIN-SUFFIX,xn--p1ai,DIRECT'))
+    if 'LV' in countries:
+        direct.append('DOMAIN-SUFFIX,lv,DIRECT')
+    values = {
+        '__TOLF_HEADER__': '# Enter the account password in each server before connecting.' if manual else '# Contains your account password. Keep this file private.',
+        '__TOLF_USERNAME__': name,
+        '__TOLF_PASSWORD__': '' if manual else value,
+        '__TOLF_DIRECT__': ''.join(rule+'\n' for rule in direct),
+    }
+    return SHADOWROCKET_MARKERS.sub(lambda match: values[match.group()], SHADOWROCKET_TEMPLATE)
 
 
 def install(app, ns):
@@ -107,10 +184,67 @@ def install(app, ns):
                             httponly=True, secure=True, samesite='lax', path='/')
         return response
 
+    # One claim per account. Token hashes and profiles live only in process memory.
+    claims = {}
+    claims_lock = threading.Lock()
+
+    def expire_claim(uid, key):
+        with claims_lock:
+            record = claims.get(uid)
+            if record and record['key'] == key:
+                claims.pop(uid)
+
+    def issue_shadowrocket(uid, name, value, options, digest, session_hash):
+        content = shadowrocket_content(name, value, options)
+        raw = secrets.token_urlsafe(32)
+        key = hashlib.sha256(raw.encode()).digest()
+        timer = threading.Timer(SHADOWROCKET_TTL, expire_claim, args=(uid, key))
+        timer.daemon = True
+        with claims_lock:
+            previous = claims.get(uid)
+            if previous:
+                previous['timer'].cancel()
+            elif len(claims) >= 256:
+                return None
+            claims[uid] = {
+                'key': key, 'content': content, 'name': name, 'digest': digest,
+                'session_hash': session_hash, 'deadline': time.monotonic()+SHADOWROCKET_TTL,
+                'timer': timer,
+            }
+            timer.start()
+        return 'https://config.tolf.is/shadowrocket-install/'+raw+'/TOLF_Shadowrocket_'+name+'.conf'
+
+    @app.api_route('/shadowrocket-install/{token}/{filename}', methods=['GET', 'HEAD'])
+    def download_shadowrocket(request: Request, token: str, filename: str):
+        headers = {**HEADERS, 'X-Robots-Tag': 'noindex, nofollow', 'X-Content-Type-Options': 'nosniff'}
+        if not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
+            return Response(status_code=404, headers=headers)
+        key = hashlib.sha256(token.encode()).digest()
+        with claims_lock:
+            matches = [(uid, record) for uid, record in claims.items() if hmac.compare_digest(key, record['key'])]
+            if not matches:
+                return Response(status_code=404, headers=headers)
+            uid, record = matches[0]
+            if record['deadline'] <= time.monotonic() or filename != 'TOLF_Shadowrocket_'+record['name']+'.conf':
+                return Response(status_code=404, headers=headers)
+            if request.method == 'GET':
+                claims.pop(uid)
+                record['timer'].cancel()
+        with db() as con:
+            current = con.execute("""SELECT p.digest, p.username FROM account_passwords p
+                JOIN users u ON u.id=p.user_id JOIN sessions s ON s.user_id=u.id
+                WHERE u.id=? AND s.token_hash=? AND s.expires_at>?""",
+                (uid, record['session_hash'], ns['utc_iso'](ns['utc_now']()))).fetchone()
+        if not current or current[1] != record['name'] or not hmac.compare_digest(current[0], record['digest']):
+            return Response(status_code=404, headers=headers)
+        if request.method == 'HEAD':
+            return Response(headers={**headers, 'Content-Length':str(len(record['content'].encode('utf-8')))}, media_type='text/plain')
+        return Response(record['content'], media_type='text/plain', headers=headers)
+
     @app.get('/password/capabilities')
     def capabilities():
         return JSONResponse({'version':VERSION, 'accountManagement':True, 'verifyAccountPassword':True,
-                             'createOnly':True, 'minPasswordLength':8, 'maxPasswordLength':16}, headers=HEADERS)
+                             'createOnly':True, 'shadowrocketInstall':True, 'minPasswordLength':8, 'maxPasswordLength':16}, headers=HEADERS)
 
     @app.post('/password/register')
     def register(request: Request, payload: dict):
@@ -250,6 +384,12 @@ def install(app, ns):
                 (uid, hashlib.sha256(token.encode()).digest(), ns['utc_iso'](ns['utc_now']()))).fetchone()
             if not current or not hmac.compare_digest(current[0], row[2]):
                 raise HTTPException(401, 'authentication_required')
-        return JSONResponse({'username':row[0]}, headers=HEADERS)
+        result = {'username':row[0]}
+        if 'shadowrocketInstall' in payload:
+            url = issue_shadowrocket(uid, row[0], value, payload['shadowrocketInstall'],
+                                      row[2], hashlib.sha256(token.encode()).digest())
+            if url:
+                result.update(shadowrocketInstallUrl=url, shadowrocketInstallExpiresIn=SHADOWROCKET_TTL)
+        return JSONResponse(result, headers=HEADERS)
 
 

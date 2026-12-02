@@ -2,6 +2,7 @@ import hashlib
 import importlib.util
 import secrets
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -55,6 +56,36 @@ class PasswordTests(unittest.TestCase):
 
     def rows(self,sql,args=()):
         with sqlite3.connect(self.db) as con:return con.execute(sql,args).fetchall()
+
+    def test_shadowrocket_one_time_download(self):
+        self.register()
+        options = {'directCountries':['RU','LV'], 'manualPassword':False}
+        result = self.post('verify', {'password':PASS, 'shadowrocketInstall':options}).json()
+        self.assertEqual(result['shadowrocketInstallExpiresIn'], 300)
+        url = result['shadowrocketInstallUrl']
+        self.assertTrue(url.startswith('https://config.tolf.is/shadowrocket-install/'))
+        guest = TestClient(self.app, base_url='https://config.tolf.is')
+        self.assertEqual(guest.head(url).status_code, 200)
+        response = guest.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('no-store',response.headers['cache-control'])
+        expected = subprocess.check_output(['node','-e',
+            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lena-work','Personal-Test42',false,['RU','LV']));"],cwd=ROOT,text=True)
+        self.assertEqual(response.text,expected)
+        self.assertEqual(guest.get(url).status_code,404)
+
+        options['manualPassword'] = True
+        first = self.post('verify',{'password':PASS,'shadowrocketInstall':options}).json()['shadowrocketInstallUrl']
+        latest = self.post('verify',{'password':PASS,'shadowrocketInstall':options}).json()['shadowrocketInstallUrl']
+        self.assertEqual(guest.get(first).status_code,404)
+        response = guest.get(latest)
+        self.assertEqual(response.status_code,200)
+        self.assertNotIn(PASS,response.text)
+        self.assertEqual(response.text.count('password=, udp=1'),4)
+        revoked = self.post('verify',{'password':PASS,'shadowrocketInstall':options}).json()['shadowrocketInstallUrl']
+        with sqlite3.connect(self.db) as con:
+            con.execute('DELETE FROM sessions')
+        self.assertEqual(guest.get(revoked).status_code,404)
 
     def test_new_lengths_and_legacy_login(self):
         for length in (7, 17):
