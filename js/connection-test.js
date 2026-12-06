@@ -2,16 +2,10 @@ let connectionUploadController = null;
 let connectionTestFailureDetail = "";
 let activeConnectionTest = null;
 let activeConnectionTestServer = null;
-let activeConnectionTestMode = null;
 let connectionTestWatchdog = null;
 let connectionTestPreparing = false;
 let connectionTestRequest = 0;
 let connectionTestStatusKey = "connectionTestReady";
-
-function getConnectionTestMode() {
-  const mode = typeof document !== "undefined" && document.getElementById?.("measurementMode");
-  return mode ? mode.value : "vpn";
-}
 
 function getConnectionTestServerKey() {
   const measurementServer = typeof document !== "undefined" && document.getElementById?.("measurementServer");
@@ -40,9 +34,8 @@ function renderConnectionTestTarget() {
   const serverKey = activeConnectionTestServer || getConnectionTestServerKey();
   const server = MEASUREMENT_TARGETS[serverKey];
 
-  const mode = activeConnectionTestMode || getConnectionTestMode();
-  connectionTestTitle.textContent = server && ["direct", "vpn"].includes(mode)
-    ? t(mode === "direct" ? "connectionDirectTo" : "connectionVpnTo", {city:t(server.nameKey)})
+  connectionTestTitle.textContent = server
+    ? t("connectionDirectTo", {city:t(server.nameKey)})
     : t("connectionCheckTitle");
   if (connectionTestStatus) connectionTestStatus.textContent = t(connectionTestStatusKey) + (connectionTestFailureDetail ? " (" + connectionTestFailureDetail + ")" : "");
   setConnectionTestButtonLabel(
@@ -152,13 +145,11 @@ async function startConnectionTest() {
 
   if (window.canStartConnectionMeasurement && !window.canStartConnectionMeasurement()) return;
   const serverKey = getConnectionTestServerKey();
-  const mode = getConnectionTestMode();
-  if (!MEASUREMENT_TARGETS[serverKey] || !["direct", "vpn"].includes(mode)) return;
+  if (!MEASUREMENT_TARGETS[serverKey]) return;
   const request = ++connectionTestRequest;
 
   resetConnectionTestResults();
   activeConnectionTestServer = serverKey;
-  activeConnectionTestMode = mode;
   renderConnectionTestTarget();
 
   if (connectionTestStatus) {
@@ -171,12 +162,11 @@ async function startConnectionTest() {
   setConnectionTestRunning(true);
 
   try {
-    const target = await resolveMeasurementTarget(serverKey, { refresh: true, purpose: mode === "direct" ? "direct" : "connection" });
+    const target = await resolveMeasurementTarget(serverKey, { refresh: true, purpose: "direct" });
     if (request !== connectionTestRequest) return;
     connectionTestPreparing = false;
     if (!target) {
-      connectionTestStatusKey = mode === "vpn"
-        ? "connectionTestVpnUnavailable" : "connectionTestUnavailable";
+      connectionTestStatusKey = "connectionTestUnavailable";
       if (connectionTestStatus) {
         connectionTestStatus.textContent = t(connectionTestStatusKey);
         connectionTestStatus.className = "vpn-overview-updated status-error";
@@ -274,7 +264,6 @@ function resetConnectionTestContext() {
   }
   setConnectionTestRunning(false);
   activeConnectionTestServer = null;
-  activeConnectionTestMode = null;
   resetConnectionTestResults();
   renderConnectionTestTarget();
 }

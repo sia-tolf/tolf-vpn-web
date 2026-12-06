@@ -14,32 +14,21 @@ function t(key, replacements = {}) {
 }
 (() => {
   const server = document.getElementById("measurementServer");
-  const mode = document.getElementById("measurementMode");
   const cancel = document.getElementById("measurementCancel");
-  const vpnConfirmation = document.getElementById("measurementVpnConfirmation");
-  const vpnConnected = document.getElementById("measurementVpnConnected");
-  const vpnConfirmationText = document.getElementById("measurementVpnConfirmationText");
-  const storage = {get(key) {try {return localStorage.getItem(key);} catch {return null;}},
-    set(key, value) {try {localStorage.setItem(key, value);} catch {}}};
   const url = new URL(location.href);
-  // Every page visit requires an explicit choice, including old links and history restores.
-  server.value = mode.value = "";
+  server.value = "";
   url.searchParams.delete("server"); url.searchParams.delete("mode");
   history.replaceState(null, "", url.pathname + url.search + url.hash);
   let busy = false;
-  const hasServer = () => ["riga", "moscow", "us", "spb"].includes(server.value);
-  const hasSelection = () => hasServer() && ["direct", "vpn"].includes(mode.value);
-  const vpnUnavailable = () => mode.value === "vpn" && typeof MEASUREMENT_TARGETS !== "undefined" && MEASUREMENT_TARGETS[server.value]?.vpnReady === false;
+  let recommendationRequest = 0;
+  let manuallySelected = false;
+  const hasServer = () => Object.hasOwn(MEASUREMENT_TARGETS, server.value);
+  window.canStartConnectionMeasurement = () => !busy && hasServer();
   window.updateMeasurementControls = running => {
     busy = running;
-    server.disabled = mode.disabled = running;
+    server.disabled = running;
     cancel.hidden = !running;
-    vpnConfirmation.hidden = !hasServer() || mode.value !== "vpn";
-    vpnConnected.disabled = running || vpnUnavailable();
-    connectionTestButton.disabled = running || !hasSelection() || vpnUnavailable() || mode.value === "vpn" && !vpnConnected.checked;
-  };
-  window.canStartConnectionMeasurement = () => {
-    return !busy && hasSelection() && !vpnUnavailable() && (mode.value !== "vpn" || vpnConnected.checked);
+    connectionTestButton.disabled = !window.canStartConnectionMeasurement();
   };
   function render() {
     document.documentElement.lang = currentLanguage;
@@ -50,36 +39,47 @@ function t(key, replacements = {}) {
       button.classList.toggle("active", active); button.setAttribute("aria-pressed", String(active));
     }
     document.getElementById("measurementBack").href = "../?lang=" + currentLanguage;
-    const cityKey = {riga:"cityRiga", moscow:"cityMoscow", us:"cityNewYork", spb:"citySaintPetersburg"}[server.value];
-    vpnConfirmationText.textContent = hasServer() ? t("measurementVpnConnected", {city:t(cityKey)}) : "";
-    document.getElementById("measurementModeHelp").textContent = t(!hasSelection() ? "measurementChooseBoth" : vpnUnavailable() ? "measurementVpnNotReady" : mode.value === "direct" ? "measurementDirectHelp" : "measurementVpnHelp");
     renderConnectionTestTarget();
-    if (vpnUnavailable()) {connectionTestStatus.textContent = t("connectionTestUnavailable"); connectionTestStatus.className = "vpn-overview-updated";}
     window.updateMeasurementControls(busy);
   }
   function contextChanged() {
-    vpnConnected.checked = false;
     resetConnectionTestContext();
-    const next = new URL(location.href);
-    next.searchParams.delete("server"); next.searchParams.delete("mode");
-    history.replaceState(null, "", next.pathname + next.search + next.hash);
     render();
     window.dispatchEvent(new CustomEvent("tolf:measurement-selection-changed"));
   }
-  for (const select of [server, mode]) select.addEventListener("change", contextChanged);
-  vpnConnected.addEventListener("change", () => window.updateMeasurementControls(busy));
+  async function selectRecommendedServer() {
+    if (manuallySelected) return;
+    const request = ++recommendationRequest;
+    try {
+      const response = await fetch(API + "/entry-point-recommendation", {
+        cache: "no-store", credentials: "omit", headers: {Accept: "application/json"}
+      });
+      if (!response.ok) return;
+      const {entryPoint} = await response.json();
+      if (request !== recommendationRequest || manuallySelected || busy ||
+          !Object.hasOwn(MEASUREMENT_TARGETS, entryPoint) || server.value === entryPoint) return;
+      server.value = entryPoint;
+      contextChanged();
+    } catch {
+      // The entry selector remains usable if the recommendation service is unavailable.
+    }
+  }
+  server.addEventListener("change", () => {
+    manuallySelected = true;
+    contextChanged();
+  });
   cancel.addEventListener("click", () => {resetConnectionTestContext(); render();});
   for (const button of document.querySelectorAll("[data-language]")) button.addEventListener("click", () => {
-    currentLanguage = button.dataset.language; storage.set("tolfLanguage", currentLanguage);
+    currentLanguage = button.dataset.language;
+    try { localStorage.setItem("tolfLanguage", currentLanguage); } catch {}
     const next = new URL(location.href); next.searchParams.set("lang", currentLanguage);
     history.replaceState(null, "", next.pathname + next.search + next.hash); render();
   });
-  window.addEventListener("online", () => {vpnConnected.checked = false; window.updateMeasurementControls(busy);});
-  window.addEventListener("pageshow", () => {
-    server.value = mode.value = "";
-    vpnConnected.checked = false;
-    resetConnectionTestContext(); render();
-    window.dispatchEvent(new CustomEvent("tolf:measurement-selection-changed"));
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) selectRecommendedServer();
   });
-  document.addEventListener("DOMContentLoaded", render, {once:true});
+  document.addEventListener("DOMContentLoaded", () => {
+    render();
+    selectRecommendedServer();
+  }, {once:true});
 })();

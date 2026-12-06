@@ -12,7 +12,7 @@ const privateUs = 'https://speedtest-us.vpn.tolf.is:8444/';
 
 function setup() {
   const handlers = {}, requests = [], instances = [];
-  let selected = 'moscow', mode = 'internal', testMode = 'vpn', reportedIP = '8.8.4.4';
+  let selected = 'moscow', mode = 'internal', reportedIP = '8.8.4.4';
   let hold = null;
   const element = () => ({
     textContent: '—', disabled: false, className: '',
@@ -35,7 +35,7 @@ function setup() {
     abort() { this.aborted = true; }
   }
   const c = vm.createContext({
-    window, document: {documentElement: {}, addEventListener() {}, hidden: false, getElementById: id => id === 'measurementMode' ? {value:testMode} : null},
+    window, document: {documentElement: {}, addEventListener() {}, hidden: false, getElementById: () => null},
     MutationObserver: class { observe() {} }, CustomEvent: class {
       constructor(type, options) { this.type = type; this.detail = options?.detail; }
     },
@@ -65,7 +65,7 @@ function setup() {
   vm.runInContext(source('measurement-targets.js'), c);
   vm.runInContext(source('connection-test.js'), c);
   return { c, requests, instances, window, setMode: m => {mode = m;},
-    setSelected: s => {selected = s;}, setTestMode: m => {testMode=m;}, setReportedIP: ip => {reportedIP=ip;}, setHold: p => {hold = p;} };
+    setSelected: s => {selected = s;}, setReportedIP: ip => {reportedIP=ip;}, setHold: p => {hold = p;} };
 }
 
 (async () => {
@@ -75,14 +75,14 @@ function setup() {
   await c.measureEntryPointLatencies();
   assert.ok(c.latencyMoscow.textContent.endsWith(' ms'));
   assert.ok(!requests.includes(publicMoscow), 'prefer the reachable tunnel endpoint');
+  s.setMode('public');
   await c.startConnectionTest();
-  assert.equal(instances[0].target.server, internal, 'IKEv2 tab with active AnyConnect');
+  assert.equal(instances[0].target.server, publicMoscow, 'the throughput test uses its own public endpoint');
   assert.equal(c.connectionTestButton.disabled, true);
   window.dispatchEvent({type: 'vpntransportchange'});
   assert.ok(instances[0].aborted && instances[0].terminated);
 
   s.setMode('public');
-  s.setTestMode('direct');
   await c.startConnectionTest();
   assert.equal(instances[1].target.server, publicMoscow, 'explicit direct mode uses the public target');
   instances[0].onupdate({pingStatus: '999'});
@@ -93,15 +93,14 @@ function setup() {
   assert.equal(c.connectionTestStatus.textContent, 'connectionTestComplete');
 
   s.setMode('internal');
-  s.setTestMode('vpn');
   s.setSelected('riga');
   c.resetConnectionTestContext();
   await c.startConnectionTest();
-  assert.equal(instances[2].target.server, privateRiga, 'Riga speed uses its VPN-only listener');
+  assert.equal(instances[2].target.server, publicRiga, 'Riga always uses its public listener');
   c.resetConnectionTestContext();
   s.setMode('none');
   await c.startConnectionTest();
-  assert.equal(c.connectionTestStatus.textContent, 'connectionTestVpnUnavailable');
+  assert.equal(c.connectionTestStatus.textContent, 'connectionTestUnavailable');
   assert.equal(c.connectionTestButton.disabled, false);
   assert.ok(c.latencyRiga.textContent.endsWith(' ms'), 'a speed-test failure must not overwrite entry latency');
 
@@ -116,13 +115,13 @@ function setup() {
   assert.equal(c.connectionTestButton.disabled, false);
 
   const offline = setup();
-  offline.setSelected('riga'); offline.setMode('public');
+  offline.setSelected('riga'); offline.setMode('none');
   await offline.c.resolveMeasurementTarget('riga');
-  const beforeVpnProbe = offline.requests.length;
+  const beforePublicProbe = offline.requests.length;
   await offline.c.startConnectionTest();
-  assert.equal(offline.instances.length, 0, 'do not start a public test when VPN is unavailable');
-  assert.equal(offline.c.connectionTestStatus.textContent, 'connectionTestVpnUnavailable');
-  assert.deepEqual(offline.requests.slice(beforeVpnProbe), [privateRiga], 'no public fallback for Riga VPN throughput');
+  assert.equal(offline.instances.length, 0, 'an unreachable public endpoint cannot start a test');
+  assert.equal(offline.c.connectionTestStatus.textContent, 'connectionTestUnavailable');
+  assert.deepEqual(offline.requests.slice(beforePublicProbe), [publicRiga], 'never fall back to a tunnel listener');
   const separate = setup();
   const entry = separate.c.resolveMeasurementTarget('riga');
   const vpn = separate.c.resolveMeasurementTarget('riga', {purpose:'connection'});
@@ -143,34 +142,32 @@ function setup() {
   assert.equal(parallel.requests.length, 3);
   const ny=setup();
   ny.setSelected('us');await ny.c.startConnectionTest();
-  assert.equal(ny.instances[0].target.server,privateUs);
+  assert.equal(ny.instances[0].target.server,'https://ikev2-us.tolf.is:8443/');
   assert.equal(ny.instances[0].target.name,'cityNewYork');
   ny.c.resetConnectionTestContext();
   ny.c.currentPlatform='windows';
-  ny.c.document.getElementById=id=>id==='windowsDeviceServer'?{value:'us'}:id==='measurementMode'?{value:'direct'}:null;
+  ny.c.document.getElementById=id=>id==='windowsDeviceServer'?{value:'us'}:null;
   ny.setSelected('riga');await ny.c.startConnectionTest();
   assert.equal(ny.instances[1].target.server,'https://ikev2-us.tolf.is:8443/','Windows selector must determine destination');
   ny.c.resetConnectionTestContext();
-  for (const [city, publicAddress, privateAddress] of [
-    ['riga',publicRiga,privateRiga], ['moscow',publicMoscow,internal],
-    ['us','https://ikev2-us.tolf.is:8443/',privateUs]]) {
+  for (const [city, publicAddress] of [
+    ['riga',publicRiga], ['moscow',publicMoscow], ['us','https://ikev2-us.tolf.is:8443/'],
+    ['spb','https://ikev2-spb.tolf.is:8443/']]) {
     const route=setup();route.setSelected(city);route.setMode('public');
     await route.c.startConnectionTest();
-    assert.equal(route.instances.length,0,'VPN mode must not fall back to a public endpoint: '+city);
-    assert.deepEqual(route.requests,[privateAddress]);
-    route.setTestMode('direct');await route.c.startConnectionTest();
+    assert.deepEqual([...new Set(route.requests)], [publicAddress]);
     assert.equal(route.instances[0].target.server,publicAddress);
     assert.equal(route.instances[0].settings.workerFile,'/speedtest_worker.js');
     route.c.resetConnectionTestContext();
   }
   const independent=setup();independent.setMode("public");
   independent.c.currentPlatform='windows';
-  independent.c.document.getElementById=id=>id==='measurementServer'?{value:'moscow'}:id==='measurementMode'?{value:'direct'}:id==='windowsDeviceServer'?{value:'us'}:null;
+  independent.c.document.getElementById=id=>id==='measurementServer'?{value:'moscow'}:id==='windowsDeviceServer'?{value:'us'}:null;
   await independent.c.startConnectionTest();
   assert.equal(independent.instances[0].target.server,publicMoscow,'measurement selector is independent of profile/platform selectors');
   independent.c.resetConnectionTestContext();
   for (const city of ['riga','moscow','us']) {
-    const route=setup();route.setSelected(city);route.setMode('public');route.setTestMode('direct');
+    const route=setup();route.setSelected(city);route.setMode('public');
     route.setReportedIP('10.20.0.5 - private IPv4 access');
     await route.c.startConnectionTest();
     assert.equal(route.instances.length,1,'router tunnel must not block the public endpoint: '+city);
@@ -180,5 +177,5 @@ function setup() {
     assert.equal(route.c.connectionTestDownload.textContent,'200.0 Mbps','keep completed measurements');
     assert.ok(route.requests.every(url=>!url.includes('getIP.php')),'no source-IP classification request');
   }
-  console.log('PASS explicit direct/VPN routes for every city, private-only VPN, independent selection, cache and cancellation');
+  console.log('PASS public throughput for all four cities, independent latency targets, cache and cancellation');
 })().catch(error => { console.error(error); process.exitCode = 1; });

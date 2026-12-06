@@ -9,16 +9,16 @@
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
 <link rel="stylesheet" href="../css/return-control.css?v=20261005-header-match">
-<link rel="stylesheet" href="../css/connection-page.css?v=full-width-measurement-20261109">
+<link rel="stylesheet" href="../css/connection-page.css?v=20261206-public-entry">
 <script defer src="../js/config.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/en.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/ru.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/lv.js?v=20261127-spb1"></script>
-<script defer src="../js/measurements-page.js?v=20261127-spb1"></script>
+<script defer src="../js/measurements-page.js?v=20261206-public-entry"></script>
 <script defer src="../js/librespeed.js?v=measurement-ui-20261019"></script>
 <script defer src="../js/measurement-targets.js?v=20261127-spb1"></script>
 <script defer src="../js/confirmed-upload.js?v=five-seconds-20261109"></script>
-<script defer src="../js/connection-test.js?v=five-seconds-20261109"></script>
+<script defer src="../js/connection-test.js?v=20261206-public-entry"></script>
 <script defer src="../js/network-metrics.js?v=20261206-metric-age"></script>
 <script defer src="../js/return-control.js?v=20261005"></script>
 <link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261026-2"></script><link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"></head>
@@ -35,17 +35,10 @@
 </header>
 <section class="card"><div class="card-content">
 <div class="measurement-controls">
-<div><label for="measurementServer" data-i18n="measurementEntry">Entry point</label>
-<select id="measurementServer" class="settings-select" autocomplete="off" required><option value="" disabled selected data-i18n="measurementChooseEntry">Choose an entry point</option><option value="riga" data-i18n="cityRiga">Riga</option><option value="moscow" data-i18n="cityMoscow">Moscow</option><option value="us" data-i18n="cityNewYork">New York</option><option value="spb" data-i18n="citySaintPetersburg">Saint Petersburg</option></select></div>
-<div><label for="measurementMode" data-i18n="measurementMode">Measurement mode</label>
-<select id="measurementMode" class="settings-select" autocomplete="off" required><option value="" disabled selected data-i18n="measurementChooseMode">Choose a measurement mode</option><option value="direct" data-i18n="measurementDirect">Through the public network</option><option value="vpn" data-i18n="measurementVpn">Through the TOLF network</option></select></div>
+<label for="measurementServer" data-i18n="measurementEntry">Entry point</label>
+<select id="measurementServer" class="settings-select" autocomplete="off" required><option value="" disabled selected data-i18n="measurementChooseEntry">Choose an entry point</option><option value="riga" data-i18n="cityRiga">Riga</option><option value="moscow" data-i18n="cityMoscow">Moscow</option><option value="us" data-i18n="cityNewYork">New York</option><option value="spb" data-i18n="citySaintPetersburg">Saint Petersburg</option></select>
 </div>
-<p class="measurement-note" data-i18n="measurementChoiceHelp">This selection applies only to this measurement.</p>
-<p id="measurementModeHelp" class="measurement-help"></p>
-<label id="measurementVpnConfirmation" class="measurement-confirmation" hidden>
-<input id="measurementVpnConnected" type="checkbox" autocomplete="off">
-<span id="measurementVpnConfirmationText"></span>
-</label>
+<p class="measurement-note" data-i18n="measurementDirectHelp">Measure the connection to the selected location’s public address using the device’s current route.</p>
           <section
             id="connectionTestCard"
             class="vpn-overview-card connection-test-card"
