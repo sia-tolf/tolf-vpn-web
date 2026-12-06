@@ -12,6 +12,12 @@ function networkPairsForIngress(pairs, ingress) {
 }
 
 (() => {
+  // Collectors run every 30 minutes (RTT) and daily (throughput, UTC).
+  // Allow ten minutes for the collector to finish and the page to poll.
+  const minute = 60_000;
+  const collectionGrace = 10 * minute;
+  const latencyMaxAge = 30 * minute + collectionGrace;
+  const throughputMaxAge = 24 * 60 * minute + collectionGrace;
   let pairs = [], unavailable = false;
   const copy = () => ({
     ru: {latency:'Задержка', speed:'Скорость', pair:'Соединение', forward:'Прямое направление', reverse:'Обратное направление', measured:'Замер', missing:'Нет замера', stale:'устарел', failed:'Измерения недоступны', riga:'Рига', moscow:'Москва', us:'Нью-Йорк', spb:'Санкт-Петербург'},
@@ -57,11 +63,10 @@ function networkPairsForIngress(pairs, ingress) {
       const row = node('tr', 'network-table-row');
       const pair = node('th', 'network-table-pair', `${c[p.source]} ↔ ${c[p.target]}`);
       pair.setAttribute('scope', 'row'); row.appendChild(pair);
-      const speedAge = (p.source === 'us' || p.target === 'us' ? 12 : 2)*3600000;
       for (const [direction, value, measuredAt, maxAge] of [
-        ['', metric(p.rtt_ms, 'ms', 1), p.measured_at, 15*60000],
-        [`${c[p.source]} → ${c[p.target]}`, metric(p.forward_mbps, 'Mbps', 1), p.throughput_measured_at, speedAge],
-        [`${c[p.target]} → ${c[p.source]}`, metric(p.reverse_mbps, 'Mbps', 1), p.throughput_measured_at, speedAge]
+        ['', metric(p.rtt_ms, 'ms', 1), p.measured_at, latencyMaxAge],
+        [`${c[p.source]} → ${c[p.target]}`, metric(p.forward_mbps, 'Mbps', 1), p.throughput_measured_at, throughputMaxAge],
+        [`${c[p.target]} → ${c[p.source]}`, metric(p.reverse_mbps, 'Mbps', 1), p.throughput_measured_at, throughputMaxAge]
       ]) {
         const cell = node('td', 'network-table-value');
         const directionLabel = node('span', 'network-table-direction' + (direction ? '' : ' network-table-latency-label'), direction || c.latency);

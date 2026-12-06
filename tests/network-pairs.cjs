@@ -14,11 +14,13 @@ const pairs = [
   {source:'spb',target:'moscow',forward_mbps:900,reverse_mbps:1000},
   {source:'spb',target:'us',forward_mbps:1100,reverse_mbps:1200}
 ];
+let now = Date.now();
 let ready;
 const context = vm.createContext({
   document:{readyState:'loading', documentElement:{lang:'ru'}, addEventListener(k,f){ready=f;}, getElementById:id=>elements[id], querySelector:()=>({textContent:'Соединения между серверами TOLF.'}), createElement:element},
   window:{addEventListener(k,f){listeners[k]=f;}, setInterval(){}},
   getConnectionTestServerKey:()=>selected, serverInputs:[],
+  Date: class extends Date { static now() { return now; } },
   MutationObserver:class {observe(){}}, AbortController,
   setTimeout(){return 1;},clearTimeout(){},console,
   fetch:async()=>({ok:true,json:async()=>({pairs})})
@@ -72,6 +74,25 @@ assert.equal(context.networkPairsForIngress([], 'us')[0].forward_mbps,undefined)
   assert.equal(rows()[0].children[0].textContent,'Рига ↔ Москва');
   assert.equal(rows()[0].children[2].children[1].textContent,'100.0 Mbps');
   assert.equal(rows()[0].children[3].children[1].textContent,'200.0 Mbps');
+  // At the expected next measurement (plus collection/poll grace) all
+  // six pairs are still fresh. A missed interval expires only its metric.
+  const baseline = Date.parse('2026-12-06T02:20:00Z');
+  for (const pair of pairs) {
+    pair.measured_at = pair.throughput_measured_at = new Date(baseline).toISOString();
+  }
+  for (selected of ['riga','moscow','us','spb']) {
+    for (const [elapsed, rttStale, speedStale] of [
+      [30*60000,false,false], [40*60000,false,false], [40*60000+1,true,false],
+      [24*3600000,true,false], [(24*60+10)*60000,true,false], [(24*60+10)*60000+1,true,true]
+    ]) {
+      now = baseline + elapsed;
+      listeners['tolf:measurement-selection-changed']();
+      for (const row of rows()) {
+        const flags = row.children.slice(1).map(cell => cell.children[2].textContent.includes('устарел'));
+        assert.deepEqual(flags, [rttStale,speedStale,speedStale]);
+      }
+    }
+  }
   for(const [lang,header] of [['en','Connection'],['lv','Savienojums']]) {
     context.document.documentElement.lang=lang;listeners['tolf:measurement-selection-changed']();
     assert.equal(table().children[1].children[0].children[0].textContent,header);
