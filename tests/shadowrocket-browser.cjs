@@ -19,7 +19,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
  const origin='http://127.0.0.1:'+server.address().port;
  const browser=await chromium.launch({headless:true});
  try{
-  for(const [width,lang,colorScheme] of [[320,'ru','light'],[390,'lv','light'],[1024,'en','light'],[390,'ru','dark']]){
+  for(const [width,lang,colorScheme] of [[320,'ru','light'],[375,'ru','light'],[390,'lv','light'],[1024,'en','light'],[390,'ru','dark']]){
    const context=await browser.newContext({viewport:{width,height:1000},colorScheme,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
    await context.addInitScript(lang=>{localStorage.setItem('tolfLanguage',lang);Object.defineProperties(navigator,{platform:{get:()=> 'iPhone'},maxTouchPoints:{get:()=>5}});},lang);
    const reference=await context.newPage();
@@ -72,6 +72,16 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     }
     return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
    });
+   async function checkClientHeights() {
+    const sizes=await page.locator('.ios-manual-client-head').evaluateAll(buttons=>buttons.map(button=>{
+     const bounds=button.getBoundingClientRect();
+     const copy=button.querySelector('.ios-manual-client-copy').getBoundingClientRect();
+     return {height:bounds.height, fits:copy.top>=bounds.top && copy.bottom<=bounds.bottom};
+    }));
+    assert.equal(sizes.length,3);
+    assert.ok(sizes.every(s=>s.height>0 && Math.abs(s.height-sizes[0].height)<1 && s.fits),
+     'Client headers at '+width+'px ('+lang+'): '+JSON.stringify(sizes));
+   }
    await page.goto(origin+'/',{waitUntil:'networkidle'});
    await page.waitForFunction(()=>window.tolfSetupMode&&window.tolfAccountState?.authenticated);
    assert.deepEqual(await appearance(page,'#manualSetupLink'),standard.inactive,'Outlined mode must match Smart DNS');
@@ -80,6 +90,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.locator('#manualSetupLink').click();
    await page.waitForFunction(()=>document.body.classList.contains('ios-manual-setup'));
    assert.equal(await page.locator('#vpnProtocolDropdown').isVisible(),false,'iOS manual uses client-specific protocols');
+   await checkClientHeights();
    await page.screenshot({path:'/tmp/tolf-shadowrocket-choices-'+width+'-'+colorScheme+'.png',fullPage:true});
    await page.locator('#quickSetupLink').click();
    await page.locator('#quickModePanel').waitFor({state:'visible'});
@@ -99,6 +110,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    assert.equal(await page.locator('.ios-manual-client-symbol').count(),3);
    for(const [client,expected,other] of [['native','ikev2','anyconnect'],['cisco','anyconnect','ikev2']]){
     await page.locator('[data-ios-client-select="'+client+'"]').click();
+    await checkClientHeights();
     if(client==='cisco')await page.screenshot({path:'/tmp/tolf-shadowrocket-cisco-install-'+width+'-'+colorScheme+'.png',fullPage:true});
     await auditButtons('ios-'+client);
     await page.locator('#quickSetupLink').click();await page.locator('#vpnProtocolDropdown .vpn-dropdown-button').click();await page.locator('#vpnProtocolDropdown [data-value="'+other+'"]').click();
@@ -108,6 +120,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     await page.locator('#manualSetupLink').click();
    }
    await page.locator('[data-ios-client-select="shadowrocket"]').click();
+   await checkClientHeights();
    await page.locator('#srNewUsername').waitFor({state:'visible'});
    assert.deepEqual(await appearance(page,'#srNewUsername'),standard.input,'Account field must match Smart DNS');
    await reference.locator('#deviceName').focus();await page.locator('#srNewUsername').focus();

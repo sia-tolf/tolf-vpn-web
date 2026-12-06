@@ -67,6 +67,12 @@ body:not([data-vpn-setup-mode="manual"]) #quickSetupCard #quickSetupLink { borde
 #quickSetupCard #iosManualClients { gap:12px;margin-top:0; }
 /* Disclosure cards use the same outlined and selected states as device choices. */
 #quickSetupCard .ios-manual-client { border:0;background:transparent; }
+@supports (grid-template-rows:subgrid) {
+ /* Equal header tracks alternate with independently sized disclosure bodies. */
+ #quickSetupCard #iosManualClients { grid-auto-rows:1fr auto;row-gap:0; }
+ #quickSetupCard .ios-manual-client { display:grid;grid-row:span 2;grid-template-rows:subgrid; }
+ #quickSetupCard .ios-manual-client:not(:last-child) { padding-bottom:12px; }
+}
 #quickSetupCard .ios-manual-client-head { min-height:68px;height:auto;padding:10px 14px;gap:10px;border:1px solid var(--tolf-outline);border-radius:var(--tolf-radius);background:var(--tolf-card);color:var(--tolf-action-text);font-size:16px;font-weight:500;line-height:1.2; }
 #quickSetupCard .ios-manual-client-head[aria-expanded="true"] { border-color:var(--tolf-blue);border-radius:var(--tolf-radius) var(--tolf-radius) 0 0;background:var(--tolf-blue);color:#fff;font-weight:600; }
 #quickSetupCard .ios-manual-client-copy strong { font-size:16px;font-weight:inherit; }
