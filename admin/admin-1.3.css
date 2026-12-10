@@ -85,18 +85,24 @@
 .admin-policy-grid .admin-policy-free{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;font-weight:600}.admin-policy-grid .admin-policy-free input{width:22px;height:22px;min-width:22px;accent-color:#234777}
 
 .admin-table .traffic-account { width: 1%; white-space: nowrap; }
-.admin-table .traffic-nickname { width: 28%; min-width: 13rem; }
-.admin-table .traffic-nickname > button {
-  max-width: clamp(13rem, 27vw, 21rem);
+.admin-table .traffic-nickname { width: 35%; }
+.traffic-name-line { display: flex; align-items: center; gap: .75rem; }
+.traffic-name-line strong {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 22rem;
+  color: #000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#results .admin-table button.traffic-named {
-  color: var(--success) !important;
-  border: 1px solid var(--success) !important;
-  background: var(--card) !important;
+@media (prefers-color-scheme: dark) {
+  .traffic-name-line strong { color: #fff; }
 }
+.traffic-name-line button { flex: none; }
+.traffic-name-form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
+.traffic-name-form label { display: grid; gap: .3rem; }
+.traffic-name-form input { padding: .5rem; font: inherit; }
 #results .admin-table button.traffic-copy {
   display: block;
   width: auto;

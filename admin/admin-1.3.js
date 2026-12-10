@@ -120,7 +120,7 @@ function readPolicyNumber(value,scale=1,integer=false){
  if(scale!==1&&!Number.isSafeInteger(result))throw new Error('invalidNumber');
  return result;
 }
-function policyForm(view,target,number=null){
+function policyForm(view,target,number=null,refresh=load,isOpen=()=>true){
  const own=epoch;const form=node('form',undefined,'admin-policy-form'),grid=node('div',undefined,'admin-policy-grid'),fields={};
  const title=node('h2',number===null?t('commonPolicy'):t('userPolicy')+' #'+number);
  form.append(title,node('p',t('limitsNote'),'admin-muted'),grid);
@@ -145,10 +145,10 @@ function policyForm(view,target,number=null){
  const actions=node('div',undefined,'admin-policy-actions'),save=node('button',t('savePolicy'),'primary');save.type='submit';actions.append(save);form.append(actions,message);target.append(form);
  const path=number===null?'traffic-policy/default':'traffic-policy/users/'+number;
  async function storePolicy(policy){
-  if(own!==epoch||!allowed)return;
+  if(own!==epoch||!allowed||!isOpen())return;
   actions.querySelectorAll('button').forEach(b=>b.disabled=true);message.textContent=t('loading');
-  try{await postControl(path,{revision:view.revision,policy});if(own!==epoch||!allowed)return;await load();if(allowed)$('status').textContent=t('policySaved');}
-  catch(e){if(own===epoch&&allowed){if(e.status===401||e.status===403)fail(e);else message.textContent=t(e.status===409?'policyChanged':'error');}}
+  try{await postControl(path,{revision:view.revision,policy});if(own!==epoch||!allowed||!isOpen())return;await refresh();if(allowed&&isOpen())$('status').textContent=t('policySaved');}
+  catch(e){if(own===epoch&&allowed&&isOpen()){if(e.status===401||e.status===403)fail(e);else message.textContent=t(e.status===409?'policyChanged':'error');}}
   finally{actions.querySelectorAll('button').forEach(b=>b.disabled=false);}
  }
  form.addEventListener('submit',e=>{
@@ -163,9 +163,9 @@ function policyForm(view,target,number=null){
   form.append(node('p',t('usedMonth')+': '+bytes(view.usedBytes)+' · '+t('remaining')+': '+(view.remainingBytes==null?t('unlimited'):bytes(view.remainingBytes)),'admin-muted'),node('p',t('monthEnd')+': '+date(view.periodEnd),'admin-muted'));
   const extra=node('div',undefined,'admin-policy-extra'),label=node('label',t('extraGB')),input=node('input');input.type='number';input.min='0.001';input.step='any';input.inputMode='decimal';label.append(input);
   const button=node('button',t('addExtra'),'secondary');button.type='button';extra.append(label,button);form.append(extra);let requestId=crypto.randomUUID();
-  button.addEventListener('click',async()=>{if(own!==epoch||!allowed)return;let amount;try{amount=readPolicyNumber(input.value,1e9);if(amount===null)throw Error();}catch{message.textContent=t('invalidNumber');return;}
-   button.disabled=true;try{await postControl('traffic-policy/users/'+number+'/extra',{requestId,bytes:amount});if(own!==epoch||!allowed)return;requestId=crypto.randomUUID();await load();if(allowed)$('status').textContent=t('extraSaved');}
-   catch(e){if(own===epoch&&allowed){if(e.status===401||e.status===403)fail(e);else message.textContent=t(e.status===409?'policyChanged':'error');}}finally{button.disabled=false;}
+  button.addEventListener('click',async()=>{if(own!==epoch||!allowed||!isOpen())return;let amount;try{amount=readPolicyNumber(input.value,1e9);if(amount===null)throw Error();}catch{message.textContent=t('invalidNumber');return;}
+   button.disabled=true;try{await postControl('traffic-policy/users/'+number+'/extra',{requestId,bytes:amount});if(own!==epoch||!allowed||!isOpen())return;requestId=crypto.randomUUID();await refresh();if(allowed&&isOpen())$('status').textContent=t('extraSaved');}
+   catch(e){if(own===epoch&&allowed&&isOpen()){if(e.status===401||e.status===403)fail(e);else message.textContent=t(e.status===409?'policyChanged':'error');}}finally{button.disabled=false;}
   });
  }
 }
@@ -212,52 +212,77 @@ function trafficAccountCell(user){
  return cell;
 }
 
+Object.assign(copy.ru,{configureUser:'Конфигурировать',nicknameSaved:'Имя сохранено.'});
+Object.assign(copy.en,{configureUser:'Configure',nicknameSaved:'Name saved.'});
+Object.assign(copy.lv,{configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
+
 function trafficNicknameCell(user){
- const cell=node('td',undefined,'traffic-nickname');
- const edit=node('button',undefined,'secondary');
- function renderName(){
-  edit.textContent=user.nickname||t('addNickname');
-  edit.classList.toggle('traffic-named',Boolean(user.nickname));
-  edit.title=user.nickname||'';
- }
- renderName();
- edit.type='button';
- cell.append(edit);
- edit.addEventListener('click',()=>{
-  const form=node('form'),input=node('input');
-  input.type='text';
-  input.maxLength=80;
-  input.value=user.nickname||'';
-  input.setAttribute('aria-label',t('nickname')+' #'+user.number);
-  const save=node('button',t('saveNickname'),'primary'),cancel=node('button',t('cancelNickname'),'secondary');
-  const message=node('small');
-  message.setAttribute('role','status');
-  save.type='submit';
-  cancel.type='button';
-  function close(){cell.replaceChildren(edit);edit.focus();}
-  cancel.addEventListener('click',close);
-  form.addEventListener('submit',async event=>{
-   event.preventDefault();
-   if(save.disabled)return;
-   input.disabled=save.disabled=cancel.disabled=true;
-   message.textContent='';
-   try{
-    const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
-    user.nickname=result.nickname;
-    renderName();
-    close();
-   }catch(error){
-    input.disabled=save.disabled=cancel.disabled=false;
-    message.textContent=t('nicknameError');
-    if(error.status===401||error.status===403)fail(error);
-    else input.focus();
-   }
-  });
-  form.append(input,save,cancel,message);
-  cell.replaceChildren(form);
-  input.focus();
- });
+ const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
+ const name=node('strong',user.nickname||'—'),button=node('button',t('configureUser'),'secondary');
+ button.type='button';
+ name.title=user.nickname||'';
+ button.addEventListener('click',()=>detail(user.userId,{user,name}));
+ line.append(name,button);
+ cell.append(line);
  return cell;
+}
+
+function trafficSettings(selection,content,own){
+ const {user,name}=selection;
+ const form=node('form',undefined,'traffic-name-form'),label=node('label',t('nickname'));
+ const input=node('input'),save=node('button',t('saveNickname'),'primary'),message=node('span');
+ input.maxLength=80;
+ input.value=user.nickname||'';
+ label.append(input);
+ save.type='submit';
+ message.setAttribute('role','status');
+ form.append(label,save,message);
+ const limits=node('section',undefined,'admin-policy-section');
+ content.append(form,limits);
+ const current=()=>own===detailEpoch&&allowed;
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!current()||save.disabled)return;
+  input.disabled=save.disabled=true;
+  message.textContent='';
+  try{
+   const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
+   user.nickname=result.nickname;
+   name.textContent=user.nickname||'—';
+   name.title=user.nickname;
+   if(current()){
+    input.value=user.nickname;
+    $('detailTitle').textContent=trafficSettingsTitle(user);
+    message.textContent=t('nicknameSaved');
+   }
+  }catch(error){
+   if(current()){
+    if(error.status===401||error.status===403)fail(error);
+    else message.textContent=t('nicknameError');
+   }
+  }finally{input.disabled=save.disabled=false;}
+ });
+ async function refreshLimits(){
+  if(!current())return;
+  limits.textContent=t('loading');
+  try{
+   const data=await api('traffic-policy');
+   if(!current())return;
+   const view=data.users.find(item=>item.number===user.number);
+   limits.replaceChildren();
+   if(view&&!view.unrestricted)policyForm(view,limits,user.number,refreshLimits,current);
+   else limits.textContent=t('limitsTab')+' — '+t(view?'unlimited':'unavailable');
+  }catch(error){
+   if(!current())return;
+   if(error.status===401||error.status===403)fail(error);
+   else limits.textContent=t('limitsTab')+' — '+t('error');
+  }
+ }
+ refreshLimits();
+}
+
+function trafficSettingsTitle(user){
+ return t('account')+' #'+user.number+' · '+(user.nickname||'—');
 }
 
 function showTraffic(data){
@@ -386,7 +411,28 @@ function accountActions(u,content,own){
  });
 }
 
-async function detail(id){const own=++detailEpoch;$('detail').hidden=true;$('detailContent').replaceChildren();try{const u=await api('users/'+encodeURIComponent(id));if(own!==detailEpoch||!allowed)return;$('detailTitle').textContent=t('account')+' '+(u.number==null?u.id:'#'+u.number);const content=$('detailContent');content.append(node('p',t('accountId')+': '+u.id,'admin-id'),node('p',t('names')+': '+(u.passkeyNames.filter(Boolean).join(', ')||t('none'))),node('h3',t('devices')));if(!u.devices.length)content.append(node('p',t('none')));for(const d of u.devices){const box=node('div',undefined,'admin-device');box.append(node('strong',d.name),node('p',t(d.server)+' · '+(d.username||'—')),node('p',t('deviceState')+': '+t(d.state),'admin-muted'));content.append(box);}accountActions(u,content,own);if(testAccess&&u.id==='0888048c-ac6e-44d2-8aed-9857aa31e9ed')accessPanel(content);$('detail').hidden=false;$('detail').scrollIntoView({block:'nearest'});}catch(e){if(own===detailEpoch)fail(e);}}
+async function detail(id,selection=null){
+ const own=++detailEpoch,content=$('detailContent'),panel=$('detail');
+ content.replaceChildren();
+ panel.hidden=!selection;
+ if(selection){
+  $('detailTitle').textContent=trafficSettingsTitle(selection.user);
+  trafficSettings(selection,content,own);
+  panel.scrollIntoView({block:'start'});
+  if(!id)return;
+ }
+ try{
+  const u=await api('users/'+encodeURIComponent(id));
+  if(own!==detailEpoch||!allowed)return;
+  if(!selection)$('detailTitle').textContent=t('account')+' '+(u.number==null?u.id:'#'+u.number);
+  renderAccountDetails(u,content,own);
+  panel.hidden=false;
+  if(!selection)panel.scrollIntoView({block:'nearest'});
+ }catch(e){if(own===detailEpoch)fail(e);}
+}
+function renderAccountDetails(u,content,own){
+ content.append(node('p',t('accountId')+': '+u.id,'admin-id'),node('p',t('names')+': '+(u.passkeyNames.filter(Boolean).join(', ')||t('none'))),node('h3',t('devices')));if(!u.devices.length)content.append(node('p',t('none')));for(const d of u.devices){const box=node('div',undefined,'admin-device');box.append(node('strong',d.name),node('p',t(d.server)+' · '+(d.username||'—')),node('p',t('deviceState')+': '+t(d.state),'admin-muted'));content.append(box);}accountActions(u,content,own);if(testAccess&&u.id==='0888048c-ac6e-44d2-8aed-9857aa31e9ed')accessPanel(content);
+}
 async function start(){const own=++epoch;try{const me=await api('me');if(own!==epoch)return;if(!me.isAdmin){gate(t('denied')+(me.number==null?'':' '+t('accountNumber')+': '+me.number+'.'));return;}allowed=true;document.getElementById('privatePaymentQrLink')?.remove();if(me.features?.paymentQr===true){const link=node('a',({ru:'QR для перевода',en:'Transfer QR',lv:'Pārskaitījuma QR'})[lang]||'Transfer QR','bank-admin-nav');link.id='privatePaymentQrLink';link.href='https://api.tolf.is/admin/payment-qr/?lang='+encodeURIComponent(lang);document.getElementById('refresh').before(link);}testAccess=me.features?.testAccess===true;testControl=me.features?.testDisconnect===true;const hasSessions=me.features?.sessions===true;$('sessionsTab').hidden=!hasSessions;if(tab==='sessions'&&!hasSessions)tab='users';$('gate').hidden=true;$('workspace').hidden=false;await load();}catch(e){if(own!==epoch)return;gate(e.status===401?t('auth'):e.status===404||e.status===503?t('unavailable'):t('error'));}}
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}language();clearData();start();}));
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>{tab=el.dataset.tab;offset=0;load();}));
