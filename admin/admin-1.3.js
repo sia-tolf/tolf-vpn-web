@@ -296,7 +296,7 @@ function trafficSettings(selection,content,own){
 }
 
 function trafficSettingsTitle(user){
- return t('account')+' #'+user.number+' · '+(user.nickname||'—');
+ return t('account')+' #'+user.number;
 }
 
 function showTraffic(data){
