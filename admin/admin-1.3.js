@@ -221,9 +221,9 @@ function trafficAccountCell(user){
  return cell;
 }
 
-Object.assign(copy.ru,{configureUser:'Конфигурировать',nicknameSaved:'Имя сохранено.'});
-Object.assign(copy.en,{configureUser:'Configure',nicknameSaved:'Name saved.'});
-Object.assign(copy.lv,{configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
+Object.assign(copy.ru,{serviceUsername:'Служебное имя VPN',configureUser:'Конфигурировать',nicknameSaved:'Имя сохранено.'});
+Object.assign(copy.en,{serviceUsername:'VPN username',configureUser:'Configure',nicknameSaved:'Name saved.'});
+Object.assign(copy.lv,{serviceUsername:'VPN lietotājvārds',configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
 
 function trafficNicknameCell(user){
  const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
@@ -426,6 +426,9 @@ async function detail(id,selection=null){
  panel.hidden=!selection;
  if(selection){
   $('detailTitle').textContent=trafficSettingsTitle(selection.user);
+  const user=selection.user;
+  const label=user.username?t('serviceUsername'):t('accountId');
+  content.append(node('p',label+': '+(user.username||user.userId||'—'),'admin-id'));
   trafficSettings(selection,content,own);
   panel.scrollIntoView({block:'start'});
   if(!id)return;
