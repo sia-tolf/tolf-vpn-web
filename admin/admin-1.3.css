@@ -83,3 +83,29 @@
 
 
 .admin-policy-grid .admin-policy-free{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;font-weight:600}.admin-policy-grid .admin-policy-free input{width:22px;height:22px;min-width:22px;accent-color:#234777}
+
+.admin-table .traffic-account { width: 1%; white-space: nowrap; }
+.admin-table .traffic-nickname { width: 28%; min-width: 13rem; }
+.admin-table .traffic-nickname > button {
+  max-width: clamp(13rem, 27vw, 21rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#results .admin-table button.traffic-named {
+  color: var(--success) !important;
+  border: 1px solid var(--success) !important;
+  background: var(--card) !important;
+}
+#results .admin-table button.traffic-copy {
+  display: block;
+  width: auto;
+  min-height: 24px;
+  margin-top: 2px;
+  padding: 2px 0;
+  color: var(--secondary);
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+  font: 12px ui-monospace, monospace;
+}

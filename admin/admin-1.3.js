@@ -187,9 +187,40 @@ Object.assign(copy.ru,{nickname:'Nickname',addNickname:'Добавить имя'
 Object.assign(copy.en,{nickname:'Nickname',addNickname:'Add name',saveNickname:'Save',cancelNickname:'Cancel',nicknameError:'Could not save the name.'});
 Object.assign(copy.lv,{nickname:'Segvārds',addNickname:'Pievienot vārdu',saveNickname:'Saglabāt',cancelNickname:'Atcelt',nicknameError:'Vārdu neizdevās saglabāt.'});
 
+Object.assign(copy.ru,{copyTrafficId:'Скопировать полный идентификатор',trafficIdCopied:'Скопировано',manualTrafficCopy:'Скопируйте идентификатор'});
+Object.assign(copy.en,{copyTrafficId:'Copy full identifier',trafficIdCopied:'Copied',manualTrafficCopy:'Copy the identifier'});
+Object.assign(copy.lv,{copyTrafficId:'Kopēt pilnu identifikatoru',trafficIdCopied:'Nokopēts',manualTrafficCopy:'Kopējiet identifikatoru'});
+
+function trafficAccountCell(user){
+ const cell=node('td',user.number==null?'—':'#'+user.number,'traffic-account');
+ const id=user.username||user.userId;
+ if(!id)return cell;
+ const short=id.length>12?id.slice(0,4)+'…'+id.slice(-4):id;
+ const button=node('button',short+' ⧉','traffic-copy');
+ button.type='button';
+ button.title=t('copyTrafficId');
+ button.setAttribute('aria-label',button.title+' #'+user.number);
+ button.addEventListener('click',async()=>{
+  try{
+   await navigator.clipboard.writeText(id);
+   button.textContent=short+' ✓';
+   button.title=t('trafficIdCopied');
+   setTimeout(()=>{button.textContent=short+' ⧉';button.title=t('copyTrafficId');},1800);
+  }catch{window.prompt(t('manualTrafficCopy'),id);}
+ });
+ cell.append(button);
+ return cell;
+}
+
 function trafficNicknameCell(user){
- const cell=node('td');
- const edit=node('button',user.nickname||t('addNickname'),'secondary');
+ const cell=node('td',undefined,'traffic-nickname');
+ const edit=node('button',undefined,'secondary');
+ function renderName(){
+  edit.textContent=user.nickname||t('addNickname');
+  edit.classList.toggle('traffic-named',Boolean(user.nickname));
+  edit.title=user.nickname||'';
+ }
+ renderName();
  edit.type='button';
  cell.append(edit);
  edit.addEventListener('click',()=>{
@@ -213,7 +244,7 @@ function trafficNicknameCell(user){
    try{
     const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
     user.nickname=result.nickname;
-    edit.textContent=user.nickname||t('addNickname');
+    renderName();
     close();
    }catch(error){
     input.disabled=save.disabled=cancel.disabled=false;
@@ -237,7 +268,7 @@ function showTraffic(data){
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
  const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
  for(const u of users){
-  const row=node('tr'),account=node('td',u.number==null?'—':'#'+u.number);if(u.username)account.append(node('small',u.username));
+  const row=node('tr'),account=trafficAccountCell(u);
   const ac=Boolean(u.connections?.anyconnect),ike=Boolean(u.connections?.ikev2);
   let online=t(u.connections?.anyconnectComplete===false?'connectionUnknown':'notConnected');if(ac&&ike)online=t('anyconnect')+' + '+t('ikev2');else if(ac)online=t('anyconnect');else if(ike)online=t('ikev2');
   const onlineCell=node('td',online);
