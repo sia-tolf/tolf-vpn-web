@@ -225,41 +225,57 @@ Object.assign(copy.ru,{siteLogin:'Логин для входа',serviceUsername:
 Object.assign(copy.en,{siteLogin:'Sign-in username',serviceUsername:'VPN username',configureUser:'Configure',nicknameSaved:'Name saved.'});
 Object.assign(copy.lv,{siteLogin:'Pieteikšanās lietotājvārds',serviceUsername:'VPN lietotājvārds',configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
 
+function closeDetail(){
+ detailEpoch++;
+ $('detail').hidden=true;
+ $('identityFields').replaceChildren();
+ $('detailContent').replaceChildren();
+ $('closeDetail').onclick=closeDetail;
+}
+
+function identityField(key,value){
+ const row=node('div',undefined,'identity-field');
+ const editable=typeof value!=='string';
+ const label=node(editable?'label':'span',t(key)+':');
+ if(editable)label.htmlFor=value.id;
+ row.append(label,editable?value:node('span',value));
+ return row;
+}
+
 function trafficSettings(selection,content,own){
  const {user,name}=selection;
- const form=node('form',undefined,'traffic-name-form'),label=node('label',t('nickname'));
- const input=node('input'),save=node('button',t('saveNickname'),'primary'),message=node('span');
+ const input=node('input'),message=node('span');
+ input.id='trafficNickname';
  input.maxLength=80;
  input.value=user.nickname||'';
- label.append(input);
- save.type='submit';
  message.setAttribute('role','status');
- form.append(label,save,message);
+ const nickname=identityField('nickname',input);
+ nickname.append(message);
+ $('identityFields').prepend(nickname);
  const limits=node('section',undefined,'admin-policy-section');
- content.append(form,limits);
+ content.append(limits);
  const current=()=>own===detailEpoch&&allowed;
- form.addEventListener('submit',async e=>{
-  e.preventDefault();
-  if(!current()||save.disabled)return;
-  input.disabled=save.disabled=true;
+ const close=$('closeDetail');
+ close.onclick=async()=>{
+  if(!current()||input.disabled)return;
+  if(input.value.trim()===(user.nickname||'')){closeDetail();return;}
+  input.disabled=close.disabled=true;
   message.textContent='';
   try{
    const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
    user.nickname=result.nickname;
    name.textContent=user.nickname||'—';
    name.title=user.nickname;
-   if(current()){
-    input.value=user.nickname;
-    $('detailTitle').textContent=trafficSettingsTitle(user);
-    message.textContent=t('nicknameSaved');
-   }
+   name.closest('tr').setAttribute('aria-label',t('configureUser')+' #'+user.number+' '+user.nickname);
+   if(current())closeDetail();
   }catch(error){
    if(current()){
-    if(error.status===401||error.status===403)fail(error);
-    else message.textContent=t('nicknameError');
+    input.disabled=false;
+    message.textContent=t('nicknameError');
+    input.focus();
    }
-  }finally{input.disabled=save.disabled=false;}
- });
+  }finally{if(current()||close.onclick===closeDetail)close.disabled=false;}
+ };
  async function refreshLimits(){
   if(!current())return;
   limits.textContent=t('loading');
@@ -428,6 +444,8 @@ function accountActions(u,content,own){
 async function detail(id,selection=null){
  const own=++detailEpoch,content=$('detailContent'),panel=$('detail');
  const identity=$('identityFields');
+ $('closeDetail').onclick=closeDetail;
+ $('closeDetail').disabled=false;
  identity.replaceChildren();
  $('accountIdentity').classList.toggle('admin-policy-section',Boolean(selection));
  content.replaceChildren();
@@ -435,8 +453,8 @@ async function detail(id,selection=null){
  if(selection){
   $('detailTitle').textContent=trafficSettingsTitle(selection.user);
   const user=selection.user;
-  identity.append(node('p',t('serviceUsername')+': '+(user.username||'—'),'admin-id'),
-                  node('p',t('accountId')+': '+(id||'—'),'admin-id'));
+  identity.append(identityField('serviceUsername',user.username||'—'),
+                  identityField('accountId',id||'—'));
   trafficSettings(selection,content,own);
   panel.scrollIntoView({block:'start'});
   if(!id)return;
@@ -445,9 +463,9 @@ async function detail(id,selection=null){
   const u=await api('users/'+encodeURIComponent(id));
   if(own!==detailEpoch||!allowed)return;
   if(!selection)$('detailTitle').textContent=t('account')+' '+(u.number==null?u.id:'#'+u.number);
-  if(selection&&u.siteLogin)identity.firstElementChild.after(node('p',t('siteLogin')+': '+u.siteLogin,'admin-id'));
-  if(!selection)identity.append(node('p',t('accountId')+': '+u.id,'admin-id'));
-  identity.append(node('p',t('names')+': '+(u.passkeyNames.filter(Boolean).join(', ')||t('none'))));
+  if(selection&&u.siteLogin)identity.lastElementChild.before(identityField('siteLogin',u.siteLogin));
+  if(!selection)identity.append(identityField('accountId',u.id));
+  identity.append(identityField('names',u.passkeyNames.filter(Boolean).join(', ')||t('none')));
   renderAccountDetails(u,content,own);
   panel.hidden=false;
   if(!selection)panel.scrollIntoView({block:'nearest'});
@@ -460,7 +478,7 @@ async function start(){const own=++epoch;try{const me=await api('me');if(own!==e
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}language();clearData();start();}));
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>{tab=el.dataset.tab;offset=0;load();}));
 $('accountKindFilter')?.addEventListener('change',()=>{offset=0;load();});
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();offset=0;load();});$('refresh').addEventListener('click',()=>{clearData();start();});$('previous').addEventListener('click',()=>{offset=Math.max(0,offset-50);load();});$('next').addEventListener('click',()=>{offset+=50;load();});$('closeDetail').addEventListener('click',()=>{detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();});
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();offset=0;load();});$('refresh').addEventListener('click',()=>{clearData();start();});$('previous').addEventListener('click',()=>{offset=Math.max(0,offset-50);load();});$('next').addEventListener('click',()=>{offset+=50;load();});$('closeDetail').onclick=closeDetail;
 // Revalidate the session after returning from another tab, including sign-out elsewhere.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenSince=Date.now();clearData();}else if(hiddenSince){hiddenSince=0;start();}});
 window.addEventListener('pageshow',e=>{if(e.persisted){clearData();start();}});
