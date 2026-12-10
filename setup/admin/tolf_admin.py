@@ -669,6 +669,10 @@ def install(app, context):
                 raise HTTPException(404, 'user_not_found')
             result = user_record(con,row)
             result['devices'] = [dict(r) for r in con.execute("SELECT w.id,w.name,w.username,w.state,w.created_at AS createdAt,COALESCE(n.server,'riga') AS server FROM windows_devices w LEFT JOIN windows_device_nodes n ON n.device_id=w.id WHERE w.user_id=? AND w.state!='deleted' ORDER BY w.created_at,w.id",(user_id,))]
+            if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='account_passwords'").fetchone():
+                login = con.execute('SELECT username FROM account_passwords WHERE user_id=?', (user_id,)).fetchone()
+                if login:
+                    result['siteLogin'] = login[0]
             result['passkeyNames'] = [r[0] or '' for r in con.execute('SELECT name FROM passkeys WHERE user_id=? ORDER BY created_at',(user_id,))]
         return response(result)
 

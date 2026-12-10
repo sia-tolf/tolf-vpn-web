@@ -221,9 +221,9 @@ function trafficAccountCell(user){
  return cell;
 }
 
-Object.assign(copy.ru,{serviceUsername:'Служебное имя VPN',configureUser:'Конфигурировать',nicknameSaved:'Имя сохранено.'});
-Object.assign(copy.en,{serviceUsername:'VPN username',configureUser:'Configure',nicknameSaved:'Name saved.'});
-Object.assign(copy.lv,{serviceUsername:'VPN lietotājvārds',configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
+Object.assign(copy.ru,{siteLogin:'Логин для входа',serviceUsername:'Служебное имя VPN',configureUser:'Конфигурировать',nicknameSaved:'Имя сохранено.'});
+Object.assign(copy.en,{siteLogin:'Sign-in username',serviceUsername:'VPN username',configureUser:'Configure',nicknameSaved:'Name saved.'});
+Object.assign(copy.lv,{siteLogin:'Pieteikšanās lietotājvārds',serviceUsername:'VPN lietotājvārds',configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
 
 function trafficNicknameCell(user){
  const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
@@ -437,6 +437,7 @@ async function detail(id,selection=null){
   const u=await api('users/'+encodeURIComponent(id));
   if(own!==detailEpoch||!allowed)return;
   if(!selection)$('detailTitle').textContent=t('account')+' '+(u.number==null?u.id:'#'+u.number);
+  if(selection&&u.siteLogin)content.firstElementChild.after(node('p',t('siteLogin')+': '+u.siteLogin,'admin-id'));
   renderAccountDetails(u,content,own);
   panel.hidden=false;
   if(!selection)panel.scrollIntoView({block:'nearest'});
