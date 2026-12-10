@@ -183,13 +183,59 @@ function showPolicies(data){
 Object.assign(copy.ru,{trafficWindow:'Период учёта',connectionUnknown:'Статус подключения неизвестен'});
 Object.assign(copy.en,{trafficWindow:'Usage period',connectionUnknown:'Connection status unknown'});
 Object.assign(copy.lv,{trafficWindow:'Uzskaites periods',connectionUnknown:'Savienojuma statuss nav zināms'});
+Object.assign(copy.ru,{nickname:'Nickname',addNickname:'Добавить имя',saveNickname:'Сохранить',cancelNickname:'Отмена',nicknameError:'Не удалось сохранить имя.'});
+Object.assign(copy.en,{nickname:'Nickname',addNickname:'Add name',saveNickname:'Save',cancelNickname:'Cancel',nicknameError:'Could not save the name.'});
+Object.assign(copy.lv,{nickname:'Segvārds',addNickname:'Pievienot vārdu',saveNickname:'Saglabāt',cancelNickname:'Atcelt',nicknameError:'Vārdu neizdevās saglabāt.'});
+
+function trafficNicknameCell(user){
+ const cell=node('td');
+ const edit=node('button',user.nickname||t('addNickname'),'secondary');
+ edit.type='button';
+ cell.append(edit);
+ edit.addEventListener('click',()=>{
+  const form=node('form'),input=node('input');
+  input.type='text';
+  input.maxLength=80;
+  input.value=user.nickname||'';
+  input.setAttribute('aria-label',t('nickname')+' #'+user.number);
+  const save=node('button',t('saveNickname'),'primary'),cancel=node('button',t('cancelNickname'),'secondary');
+  const message=node('small');
+  message.setAttribute('role','status');
+  save.type='submit';
+  cancel.type='button';
+  function close(){cell.replaceChildren(edit);edit.focus();}
+  cancel.addEventListener('click',close);
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(save.disabled)return;
+   input.disabled=save.disabled=cancel.disabled=true;
+   message.textContent='';
+   try{
+    const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
+    user.nickname=result.nickname;
+    edit.textContent=user.nickname||t('addNickname');
+    close();
+   }catch(error){
+    input.disabled=save.disabled=cancel.disabled=false;
+    message.textContent=t('nicknameError');
+    if(error.status===401||error.status===403)fail(error);
+    else input.focus();
+   }
+  });
+  form.append(input,save,cancel,message);
+  cell.replaceChildren(form);
+  input.focus();
+ });
+ return cell;
+}
+
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
  const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
  for(const value of ['24h','7d','30d']){const labels={'24h':'period24h','7d':'period7d','30d':'period30d'};const button=node('button',t(labels[value]),value===trafficPeriod?'primary':'secondary');button.type='button';button.setAttribute('aria-pressed',String(value===trafficPeriod));button.addEventListener('click',()=>{if(trafficPeriod===value)return;trafficPeriod=value;load();});controls.append(button);}
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
- const body=table(['account','onlineNow','anyconnect','ikev2','totalTraffic']);
+ const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
  for(const u of users){
   const row=node('tr'),account=node('td',u.number==null?'—':'#'+u.number);if(u.username)account.append(node('small',u.username));
   const ac=Boolean(u.connections?.anyconnect),ike=Boolean(u.connections?.ikev2);
@@ -199,7 +245,7 @@ function showTraffic(data){
   if(ike&&u.connections?.ikev2Nodes?.length)onlineCell.append(node('small',u.connections.ikev2Nodes.map(n=>t(n)).join(', ')));
   const acCell=node('td',bytes(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
   const ikeCell=node('td',bytes(Number(u.traffic?.ikev2Bytes||0)));ikeCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.ikev2Sessions||0)));
-  row.append(account,onlineCell,acCell,ikeCell,node('td',bytes(Number(u.traffic?.totalBytes||0))));body.append(row);
+  row.append(account,trafficNicknameCell(u),onlineCell,acCell,ikeCell,node('td',bytes(Number(u.traffic?.totalBytes||0))));body.append(row);
  }
  $('results').append(node('p',t('trafficNoteAdmin'),'admin-muted'));
 }

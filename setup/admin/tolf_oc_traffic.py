@@ -13,6 +13,10 @@ SESSION_RE = re.compile(r"^[0-9]{1,20}$")
 COMPLETIONS = {"normal", "recovered"}
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS admin_traffic_nicknames (
+    number INTEGER PRIMARY KEY,
+    nickname TEXT NOT NULL CHECK(length(nickname) BETWEEN 1 AND 80)
+);
 CREATE TABLE IF NOT EXISTS oc_node_credentials (
     node_id TEXT PRIMARY KEY
         CHECK(length(node_id) BETWEEN 1 AND 24 AND substr(node_id,1,1) GLOB '[a-z]' AND node_id NOT GLOB '*[^a-z0-9-]*'),
@@ -496,6 +500,30 @@ def install(app,context):
 
 
 
+    @app.post("/admin/traffic/users/{number}/nickname")
+    def set_traffic_nickname(number: int, payload: dict, request: Request):
+        admin_id = context["authenticated_user_id"](request)
+        with connect(db) as con:
+            con.execute("BEGIN IMMEDIATE")
+            if not con.execute("SELECT 1 FROM admin_roles WHERE user_id=?", (admin_id,)).fetchone():
+                raise HTTPException(403, "administrator_required")
+            if not con.execute("SELECT 1 FROM managed_users WHERE number=? AND deleted_at IS NULL", (number,)).fetchone():
+                raise HTTPException(404, "user_not_found")
+            value = payload.get("nickname")
+            if not isinstance(value, str):
+                raise HTTPException(400, "invalid_nickname")
+            nickname = value.strip()
+            if len(nickname) > 80 or any(ord(c) < 32 or ord(c) == 127 for c in nickname):
+                raise HTTPException(400, "invalid_nickname")
+            if nickname:
+                con.execute("""
+                    INSERT INTO admin_traffic_nicknames(number, nickname) VALUES (?, ?)
+                    ON CONFLICT(number) DO UPDATE SET nickname=excluded.nickname
+                """, (number, nickname))
+            else:
+                con.execute("DELETE FROM admin_traffic_nicknames WHERE number=?", (number,))
+        return {"nickname": nickname}
+
     @app.get("/admin/vpn-status")
     def admin_vpn_status(
         request: Request,
@@ -547,7 +575,9 @@ def install(app,context):
                     number,
                     account_id,
                     vpn_username,
-                    vpn_active
+                    vpn_active,
+                    COALESCE((SELECT nickname FROM admin_traffic_nicknames n
+                              WHERE n.number=managed_users.number), '') AS nickname
                 FROM managed_users
                 WHERE deleted_at IS NULL
                 ORDER BY number
@@ -732,6 +762,7 @@ def install(app,context):
                 users.append({
                     "number":row["number"],
                     "userId":user_id,
+                    "nickname":row["nickname"],
                     "username":row["vpn_username"],
                     "accessActive":bool(
                         row["vpn_active"]
