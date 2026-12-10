@@ -100,7 +100,7 @@ async function api(path) {
   if(!r.ok){const e=new Error('request');e.status=r.status;throw e;}return await r.json();
  }finally{clearTimeout(timer);}
 }
-function clearData(){epoch++;detailEpoch++;$('results').replaceChildren();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
+function clearData(){$('identityFields').replaceChildren();epoch++;detailEpoch++;$('results').replaceChildren();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
 function gate(message){$('privatePaymentQrLink')?.remove();allowed=false;clearData();$('workspace').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;}
 function fail(e){if(e.status===401)gate(t('auth'));else if(e.status===403)gate(t('denied'));else $('status').textContent=t(e.status===429?'pollBusy':e.status===404&&tab==='sessions'?'backendPending':'error');}
 function language(){document.documentElement.lang=lang;if($('bankPaymentsAdminLink'))$('bankPaymentsAdminLink').href='bank-payments.html?lang='+lang;if($('visitsAdminLink'))$('visitsAdminLink').href='visits.html?lang='+lang;document.title='TOLF — '+t('title');document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));}
@@ -225,17 +225,6 @@ Object.assign(copy.ru,{siteLogin:'Логин для входа',serviceUsername:
 Object.assign(copy.en,{siteLogin:'Sign-in username',serviceUsername:'VPN username',configureUser:'Configure',nicknameSaved:'Name saved.'});
 Object.assign(copy.lv,{siteLogin:'Pieteikšanās lietotājvārds',serviceUsername:'VPN lietotājvārds',configureUser:'Konfigurēt',nicknameSaved:'Vārds saglabāts.'});
 
-function trafficNicknameCell(user){
- const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
- const name=node('strong',user.nickname||'—'),button=node('button',t('configureUser'),'secondary');
- button.type='button';
- name.title=user.nickname||'';
- button.addEventListener('click',()=>detail(user.userId,{user,name}));
- line.append(name,button);
- cell.append(line);
- return cell;
-}
-
 function trafficSettings(selection,content,own){
  const {user,name}=selection;
  const form=node('form',undefined,'traffic-name-form'),label=node('label',t('nickname'));
@@ -303,6 +292,22 @@ function showTraffic(data){
  const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
+  const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
+  const name=node('strong',u.nickname||'—');
+  name.title=u.nickname||'';
+  line.append(name);
+  cell.append(line);
+  row.className='traffic-user-row';
+  row.tabIndex=0;
+  row.setAttribute('aria-label',t('configureUser')+' #'+u.number+' '+(u.nickname||''));
+  function openSettings(){detail(u.userId,{user:u,name});}
+  row.addEventListener('click',event=>{if(!event.target.closest('button'))openSettings();});
+  row.addEventListener('keydown',event=>{
+   if(event.target===row&&(event.key==='Enter'||event.key===' ')){
+    event.preventDefault();
+    openSettings();
+   }
+  });
   const ac=Boolean(u.connections?.anyconnect),ike=Boolean(u.connections?.ikev2);
   let online=t(u.connections?.anyconnectComplete===false?'connectionUnknown':'notConnected');if(ac&&ike)online=t('anyconnect')+' + '+t('ikev2');else if(ac)online=t('anyconnect');else if(ike)online=t('ikev2');
   const onlineCell=node('td',online);
@@ -310,7 +315,7 @@ function showTraffic(data){
   if(ike&&u.connections?.ikev2Nodes?.length)onlineCell.append(node('small',u.connections.ikev2Nodes.map(n=>t(n)).join(', ')));
   const acCell=node('td',bytes(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
   const ikeCell=node('td',bytes(Number(u.traffic?.ikev2Bytes||0)));ikeCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.ikev2Sessions||0)));
-  row.append(account,trafficNicknameCell(u),onlineCell,acCell,ikeCell,node('td',bytes(Number(u.traffic?.totalBytes||0))));body.append(row);
+  row.append(account,cell,onlineCell,acCell,ikeCell,node('td',bytes(Number(u.traffic?.totalBytes||0))));body.append(row);
  }
  $('results').append(node('p',t('trafficNoteAdmin'),'admin-muted'));
 }
@@ -422,13 +427,16 @@ function accountActions(u,content,own){
 
 async function detail(id,selection=null){
  const own=++detailEpoch,content=$('detailContent'),panel=$('detail');
+ const identity=$('identityFields');
+ identity.replaceChildren();
+ $('accountIdentity').classList.toggle('admin-policy-section',Boolean(selection));
  content.replaceChildren();
  panel.hidden=!selection;
  if(selection){
   $('detailTitle').textContent=trafficSettingsTitle(selection.user);
   const user=selection.user;
-  const label=user.username?t('serviceUsername'):t('accountId');
-  content.append(node('p',label+': '+(user.username||user.userId||'—'),'admin-id'));
+  identity.append(node('p',t('serviceUsername')+': '+(user.username||'—'),'admin-id'),
+                  node('p',t('accountId')+': '+(id||'—'),'admin-id'));
   trafficSettings(selection,content,own);
   panel.scrollIntoView({block:'start'});
   if(!id)return;
@@ -437,14 +445,16 @@ async function detail(id,selection=null){
   const u=await api('users/'+encodeURIComponent(id));
   if(own!==detailEpoch||!allowed)return;
   if(!selection)$('detailTitle').textContent=t('account')+' '+(u.number==null?u.id:'#'+u.number);
-  if(selection&&u.siteLogin)content.firstElementChild.after(node('p',t('siteLogin')+': '+u.siteLogin,'admin-id'));
+  if(selection&&u.siteLogin)identity.firstElementChild.after(node('p',t('siteLogin')+': '+u.siteLogin,'admin-id'));
+  if(!selection)identity.append(node('p',t('accountId')+': '+u.id,'admin-id'));
+  identity.append(node('p',t('names')+': '+(u.passkeyNames.filter(Boolean).join(', ')||t('none'))));
   renderAccountDetails(u,content,own);
   panel.hidden=false;
   if(!selection)panel.scrollIntoView({block:'nearest'});
  }catch(e){if(own===detailEpoch)fail(e);}
 }
 function renderAccountDetails(u,content,own){
- content.append(node('p',t('accountId')+': '+u.id,'admin-id'),node('p',t('names')+': '+(u.passkeyNames.filter(Boolean).join(', ')||t('none'))),node('h3',t('devices')));if(!u.devices.length)content.append(node('p',t('none')));for(const d of u.devices){const box=node('div',undefined,'admin-device');box.append(node('strong',d.name),node('p',t(d.server)+' · '+(d.username||'—')),node('p',t('deviceState')+': '+t(d.state),'admin-muted'));content.append(box);}accountActions(u,content,own);if(testAccess&&u.id==='0888048c-ac6e-44d2-8aed-9857aa31e9ed')accessPanel(content);
+ content.append(node('h3',t('devices')));if(!u.devices.length)content.append(node('p',t('none')));for(const d of u.devices){const box=node('div',undefined,'admin-device');box.append(node('strong',d.name),node('p',t(d.server)+' · '+(d.username||'—')),node('p',t('deviceState')+': '+t(d.state),'admin-muted'));content.append(box);}accountActions(u,content,own);if(testAccess&&u.id==='0888048c-ac6e-44d2-8aed-9857aa31e9ed')accessPanel(content);
 }
 async function start(){const own=++epoch;try{const me=await api('me');if(own!==epoch)return;if(!me.isAdmin){gate(t('denied')+(me.number==null?'':' '+t('accountNumber')+': '+me.number+'.'));return;}allowed=true;document.getElementById('privatePaymentQrLink')?.remove();if(me.features?.paymentQr===true){const link=node('a',({ru:'QR для перевода',en:'Transfer QR',lv:'Pārskaitījuma QR'})[lang]||'Transfer QR','bank-admin-nav');link.id='privatePaymentQrLink';link.href='https://api.tolf.is/admin/payment-qr/?lang='+encodeURIComponent(lang);document.getElementById('refresh').before(link);}testAccess=me.features?.testAccess===true;testControl=me.features?.testDisconnect===true;const hasSessions=me.features?.sessions===true;$('sessionsTab').hidden=!hasSessions;if(tab==='sessions'&&!hasSessions)tab='users';$('gate').hidden=true;$('workspace').hidden=false;await load();}catch(e){if(own!==epoch)return;gate(e.status===401?t('auth'):e.status===404||e.status===503?t('unavailable'):t('error'));}}
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}language();clearData();start();}));

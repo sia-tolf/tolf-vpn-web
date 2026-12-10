@@ -99,7 +99,12 @@
 @media (prefers-color-scheme: dark) {
   .traffic-name-line strong { color: #fff; }
 }
-.traffic-name-line button { flex: none; }
+.traffic-user-row { cursor: pointer; }
+.traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+@media (hover: hover) {
+  .traffic-user-row:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+}
+#accountIdentity.admin-policy-section { margin-top: 0; }
 .traffic-name-form { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; }
 .traffic-name-form label { display: grid; gap: .3rem; }
 .traffic-name-form input { padding: .5rem; font: inherit; }
