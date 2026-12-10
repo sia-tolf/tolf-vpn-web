@@ -120,6 +120,9 @@ function readPolicyNumber(value,scale=1,integer=false){
  if(scale!==1&&!Number.isSafeInteger(result))throw new Error('invalidNumber');
  return result;
 }
+Object.assign(copy.ru,{petersburgNode:'Санкт-Петербург',unconfirmedNodes:'Нет подтверждения от узлов:',syncRetries:'Синхронизация повторится автоматически.'});
+Object.assign(copy.en,{petersburgNode:'Saint Petersburg',unconfirmedNodes:'Awaiting confirmation from:',syncRetries:'Synchronization will retry automatically.'});
+Object.assign(copy.lv,{petersburgNode:'Sanktpēterburga',unconfirmedNodes:'Vēl nav apstiprinājuma no mezgliem:',syncRetries:'Sinhronizācija tiks atkārtota automātiski.'});
 function policyForm(view,target,number=null,refresh=load,isOpen=()=>true){
  const own=epoch;const form=node('form',undefined,'admin-policy-form'),grid=node('div',undefined,'admin-policy-grid'),fields={};
  const title=node('h2',number===null?t('commonPolicy'):t('userPolicy')+' #'+number);
@@ -129,7 +132,13 @@ function policyForm(view,target,number=null,refresh=load,isOpen=()=>true){
   form.append(node('p',t('freeVpnNote'),'admin-muted'));
   const state=view.freeVpnApplication;
   form.append(node('p',t('freeVpn')+': '+t(view.policy.freeVpn?(state?.state==='applied'?'freeVpnApplied':'freeVpnPending'):'freeVpnOff'),'admin-policy-message'));
-  if(view.policy.freeVpn&&state?.nodes)for(const [name,status] of Object.entries(state.nodes))if(!status.applied)form.append(node('p',t(name)+': '+(status.error||t('freeVpnPending')),'admin-muted'));
+  if(view.policy.freeVpn&&state?.nodes){
+   const pending=Object.entries(state.nodes).filter(([,status])=>!status.applied);
+   if(pending.length){
+    const names=pending.map(([name])=>name==='spb'?t('petersburgNode'):t(name));
+    form.append(node('p',t('unconfirmedNodes')+' '+names.join(', ')+'. '+t('syncRetries'),'admin-muted'));
+   }
+  }
  }
 
  for(const key of ['quotaGB','downloadMbps','uploadMbps','maxConnections','reducedDownloadMbps','reducedUploadMbps']){
