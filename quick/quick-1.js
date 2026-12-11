@@ -89,6 +89,7 @@ const suggestedPasskeyName = /iPad/i.test(navigator.userAgent) || (navigator.pla
 $('passkeyName').value = suggestedPasskeyName;
 function message(key, error = false) { messageKey = key; failed = error; render(); }
 function persist() { if(protocol==='anyconnect')put('quickIngress',requestedIngress); put('quickServer', server); put('quickPlatform', platform);put('quickProtocol',protocol); }
+let iosDemand;
 function render() {
  $('prepare').hidden = false;
  $('iosVpnButtons').hidden = true;
@@ -108,7 +109,10 @@ function render() {
   $('ocEnable').textContent=copy.enable;
   for(const id of ['ocCopyName','ocCopyGateway']){$(id).textContent=copy.copy;$(id).disabled=busy;}
  }
+ $('ocDemandOptions').replaceChildren();
  if (protocol === 'anyconnect' && platform === 'ios') {
+   iosDemand ||= window.createAnyConnectOnDemand();
+   $('ocDemandOptions').append(iosDemand.render(lang));
    $('prepare').textContent = t('ocIosInstall');
    const hint=document.querySelector('[data-text="defaults"]');
    if(hint){hint.textContent=t('ocIosInstallHelp');hint.style.whiteSpace='pre-line';}
@@ -316,7 +320,7 @@ async function prepareOc(){
   // Single real user click on the Quick Setup primary action:
   // prepare/reuse device identity, then navigate to authenticated
   // HTTPS MobileConfig directly. No extra page or PKCS12 import.
-  window.location.assign(url.href);
+  window.location.assign(iosDemand.profileUrl(url.href));
   message('started');
   return;
  }

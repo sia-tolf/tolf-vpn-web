@@ -107,7 +107,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     }});
   const uiSource=fs.readFileSync(path.join(root,'js','ui.js'),'utf8');
   vm.runInContext(uiSource.slice(0,uiSource.indexOf('function updateSelectedServerAddress')),c);
-  for (const file of ['ios-vpn-buttons.js','transport-selector.js','anyconnect-access.js']) {
+  for (const file of ['ios-vpn-buttons.js','transport-selector.js','anyconnect-on-demand.js','anyconnect-access.js']) {
     vm.runInContext(withShares(fs.readFileSync(path.join(root,'js',file),'utf8')),c);
   }
   c.getConnectionTestServerKey=()=>c.getSelectedServerKey();
@@ -164,8 +164,15 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   const iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
   assert(iosInstall,'a single profile installation button is offered on iOS');
   assert.equal(iosInstall.href,'https://api.tolf.is/oc/access/devices/one/ios-all.mobileconfig');
-  assert(!descendants(ids.anyConnectAccess).some(n=>n.id==='ocIosAllPilot'||n.id==='ocIngress'||n.type==='checkbox'));
+  assert(!descendants(ids.anyConnectAccess).some(n=>n.id==='ocIosAllPilot'||n.id==='ocIngress'));
   assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Сохранить MobileConfig'&&n.href===iosInstall.href));
+  const demandChecks=descendants(ids.anyConnectAccess).filter(n=>n.type==='checkbox');
+  assert.equal(demandChecks.length,5);
+  demandChecks[0].checked=true;demandChecks[0].events.change();
+  demandChecks[1].checked=false;demandChecks[1].events.change();
+  assert.equal(new URL(iosInstall.href).searchParams.get('on_demand'),'riga,spb,us');
+  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Сохранить MobileConfig'&&n.href===iosInstall.href));
+  demandChecks[0].checked=false;demandChecks[0].events.change();
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect'));
   c.currentPlatform='android';

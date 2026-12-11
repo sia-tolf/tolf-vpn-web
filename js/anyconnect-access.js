@@ -110,6 +110,7 @@
   let confirmedDeviceId = null;
   let importedDeviceId = null;
   let ingressId = 'moscow';
+  const demandByDevice = new Map();
   const INGRESS_COPY = {
     ru:{label:'Точка входа',moscow:'Москва',riga:'Рига',us:'Нью-Йорк',spb:'Санкт-Петербург',help:'Для точек входа используются разные соединения и один сертификат этого доступа. Чтобы сменить точку входа, выключите VPN в Cisco Secure Client, выберите другое соединение и включите VPN.'},
     en:{label:'Entry point',moscow:'Moscow',riga:'Riga',us:'New York',spb:'Saint Petersburg',help:'Entry points use separate connections and the same access certificate. To switch entry points, disconnect VPN in Cisco Secure Client, select the other connection and reconnect.'},
@@ -490,17 +491,23 @@
       if (currentPlatform === "ios") {
         // Direct authenticated GET: Safari receives an installable CMS-signed
         // MobileConfig with both the certificate and the Cisco VPN.
-        const location = API + path(d.id) + "/ios-all.mobileconfig";
+        const base = API + path(d.id) + "/ios-all.mobileconfig";
+        if (!demandByDevice.has(d.id)) demandByDevice.set(d.id, window.createAnyConnectOnDemand());
+        const demand = demandByDevice.get(d.id);
+        const install = link(c.iosInstall, demand.profileUrl(base), true);
+        const save = link(c.iosSave, demand.profileUrl(base));
+        root.append(demand.render(document.documentElement.lang, () => {
+          install.href = save.href = demand.profileUrl(base);
+        }));
         const actions = element("div", null, "oc-actions oc-ios-install");
-        actions.append(link(c.iosInstall, location, true));
+        actions.append(install);
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
-        const save = link(c.iosSave, location);
         save.addEventListener("click", async event => {
           event.preventDefault();
           if (save.dataset.busy) return;
           save.dataset.busy = "true";
           try {
-            const response = await fetch(location, {credentials:"include", cache:"no-store"});
+            const response = await fetch(save.href, {credentials:"include", cache:"no-store"});
             if (!response.ok) throw Error("Profile download failed");
             const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:"application/octet-stream"}));
             const a = element("a"); a.href = url; a.download = "TOLF-AnyConnect.mobileconfig";

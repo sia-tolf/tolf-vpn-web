@@ -99,7 +99,7 @@ ALL_PILOT_ENTRIES = (
 )
 
 
-def make_all_ingress_pilot(row, authority, catalog):
+def make_all_ingress_pilot(row, authority, catalog, on_demand=()):
     """An independent removable profile with one identity and four VPN entries."""
     if any(key not in catalog for key, _ in ALL_PILOT_ENTRIES):
         raise ValueError("Four entry points are required")
@@ -136,13 +136,17 @@ def make_all_ingress_pilot(row, authority, catalog):
                 "OnDemandEnabled": 0,
             },
         }
+        if key in on_demand:
+            vpn["VPN"].update(OnDemandEnabled=1, OnDemandUserOverrideDisabled=0,
+                              OnDemandRules=[{"Action": "Connect"}])
         vpns.append(vpn)
 
     profile.update(
         PayloadIdentifier=prefix + "config",
         PayloadUUID=stable("profile"),
         PayloadDisplayName="TOLF AnyConnect — four servers",
-        PayloadDescription="One device certificate and four VPN connections. Automatic connection is disabled.",
+        PayloadDescription=("Connect On Demand: " + ", ".join(city for key, city in ALL_PILOT_ENTRIES if key in on_demand)
+                            if on_demand else "One device certificate and four VPN connections. Automatic connection is disabled."),
         PayloadContent=[certificate, *vpns],
     )
     return plistlib.dumps(profile, fmt=plistlib.FMT_XML, sort_keys=False)
@@ -219,13 +223,16 @@ def register_combined_test(app, authenticate, record, authority, database, enabl
 
 
     @app.get("/oc/access/devices/{device_id}/ios-all.mobileconfig")
-    def download_all_ios_pilot(device_id: str, request: Request):
+    def download_all_ios_pilot(device_id: str, request: Request, on_demand: str = ""):
         user = authenticate(request)
         row = record(user, device_id, True)
         if any(key not in enabled_nodes for key, _ in ALL_PILOT_ENTRIES):
             raise HTTPException(409, "All four entry points must be enabled")
         selected_catalog = request_catalog(catalog, request)
-        unsigned = make_all_ingress_pilot(row, authority, selected_catalog)
+        cities = set(on_demand.split(",")) if on_demand else set()
+        if cities.difference(dict(ALL_PILOT_ENTRIES)):
+            raise HTTPException(400, "Invalid On Demand city")
+        unsigned = make_all_ingress_pilot(row, authority, selected_catalog, cities)
         from tolf_profiles import _sign_apple_profile
         return Response(_sign_apple_profile(unsigned), media_type="application/x-apple-aspen-config", headers={
             "Cache-Control": "private, no-store, no-transform",
