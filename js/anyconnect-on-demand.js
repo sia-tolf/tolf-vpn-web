@@ -1,9 +1,9 @@
 (() => {
   const cities = ['moscow', 'riga', 'spb', 'us'];
   const labels = {
-    ru: ['Подключаться по требованию', 'Города для автоподключения', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
-    en: ['Connect on demand', 'Cities for automatic connection', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
-    lv: ['Savienoties pēc pieprasījuma', 'Pilsētas automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
+    ru: ['Подключаться по требованию', 'Точки входа для автоподключения', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
+    en: ['Connect on demand', 'Entry points for automatic connection', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
+    lv: ['Savienoties pēc pieprasījuma', 'Ieejas punkti automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
   };
   window.createAnyConnectOnDemand = () => {
     let enabled = false;
