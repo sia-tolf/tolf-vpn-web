@@ -427,15 +427,15 @@ function bytes(value){if(!Number.isFinite(value)||value<0)return '—';const uni
 Object.assign(copy.en,{cpuNow:'Now',cpu15m:'Last 15 minutes',cpuCollecting:'Collecting data'});
 Object.assign(copy.ru,{cpuNow:'Сейчас',cpu15m:'За 15 минут',cpuCollecting:'Данные собираются'});
 Object.assign(copy.lv,{cpuNow:'Tagad',cpu15m:'Pēdējās 15 minūtēs',cpuCollecting:'Dati tiek vākti'});
-Object.assign(copy.ru,{servers:'Серверы',london:'Лондон',serverName:'Сервер',cpuCurrent:'CPU сейчас',cpuMean:'CPU за 15 мин',sessionCount:'Сеансы'});
-Object.assign(copy.en,{servers:'Servers',london:'London',serverName:'Server',cpuCurrent:'CPU now',cpuMean:'CPU 15 min avg',sessionCount:'Sessions'});
-Object.assign(copy.lv,{servers:'Serveri',london:'Londona',serverName:'Serveris',cpuCurrent:'CPU pašlaik',cpuMean:'CPU vidēji 15 min',sessionCount:'Sesijas'});
+Object.assign(copy.ru,{servers:'Серверы',london:'Лондон',serverName:'Сервер',cpuCurrent:'CPU за 5 с',cpuSteal:'CPU Steal',cpuMean:'CPU за 15 мин',sessionCount:'Сеансы'});
+Object.assign(copy.en,{servers:'Servers',london:'London',serverName:'Server',cpuCurrent:'CPU 5 s',cpuSteal:'CPU Steal',cpuMean:'CPU 15 min avg',sessionCount:'Sessions'});
+Object.assign(copy.lv,{servers:'Serveri',london:'Londona',serverName:'Serveris',cpuCurrent:'CPU 5 s',cpuSteal:'CPU Steal',cpuMean:'CPU vidēji 15 min',sessionCount:'Sesijas'});
 function serverName(node){
  return t(node.toLowerCase()==='spb'?'petersburgNode':node);
 }
 function showServerSummary(data){
  $('results').append(node('h2',t('servers'),'server-summary-title'));
- const rows=table(['serverName','cpuCurrent','cpuMean','memoryUsage','diskUsage','resourcesChecked','sessionCount']);
+ const rows=table(['serverName','cpuCurrent','cpuSteal','cpuMean','memoryUsage','diskUsage','resourcesChecked','sessionCount']);
  rows.closest('table').classList.add('server-summary');
  function capacity(used,total){
   const cell=node('td',Math.round(100*used/total)+'%');
@@ -449,12 +449,13 @@ function showServerSummary(data){
   row.append(server);
   if(m?.status==='ok'){
    row.append(node('td',m.cpuPercent+'%'),
+    node('td',Number.isInteger(m.cpuStealPercent)?m.cpuStealPercent+'%':'—'),
     node('td',Number.isInteger(m.cpu15mPercent)?m.cpu15mPercent+'%':t('cpuCollecting')),
     capacity(m.memoryUsedBytes,m.memoryTotalBytes),capacity(m.diskUsedBytes,m.diskTotalBytes),
     node('td',date(m.observedAt)));
   }else{
    const error=node('td',t('resourcesUnavailable'),'admin-node-error');
-   error.colSpan=5;
+   error.colSpan=6;
    row.append(error);
   }
   const sessions=node('td');
