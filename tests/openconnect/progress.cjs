@@ -23,10 +23,6 @@ async function run(engine){
      if(path.endsWith('/capabilities'))return {issuance:true,guestSetup:true,ingresses};
      if(path.endsWith('/devices'))return {devices:[{...device,state:requests&&state==='reconciled'?'revoked':'active'}]};
      if(path.includes('/policy?'))return {mode:'auto',applied:true};
-     if(path.endsWith('/windows-setup-link')){
-      await new Promise(resolve=>window.release=resolve);
-      return {deviceId:id,setupUrl:'https://vpn.test/example',expiresAt:new Date(Date.now()+86400000).toISOString()};
-     }
      if(path.endsWith('/import')){
       await new Promise(resolve=>window.release=resolve);
       return {deviceId:id,username:device.username,password:'test',certificateUrl:'https://api.tolf.is/oc/access/import/'+'z'.repeat(43)+'.p12',connections:ingresses};
@@ -43,34 +39,45 @@ async function run(engine){
    for(const name of ['operation-progress','openconnect-windows-setup','anyconnect-access'])await page.addScriptTag({path:'js/'+name+'.js'});
    const panel=page.locator('#tolfOperation');
    if(state==='revoked'){
-    for(const [lang,create,waiting,title,share] of [
-     ['ru','Создать ссылку для установки','Создание ссылки…','Ссылка для установки','Поделиться ссылкой'],
-     ['lv','Izveidot instalēšanas saiti','Veidojam saiti…','Instalēšanas saite','Kopīgot saiti'],
-     ['en','Create installation link','Creating link…','Installation link','Share link']
+    await page.addStyleTag({path:'css/anyconnect-access.css'});
+    for(const [lang,text,os] of [
+     ['ru','Скачать файл настройки','ios'],
+     ['lv','Lejupielādēt iestatīšanas failu','android'],
+     ['en','Download setup file',null]
     ]){
-     await page.evaluate(lang=>{
+     await page.evaluate(({lang,os})=>{
       document.documentElement.lang=lang;
+      window.tolfClientPlatform=os;
       window.shared=null;
-      Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.shared=data.url}});
+      Object.defineProperty(navigator,'canShare',{configurable:true,value:data=>data.files.length===1});
+      Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.shared=data;}});
       window.dispatchEvent(new Event('vpntransportchange'));
-     },lang);
-     await page.waitForSelector('#ocWinSend');
-     assert.equal(await page.textContent('#ocWinSend'),create);
-     await page.click('#ocWinSend');await panel.waitFor();
-     assert.equal(await page.textContent('#tolfOperationTitle'),waiting);
+     },{lang,os});
+     const btn=page.locator('#ocWinDownload');
+     await btn.waitFor();
+     assert.equal(await btn.innerText(),text);
+     assert.equal(await page.locator('#ocWinSend,#ocWindowsTransfer').count(),0);
+     assert(await btn.evaluate(b=>b.classList.contains('constructive')&&Math.abs(b.offsetWidth-b.parentElement.clientWidth)<2));
+     await btn.click();await panel.waitFor();
      assert(await panel.locator('.tolf-wait-ring').isVisible());
      await page.evaluate(()=>window.release());
      await panel.waitFor({state:'detached'});
-     assert.equal(await page.textContent('#ocWindowsTransfer h4'),title+' — «Office PC»');
-     assert.equal(await page.evaluate(()=>window.shared),null);
-     await page.locator('#ocWindowsTransfer').getByRole('button',{name:share,exact:true}).click();
-     assert.equal(await page.evaluate(()=>window.shared),'https://vpn.test/example');
+     await page.waitForFunction(()=>!!window.shared);
+     assert.deepEqual(await page.evaluate(async()=>[shared.files.length,shared.files[0].name,(await shared.files[0].text()).includes('openconnect-setup-v2.ps1'),!!shared.url]),[1,'TOLF VPN Setup.cmd',true,false]);
     }
+    await page.evaluate(()=>{window.tolfClientPlatform='windows';window.shared=null;});
     await page.click('#ocWinDownload');await panel.waitFor();
     assert.match(await panel.innerText(),/Preparing setup file/);
     const file=page.waitForEvent('download');
     await page.evaluate(()=>window.release());
     assert.equal((await file).suggestedFilename(),'TOLF VPN Setup.cmd');
+    await panel.waitFor({state:'detached'});
+    assert.equal(await page.evaluate(()=>window.shared),null);
+    await page.evaluate(()=>{window.tolfClientPlatform='ios';Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});});
+    await page.click('#ocWinDownload');await panel.waitFor();
+    const fallback=page.waitForEvent('download');
+    await page.evaluate(()=>window.release());
+    assert.equal((await fallback).suggestedFilename(),'TOLF VPN Setup.cmd');
     await panel.waitFor({state:'detached'});
    }
    await page.evaluate(()=>{window.before=document.querySelector('#ocDeviceSelect');window.attempt=document.querySelector('.oc-device-row button.danger');});

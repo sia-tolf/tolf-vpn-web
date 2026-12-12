@@ -254,6 +254,7 @@
     try { sessionStorage.setItem(setupKey(), JSON.stringify({selectedId, ingressId})); } catch {}
   }
   function choose(id) {
+    resetWindowsFile();
     revokeNotice=null;
     confirmedDeviceId = null;
     importedDeviceId = null;
@@ -301,47 +302,72 @@
   }[document.documentElement.lang] || windowsCopyEnglish);
   const windowsCopyEnglish={title:"3. Set up OpenConnect GUI",download:"Download setup file",help:"Run the downloaded setup file. Restore and Remove files will appear on your Desktop.",done:"Run TOLF VPN Setup.cmd on Windows."};
   const windowsExclusions=new Map();
-  function clearWindowsLink(){
-    if(currentPlatform!=='windows')return;
-    transferGrant=null;transferNotice='';setupDestination=null;
-    document.getElementById('ocWindowsTransfer')?.remove();
+  let pendingWindowsFile=null,windowsRevision=0;
+  function resetWindowsFile(){
+    pendingWindowsFile=null;
+    windowsRevision++;
   }
-  window.addEventListener('tolf:windows-policy-change',clearWindowsLink);
-  function downloadWindowsSetup(d,sendLink=false){
+  window.addEventListener('tolf:windows-policy-change',resetWindowsFile);
+  window.addEventListener('pagehide',resetWindowsFile);
+  window.addEventListener('vpntransportchange',resetWindowsFile);
+
+  async function deliverWindowsFile(file){
+    const nativeWindows=window.tolfClientPlatform==='windows'||/Windows NT/i.test(navigator.userAgent);
+    if(!nativeWindows && navigator.share && navigator.canShare){
+      try{
+        if(navigator.canShare({files:[file]})){
+          if(navigator.userActivation?.isActive===false){
+            // A long import can outlast the browser's user gesture. Reuse it once.
+            pendingWindowsFile={file,until:Date.now()+60000};
+            message=({ru:'Файл готов. Нажмите «Скачать файл настройки» ещё раз, чтобы поделиться им.',lv:'Fails ir gatavs. Lai to kopīgotu, vēlreiz nospiediet “Lejupielādēt iestatīšanas failu”.',en:'File ready. Tap “Download setup file” again to share it.'})[document.documentElement.lang]||'File ready. Tap again to share.';
+            render();
+            return;
+          }
+          document.getElementById('ocWinDownload')?.focus({preventScroll:true});
+          await navigator.share({files:[file]});
+          return;
+        }
+      }catch(e){if(e.name==='AbortError')return;}
+    }
+    const url=URL.createObjectURL(file);
+    const anchor=document.createElement('a');
+    anchor.href=url;anchor.download=file.name;
+    document.body.appendChild(anchor);anchor.click();anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    message=windowsCopy().done;
+    render();
+  }
+
+  async function downloadWindowsSetup(d){
     const points=windowsPoints(d.id);
-    if(!points.length)return;
-    const point=points[0];
+    if(!points.length||busy||loading)return;
+    if(pendingWindowsFile && pendingWindowsFile.until>Date.now()){
+      const {file}=pendingWindowsFile;
+      pendingWindowsFile=null;message='';render();
+      return deliverWindowsFile(file);
+    }
+    pendingWindowsFile=null;
+    const point=points[0],revision=windowsRevision;
     const exclusions=windowsExclusions.get(d.id)||"";
-    return perform(async token=>{
+    const current=()=>revision===windowsRevision&&selectedId===d.id&&currentPlatform==='windows';
+    let file;
+    await perform(async token=>{
       const policy=await apiRequest(path(d.id)+"/policy?ingress="+encodeURIComponent(point.id),{cache:"no-store",timeoutMs:30000});
       if(!["auto","ru","lv","us","yt"].includes(policy.mode)||policy.applied!==true)throw Error("Route not applied");
-      if(token!==epoch||selectedId!==d.id||currentPlatform!=='windows')return;
-      if(sendLink){
-        const body=JSON.stringify({points:points.map(p=>p.id),mode:policy.mode,
-          excludedNetworks:window.TolfWindowsSetup.parseExclusions(exclusions)});
-        const result=await apiRequest(path(d.id)+'/windows-setup-link',{method:'POST',body,timeoutMs:30000});
-        if(token!==epoch||selectedId!==d.id||currentPlatform!=='windows')return;
-        if(result.deviceId!==d.id)throw Error('Link identity mismatch');
-        transferGrant=result;transferNotice='';setupDestination='remote';
-        return;
-      }
+      if(token!==epoch||!current())return;
       const result=await apiRequest(path(d.id)+"/import",{method:"POST",timeoutMs:30000});
-      if(token!==epoch||selectedId!==d.id||ingress().id!==point.id)return;
+      if(token!==epoch||!current()||ingress().id!==point.id)return;
       if(result.deviceId!==d.id||result.username!==d.username)throw Error("Certificate identity mismatch");
       const command=window.TolfWindowsSetup.command(result,points,policy.mode,exclusions);
-      const file=window.TolfWindowsSetup.file(command);
-      const url=URL.createObjectURL(new Blob([file],{type:"text/plain;charset=us-ascii"}));
-      const anchor=document.createElement("a");
-      anchor.href=url;anchor.download="TOLF VPN Setup.cmd";
-      document.body.appendChild(anchor);anchor.click();anchor.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);
-      message=windowsCopy().done;
-    },sendLink?'link':'file');
+      file=new File([window.TolfWindowsSetup.file(command)],'TOLF VPN Setup.cmd',{type:'application/octet-stream'});
+    },'file');
+    if(file&&current())await deliverWindowsFile(file);
   }
 
   function revokeDevice(d) {
     if (busy||loading||d.state==='revoking'||!window.confirm(copy().confirm+'\n'+d.label)) return;
     return perform(async (token,progress) => {
+      resetWindowsFile();
       revokingId=d.id;
       window.pauseAnyConnectChecks?.();
       let state;
@@ -589,7 +615,6 @@
     const d = selected();
     if (d) {
       const delivery = {...deliveryCopy()};
-      if(currentPlatform==="windows"){delivery.local=platformText[2];delivery.remote=transferCopy().create;}
       const connectionSettings = element('div', null, 'oc-connection-settings');
       if(currentPlatform==='windows'){
         const group=element('fieldset',null,'oc-win-points');
@@ -609,7 +634,7 @@
           box.addEventListener('change',()=>{
             const before=ingress().id;
             if(box.checked)checked.add(id);else checked.delete(id);
-            clearWindowsLink();windowsChoices.set(d.id,checked);
+            resetWindowsFile();windowsChoices.set(d.id,checked);
             message='';render();
             if(before!==ingress().id)window.refreshAnyConnectIngress?.();
             root.querySelector('.oc-win-points input[value="'+id+'"]')?.focus({preventScroll:true});
@@ -667,10 +692,12 @@
         section.append(element("h4",text.title));
         if(otherWindows)section.append(element('p',platformText[3],'oc-note'));
         const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
-        const download=button(delivery.local,()=>downloadWindowsSetup(d),true);
-        const send=button(delivery.remote,()=>downloadWindowsSetup(d,true));
-        download.id='ocWinDownload';send.id='ocWinSend';
-        destinations.append(download,send);
+        const download=button(text.download,()=>downloadWindowsSetup(d));
+        download.id='ocWinDownload';
+        download.className='oc-action constructive';
+        destinations.classList.remove('oc-import-actions');
+        download.style.width='100%';
+        destinations.append(download);
         download.disabled ||= capabilities?.issuance !== true||!windowsPoints(d.id).length;
         const language=document.documentElement.lang;
         const labels={
@@ -685,13 +712,11 @@
         const label=element("label",labels[0]);label.htmlFor=field.id;
         const validation=element("p","","oc-note");
         field.addEventListener("input",()=>{
-          clearWindowsLink();windowsExclusions.set(d.id,field.value);
+          resetWindowsFile();windowsExclusions.set(d.id,field.value);
           try{window.TolfWindowsSetup.parseExclusions(field.value);validation.textContent="";download.disabled=busy||loading||capabilities?.issuance!==true||!windowsPoints(d.id).length;}
           catch(error){validation.textContent=error.message;download.disabled=true;}
-          send.disabled=download.disabled||!capabilities?.guestSetup;
         });
         try{window.TolfWindowsSetup.parseExclusions(field.value);}catch{download.disabled=true;}
-        send.disabled=download.disabled||!capabilities?.guestSetup;
         const instructions=element('details');
         instructions.append(element('summary',({ru:'Как установить на Windows',en:'How to install on Windows',lv:'Kā instalēt Windows datorā'})[language]||'Windows'),help);
         section.append(label,field,element("p",labels[1],"oc-note"),validation,destinations,instructions);
@@ -710,11 +735,10 @@
         action.setAttribute("aria-pressed", String(setupDestination === destination)); destinations.append(action);
       }
       if(currentPlatform!=='windows')root.append(destinations);
-      if (setupDestination === "remote" && (currentPlatform!=='windows'||transferGrant?.deviceId===d.id)) {
+      if (setupDestination === "remote" && currentPlatform!=='windows') {
         const transfer = element("section", null, "oc-transfer");
-        if(currentPlatform==='windows')transfer.id='ocWindowsTransfer';
         const t = transferCopy();
-        transfer.append(element("h4", (currentPlatform==="windows" ? t.title : delivery.remote) + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
+        transfer.append(element("h4", delivery.remote + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
         if (transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) {
           const setupLink = transferGrant.setupUrl;
           const actions = element("div", null, "oc-actions oc-import-actions oc-transfer-actions");
@@ -739,7 +763,7 @@
           }));
           transfer.append(actions, element("p", t.expires + " " + new Date(transferGrant.expiresAt).toLocaleString(), "oc-note"));
         } else {
-          const createLink = button(t.create, () => currentPlatform==='windows'?downloadWindowsSetup(d,true):perform(async token => {
+          const createLink = button(t.create, () => perform(async token => {
             const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
             if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
           },'link'), true);
@@ -748,7 +772,7 @@
           if (capabilities?.guestSetup !== true) transfer.append(element("p", t.update, "oc-note"));
         }
         root.append(transfer);
-      } else if (setupDestination === "local" && currentPlatform !== "ios") {
+      } else if (setupDestination === "local" && currentPlatform === "android") {
       const steps = element("div", null, "oc-steps");
       setupSteps = steps; steps.setAttribute('tabindex', '-1');
       const suffix = " " + sessionCopy().forDevice + " «" + d.label + "»";
@@ -835,6 +859,7 @@
       return;
     }
     revokingId=null;revokeNotice=null;
+    resetWindowsFile();
     epoch++; account = data?.authenticated ? data : null;
     clearCopyNotice();
     clearDownloadedPackage();
