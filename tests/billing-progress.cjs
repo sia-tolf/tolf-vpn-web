@@ -32,10 +32,16 @@ async function run(engine){
     return route.abort();
    });
    await page.goto('https://vpn.test/');
-   await page.evaluate(()=>document.querySelector('a').click());
-   await page.waitForSelector('#tolfOperation[open]');
-   assert.equal(new URL(page.url()).pathname,'/');
+   await page.evaluate(()=>{
+    // Record the outgoing page before Playwright waits for navigation to commit.
+    setTimeout(()=>{
+     const panel=document.querySelector('#tolfOperation[open]');
+     sessionStorage.setItem('outgoingTimer',panel?.querySelector('span')?.textContent||'');
+    },600);
+    document.querySelector('a').click();
+   });
    await page.waitForURL('**/billing/?lang='+lang);
+   assert.equal(await page.evaluate(()=>sessionStorage.getItem('outgoingTimer')),'00:00');
    await page.waitForSelector('#tolfOperation[open]');
    assert((await page.textContent('#tolfOperationTitle')).startsWith(text));
    assert.notEqual(await page.textContent('#tolfOperation span'),'00:00');
