@@ -86,12 +86,14 @@ async function run(engine){
    navigator.share=async data=>{window.sent=data;};
   });
   await card.locator('summary').click();
+  await card.locator(".windows-route-summary").waitFor({state:"visible"});
   assert.equal(await page.locator('#windowsBackButton,.windows-device-username').count(),0);
   for(const width of [1100,375]){
    await page.setViewportSize({width,height:900});
    const start=await page.locator('#windowsStartActions').boundingBox();
    const add=await page.locator('#windowsAddButton').boundingBox();
    assert.ok(Math.abs(start.width-add.width)<1);
+   await page.waitForFunction(()=>document.querySelector('.windows-route-summary dd')?.getBoundingClientRect().width>0);
    const layout=await card.locator('.windows-route-summary').evaluate(el=>({
     left:[...el.querySelectorAll('dd')].map(x=>x.getBoundingClientRect().left),
     bold:[...el.querySelectorAll('dt')].every(x=>Number(getComputedStyle(x).fontWeight)>=600),
