@@ -99,9 +99,9 @@ const windowsBundle=nativePlatform==='windows'&&protocol==='anyconnect';
 const ikeWindows=nativePlatform==='windows'&&protocol==='ikev2';
 const ikePoints={riga:'sr',moscow:'',spb:'auto',us:'auto'};
 const ikeCopy={
- ru:['Рига, Москва, Санкт-Петербург, Нью-Йорк','Один файл установит четыре подключения IKEv2 в Windows.','Откройте файл PPKG на компьютере Windows и подтвердите установку.','В разделе «Параметры → Сеть и Интернет → VPN» выберите нужный город.','Загрузить PPKG','Создать четыре подключения'],
- en:['Riga, Moscow, Saint Petersburg, New York','One file installs four IKEv2 connections in Windows.','Open the PPKG file on your Windows PC and confirm installation.','Choose a city under Settings → Network & Internet → VPN.','Download PPKG','Create four connections'],
- lv:['Rīga, Maskava, Sanktpēterburga, Ņujorka','Viens fails instalēs četrus IKEv2 savienojumus sistēmā Windows.','Atveriet PPKG failu Windows datorā un apstipriniet instalēšanu.','Izvēlieties pilsētu sadaļā Iestatījumi → Tīkls un internets → VPN.','Lejupielādēt PPKG','Izveidot četrus savienojumus']
+ ru:['Рига, Москва, Санкт-Петербург, Нью-Йорк','Один файл установит четыре подключения IKEv2 в Windows.','PPKG — это файл с настройками VPN и личным сертификатом доступа. Windows открывает его без дополнительных программ. Откройте файл двойным щелчком на компьютере с Windows и подтвердите установку.','В разделе «Параметры → Сеть и Интернет → VPN» выберите нужный город.','Загрузить PPKG','Создать четыре подключения'],
+ en:['Riga, Moscow, Saint Petersburg, New York','One file installs four IKEv2 connections in Windows.','A PPKG file contains your VPN settings and personal access certificate. Windows opens it without additional software. Double-click the file on your Windows PC and confirm installation.','Choose a city under Settings → Network & Internet → VPN.','Download PPKG','Create four connections'],
+ lv:['Rīga, Maskava, Sanktpēterburga, Ņujorka','Viens fails instalēs četrus IKEv2 savienojumus sistēmā Windows.','PPKG fails satur VPN iestatījumus un jūsu personīgo piekļuves sertifikātu. Windows to atver bez papildu programmām. Windows datorā atveriet failu ar dubultklikšķi un apstipriniet instalēšanu.','Izvēlieties pilsētu sadaļā Iestatījumi → Tīkls un internets → VPN.','Lejupielādēt PPKG','Izveidot četrus savienojumus']
 };
 let windowsPoints=[];
 const bundleText={
@@ -353,8 +353,8 @@ function renderDelivery(){
  if(platform!=='android' && !/\.(mobileconfig|sswan)$/i.test(url.pathname) && !url.pathname.endsWith('/download'))url.pathname=url.pathname.replace(/\/$/,'')+'/download';
  $('download').href=url.href;$('download').textContent=t(platform+'Download');
  if(ikeWindows){
-  $('deliveryHelp').textContent=ikeCopy[lang][2];
-  $('downloadHelp').textContent=ikeCopy[lang][3];
+  $('deliveryHelp').textContent=ikeCopy[lang][1];
+  $('downloadHelp').textContent=ikeCopy[lang][2]+' '+ikeCopy[lang][3];
   $('download').textContent=ikeCopy[lang][4];
  }
  $('android').hidden=other || platform!=='android';
