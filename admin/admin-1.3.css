@@ -44,6 +44,8 @@
 .session-list h2 { font-size: 20px; margin: 18px 0 8px; }
 .admin-node-error { color: var(--error); }
 .session-list .admin-table th { font-weight: 700; vertical-align: middle; padding: 8px; }
+.session-list .admin-table tr > :nth-child(5),
+.session-list .admin-table tr > :nth-child(6) { text-align: center; }
 .session-list .admin-table td {
   padding: 7px 8px;
   vertical-align: middle;
