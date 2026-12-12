@@ -80,6 +80,8 @@ if(quick){
  for(let mask=0;mask<=15;mask++){
   for(let i=0;i<4;i++)if(boxes()[i].checked!==Boolean(mask&(1<<i)))boxes()[i].click();
   assert.equal(btn().disabled,!mask);assert.equal(get("ocWinSend").disabled,!mask);
+  assert.equal(d.querySelector('.oc-win-points .oc-note'),null);
+  assert.equal(Boolean(d.querySelector('.oc-win-points .oc-error')),!mask);
   if(!mask)continue;
   const selected=ingresses.filter((p,i)=>mask&(1<<i));
   btn().click();await tick();await verify(selected);

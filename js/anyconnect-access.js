@@ -594,10 +594,10 @@
         const group=element('fieldset',null,'oc-win-points');
         const lang=document.documentElement.lang;
         const labels=({
-          ru:['Точки входа','Выберите хотя бы одну точку входа.','Режим «Нью-Йорк» действует только при входе через Москву.'],
-          en:['Entry points','Select at least one entry point.','New York routing applies only to the Moscow entry point.'],
-          lv:['Ieejas punkti','Izvēlieties vismaz vienu ieejas punktu.','Ņujorkas režīms darbojas tikai ar Maskavas ieejas punktu.']
-        })[lang]||['Entry points','Select at least one entry point.','New York routing applies only to Moscow.'];
+          ru:['Точки входа','Выберите хотя бы одну точку входа.'],
+          en:['Entry points','Select at least one entry point.'],
+          lv:['Ieejas punkti','Izvēlieties vismaz vienu ieejas punktu.']
+        })[lang]||['Entry points','Select at least one entry point.'];
         group.append(element('legend',labels[0]));
         const checked=new Set(windowsPoints(d.id).map(p=>p.id));
         for(const id of ['moscow','riga','spb','us']){
@@ -616,7 +616,6 @@
           label.append(box,element('span',ingressCopy()[id]));group.append(label);
         }
         if(!checked.size)group.append(element('p',labels[1],'oc-error'));
-        else if(checked.has('moscow')&&checked.size>1)group.append(element('p',labels[2],'oc-note'));
         connectionSettings.append(group);
       }else if (currentPlatform !== 'ios' && ingresses().length > 1) {
         const field = element('div', null, 'oc-ingress-field');
