@@ -85,12 +85,12 @@
 .admin-policy-grid .admin-policy-free{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;font-weight:600}.admin-policy-grid .admin-policy-free input{width:22px;height:22px;min-width:22px;accent-color:#234777}
 
 .admin-table .traffic-account { width: 1%; white-space: nowrap; }
-.admin-table .traffic-nickname { width: 35%; }
+.admin-table .traffic-nickname { width: 21%; }
 .traffic-name-line { display: flex; align-items: center; gap: .75rem; }
 .traffic-name-line strong {
   flex: 1;
-  min-width: 8rem;
-  max-width: 22rem;
+  min-width: 6rem;
+  max-width: 15rem;
   color: #000;
   white-space: nowrap;
   overflow: hidden;
@@ -100,6 +100,9 @@
   .traffic-name-line strong { color: #fff; }
 }
 .traffic-user-row { cursor: pointer; }
+.admin-table .traffic-user-row > td:nth-last-child(-n+3) { white-space: nowrap; }
+.admin-table .traffic-user-row > td:nth-last-child(-n+3) small { white-space: nowrap; }
+.admin-table .traffic-user-row > td:last-child strong { font-weight: 700; }
 .admin-table .traffic-user-row > td { padding-block: 7px; }
 .admin-table .traffic-user-row > td small { margin-top: 2px; }
 .traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }

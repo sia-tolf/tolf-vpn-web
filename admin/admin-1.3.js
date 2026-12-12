@@ -86,7 +86,7 @@ if(!copy[lang])lang=navigator.language.toLowerCase().startsWith('ru')?'ru':navig
 Object.assign(copy.ru,{protocol:'Тип соединения',protocolUnavailable:'Не удалось получить сеансы протокола',us:'Нью-Йорк',trafficNote:'Счётчики относятся к текущему сеансу. Счётчики IKEv2 могут сбрасываться при обновлении ключей. Суммарный расход — на вкладке «Трафик».'});
 Object.assign(copy.en,{protocol:'Connection type',protocolUnavailable:'Could not retrieve sessions for protocol',us:'New York',trafficNote:'Counters cover the current session. IKEv2 counters may reset on rekey. Combined usage is shown in Traffic.'});
 Object.assign(copy.lv,{protocol:'Savienojuma veids',protocolUnavailable:'Neizdevās iegūt protokola sesijas',us:'Ņujorka',trafficNote:'Skaitītāji attiecas uz pašreizējo sesiju. IKEv2 skaitītāji var atiestatīties, atjauninot atslēgas. Kopējais patēriņš redzams sadaļā Datu apjoms.'});
-let tab='sessions',offset=0,total=0,epoch=0,detailEpoch=0,allowed=false,hiddenSince=0,trafficPeriod='24h';
+let tab='traffic',offset=0,total=0,epoch=0,detailEpoch=0,allowed=false,hiddenSince=0,trafficPeriod='24h';
 const initialQuery=new URL(location.href).searchParams;
 if(initialQuery.get('tab')==='users')tab='users';
 if($('accountKindFilter'))$('accountKindFilter').value=initialQuery.get('trial')==='only'?'only':'all';
@@ -315,6 +315,14 @@ function trafficGB(value){
  if(!Number.isFinite(value)||value<0)return '—';
  return (value/1e9).toLocaleString(lang,{minimumFractionDigits:3,maximumFractionDigits:3});
 }
+function trafficTotalCell(value){
+ const cell=node('td');
+ const formatted=trafficGB(value);
+ const parts=formatted.match(/^(.+)([.,]\d{3})$/);
+ if(parts)cell.append(node('strong',parts[1]),parts[2]);
+ else cell.textContent=formatted;
+ return cell;
+}
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
  const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
@@ -367,7 +375,7 @@ function showTraffic(data){
   if(ike&&u.connections?.ikev2Nodes?.length)onlineCell.append(node('small',u.connections.ikev2Nodes.map(n=>t(n)).join(', ')));
   const acCell=node('td',trafficGB(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
   const ikeCell=node('td',trafficGB(Number(u.traffic?.ikev2Bytes||0)));ikeCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.ikev2Sessions||0)));
-  row.append(account,cell,onlineCell,acCell,ikeCell,node('td',trafficGB(Number(u.traffic?.totalBytes||0))));body.append(row);
+  row.append(account,cell,onlineCell,acCell,ikeCell,trafficTotalCell(Number(u.traffic?.totalBytes||0)));body.append(row);
  }
  $('results').append(node('p',t('trafficNoteAdmin'),'admin-muted'));
 }
