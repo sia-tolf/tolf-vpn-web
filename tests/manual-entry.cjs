@@ -21,7 +21,14 @@ for(const language of ['ru','en','lv'])for(const platform of ['ios','android','w
  assert.equal(value(),placeholders[language]);
  assert.equal(d.querySelector('.vpn-entry-field').closest('#vpnCard').id,'vpnCard');
  assert.match(d.querySelector('.vpn-entry-recommendation').textContent,language==='ru'?/Москва/:language==='en'?/Moscow/:/Maskava/);
- assert.equal(w.tolfManualEntry.ensure(),false);
+ const automatic=transport==='anyconnect'&&platform!=='android';
+ assert.equal(w.tolfManualEntry.ensure(),automatic);
+ if(automatic){
+  assert(d.querySelector('.vpn-entry-field').hidden);
+  assert.equal(d.getElementById('anyConnectAccess').inert,false);
+  dom.window.close();
+  continue;
+ }
  assert.equal(d.getElementById('anyConnectAccess').inert,true);
  const action=d.getElementById('generateProfileButton');action.addEventListener('click',()=>actions++);
  action.click();assert.equal(actions,0,'No action before explicit entry');
@@ -34,7 +41,7 @@ for(const language of ['ru','en','lv'])for(const platform of ['ios','android','w
  assert.equal(w.tolfManualEntry.selected(),'riga','Recommendation must not overwrite choice');
  transport=protocol==='ikev2'?'anyconnect':'ikev2';w.sync();
  assert.equal(value(),placeholders[language],'Other protocol requires its own choice');
- assert.equal(w.tolfManualEntry.ensure(),false);
+ assert.equal(w.tolfManualEntry.ensure(),transport==='anyconnect'&&platform!=='android');
  assert.equal(d.querySelectorAll('#vpnCard [data-measurement-link]').length,0);
  assert.equal(d.querySelectorAll('[data-measurement-link]').length,1);
  dom.window.close();

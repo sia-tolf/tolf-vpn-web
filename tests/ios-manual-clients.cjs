@@ -40,6 +40,7 @@ if(require.main===module)(async()=>{
  assert.equal(q('manualSetupLink').getAttribute('aria-disabled'),'false');
  assert.deepEqual([...q('iosManualClients').children].map(x=>x.dataset.iosClient),['native','cisco','shadowrocket']);
  assert.deepEqual([...q('iosManualClients').querySelectorAll('strong')].map(x=>x.textContent),['Встроенный VPN','Cisco Secure Client','Shadowrocket']);
+ assert.equal(d.querySelector('[data-ios-client=shadowrocket] small').textContent,'AnyConnect · Гибкая маршрутизация');
  const legacy=q('legacyVpnPanel');w.tolfIosManual.select('native');await f.settle();
  assert.equal(q('iosManualShared').parentElement.id,'iosManualBody-native');
  assert.equal(w.getVpnTransport(),'ikev2');
@@ -71,7 +72,14 @@ if(require.main===module)(async()=>{
  q('srShareConfig').click();assert.equal(files[1].name,'TOLF_Shadowrocket_test-user.conf');
  const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,TOLF/);
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
- assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(!q('iosManualShared').hidden);assert(!q('srInstalled').checked);
+ assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(q('iosManualShared').hidden);assert(!q('srInstalled').checked);
+ const cards=q('androidManualClients').querySelectorAll('button.ios-manual-client-head');
+ assert.deepEqual([...cards].map(b=>b.querySelector('strong').textContent),['Cisco Secure Client','Sing-box']);
+ assert(cards[1].disabled); cards[1].click(); assert.equal(w.tolfIosManual.client(),null);
+ cards[0].click();await f.settle();
+ assert.equal(w.getVpnTransport(),'anyconnect');assert(q('androidManualClients').contains(q('iosManualShared')));
+ q('androidManualIke').click();await f.settle();
+ assert.equal(w.getVpnTransport(),'ikev2');assert(!q('iosManualShared').hidden);assert(!q('androidManualClients').contains(q('iosManualShared')));
  w.currentPlatform='windows';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();assert(q('iosManualClients').hidden);
  w.currentPlatform='ios';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  q('srBack').click();assert(q('srPrepare').disabled,'Shadowrocket installation is not carried from another platform');

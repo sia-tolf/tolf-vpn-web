@@ -233,10 +233,11 @@
     const setupMode=window.tolfSetupMode?.get()||(document.body.classList.contains('manual-setup-open')?'manual':null);
     const slot=document.getElementById(setupMode==='manual'?'manualProtocolField':'myVpnProtocolField');
     if(slot&&protocolDD.field.parentElement!==slot){slot.append(protocolDD.field);if(protocolSummary)slot.append(protocolSummary);}
-    protocolDD.field.hidden=!setupMode||setupMode==='manual'&&p==='ios';
+    const clientCards=setupMode==='manual'&&['ios','android'].includes(p);
+    protocolDD.field.hidden=!setupMode||clientCards;
     if(protocolSummary)protocolSummary.hidden=protocolDD.field.hidden;
-    document.getElementById('manualProtocolField')?.toggleAttribute('hidden',setupMode!=='manual'||p==='ios');
-    document.getElementById('vpnCard').classList.toggle('manual-protocol-pending',setupMode==='manual'&&p!=='ios'&&!transport);
+    document.getElementById('manualProtocolField')?.toggleAttribute('hidden',setupMode!=='manual'||clientCards);
+    document.getElementById('vpnCard').classList.toggle('manual-protocol-pending',setupMode==='manual'&&!clientCards&&!transport);
     const summaries={
       ru:{ios:"IKEv2 — встроенный VPN на iPhone и iPad.",windows:"IKEv2 — встроенный VPN в Windows.",android:"IKEv2 — VPN через приложение strongSwan VPN Client.",any:"AnyConnect — VPN через приложение CLIENT по TLS/HTTPS."},
       en:{ios:"IKEv2 — built-in VPN on iPhone and iPad.",windows:"IKEv2 — built-in VPN in Windows.",android:"IKEv2 — VPN through the strongSwan VPN Client app.",any:"AnyConnect — VPN through CLIENT using TLS/HTTPS."},

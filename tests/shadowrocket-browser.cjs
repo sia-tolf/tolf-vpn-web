@@ -73,7 +73,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
    });
    async function checkClientHeights() {
-    const sizes=await page.locator('.ios-manual-client-head').evaluateAll(buttons=>buttons.map(button=>{
+    const sizes=await page.locator('#iosManualClients .ios-manual-client-head').evaluateAll(buttons=>buttons.map(button=>{
      const bounds=button.getBoundingClientRect();
      const copy=button.querySelector('.ios-manual-client-copy').getBoundingClientRect();
      return {height:bounds.height, fits:copy.top>=bounds.top && copy.bottom<=bounds.bottom};
@@ -107,7 +107,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.screenshot({path:'/tmp/tolf-shadowrocket-quick-'+width+'-'+colorScheme+'.png',fullPage:true});
    await page.locator('#manualSetupLink').click();
    const order=await page.locator('[data-ios-client]').evaluateAll(elements=>elements.map(el=>el.dataset.iosClient));assert.deepEqual(order,['native','cisco','shadowrocket']);
-   assert.equal(await page.locator('.ios-manual-client-symbol').count(),3);
+   assert.equal(await page.locator('#iosManualClients .ios-manual-client-symbol').count(),3);
    for(const [client,expected,other] of [['native','ikev2','anyconnect'],['cisco','anyconnect','ikev2']]){
     await page.locator('[data-ios-client-select="'+client+'"]').click();
     await checkClientHeights();
@@ -186,10 +186,16 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    for(const platform of ['Android','Windows']){
     await page.locator('#platform'+platform).click();
     assert.equal(await page.locator('#iosManualClients').isVisible(),false);
-    assert.equal(await page.locator('#manualProtocolField #vpnProtocolDropdown').isVisible(),true);
+    assert.equal(await page.locator('#manualProtocolField #vpnProtocolDropdown').isVisible(),platform==='Windows');
     await page.locator('#quickSetupLink').click();assert.equal(await page.locator('#quickModePanel #vpnProtocolDropdown').isVisible(),true);
     await page.screenshot({path:'/tmp/tolf-shadowrocket-quick-'+platform+'-'+width+'-'+colorScheme+'.png',fullPage:true});
-    await page.locator('#manualSetupLink').click();assert.equal(await page.locator('#manualProtocolField #vpnProtocolDropdown').isVisible(),true);
+    await page.locator('#manualSetupLink').click();assert.equal(await page.locator('#manualProtocolField #vpnProtocolDropdown').isVisible(),platform==='Windows');
+    if(platform==='Android'){
+     const cards=page.locator('#androidManualClients .ios-manual-client-head');
+     assert.deepEqual(await cards.locator('strong').allTextContents(),['Cisco Secure Client','Sing-box']);
+     assert(await cards.last().isDisabled());await cards.first().click();
+     assert(await page.locator('#androidManualClients #iosManualShared').isVisible());
+    }
     await auditButtons(platform+'-manual');
    }
    const rejected=new Set(['rgb(204, 213, 226)','rgb(53, 79, 110)','rgb(82, 100, 125)','rgb(177, 192, 209)']);
