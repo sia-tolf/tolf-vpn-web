@@ -101,7 +101,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.traffic-name-line strong.traffic-free-vpn { color: #006400; }
+.traffic-name-line strong.traffic-free-vpn { color: #007800; }
 @media (prefers-color-scheme: dark) {
   .traffic-name-line strong { color: #fff; }
   .traffic-name-line strong.traffic-free-vpn { color: #4ade80; }
