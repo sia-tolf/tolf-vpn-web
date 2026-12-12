@@ -84,8 +84,13 @@
 
 .admin-policy-grid .admin-policy-free{display:flex;align-items:center;justify-content:space-between;gap:12px;grid-column:1/-1;font-weight:600}.admin-policy-grid .admin-policy-free input{width:22px;height:22px;min-width:22px;accent-color:#234777}
 
-.admin-table .traffic-account { width: 1%; white-space: nowrap; }
-.admin-table .traffic-nickname { width: 21%; }
+.admin-table.traffic-table { table-layout: fixed; min-width: 840px; }
+.traffic-table th { box-sizing: border-box; }
+.traffic-table th:first-child { width: 136px; }
+.traffic-table th:nth-child(2) { width: 21%; }
+.traffic-table th:nth-last-child(-n+3) { width: 16%; }
+.traffic-table tr > :nth-last-child(-n+3) { padding-inline: 8px; }
+.traffic-table .traffic-account { white-space: nowrap; }
 .traffic-name-line { display: flex; align-items: center; gap: .75rem; }
 .traffic-name-line strong {
   flex: 1;
