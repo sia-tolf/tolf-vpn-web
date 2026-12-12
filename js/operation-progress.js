@@ -1,9 +1,9 @@
 // User-initiated operations only. Background polling never opens a dialog.
 (()=>{
  const labels={
-  ru:{file:'Готовим файл настройки',access:'Настраиваем доступ',link:'Создание ссылки…',revoke:'Отзываем доступ',check:'Уточняем статус отзыва',cert:'Готовим сертификат',settings:'Сохраняем настройки',load:'Загружаем настройки',wait:'Дождитесь ответа сервера. Повторно нажимать не нужно.',long:'Сервер пока не ответил. Продолжаем ждать.',hide:'Скрыть окно без отмены операции'},
-  en:{file:'Preparing setup file',access:'Setting up access',link:'Creating link…',revoke:'Revoking access',check:'Checking revocation status',cert:'Preparing certificate',settings:'Saving settings',load:'Loading settings',wait:'Please wait for the server to respond. No need to click again.',long:'Still waiting for the server to respond.',hide:'Hide without cancelling'},
-  lv:{file:'Gatavojam iestatīšanas failu',access:'Iestatām piekļuvi',link:'Veidojam saiti…',revoke:'Atsaucam piekļuvi',check:'Pārbaudām atsaukšanas statusu',cert:'Gatavojam sertifikātu',settings:'Saglabājam iestatījumus',load:'Ielādējam iestatījumus',wait:'Lūdzu, uzgaidiet servera atbildi. Nav jāspiež vēlreiz.',long:'Joprojām gaidām servera atbildi.',hide:'Paslēpt, neatceļot darbību'}
+  ru:{billing:'Загружаем данные о трафике и оплате…',file:'Готовим файл настройки',access:'Настраиваем доступ',link:'Создание ссылки…',revoke:'Отзываем доступ',check:'Уточняем статус отзыва',cert:'Готовим сертификат',settings:'Сохраняем настройки',load:'Загружаем настройки',wait:'Дождитесь ответа сервера. Повторно нажимать не нужно.',long:'Сервер пока не ответил. Продолжаем ждать.',hide:'Скрыть окно без отмены операции'},
+  en:{billing:'Loading traffic and payment details…',file:'Preparing setup file',access:'Setting up access',link:'Creating link…',revoke:'Revoking access',check:'Checking revocation status',cert:'Preparing certificate',settings:'Saving settings',load:'Loading settings',wait:'Please wait for the server to respond. No need to click again.',long:'Still waiting for the server to respond.',hide:'Hide without cancelling'},
+  lv:{billing:'Ielādējam datus par datplūsmu un maksājumiem…',file:'Gatavojam iestatīšanas failu',access:'Iestatām piekļuvi',link:'Veidojam saiti…',revoke:'Atsaucam piekļuvi',check:'Pārbaudām atsaukšanas statusu',cert:'Gatavojam sertifikātu',settings:'Saglabājam iestatījumus',load:'Ielādējam iestatījumus',wait:'Lūdzu, uzgaidiet servera atbildi. Nav jāspiež vēlreiz.',long:'Joprojām gaidām servera atbildi.',hide:'Paslēpt, neatceļot darbību'}
  };
  const tasks=new Set();
  let panel,title,note,elapsed,hide,clock;
@@ -19,7 +19,7 @@
   title.textContent=text[item.kind]||text.settings;
   note.textContent=seconds>=12?text.long:text.wait;
   elapsed.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
-  hide.hidden=seconds<90;hide.textContent=text.hide;
+  hide.hidden=seconds<(item.kind==='billing'?12:90);hide.textContent=text.hide;
  }
  function show(){
   if(panel||!tasks.size)return;
@@ -34,10 +34,10 @@
   if(panel.showModal)panel.showModal();else panel.setAttribute('open','');
   clock=setInterval(update,1000);
  }
- window.tolfProgress=kind=>{
-  const item={kind,start:Date.now()};
+ window.tolfProgress=(kind,start=Date.now())=>{
+  const item={kind,start};
   tasks.add(item);
-  const delay=setTimeout(show,180);
+  const delay=setTimeout(show,Math.max(0,180-(Date.now()-start)));
   const finish=()=>{clearTimeout(delay);tasks.delete(item);if(panel)update();};
   finish.stage=next=>{item.kind=next;if(panel)update();};
   return finish;

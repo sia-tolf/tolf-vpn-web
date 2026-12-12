@@ -63,5 +63,7 @@
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
   setInterval(refresh,15000);
   if(new URL(location.href).searchParams.get('trial')==='1'&&!window.TolfBillingVolume.isTrial())document.getElementById('selectTrial').click();
-  render();refresh();
+  render();
+  const finish=window.tolfProgress?.('billing',performance.timeOrigin);
+  refresh().finally(()=>finish?.());
 })();

@@ -2,7 +2,7 @@ name: OpenConnect Windows bundle
 on:
   push:
     branches: [main, codex/oc-bundle-20261212]
-    paths: ['js/operation-progress.js', 'css/operation-progress.css', 'js/openconnect-windows-setup.js', 'js/anyconnect-access.js', 'quick/quick-1.js', 'windows/openconnect-setup-v2.ps1', 'tests/openconnect/**', '.github/workflows/openconnect-bundle.yml']
+    paths: ['tests/billing-progress.cjs', 'js/measurement-link.js', 'billing/sandbox.js', 'billing/trial-registration.js', 'js/operation-progress.js', 'css/operation-progress.css', 'js/openconnect-windows-setup.js', 'js/anyconnect-access.js', 'quick/quick-1.js', 'windows/openconnect-setup-v2.ps1', 'tests/openconnect/**', '.github/workflows/openconnect-bundle.yml']
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,7 @@ jobs:
       - run: npm install --no-save --ignore-scripts playwright@1.62.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/openconnect/progress.cjs
+      - run: node tests/billing-progress.cjs
   verify:
     runs-on: windows-latest
     steps:

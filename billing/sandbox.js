@@ -384,6 +384,7 @@ window.addEventListener('pageshow',event=>{if(event.persisted){messageKey='';his
 for(const radio of document.querySelectorAll('[name="payment"]'))radio.addEventListener('change',()=>{messageKey='';update();});
 $('checkoutButton').addEventListener('click',checkout);
 (async()=>{
+ const finish=window.tolfProgress?.('billing',performance.timeOrigin);
  try{
   cap=returnEnvironment==='sandbox'?await request('/billing/capabilities'):await request('/billing/live/capabilities');
   if(cap.freeVpn){update();return;}
@@ -401,6 +402,7 @@ $('checkoutButton').addEventListener('click',checkout);
    catch{messageKey='invalid';update();if(returnReference)await checkOrder(returnReference);}
   }else if(returnReference)await checkOrder(returnReference);
  }catch{if(enabled){messageKey='failed';update();}}
+ finally{finish?.();}
 })();
 })();
 
