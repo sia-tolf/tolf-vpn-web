@@ -1,0 +1,14 @@
+name: OpenConnect Windows bundle
+on:
+  push:
+    branches: [main, codex/oc-bundle-20261212]
+    paths: ['windows/openconnect-setup-v2.ps1', 'tests/openconnect/**', '.github/workflows/openconnect-bundle.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./tests/openconnect/windows-bundle.ps1
