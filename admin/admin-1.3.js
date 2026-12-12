@@ -312,7 +312,7 @@ for(const locale of ['ru','en','lv']){
  }
 }
 function trafficGB(value){
- if(!Number.isFinite(value)||value<0)return '—';
+ if(!Number.isFinite(value)||value<=0)return '—';
  return (value/1e9).toLocaleString(lang,{minimumFractionDigits:3,maximumFractionDigits:3});
 }
 function trafficTotalCell(value){
@@ -350,7 +350,7 @@ function showTraffic(data){
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
  const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
- total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)+' '+t('trafficUnit')));
+ total.append(node('span',t('totalTraffic')+':'),node('strong',sum===0?'—':trafficGB(sum)+' '+t('trafficUnit')));
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  body.closest('table').classList.add('traffic-table');
  const names=new Map();
