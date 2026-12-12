@@ -4,6 +4,7 @@
  if(!host)return;
  const ua=navigator.userAgent||'';
  const nativePlatform=/Android/i.test(ua)?'android':/Windows NT/i.test(ua)?'windows':/iPhone|iPad|iPod/i.test(ua)||(/Mac/i.test(navigator.platform||'')&&navigator.maxTouchPoints>1)?'ios':null;
+ window.tolfClientPlatform=nativePlatform;
  const remembered=new Set();
  let strongSwanConfirmed=false;
  try{strongSwanConfirmed=sessionStorage.getItem('tolfStrongSwanInstalled')==='true';}catch{}

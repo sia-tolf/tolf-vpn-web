@@ -249,7 +249,7 @@ async function loadAccount() {
    const caps=await api('/oc/access/capabilities');
    const point=caps.ingresses?.find(p=>p.id===saved.server);
    const list=await api('/oc/access/devices');
-   const device=list.devices?.find(d=>d.id===saved.device && d.state==='active' && Date.parse(d.expires_at)>Date.now());
+   const device=list.devices?.find(d=>d.platform===nativePlatform && d.id===saved.device && d.state==='active' && Date.parse(d.expires_at)>Date.now());
    if(point && ocHostAllowed(saved.server,point.host) && device){server=saved.server;ocPoint=point;ocDevice=device;persist();}
    else put(ocKey('setup'),'');
   }
@@ -369,7 +369,7 @@ async function prepareOc(){
  let deviceId=get(ocKey('device'));
  if(deviceId){
   const list=await api('/oc/access/devices');
-  ocDevice=list.devices?.find(d=>d.id===deviceId&&d.state==='active'&&Date.parse(d.expires_at)>Date.now());
+  ocDevice=list.devices?.find(d=>d.platform===nativePlatform&&d.id===deviceId&&d.state==='active'&&Date.parse(d.expires_at)>Date.now());
   if(!ocDevice){
    deviceId=null;put(ocKey('device'),'');put(ocKey('request'),'');
   }
@@ -377,7 +377,7 @@ async function prepareOc(){
  if(!deviceId){
   let requestId=get(ocKey('request'));
   if(!requestId){requestId=crypto.randomUUID();put(ocKey('request'),requestId);}
-  const result=await api('/oc/access/devices',{method:'POST',body:JSON.stringify({requestId,label:suggestedPasskeyName})});
+  const result=await api('/oc/access/devices',{method:'POST',body:JSON.stringify({requestId,label:suggestedPasskeyName,platform:nativePlatform})});
   if(result.device?.state!=='active'||!result.device?.id)throw Error('Device not ready');
   ocDevice=result.device;deviceId=ocDevice.id;put(ocKey('device'),deviceId);
  }

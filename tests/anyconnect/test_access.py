@@ -76,6 +76,31 @@ class PersonalAccess(unittest.TestCase):
     def tearDown(self):self.temp.cleanup()
     def create(self,request_id=None):
         return self.client.post('/oc/access/devices',headers=self.headers,json={'requestId':request_id or str(uuid.uuid4()),'label':'iPad'})
+    def test_platform_and_password_login_filter(self):
+        path='/oc/access/devices'
+        def create(label,**kw):
+            return self.client.post(path,headers=self.headers,json=dict(requestId=str(uuid.uuid4()),label=label,**kw))
+        windows=create('iPad',platform='windows').json()['device']
+        tablet=create('iPad').json()['device']
+        login=create('login').json()['device']
+        old=create('Office').json()['device']
+        self.assertEqual(create('test',platform='other').status_code,400)
+        with sqlite3.connect(self.db) as con:
+            con.execute('CREATE TABLE oc_account_logins(device_id TEXT PRIMARY KEY)')
+            con.execute('INSERT INTO oc_account_logins VALUES (?)',(login['id'],))
+        result=self.client.get(path).json()['devices']
+        self.assertEqual([(d['id'],d['platform']) for d in result],
+                         [(windows['id'],'windows'),(tablet['id'],'ios'),(old['id'],None)])
+        def assign(d):
+            return self.client.post(path+'/'+d['id']+'/platform',headers=self.headers,json={'platform':'android'})
+        self.assertEqual(assign(login).status_code,409)
+        self.assertEqual(assign(windows).status_code,409)
+        self.client.cookies.set('test-session','other')
+        self.assertEqual(assign(old).status_code,409)
+        self.client.cookies.set('test-session','owner')
+        self.assertEqual(assign(old).status_code,200)
+        self.assertEqual(self.client.get(path).json()['devices'][-1]['platform'],'android')
+
     def grant(self,device):
         return self.client.post('/oc/access/devices/'+device['id']+'/import',headers=self.headers).json()
 

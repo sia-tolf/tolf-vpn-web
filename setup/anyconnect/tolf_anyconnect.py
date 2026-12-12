@@ -128,7 +128,7 @@ class Node:
         self.check_health(self.call("tolf-oc-crl-sync"))
 
 
-async def payload(request, required):
+async def payload(request, required, optional=()):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         raise HTTPException(415, "JSON required")
     raw = bytearray()
@@ -140,7 +140,7 @@ async def payload(request, required):
         data = json.loads(raw)
     except (ValueError, UnicodeError):
         raise HTTPException(400, "Invalid JSON") from None
-    if not isinstance(data, dict) or set(data) != set(required):
+    if not isinstance(data, dict) or not set(required) <= set(data) <= (set(required) | set(optional)):
         raise HTTPException(400, "Unexpected request fields")
     return data
 
@@ -154,6 +154,20 @@ def canonical_id(value):
 
 def utc_now():
     return dt.datetime.now(dt.timezone.utc)
+
+
+PLATFORMS = {"ios", "android", "windows"}
+
+
+def legacy_platform(label):
+    name = label.strip().lower()
+    return {"iphone": "ios", "ipad": "ios"}.get(name, name if name in PLATFORMS else None)
+
+
+def login_filter(con):
+    if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='oc_account_logins'").fetchone():
+        return "NOT EXISTS (SELECT 1 FROM oc_account_logins l WHERE l.device_id=d.id)"
+    return "1"
 
 
 def device_public(row):
@@ -194,6 +208,10 @@ CREATE TABLE IF NOT EXISTS oc_devices (
     revoked_at TEXT,
     mode TEXT NOT NULL DEFAULT 'auto' CHECK(mode IN ('auto','ru','lv','yt')),
     UNIQUE(user_id, request_id)
+);
+CREATE TABLE IF NOT EXISTS oc_device_platforms (
+    device_id TEXT PRIMARY KEY REFERENCES oc_devices(id) ON DELETE CASCADE,
+    platform TEXT NOT NULL CHECK(platform IN ('ios','android','windows'))
 );
 CREATE TABLE IF NOT EXISTS oc_import_grants (
     token_hash BLOB PRIMARY KEY,
@@ -284,7 +302,7 @@ def install(app, context):
     def record(user, device_id, active=False):
         with closing(sqlite3.connect(db, timeout=30)) as con:
             con.row_factory = sqlite3.Row
-            row = con.execute("SELECT * FROM oc_devices WHERE id=? AND user_id=?", (canonical_id(device_id), user)).fetchone()
+            row = con.execute("SELECT d.*,p.platform FROM oc_devices d LEFT JOIN oc_device_platforms p ON d.id=p.device_id WHERE d.id=? AND d.user_id=?", (canonical_id(device_id), user)).fetchone()
         if row is None:
             raise HTTPException(404, "Device not found")
         if active and (row["state"] != "active" or dt.datetime.fromisoformat(row["expires_at"]) <= utc_now()):
@@ -300,7 +318,7 @@ def install(app, context):
     register_combined_test(app, authenticate, record, authority, db, names)
 
     def public_device(row):
-        return {**device_public(row), 'connectionNames': titles_for(row)}
+        return {**device_public(row), 'platform': row['platform'], 'connectionNames': titles_for(row)}
 
     def reconcile():
         fd = os.open(directory / "reconcile.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
@@ -383,6 +401,12 @@ def install(app, context):
         if not con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='users'").fetchone():
             raise RuntimeError("TOLF account database not found")
         con.executescript(SCHEMA)
+        for key, label in con.execute("""
+            SELECT d.id,d.label FROM oc_devices d LEFT JOIN oc_device_platforms p ON p.device_id=d.id
+            WHERE p.device_id IS NULL AND d.state!='revoked' AND """ + login_filter(con)).fetchall():
+            platform = legacy_platform(label)
+            if platform:
+                con.execute("INSERT OR IGNORE INTO oc_device_platforms VALUES (?,?)", (key, platform))
         con.execute('CREATE TABLE IF NOT EXISTS oc_policy_retries (device_id TEXT PRIMARY KEY)')
 
     @app.get("/oc/access/capabilities")
@@ -418,19 +442,41 @@ def install(app, context):
         with closing(sqlite3.connect(context["DB"], timeout=30)) as con:
             con.row_factory = sqlite3.Row
             rows = con.execute("""
-                SELECT id,request_id,label,username,created_at,expires_at,state,mode
-                FROM oc_devices WHERE user_id=? ORDER BY rowid
-            """, (user,)).fetchall()
+                SELECT d.id,d.request_id,d.label,d.username,d.created_at,d.expires_at,d.state,d.mode,p.platform
+                FROM oc_devices d LEFT JOIN oc_device_platforms p ON p.device_id=d.id
+                WHERE d.user_id=? AND """ + login_filter(con) + " ORDER BY d.rowid", (user,)).fetchall()
         titles = connection_titles(rows)
         return JSONResponse({"devices": [{**dict(row), 'connectionNames': titles[row['id']]} for row in rows]}, headers=HEADERS)
+
+    @app.post("/oc/access/devices/{device_id}/platform")
+    async def assign_platform(device_id: str, request: Request):
+        user = authenticate(request, True)
+        data = await payload(request, {"platform"})
+        platform = data["platform"]
+        if not isinstance(platform, str) or platform not in PLATFORMS:
+            raise HTTPException(400, "Invalid device platform")
+        def assign():
+            with closing(sqlite3.connect(db, timeout=30)) as con, con:
+                changed = con.execute("""
+                    INSERT OR IGNORE INTO oc_device_platforms(device_id,platform)
+                    SELECT d.id,? FROM oc_devices d WHERE d.id=? AND d.user_id=?
+                    AND d.state IN ('active','pending') AND """ + login_filter(con),
+                    (platform,canonical_id(device_id),user)).rowcount
+                if changed != 1:
+                    raise HTTPException(409, "Device unavailable or already assigned")
+            return JSONResponse({"platform": platform}, headers=HEADERS)
+        return await run_in_threadpool(assign)
 
     @app.post("/oc/access/devices")
     async def create_device(request: Request):
         user = authenticate(request, True)
         await run_in_threadpool(ensure_ready)
-        data = await payload(request, {"requestId", "label"})
+        data = await payload(request, {"requestId", "label"}, {"platform"})
         request_id = canonical_id(data["requestId"])
         label = data["label"]
+        platform = data.get("platform")
+        if "platform" in data and (not isinstance(platform, str) or platform not in PLATFORMS):
+            raise HTTPException(400, "Invalid device platform")
         if not isinstance(label, str) or not 1 <= len(label.strip()) <= 80 or any(ord(c) < 32 for c in label):
             raise HTTPException(400, "Invalid device name")
 
@@ -438,7 +484,7 @@ def install(app, context):
             with context["tolf_promos"].account_operation(db, user):
                 with closing(sqlite3.connect(db, timeout=30)) as con:
                     con.row_factory = sqlite3.Row
-                    row = con.execute("SELECT * FROM oc_devices WHERE user_id=? AND request_id=?", (user, request_id)).fetchone()
+                    row = con.execute("SELECT d.*,p.platform FROM oc_devices d LEFT JOIN oc_device_platforms p ON d.id=p.device_id WHERE d.user_id=? AND d.request_id=?", (user, request_id)).fetchone()
                     count = con.execute("SELECT count(*) FROM oc_devices WHERE user_id=? AND state IN ('pending','active','revoking') AND expires_at>?", (user, utc_now().isoformat())).fetchone()[0]
                 if row is None:
                     if count >= 8:
@@ -450,7 +496,12 @@ def install(app, context):
                             (id,user_id,request_id,label,username,serial,certificate,encrypted_key,created_at,expires_at,state)
                             VALUES (?,?,?,?,?,?,?,?,?,?,'pending')""",
                             (device_id,user,request_id,label.strip(),issued["username"],issued["serial"],issued["certificate"],issued["encrypted_key"],issued["created_at"],issued["expires_at"]))
+                        target = platform or legacy_platform(label)
+                        if target:
+                            con.execute("INSERT INTO oc_device_platforms VALUES (?,?)", (device_id,target))
                     row = record(user, device_id)
+                if platform and row["platform"] != platform:
+                    raise HTTPException(409, "Device platform changed")
                 if row["state"] not in {"pending", "active"}:
                     raise HTTPException(409, "This creation request was revoked")
                 if row["label"] != label.strip() or dt.datetime.fromisoformat(row["expires_at"]) <= utc_now():

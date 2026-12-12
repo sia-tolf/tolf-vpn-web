@@ -215,7 +215,8 @@
     }
     render();
   }
-  const selected = () => window.isCiscoClientConfirmed?.(currentPlatform) ? devices.find(d => d.id === selectedId && d.state === "active") || null : null;
+  const matching=()=>devices.filter(d=>d.platform===currentPlatform);
+  const selected = () => window.isCiscoClientConfirmed?.(currentPlatform) ? matching().find(d => d.id === selectedId && d.state === "active") || null : null;
   window.ocAccess = { selected, accountUsername: () => account?.vpn?.username || "", ingress, ingresses, selectIngress };
   const path = id => "/oc/access/devices/" + encodeURIComponent(id);
   function connectionUri(d) {
@@ -359,8 +360,8 @@
     if (!ingresses().some(item => item.id === ingressId)) { ingressId = ingress().id; confirmedDeviceId = null; }
     if (results[1].status === "fulfilled") {
       devices = results[1].value.devices.filter(d => d.state !== "revoked");
-      if (!devices.some(d => d.id === selectedId)) {
-        selectedId = incomingDevice ? devices.find(d => d.id === incomingDevice)?.id || null : null;
+      if (!matching().some(d => d.id === selectedId)) {
+        selectedId = incomingDevice ? matching().find(d => d.id === incomingDevice)?.id || null : null;
         if (incomingDevice && !selectedId) { message = deliveryCopy().missing; error = true; }
         grant = null;
         clearDownloadedPackage();
@@ -380,12 +381,14 @@
     finally { if (token === epoch) { busy = false; render(); } }
   }
   async function create(requestId, label, token) {
+    const platform=currentPlatform;
     const result = await apiRequest("/oc/access/devices", {
-      method: "POST", body: JSON.stringify({ requestId, label }), timeoutMs: 30000
+      method: "POST", body: JSON.stringify({ requestId, label, platform }), timeoutMs: 30000
     });
     if (token !== epoch) return;
     creationRequest = null; deviceName = ""; addingDevice = false;
     devices = devices.filter(d => d.id !== result.device.id).concat(result.device);
+    if(currentPlatform!==platform)return;
     choose(result.device.id);
     message = copy().ready;
   }
@@ -414,6 +417,32 @@
     wrapper.append(select, dropdown.field);
     return wrapper;
   }
+  function platformOptions(list){
+    const os={ios:'iOS',windows:'Windows',android:'Android'}[currentPlatform];
+    const strings={
+      ru:['Доступы без указанной системы','Закрепить за '+os,'Подготовить файл для Windows','Передать на компьютер Windows','Откройте скачанный файл на компьютере Windows с установленным OpenConnect GUI.'],
+      en:['Access without a platform','Assign to '+os,'Prepare file for Windows','Transfer to Windows PC','Open the downloaded file on a Windows PC with OpenConnect GUI installed.'],
+      lv:['Piekļuves bez norādītas sistēmas','Piesaistīt sistēmai '+os,'Sagatavot failu Windows datoram','Pārsūtīt uz Windows datoru','Atveriet lejupielādēto failu Windows datorā ar instalētu OpenConnect GUI.']
+    };
+    const text=strings[document.documentElement.lang]||strings.en;
+    if(list.length){
+      const details=element('details',null,'oc-step');
+      details.append(element('summary',text[0]));
+      for(const d of list){
+        const row=element('div',null,'oc-actions');
+        const target=currentPlatform;
+        row.append(element('span',d.label),button(text[1],()=>perform(async token=>{
+          await apiRequest(path(d.id)+'/platform',{method:'POST',body:JSON.stringify({platform:target})});
+          if(token!==epoch)return;
+          d.platform=target;
+          if(currentPlatform===target){addingDevice=false;choose(d.id);}
+        })));
+        details.append(row);
+      }
+      root.append(details);
+    }
+    return text;
+  }
   function render() {
     for (const dropdown of dropdowns) dropdown.destroy?.();
     dropdowns = [];
@@ -423,22 +452,25 @@
     if (!account) return;
     const c = copy(), mobile = currentPlatform !== "windows";
     if (!window.isCiscoClientConfirmed?.(currentPlatform)) return;
+    const visible=matching();
+    const otherWindows=currentPlatform==='windows'&&window.tolfClientPlatform!=='windows';
     const header = element("div", null, "oc-access-header");
     header.append(element("h3", c.title));
-    if (devices.length && !addingDevice) header.append(button(c.additional, beginAdditionalDevice));
+    if (visible.length && !addingDevice) header.append(button(c.additional, beginAdditionalDevice));
     root.append(header, element("p", c.separate, "oc-note"));
     root.append(element("h4", "2. " + c.device));
     if (message === errorCopy().limit) {
       const notice = element("p", message, "oc-message oc-error");
       notice.setAttribute("role", "alert"); root.append(notice);
     }
-    if (devices.length) {
+    const platformText=platformOptions(devices.filter(d=>!d.platform&&['active','pending'].includes(d.state)));
+    if (visible.length) {
       const label = element("label", c.device); label.setAttribute("for", "ocDeviceSelectDropdownButton"); root.append(label);
       const row = element("div", null, "oc-device-row");
       const select = element("select"); select.id = "ocDeviceSelect"; select.setAttribute("aria-label", c.device);
       select.disabled = busy || loading;
       if (!selectedId) { const placeholder = element("option", c.choose); placeholder.value = ""; placeholder.selected = true; select.append(placeholder); }
-      for (const d of devices) {
+      for (const d of visible) {
         const opt = element("option", d.label);
         opt.value = d.id; opt.selected = d.id === selectedId; select.append(opt);
       }
@@ -447,7 +479,7 @@
       statusBadge = element("span", null, "oc-device-status");
       statusBadge.setAttribute("role", "status"); statusBadge.setAttribute("aria-live", "polite");
       row.append(statusBadge); window.updateAnyConnectSessionStatus();
-      const current = devices.find(d => d.id === selectedId);
+      const current = visible.find(d => d.id === selectedId);
       if (current) {
         const revoke = button(c.revoke, () => revokeDevice(current));
         revoke.className = "oc-action danger";
@@ -455,9 +487,9 @@
       }
       root.append(row);
     }
-    const pending = devices.find(d => d.id === selectedId && d.state === "pending");
+    const pending = visible.find(d => d.id === selectedId && d.state === "pending");
     if (pending) root.append(button(c.resume, () => perform(token => create(pending.request_id, pending.label, token)), true));
-    if (!devices.length || addingDevice) {
+    if ((!visible.length && !loading && capabilities) || addingDevice) {
     root.append(element("label", c.newDevice));
     const name = element("input"); name.type = "text"; name.maxLength = 80; name.value = deviceName;
     name.placeholder = c.name; name.setAttribute("aria-label", c.newDevice); name.disabled = busy || loading;
@@ -473,7 +505,7 @@
     createButton.disabled ||= capabilities?.issuance !== true || !deviceName.trim();
     const createActions = element("div", null, "oc-actions oc-create-actions");
     createActions.append(createButton);
-    if (devices.length) createActions.append(button(c.cancel, () => {
+    if (visible.length) createActions.append(button(c.cancel, () => {
       addingDevice = false; deviceName = ""; creationRequest = null; render();
     }));
     root.append(createActions);
@@ -481,7 +513,8 @@
     if (!capabilities?.issuance) root.append(element("p", loading ? c.loading : c.unavailable, "oc-note"));
     const d = selected();
     if (d) {
-      const delivery = deliveryCopy();
+      const delivery = {...deliveryCopy()};
+      if(otherWindows){delivery.local=platformText[2];delivery.remote=platformText[3];}
       const connectionSettings = element('div', null, 'oc-connection-settings');
       if(currentPlatform==='windows'){
         const group=element('fieldset',null,'oc-win-points');
@@ -554,7 +587,7 @@
         destinations.append(save);
       }
       for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
-        if (currentPlatform === "ios" && destination === "local") continue;
+        if (destination==='local'&&(currentPlatform==='ios'||(currentPlatform==='android'&&window.tolfClientPlatform!=='android')))continue;
         const action = button(text, () => {
           setupDestination = destination; transferNotice = "";
           if (destination === "remote") { grant = null; clearCopyNotice(); clearDownloadedPackage(); }
@@ -608,6 +641,7 @@
         const section=element("section",null,"oc-step");
         const text=windowsCopy();
         section.append(element("h4",text.title));
+        if(otherWindows)section.append(element('p',platformText[4],'oc-note'));
         const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
         const download=button(text.download,()=>downloadWindowsSetup(d),true);
         download.disabled ||= capabilities?.issuance !== true||!windowsPoints(d.id).length;
@@ -732,7 +766,14 @@
     if (account) refresh();
   };
   window.addEventListener("tolf:cisco-install-confirmed",()=>{window.refreshAnyConnectTransport?.();render();});
-  for (const event of ["vpntransportchange", "vpnplatformchange"]) window.addEventListener(event, render);
+  let lastPlatform=typeof currentPlatform==='undefined'?null:currentPlatform;
+  window.addEventListener('vpnplatformchange',()=>{
+    if(lastPlatform===currentPlatform){render();return;}
+    lastPlatform=currentPlatform;
+    addingDevice=false;creationRequest=null;deviceName='';message='';error=false;
+    choose(null);
+  });
+  window.addEventListener('vpntransportchange',render);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   setInterval(() => {
     if (grant && Date.parse(grant.expiresAt) <= Date.now()) { grant = null; clearCopyNotice(); clearDownloadedPackage(); message = copy().expired; render(); }
