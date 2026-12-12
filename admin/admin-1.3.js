@@ -100,7 +100,7 @@ async function api(path) {
   if(!r.ok){const e=new Error('request');e.status=r.status;throw e;}return await r.json();
  }finally{clearTimeout(timer);}
 }
-function clearData(){$('identityFields').replaceChildren();epoch++;detailEpoch++;$('results').replaceChildren();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
+function clearData(){stopSessionRefresh();$('identityFields').replaceChildren();epoch++;detailEpoch++;$('results').replaceChildren();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
 function gate(message){allowed=false;clearData();$('workspace').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;}
 function fail(e){if(e.status===401)gate(t('auth'));else if(e.status===403)gate(t('denied'));else $('status').textContent=t(e.status===429?'pollBusy':e.status===404&&tab==='sessions'?'backendPending':'error');}
 function language(){document.documentElement.lang=lang;if($('bankPaymentsAdminLink'))$('bankPaymentsAdminLink').href='bank-payments.html?lang='+lang;if($('visitsAdminLink'))$('visitsAdminLink').href='visits.html?lang='+lang;document.title='TOLF — '+t('title');document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));}
@@ -433,9 +433,9 @@ Object.assign(copy.lv,{servers:'Serveri',london:'Londona',serverName:'Serveris',
 function serverName(node){
  return t(node.toLowerCase()==='spb'?'petersburgNode':node);
 }
-function showServerSummary(data){
- $('results').append(node('h2',t('servers'),'server-summary-title'));
- const rows=table(['serverName','cpuCurrent','cpuSteal','cpuMean','memoryUsage','diskUsage','resourcesChecked','sessionCount']);
+function showServerSummary(data,target){
+ target.append(node('h2',t('servers'),'server-summary-title'));
+ const rows=table(['serverName','cpuCurrent','cpuSteal','cpuMean','memoryUsage','diskUsage','resourcesChecked','sessionCount'],target);
  rows.closest('table').classList.add('server-summary');
  function capacity(used,total){
   const cell=node('td',Math.round(100*used/total)+'%');
@@ -472,7 +472,8 @@ function showServerSummary(data){
  }
 }
 function showSessions(data){
- showServerSummary(data);
+ const target=document.createDocumentFragment();
+ showServerSummary(data,target);
  const clients=node('section',undefined,'session-list');
  let body;
  for(const result of data.nodes){
@@ -519,9 +520,41 @@ function showSessions(data){
    row.append(account,protocol,peer,addresses,stateCell,node('td',duration(session.establishedSeconds)),traffic);body.append(row);
   }
  }
- if(body)$('results').append(clients,node('p',t('trafficNote'),'admin-muted'));
+ if(body)target.append(clients,node('p',t('trafficNote'),'admin-muted'));
+ const results=$('results');
+ const scrolls=Array.from(results.querySelectorAll('.admin-table-wrap'),el=>el.scrollLeft);
+ results.replaceChildren(target);
+ results.querySelectorAll('.admin-table-wrap').forEach((el,i)=>el.scrollLeft=scrolls[i]||0);
 }
-async function load(){if(!allowed)return;const own=++epoch;detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();$('results').replaceChildren();$('status').textContent=t('loading');$('pagination').hidden=true;$('searchForm').hidden=tab!=='users';$('inventoryNote').hidden=tab==='traffic'||tab==='sessions';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+let sessionRefreshTimer;
+function stopSessionRefresh(){
+ clearInterval(sessionRefreshTimer);
+}
+function startSessionRefresh(own){
+ let pending=false;
+ const active=()=>own===epoch&&allowed&&tab==='sessions'&&!document.hidden;
+ sessionRefreshTimer=setInterval(async()=>{
+  if(pending||!active())return;
+  pending=true;
+  try{
+   const data=await api('sessions');
+   if(!active())return;
+   const list=document.querySelector('.session-list');
+   if(list&&(list.contains(document.activeElement)||list.querySelector('button:disabled'))){
+    const summary=document.createDocumentFragment();
+    showServerSummary(data,summary);
+    const current=document.querySelector('table.server-summary');
+    if(current)current.replaceChildren(...summary.querySelector('table.server-summary').childNodes);
+   }else showSessions(data);
+   if($('detail').hidden)$('status').textContent='';
+  }catch(error){
+   if(active())fail(error);
+  }finally{pending=false;}
+ },30000);
+}
+async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;
+ if(tab==='sessions')startSessionRefresh(own);
+ detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();$('results').replaceChildren();$('status').textContent=t('loading');$('pagination').hidden=true;$('searchForm').hidden=tab!=='users';$('inventoryNote').hidden=tab==='traffic'||tab==='sessions';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
  try{const query=new URLSearchParams({offset:String(offset),limit:'50'});if(tab==='users'){query.set('q',$('search').value.trim());query.set('trial',$('accountKindFilter')?.value||'all');}const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='users')showUsers(data);else if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
  }catch(e){if(own===epoch)fail(e);}}
 
