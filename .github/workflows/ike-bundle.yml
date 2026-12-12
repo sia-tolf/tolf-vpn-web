@@ -1,0 +1,38 @@
+name: Windows IKEv2 bundle
+on:
+  push:
+    branches: [codex/ike-bundle-20261212]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y wimtools
+      - run: python -m pip install cryptography
+      - run: python tests/windows/ike-bundle-ci.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ike-test
+          path: ike-ci
+          retention-days: 1
+  windows:
+    needs: package
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ike-test
+      - shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          Install-ProvisioningPackage -PackagePath (Resolve-Path four.ppkg).Path -QuietInstall -ForceInstall
+          $profiles = @(Get-VpnConnection -AllUserConnection | Where-Object Name -like 'TOLF IKEv2 - * - CI')
+          $profiles | Format-Table Name,ServerAddress,TunnelType,AuthenticationMethod
+          if ($profiles.Count -ne 4) { throw 'Expected four profiles' }
+          foreach ($address in 'ikev2-riga.tolf.is','ikev2.tolf.is','ikev2-spb.tolf.is','ikev2-us.tolf.is') {
+            $match = @($profiles | Where-Object ServerAddress -eq $address)
+            if ($match.Count -ne 1 -or $match[0].TunnelType -ne 'Ikev2') { throw $address }
+          }

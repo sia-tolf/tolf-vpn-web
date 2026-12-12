@@ -20,7 +20,7 @@ TEMPLATE = Path('/opt/tolf-api/windows-ppkg-template')
 TEMPLATE_PACKAGE = Path('/opt/tolf-api/windows-ppkg-template.ppkg')
 WIMLIB = Path('/opt/tolf-api/wimtools/usr/bin/wimlib-imagex')
 LIBRARIES = Path('/opt/tolf-api/wimtools/usr/lib/x86_64-linux-gnu')
-HOSTS = {'riga': 'ikev2-riga.tolf.is', 'moscow': 'ikev2.tolf.is'}
+HOSTS = {'riga': 'ikev2-riga.tolf.is', 'moscow': 'ikev2.tolf.is', 'us':'ikev2-us.tolf.is', 'spb':'ikev2-spb.tolf.is'}
 CRYPTO = {'AuthenticationTransformConstants':'SHA256128', 'CipherTransformConstants':'AES256',
           'PfsGroup':'None', 'DHGroup':'Group14', 'IntegrityCheckMethod':'SHA256', 'EncryptionMethod':'AES256'}
 
@@ -173,6 +173,33 @@ def use_profile_xml(path):
         raise ValueError('Windows ProfileXML escaping failed')
     path.write_bytes(result)
 
+CITIES = {'riga':'Riga', 'moscow':'Moscow', 'spb':'Saint Petersburg', 'us':'New York'}
+
+
+def expand_profiles(path, points, suffix):
+    """One VPNv2 provider with one independent ProfileXML per selected gateway."""
+    if not points or len(set(points)) != len(points) or not set(points) <= CITIES.keys():
+        raise ValueError('Invalid Windows entry points')
+    original = path.read_bytes()
+    doc = minidom.parseString(original)
+    provider, = [e for e in doc.documentElement.childNodes
+                 if e.nodeType == Node.ELEMENT_NODE and e.getAttribute('type') == 'VPNv2']
+    template, = [e for e in provider.childNodes if e.nodeType == Node.ELEMENT_NODE]
+    provider.removeChild(template)
+    for point in points:
+        child = template.cloneNode(True)
+        child.setAttribute('type', 'TOLF IKEv2 - ' + CITIES[point] + ' - ' + suffix)
+        parm, = child.getElementsByTagName('parm')
+        if parm.getAttribute('name') != 'ProfileXML':
+            raise ValueError('Invalid Windows profile')
+        vpn = ET.fromstring(parm.getAttribute('value'))
+        vpn.find('NativeProfile/Servers').text = HOSTS[point]
+        parm.setAttribute('value', ET.tostring(vpn, encoding='unicode'))
+        provider.appendChild(child)
+    prefix = original[:original.index(b'?>') + 2]
+    path.write_bytes(prefix + b'\r\n' + doc.documentElement.toxml(encoding='utf-8') + b'\r\n')
+
+
 def build(row, pfx, password, ca_der):
     identity = str(uuid.UUID(row['id']))
     if row['server'] not in HOSTS or not isinstance(row['name'], str) or not 1 <= len(row['name'].strip()) <= 64 or any(ord(c)<32 for c in row['name']):
@@ -230,6 +257,8 @@ def build(row, pfx, password, ca_der):
             if root.find("characteristic[@type='VPNv2']") is not None:
                 preserve_local_routes(path)
                 use_profile_xml(path)
+                if row.get('points'):
+                    expand_profiles(path, row['points'], display[:32] + ' ' + identity[:8])
         if providers != {'VPNv2','ClientCertificateInstall','RootCATrustedCertificates'}:
             raise ValueError('Missing native certificate settings')
         # Preserve the compiler's runtime ordering and atomic groups; namespace each group to the device.
