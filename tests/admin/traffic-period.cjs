@@ -14,7 +14,7 @@ async function run(engine){
    const url=new URL(route.request().url());
    if(url.host==='api.tolf.is'){
     if(url.pathname.endsWith('/me'))return route.fulfill({headers,json:{isAdmin:true}});
-    if(url.pathname.endsWith('/traffic-policy'))return route.fulfill({headers,json:{users:[]}});
+    if(url.pathname.endsWith('/traffic-policy'))return route.fulfill({headers,json:{users:[{number:1,usedBytes:0,periodEnd:Date.UTC(2026,1,1),policy:{quotaBytes:50e9,periodTimezone:'UTC',exceededAction:'warn'}}]}});
     const key=url.searchParams.get('period');
     periods.push(key);
     if(hold)await hold;
@@ -87,6 +87,14 @@ async function run(engine){
    assert(await page.locator('#status').isVisible());
    assert((await page.locator('#status').boundingBox()).height>1);
    fail=false;
+   assert.equal(await page.locator('[data-tab="limits"]').count(),0);
+   await page.locator('.traffic-user-row').first().click();
+   const form=page.locator('#detail .admin-policy-form');
+   await form.waitFor();
+   assert.equal(await form.locator('.admin-policy-grid input[type=number]').first().inputValue(),'50');
+   assert(await form.locator('button[type=submit]').isEnabled());
+   assert(await form.locator('.admin-policy-actions .secondary').isVisible());
+   await page.locator('#closeDetail').click();
    console.log(engine.name(),lang,'PASS');
   }
  }finally{await browser.close()}
