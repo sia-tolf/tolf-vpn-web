@@ -39,6 +39,9 @@
 .admin-node { margin: 20px 0 28px; }
 .admin-node h2 { font-size: 22px; margin-bottom: 8px; }
 .admin-node-error { color: var(--error); }
+.admin-node .admin-table th { font-weight: 700; vertical-align: middle; }
+.admin-node .admin-table td { padding-block: 5px; vertical-align: middle; }
+.admin-node .admin-table td small { margin-top: 2px; }
 .admin-node td button { display: block; margin-top: 10px; }
 
 .admin-table button.admin-disconnect{color:#bd2436;background:#fff;border:1px solid #bd2436;margin-top:8px;}
