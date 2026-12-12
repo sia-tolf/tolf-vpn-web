@@ -119,7 +119,12 @@
   const ingressCopy = () => INGRESS_COPY[document.documentElement.lang] || INGRESS_COPY.en;
   const ingresses = () => (capabilities?.ingresses || [{id:'moscow',host:'oc.tolf.is:4443'}])
     .filter(item => item.id === 'spb' && item.host === 'oc-spb.tolf.is:4443' || item.id === 'moscow' && item.host === 'oc.tolf.is:4443' || item.id === 'riga' && item.host === 'oc-riga.tolf.is:443' || item.id === 'us' && ['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443'].includes(item.host));
-  const ingress = () => ingresses().find(item => item.id === ingressId) || ingresses()[0] || {id:'moscow',host:'oc.tolf.is:4443'};
+  const windowsChoices=new Map();
+  function windowsPoints(id){
+    const checked=windowsChoices.get(id);
+    return ['moscow','riga','spb','us'].map(key=>ingresses().find(p=>p.id===key)).filter(p=>p&&(!checked||checked.has(p.id)));
+  }
+  const ingress = () => (currentPlatform==='windows'&&windowsPoints(selectedId)[0]) || ingresses().find(item => item.id === ingressId) || ingresses()[0] || {id:'moscow',host:'oc.tolf.is:4443'};
   function selectIngress(id) {
     if (busy || loading || !ingresses().some(item => item.id === id) || ingressId === id) return;
     ingressId = id; confirmedDeviceId = null; saveSetup();
@@ -287,22 +292,24 @@
   }
 
   const windowsCopy=()=>({
-    ru:{title:"3. Настройте OpenConnect GUI",download:"Скачать файл настройки",help:"1. Закройте OpenConnect: Disconnect → File → Quit.\n2. Скачайте TOLF VPN Setup.cmd и запустите двойным щелчком.\n3. Выберите созданный профиль в Server и нажмите Connect.\nНа рабочем столе появятся TOLF VPN Restore - … и TOLF VPN Remove - … . Restore восстанавливает профиль без сайта в той же учётной записи Windows. Для удаления закройте OpenConnect, запустите Remove и введите REMOVE.",done:"Файл скачан. Запустите TOLF VPN Setup.cmd на компьютере Windows. Не передавайте файл другим."},
-    en:{title:"3. Set up OpenConnect GUI",download:"Download setup file",help:"1. Exit OpenConnect: Disconnect → File → Quit.\n2. Download TOLF VPN Setup.cmd and double-click it.\n3. Select the created profile under Server and click Connect.\nTOLF VPN Restore - … and TOLF VPN Remove - … appear on your Desktop. Restore works without the website under the same Windows account. To remove the profile, exit OpenConnect, run Remove and type REMOVE.",done:"Downloaded. Run TOLF VPN Setup.cmd on Windows. Keep the file private."},
-    lv:{title:"3. Iestatiet OpenConnect GUI",download:"Lejupielādēt iestatīšanas failu",help:"1. Aizveriet OpenConnect: Disconnect → File → Quit.\n2. Lejupielādējiet TOLF VPN Setup.cmd un atveriet ar dubultklikšķi.\n3. Laukā Server izvēlieties izveidoto profilu un nospiediet Connect.\nDarbvirsmā parādīsies TOLF VPN Restore - … un TOLF VPN Remove - … . Restore atjauno profilu bez vietnes tajā pašā Windows kontā. Lai dzēstu profilu, aizveriet OpenConnect, palaidiet Remove un ievadiet REMOVE.",done:"Fails lejupielādēts. Palaidiet TOLF VPN Setup.cmd Windows datorā. Neizplatiet failu."}
+    ru:{title:"3. Настройте OpenConnect GUI",download:"Скачать файл настройки",help:"1. Закройте OpenConnect: Disconnect → File → Quit.\n2. Скачайте TOLF VPN Setup.cmd и запустите двойным щелчком.\n3. Выберите нужную точку входа в Server и нажмите Connect.\nНа рабочем столе появятся TOLF VPN Restore - … и TOLF VPN Remove - … . Restore восстанавливает весь комплект профилей без сайта в той же учётной записи Windows. Для удаления комплекта закройте OpenConnect, запустите Remove и введите REMOVE.",done:"Файл скачан. Запустите TOLF VPN Setup.cmd на компьютере Windows. Не передавайте файл другим."},
+    en:{title:"3. Set up OpenConnect GUI",download:"Download setup file",help:"1. Exit OpenConnect: Disconnect → File → Quit.\n2. Download TOLF VPN Setup.cmd and double-click it.\n3. Select an entry point under Server and click Connect.\nTOLF VPN Restore - … and TOLF VPN Remove - … appear on your Desktop. Restore recovers the set without the website under the same Windows account. To remove the set, exit OpenConnect, run Remove and type REMOVE.",done:"Downloaded. Run TOLF VPN Setup.cmd on Windows. Keep the file private."},
+    lv:{title:"3. Iestatiet OpenConnect GUI",download:"Lejupielādēt iestatīšanas failu",help:"1. Aizveriet OpenConnect: Disconnect → File → Quit.\n2. Lejupielādējiet TOLF VPN Setup.cmd un atveriet ar dubultklikšķi.\n3. Laukā Server izvēlieties ieejas punktu un nospiediet Connect.\nDarbvirsmā parādīsies TOLF VPN Restore - … un TOLF VPN Remove - … . Restore atjauno visu komplektu bez vietnes tajā pašā Windows kontā. Lai dzēstu komplektu, aizveriet OpenConnect, palaidiet Remove un ievadiet REMOVE.",done:"Fails lejupielādēts. Palaidiet TOLF VPN Setup.cmd Windows datorā. Neizplatiet failu."}
   }[document.documentElement.lang] || windowsCopyEnglish);
   const windowsCopyEnglish={title:"3. Set up OpenConnect GUI",download:"Download setup file",help:"Run the downloaded setup file. Restore and Remove files will appear on your Desktop.",done:"Run TOLF VPN Setup.cmd on Windows."};
   const windowsExclusions=new Map();
   function downloadWindowsSetup(d){
-    const point={...ingress()};
-    const exclusions=windowsExclusions.get(d.id+":"+point.id)||"";
+    const points=windowsPoints(d.id);
+    if(!points.length)return;
+    const point=points[0];
+    const exclusions=windowsExclusions.get(d.id)||"";
     return perform(async token=>{
       const policy=await apiRequest(path(d.id)+"/policy?ingress="+encodeURIComponent(point.id),{cache:"no-store",timeoutMs:30000});
       if(!["auto","ru","lv","us","yt"].includes(policy.mode)||policy.applied!==true)throw Error("Route not applied");
       const result=await apiRequest(path(d.id)+"/import",{method:"POST",timeoutMs:30000});
       if(token!==epoch||selectedId!==d.id||ingress().id!==point.id)return;
       if(result.deviceId!==d.id||result.username!==d.username)throw Error("Certificate identity mismatch");
-      const command=window.TolfWindowsSetup.command(result,point,policy.mode,exclusions);
+      const command=window.TolfWindowsSetup.command(result,points,policy.mode,exclusions);
       const file=window.TolfWindowsSetup.file(command);
       const url=URL.createObjectURL(new Blob([file],{type:"text/plain;charset=us-ascii"}));
       const anchor=document.createElement("a");
@@ -476,7 +483,35 @@
     if (d) {
       const delivery = deliveryCopy();
       const connectionSettings = element('div', null, 'oc-connection-settings');
-      if (currentPlatform !== 'ios' && ingresses().length > 1) {
+      if(currentPlatform==='windows'){
+        const group=element('fieldset',null,'oc-win-points');
+        const lang=document.documentElement.lang;
+        const labels=({
+          ru:['Точки входа','Выберите хотя бы одну точку входа.','Режим «Нью-Йорк» действует только при входе через Москву.'],
+          en:['Entry points','Select at least one entry point.','New York routing applies only to the Moscow entry point.'],
+          lv:['Ieejas punkti','Izvēlieties vismaz vienu ieejas punktu.','Ņujorkas režīms darbojas tikai ar Maskavas ieejas punktu.']
+        })[lang]||['Entry points','Select at least one entry point.','New York routing applies only to Moscow.'];
+        group.append(element('legend',labels[0]));
+        const checked=new Set(windowsPoints(d.id).map(p=>p.id));
+        for(const id of ['moscow','riga','spb','us']){
+          const label=element('label');
+          const box=element('input');box.type='checkbox';box.value=id;
+          box.checked=checked.has(id);
+          box.disabled=busy||loading||!ingresses().some(p=>p.id===id);
+          box.addEventListener('change',()=>{
+            const before=ingress().id;
+            if(box.checked)checked.add(id);else checked.delete(id);
+            windowsChoices.set(d.id,checked);
+            message='';render();
+            if(before!==ingress().id)window.refreshAnyConnectIngress?.();
+            root.querySelector('.oc-win-points input[value="'+id+'"]')?.focus({preventScroll:true});
+          });
+          label.append(box,element('span',ingressCopy()[id]));group.append(label);
+        }
+        if(!checked.size)group.append(element('p',labels[1],'oc-error'));
+        else if(checked.has('moscow')&&checked.size>1)group.append(element('p',labels[2],'oc-note'));
+        connectionSettings.append(group);
+      }else if (currentPlatform !== 'ios' && ingresses().length > 1) {
         const field = element('div', null, 'oc-ingress-field');
         const label = element('label', ingressCopy().label); label.htmlFor = 'ocIngressDropdownButton';
         const select = element('select'); select.id = 'ocIngress'; select.disabled = busy || loading;
@@ -485,7 +520,7 @@
         field.append(label, compactSelect(select, ingressCopy().label)); connectionSettings.append(field);
       }
       const destinations = element("div", null, "oc-actions oc-import-actions oc-destinations");
-      if (currentPlatform === 'ios') connectionSettings.classList.add('oc-four-server');
+      if (currentPlatform === 'ios'||currentPlatform==='windows') connectionSettings.classList.add('oc-four-server');
       if (routingControls) connectionSettings.append(routingControls);
       root.append(connectionSettings);
       if (currentPlatform === "ios") {
@@ -575,7 +610,7 @@
         section.append(element("h4",text.title));
         const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
         const download=button(text.download,()=>downloadWindowsSetup(d),true);
-        download.disabled ||= capabilities?.issuance !== true;
+        download.disabled ||= capabilities?.issuance !== true||!windowsPoints(d.id).length;
         const language=document.documentElement.lang;
         const labels={
           ru:["Исключить из VPN (IPv4)","По одной сети или IP-адресу в строке. Например: 192.168.200.0/24 или 10.0.21.10. Трафик к ним пойдёт по текущему маршруту вне VPN. Для виртуальной машины укажите адрес клиента удалённого управления."],
@@ -584,13 +619,13 @@
         }[language]||["Exclude from VPN (IPv4)","One IPv4 network or address per line."];
         const field=element("textarea");field.id="ocWindowsExcludedNetworks";field.rows=3;
         field.placeholder="192.168.200.0/24\n10.0.21.10/32";field.spellcheck=false;
-        field.value=windowsExclusions.get(d.id+":"+ingress().id)||"";
+        field.value=windowsExclusions.get(d.id)||"";
         field.disabled=busy||loading;
         const label=element("label",labels[0]);label.htmlFor=field.id;
         const validation=element("p","","oc-note");
         field.addEventListener("input",()=>{
-          windowsExclusions.set(d.id+":"+ingress().id,field.value);
-          try{window.TolfWindowsSetup.parseExclusions(field.value);validation.textContent="";download.disabled=busy||loading||capabilities?.issuance!==true;}
+          windowsExclusions.set(d.id,field.value);
+          try{window.TolfWindowsSetup.parseExclusions(field.value);validation.textContent="";download.disabled=busy||loading||capabilities?.issuance!==true||!windowsPoints(d.id).length;}
           catch(error){validation.textContent=error.message;download.disabled=true;}
         });
         try{window.TolfWindowsSetup.parseExclusions(field.value);}catch{download.disabled=true;}

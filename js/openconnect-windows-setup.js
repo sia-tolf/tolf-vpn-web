@@ -1,5 +1,5 @@
 (()=>{
-const OC_SETUP_SHA256='0f8ecf580ddb4d812e5168bf49b21e09187bfaf68a374792e2e87a015afb54c4';
+const OC_SETUP_SHA256='501507c1b3d3851b7a84be990f624366e823c3785dd9ceed75a8f4155e407bf7';
 
 function parseExclusions(input){
  const entries=Array.isArray(input)?input:String(input||"").split(/[\s,;]+/);
@@ -19,16 +19,22 @@ function parseExclusions(input){
  return result;
 }
 
-function windowsSetupCommand(grant,point,mode="auto",exclusions=[]){
- const cities={moscow:"Moscow",riga:"Riga",spb:"Saint Petersburg",us:"New York"},modes={auto:"Auto",ru:"RU",lv:"LV",us:"US",yt:"YT"};
- if(!cities[point.id]||!modes[mode]||!({moscow:["oc.tolf.is:4443"],riga:["oc-riga.tolf.is:443"],us:["oc-us.tolf.is:4443","oc-us-moscow.tolf.is:4443"]}[point.id]||[]).includes(point.host))throw Error("Invalid Windows setup selection");
+function windowsSetupCommand(grant,points,mode="auto",exclusions=[]){
+ const cities={moscow:"Moscow",riga:"Riga",spb:"Saint Petersburg",us:"New York"};
+ const hosts={moscow:["oc.tolf.is:4443"],riga:["oc-riga.tolf.is:443"],spb:["oc-spb.tolf.is:4443"],us:["oc-us.tolf.is:4443","oc-us-moscow.tolf.is:4443"]};
+ const list=Array.isArray(points)?points:[points];
+ if(!list.length||list.length>4||new Set(list.map(p=>p.id)).size!==list.length||!['auto','ru','lv','us','yt'].includes(mode))throw Error("Invalid Windows setup selection");
+ const profiles=list.map(({id,host})=>{
+  if(!Object.hasOwn(hosts,id)||!hosts[id].includes(host)||!grant.connections?.some(p=>p.id===id&&p.host===host))throw Error("Invalid Windows gateway");
+  return {gateway:'https://'+host,name:'TOLF '+cities[id]};
+ });
  const cert=new URL(grant.certificateUrl);
  if(!/^[a-f0-9-]{36}$/.test(grant.deviceId)||grant.username!=="tolf-oc-"+grant.deviceId.replaceAll("-","")||cert.origin!=="https://api.tolf.is"||cert.search||cert.hash||cert.username||cert.password||!/^\/oc\/access\/import\/[A-Za-z0-9_-]{43}\.p12$/.test(cert.pathname))throw Error("Invalid Windows certificate grant");
  const config={excludedNetworks:parseExclusions(exclusions),deviceId:grant.deviceId,username:grant.username,certificateUrl:grant.certificateUrl,password:grant.password,
-  gateway:'https://'+point.host,name:'TOLF '+cities[point.id]+' '+modes[mode]};
+  profiles};
  const bytes=new TextEncoder().encode(JSON.stringify(config));
  const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join(''));
- return "$ErrorActionPreference='Stop'; if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Windows PowerShell 5.1 or newer is required. Install Windows updates before running setup again.' } $win = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'; if ([int]$win.CurrentBuildNumber -lt 10240) { throw 'This Windows version is too old for automatic setup. Use an updated Windows 10 or Windows 11 computer.' } $net = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full' -ErrorAction SilentlyContinue; if ($null -eq $net -or [int]$net.Release -lt 461808) { throw '.NET Framework 4.7.2 or newer is required. Install .NET Framework 4.8 from https://dotnet.microsoft.com/download/dotnet-framework/net48 and run setup again.' }; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $ocBytes=(New-Object Net.WebClient).DownloadData('https://vpn.tolf.is/windows/openconnect-setup-v1.ps1?v="+OC_SETUP_SHA256+"'); $ocHash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($ocBytes)).Replace('-','').ToLowerInvariant(); if($ocHash -ne '"+OC_SETUP_SHA256+"'){throw 'Setup script verification failed'}; & ([scriptblock]::Create([Text.Encoding]::UTF8.GetString($ocBytes))) -ConfigBase64 '"+encoded+"'";
+ return "$ErrorActionPreference='Stop'; if ($PSVersionTable.PSVersion -lt [version]'5.1') { throw 'Windows PowerShell 5.1 or newer is required. Install Windows updates before running setup again.' } $win = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion'; if ([int]$win.CurrentBuildNumber -lt 10240) { throw 'This Windows version is too old for automatic setup. Use an updated Windows 10 or Windows 11 computer.' } $net = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\NET Framework Setup\\NDP\\v4\\Full' -ErrorAction SilentlyContinue; if ($null -eq $net -or [int]$net.Release -lt 461808) { throw '.NET Framework 4.7.2 or newer is required. Install .NET Framework 4.8 from https://dotnet.microsoft.com/download/dotnet-framework/net48 and run setup again.' }; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; $ocBytes=(New-Object Net.WebClient).DownloadData('https://vpn.tolf.is/windows/openconnect-setup-v2.ps1?v="+OC_SETUP_SHA256+"'); $ocHash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($ocBytes)).Replace('-','').ToLowerInvariant(); if($ocHash -ne '"+OC_SETUP_SHA256+"'){throw 'Setup script verification failed'}; & ([scriptblock]::Create([Text.Encoding]::UTF8.GetString($ocBytes))) -ConfigBase64 '"+encoded+"'";
 }
 function windowsCommandFile(command){
  // All dynamic values are base64. CMD must receive one quoted, ASCII command.

@@ -168,9 +168,9 @@
       button.setAttribute("aria-checked", String(active));
       const labels = {ru: {ru:"Россия",lv:"Рига",us:"Нью-Йорк",yt:"YouTube"}, en:{ru:"Russia",lv:"Riga",us:"New York",yt:"YouTube"}, lv:{ru:"Krievija",lv:"Rīga",us:"Ņujorka",yt:"YouTube"}}[lang()];
       if (labels[button.dataset.mode]) button.textContent = labels[button.dataset.mode];
-      const description = button.dataset.mode === "auto" && typeof currentPlatform !== "undefined" && currentPlatform === "ios"
+      const description = button.dataset.mode === "auto" && typeof currentPlatform !== "undefined" && ["ios","windows"].includes(currentPlatform)
         ? allIngressAutoDescription()
-        : button.dataset.mode === "us" && typeof currentPlatform !== "undefined" && currentPlatform === "ios"
+        : button.dataset.mode === "us" && typeof currentPlatform !== "undefined" && ["ios","windows"].includes(currentPlatform)
         ? {en:"All traffic → New York (Moscow entry only)",ru:"Весь трафик → Нью-Йорк (только при входе через Москву)",lv:"Visa datplūsma → Ņujorka (tikai caur Maskavu)"}[lang()]
         : (c[button.dataset.mode] || []).join("\n");
       button.setAttribute("data-tooltip", description);
@@ -349,7 +349,7 @@
         vpnServerName.textContent = point === 'spb' ? ({ru:"Санкт-Петербург",en:"Saint Petersburg",lv:"Sanktpēterburga"}[lang()]) : point === 'us' ? ({ru:'Нью-Йорк',en:'New York',lv:'Ņujorka'}[lang()]) : city + ', ' + (point === 'riga' ? copy().rigaCountry : copy().country);
       }
       if (typeof vpnServerHost !== 'undefined' && vpnServerHost) vpnServerHost.textContent = '';
-      if (typeof serverRow !== 'undefined' && serverRow) serverRow.classList.toggle('hidden', typeof currentPlatform !== 'undefined' && currentPlatform === 'ios');
+      if (typeof serverRow !== 'undefined' && serverRow) serverRow.classList.toggle('hidden', typeof currentPlatform !== 'undefined' && ['ios','windows'].includes(currentPlatform));
     }
   };
 

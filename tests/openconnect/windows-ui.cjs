@@ -1,0 +1,56 @@
+const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('assert/strict');
+const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',username='tolf-oc-'+id.replaceAll('-',''),device={id,username,label:'Windows',state:'active',expires_at:'2030-01-01T00:00:00Z',mode:'auto'};
+const ingresses=Object.entries({moscow:'oc.tolf.is:4443',riga:'oc-riga.tolf.is:443',spb:'oc-spb.tolf.is:4443',us:'oc-us.tolf.is:4443'}).map(([id,host])=>({id,host}));
+const grant={deviceId:id,username,password:'x',expiresAt:device.expires_at,certificateUrl:'https://api.tolf.is/oc/access/import/'+'x'.repeat(43)+'.p12',connections:ingresses};
+const tick=()=>new Promise(r=>setTimeout(r,25));
+async function test(quick){
+const w=new JSDOM(fs.readFileSync(quick?'quick/index.html':'index.html','utf8'),{url:'https://vpn.tolf.is/'+(quick?'quick/?platform=windows&protocol=anyconnect&lang=ru':'?ocDevice='+id),runScripts:'outside-only'}).window;
+try{
+const d=w.document,get=id=>d.getElementById(id);
+Object.defineProperty(w.navigator,'userAgent',{value:'Windows NT 10.0'});
+Object.assign(w,{TextEncoder,TextDecoder,AbortSignal,currentPlatform:'windows',isCiscoClientConfirmed:()=>true,tolfAccountState:{authenticated:true,userId:'test'},API:'https://api.tolf.is'});
+let files=[],imports=0,creates=0;
+w.URL.createObjectURL=b=>{files.push(b);return 'blob:test'};w.HTMLAnchorElement.prototype.click=()=>{};w.URL.revokeObjectURL=()=>{};
+w.apiRequest=async (path,opts={})=>{
+ if(path.endsWith('/import')){imports++;return grant}
+ if(path.includes('/policy?'))return {mode:'auto',applied:true};
+ if(path.endsWith('/devices')){if(opts.method==='POST')creates++;return {devices:[device],device}}
+ if(path.endsWith('/capabilities'))return {version:1,issuance:true,ingresses};
+ if(path==='/me')return w.tolfAccountState;
+ throw Error('Unexpected '+path)
+};
+w.fetch=async (url,opts)=>({ok:true,json:()=>w.apiRequest(url.replace(w.API,''),opts)});
+const scripts=['js/openconnect-windows-setup.js',...(quick?['quick/strings-1.js','quick/windows-1.js','js/anyconnect-on-demand.js','quick/quick-1.js']:['js/anyconnect-access.js'])];
+w.eval(scripts.map(p=>fs.readFileSync(p,'utf8')).join('\n;\n'));
+await tick();
+async function verify(list){
+ assert.equal(files.length,1,d.querySelector('.oc-message')?.textContent||get('message')?.textContent);
+ const cmd=await new Promise(r=>{const f=new w.FileReader();f.onload=()=>r(f.result);f.readAsText(files.pop())});
+ assert(cmd.includes('openconnect-setup-v2.ps1')&&cmd.length<8191);
+ const config=JSON.parse(Buffer.from(cmd.match(/-ConfigBase64 '([^']+)'/)[1],'base64'));
+ assert.deepEqual(config.profiles.map(p=>p.gateway),list.map(p=>'https://'+p.host));
+ assert.deepEqual(config.excludedNetworks,quick?[]:['192.168.3.0/24']);
+}
+if(quick){
+ get('quickClientConfirmed').click();get('prepare').click();await tick();get('ocWindowsAutoDownload').click();await tick();await verify(ingresses);get('ocWindowsManual').click();
+ const picker=get('ocManualPoint');assert.equal(picker.options.length,4);
+ picker.value='spb';picker.dispatchEvent(new w.Event('change'));
+ assert.equal(get('ocWindowsGateway').value,'https://oc-spb.tolf.is:4443');
+ assert.equal(creates,1);assert.equal(imports,1);
+}else{
+ const boxes=()=>[...d.querySelectorAll('.oc-win-points input')];
+ const btn=()=>get('ocWindowsExcludedNetworks').parentElement.querySelector('button');
+ assert.equal(boxes().length,4);assert(boxes().every(b=>b.checked));
+ const field=get('ocWindowsExcludedNetworks');field.value='192.168.3.22/24';field.dispatchEvent(new w.Event('input'));
+ for(let mask=0;mask<=15;mask++){
+  for(let i=0;i<4;i++)if(boxes()[i].checked!==Boolean(mask&(1<<i)))boxes()[i].click();
+  assert.equal(btn().disabled,!mask);
+  if(!mask)continue;
+  btn().click();await tick();await verify(ingresses.filter((p,i)=>mask&(1<<i)));
+ }
+ assert.equal(imports,15);
+}
+console.log('PASS',quick?'quick':'manual',imports,'imports');
+}finally{w.close()}
+}
+(async()=>{await test(true);await test(false)})().catch(e=>{console.error(e);process.exitCode=1});

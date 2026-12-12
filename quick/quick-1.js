@@ -95,8 +95,14 @@ for(const [language,copy] of Object.entries({
  en:{download:'Download setup file',alternative:'Run the command manually',help:'1. If OpenConnect GUI is open: Disconnect → File → Quit.\n2. Download the setup file and double-click it.\n3. After setup, select the new profile under Server and click Connect.',downloaded:'Setup file downloaded. Open it on this computer. Keep it private: it contains access to your certificate.'},
  lv:{download:'Lejupielādēt iestatīšanas failu',alternative:'Izpildīt komandu manuāli',help:'1. Ja OpenConnect GUI ir atvērts: Disconnect → File → Quit.\n2. Lejupielādējiet iestatīšanas failu un atveriet to ar dubultklikšķi.\n3. Pēc iestatīšanas laukā Server izvēlieties jauno profilu un nospiediet Connect.',downloaded:'Iestatīšanas fails lejupielādēts. Atveriet to šajā datorā. Neizplatiet failu: tas satur piekļuvi jūsu sertifikātam.'}
 }))Object.assign(OC_AUTO_TEXT[language],copy);
-for(const [language,desktopHelp] of Object.entries({"ru": "После запуска настройки на рабочем столе появятся два файла:\nTOLF VPN Restore - … — восстанавливает удалённый профиль без сайта и скачивания. Сначала закройте OpenConnect через File → Quit. Работает только в той же учётной записи Windows.\nTOLF VPN Remove - … — удаление профиля. Нажмите Disconnect → File → Quit в OpenConnect, запустите файл удаления, введите REMOVE и нажмите Enter.\nДля обычного подключения откройте OpenConnect GUI, выберите профиль в Server и нажмите Connect. Для отключения нажмите Disconnect.\nЕсли Remove selected profile в OpenConnect не удаляет профиль, используйте файл TOLF VPN Remove - … на рабочем столе. Он удаляет только этот профиль с компьютера; доступ в личном кабинете сохраняется.", "en": "After running setup, two files appear on your Desktop:\nTOLF VPN Restore - … — restores the deleted profile without the website or downloads. First exit OpenConnect using File → Quit. Works only under the same Windows account.\nTOLF VPN Remove - … — removes the profile. In OpenConnect, click Disconnect → File → Quit, run the removal file, type REMOVE and press Enter.\nTo connect normally, open OpenConnect GUI, select the profile under Server and click Connect. Click Disconnect to disconnect.\nIf Remove selected profile in OpenConnect does not work, use TOLF VPN Remove - … on your Desktop. It removes only this local profile; your account access remains available.", "lv": "Pēc iestatīšanas palaišanas darbvirsmā parādīsies divi faili:\nTOLF VPN Restore - … — atjauno dzēsto profilu bez vietnes un lejupielādes. Vispirms aizveriet OpenConnect ar File → Quit. Darbojas tikai tajā pašā Windows kontā.\nTOLF VPN Remove - … — profila dzēšana. OpenConnect izvēlieties Disconnect → File → Quit, palaidiet dzēšanas failu, ievadiet REMOVE un nospiediet Enter.\nLai pieslēgtos, atveriet OpenConnect GUI, laukā Server izvēlieties profilu un nospiediet Connect. Lai atvienotos, nospiediet Disconnect.\nJa OpenConnect komanda Remove selected profile nedarbojas, izmantojiet darbvirsmas failu TOLF VPN Remove - … . Tas dzēš tikai šo profilu datorā; piekļuve kontā saglabājas."})) OC_AUTO_TEXT[language].help+="\n\n"+desktopHelp;
-const windowsSetupCommand=grant=>window.TolfWindowsSetup.command(grant,ocPoint,'auto');
+const windowsBundle=nativePlatform==='windows'&&protocol==='anyconnect';
+let windowsPoints=[];
+const bundleText={
+ ru:['Один файл установит четыре подключения в OpenConnect GUI.','Выберите точку входа в списке Server и нажмите Connect. Файлы Restore и Remove на рабочем столе восстанавливают и удаляют весь комплект в той же учётной записи Windows. Перед их запуском закройте OpenConnect через File → Quit. Для удаления введите REMOVE.'],
+ en:['One file sets up four connections in OpenConnect GUI.','Choose an entry point under Server and click Connect. The Desktop Restore and Remove files manage the entire set in this Windows account. Exit OpenConnect via File → Quit first. Type REMOVE to confirm removal.'],
+ lv:['Viens fails iestatīs četrus savienojumus OpenConnect GUI.','Sarakstā Server izvēlieties ieejas punktu un nospiediet Connect. Darbvirsmas faili Restore un Remove atjauno un dzēš visu komplektu tajā pašā Windows kontā. Vispirms aizveriet OpenConnect ar File → Quit. Lai apstiprinātu dzēšanu, ievadiet REMOVE.']
+};
+const windowsSetupCommand=grant=>window.TolfWindowsSetup.command(grant,windowsPoints,'auto');
 const windowsCommandFile=command=>window.TolfWindowsSetup.file(command);
 function accountAuth(mode) { persist(); window.location.assign('/auth/?mode='+mode+'&next=quick&lang='+lang); }
 let busy = false, authenticated = false, ready = false, locked = false, choicesOpened = false, profile = '', messageKey = '', failed = false;
@@ -168,6 +174,11 @@ function render() {
  document.querySelectorAll('[data-lang]').forEach(el => { el.setAttribute('aria-pressed', String(el.dataset.lang === lang)); el.disabled = busy; });
  $('deviceSummary').textContent = platform === 'ios' ? 'iPhone / iPad' : platform === 'android' ? 'Android' : platform==='windows'?'Windows':t('unsupportedDevice');
  $('platform').value = platform||''; $('server').textContent = server?t(server):'—'; $('serverLabel').parentElement.hidden = protocol==='anyconnect' && nativePlatform==='ios';
+ if(windowsBundle){
+  $('intro').textContent=bundleText[lang][0];
+  $('serverLabel').textContent=({ru:'Точки входа',en:'Entry points',lv:'Ieejas punkti'})[lang];
+  $('server').textContent=windowsPoints.map(p=>t(p.id)).join(', ')||'—';
+ }
  $('message').textContent = statusText(messageKey); $('message').className = failed ? 'error' : '';
  for (const id of ['change','platform','server']) $(id).disabled = busy || locked;
  $('change').hidden = true; $('choices').hidden = true;
@@ -259,17 +270,24 @@ async function initialize() {
   if(capabilities.version!==1) throw new Error('Unavailable');
   if(!nativePlatform){ready=false;message('unsupportedDevice',true);return;}
   failure='recommendationFailed';
+  if(windowsBundle)server='moscow';
+  else {
   const r=await fetch(API+'/entry-point-recommendation',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw new Error('Recommendation unavailable');
   const recommendation=await r.json();
   server=protocol==='anyconnect'&&requestedIngress&&nativePlatform!=='windows'?requestedIngress:recommendation.entryPoint;
   if(!(protocol==='anyconnect'?Object.hasOwn(OC_HOSTS,server):['riga','moscow'].includes(server)))throw new Error('Invalid recommendation');
+  }
   platform=nativePlatform;
   if(protocol==='anyconnect'){
    failure='ocCheck';
    const oc=await api('/oc/access/capabilities');
    if(oc.issuance!==true){failure=readinessError(oc);throw new Error(failure);}
    failure='ocPointInvalid';
+   if(windowsBundle){
+    windowsPoints=['moscow','riga','spb','us'].map(id=>oc.ingresses?.find(p=>p.id===id&&ocHostAllowed(id,p.host)));
+    if(windowsPoints.includes(undefined)){windowsPoints=[];throw Error('Missing Windows gateway');}
+   }
    ocPoint=oc.ingresses?.find(p=>p.id===server);
    if(!ocPoint||!ocHostAllowed(server,ocPoint.host))throw new Error('AnyConnect node unavailable');
   }
@@ -404,7 +422,7 @@ function renderOcDelivery(){
  $('ocWindowsAutoPanel').hidden=!automatic;
  for(const id of ['ocConnectionStep','ocCertificateStep','ocEnableStep'])$(id).hidden=automatic;
  const auto=OC_AUTO_TEXT[lang];
- $('ocWindowsAutoTitle').textContent=auto.title;$('ocWindowsAutoHelp').textContent=auto.help;
+ $('ocWindowsAutoTitle').textContent=auto.title;$('ocWindowsAutoHelp').textContent=auto.help+'\n\n'+bundleText[lang][1];
  $('ocWindowsAutoCopy').textContent=auto.copy;$('ocWindowsAutoCopy').disabled=busy||!clientReady();
  $('ocWindowsAutoDownload').textContent=auto.download;$('ocWindowsAutoDownload').disabled=busy||!clientReady();
  $('ocWindowsAlternative').textContent=auto.alternative;
@@ -420,6 +438,21 @@ function renderOcDelivery(){
  $('ocWindowsFields').hidden=mobile;
  $('ocWindowsName').value=name;
  $('ocWindowsGateway').value='https://'+ocPoint.host;
+ if(windowsBundle&&ocWindowsManual){
+  let picker=$('ocManualPoint');
+  if(!picker){
+   picker=document.createElement('select');picker.id='ocManualPoint';
+   picker.onchange=()=>renderOcDelivery();
+   $('ocWindowsFields').prepend(picker);
+  }
+  const current=picker.value||server;
+  picker.setAttribute('aria-label',$('serverLabel').textContent);
+  picker.replaceChildren(...windowsPoints.map(p=>new Option(t(p.id),p.id,false,p.id===current)));
+  const point=windowsPoints.find(p=>p.id===current);
+  $('ocWindowsName').value='TOLF '+({moscow:'Moscow',riga:'Riga',spb:'Saint Petersburg',us:'New York'})[current];
+  $('ocWindowsGateway').value='https://'+point.host;
+  $('ocServer').textContent=t(current)+': '+point.host;
+ }
  $('ocConnection').hidden=!mobile;
  $('ocConnectionActions').hidden=ocConfirmed;$('ocConnectionCompleted').hidden=!ocConfirmed;
  for(const id of ['ocConfirmConnection','ocAgain'])$(id).disabled=busy;

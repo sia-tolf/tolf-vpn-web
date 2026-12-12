@@ -2,10 +2,19 @@ name: OpenConnect Windows bundle
 on:
   push:
     branches: [main, codex/oc-bundle-20261212]
-    paths: ['windows/openconnect-setup-v2.ps1', 'tests/openconnect/**', '.github/workflows/openconnect-bundle.yml']
+    paths: ['js/openconnect-windows-setup.js', 'js/anyconnect-access.js', 'quick/quick-1.js', 'windows/openconnect-setup-v2.ps1', 'tests/openconnect/**', '.github/workflows/openconnect-bundle.yml']
 permissions:
   contents: read
 jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts jsdom@24
+      - run: node tests/openconnect/windows-ui.cjs
   verify:
     runs-on: windows-latest
     steps:
