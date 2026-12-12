@@ -331,8 +331,22 @@ function applyTrafficNickname(user,name,view){
 }
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
- const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
- for(const value of ['24h','7d','30d']){const labels={'24h':'period24h','7d':'period7d','30d':'period30d'};const button=node('button',t(labels[value]),value===trafficPeriod?'primary':'secondary');button.type='button';button.setAttribute('aria-pressed',String(value===trafficPeriod));button.addEventListener('click',()=>{if(trafficPeriod===value)return;trafficPeriod=value;load();});controls.append(button);}
+ const controls=node('div',undefined,'admin-traffic-controls');
+ const periods=node('div',undefined,'admin-tabs traffic-period-switch');
+ periods.setAttribute('role','group');
+ periods.setAttribute('aria-label',t('trafficPeriod'));
+ for(const value of ['30d','7d','24h']){
+  const button=node('button',t('period'+value));
+  button.type='button';
+  button.setAttribute('aria-pressed',String(value===trafficPeriod));
+  button.addEventListener('click',()=>{
+   if(trafficPeriod===value)return;
+   trafficPeriod=value;
+   load();
+  });
+  periods.append(button);
+ }
+ controls.append(node('span',t('trafficPeriod'),'admin-muted'),periods);
  const label=node('label',undefined,'traffic-zero-filter');
  const checkbox=node('input');
  checkbox.type='checkbox';
