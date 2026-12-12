@@ -25,6 +25,9 @@
     select.addEventListener('change', sync);
     new MutationObserver(sync).observe(select, {subtree: true, childList: true, characterData: true, attributes: true});
     dropdowns.push({select, dropdown, button});
+    bindKeys(dropdown,button);
+  }
+  function bindKeys(dropdown,button){
     button.addEventListener('keydown', event => {
       if (['ArrowDown','ArrowUp'].includes(event.key)) {
         event.preventDefault();
@@ -44,6 +47,34 @@
       if (event.key === 'Escape') { dropdown.close(); button.focus(); }
       if (event.key === 'Tab') dropdown.close();
     });
+  }
+  window.windowsRouteDropdown=(id,select,box)=>{
+    const dropdown=window.makeVpnDropdown('windowsRoute-'+id,'',[],value=>{
+      select.value=value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      button.focus();
+    });
+    const button=dropdown.field.querySelector('.vpn-dropdown-button');
+    dropdown.label.hidden=true;
+    dropdown.field.classList.add('windows-dropdown-field');
+    const value=dropdown.field.querySelector('.vpn-dropdown-value');
+    value.id='windowsRouteValue-'+id;
+    dropdown.label.id='windowsRouteLabel-'+id;
+    dropdown.label.textContent=select.getAttribute('aria-label');
+    button.setAttribute('aria-labelledby',dropdown.label.id+' '+value.id);
+    dropdown.field.querySelector('[role=listbox]').setAttribute('aria-label',dropdown.label.textContent);
+    bindKeys(dropdown,button);
+    const items=Array.from(select.options,o=>({label:o.textContent,value:o.value}));
+    function update(){
+      select.hidden=true;
+      dropdown.field.hidden=!box.checked;
+      button.disabled=select.disabled;
+      dropdown.close();
+      dropdown.render(items,select.value);
+    }
+    select.after(dropdown.field);
+    update();
+    return {update,destroy:dropdown.destroy};
   }
   function sync() {
     for (const {select, dropdown, button} of dropdowns) {

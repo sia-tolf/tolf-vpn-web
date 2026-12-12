@@ -18,7 +18,7 @@ async function run(engine){
     calls.push(path);
     if(path==='/me'){await account;return json({authenticated:true,userId:'test',vpn:{configured:true,username:'test'}});}
     if(path.endsWith('/capabilities'))await slow;
-    if(path==='/windows/capabilities')return json({version:'1.0',servers:['riga'],certificatePackages:true,multipleEntryPoints:true,routingModes:{riga:['sr']}});
+    if(path==='/windows/capabilities')return json({version:'1.0',servers:['riga','moscow','spb','us'],certificatePackages:true,multipleEntryPoints:true,routingModes:{riga:['sr','ru','yt'],moscow:['','sr','ru','lv','yt'],spb:['auto','lv','yt'],us:['auto','ru','lv','yt']}});
     if(path.endsWith('/devices'))return json({devices:[]});
     return json({});
    }
@@ -54,6 +54,26 @@ async function run(engine){
   await page.click('#windowsAddButton');
   await page.waitForSelector('#windowsCreateForm');
   await page.waitForSelector('#setupWait',{state:'hidden'});
+  const row=page.locator('#windowsPoints .windows-point-row').nth(1);
+  const button=row.locator('.vpn-dropdown-button');
+  const menu=row.locator('.vpn-dropdown-menu');
+  for(const width of [1100,375]){
+   await page.setViewportSize({width,height:900});
+   await button.click();
+   await menu.waitFor();
+   const b=await button.boundingBox(),m=await menu.boundingBox(),l=await row.locator('label').boundingBox();
+   console.log(engine.name(),width,b,m,l);
+   assert.ok(Math.abs(m.width-b.width)<2 && m.width>235);
+   assert.ok(width>600 ? b.x>=l.x+l.width-1 : b.y>=l.y+l.height-1);
+   assert.doesNotMatch(await menu.innerText(),/local id|empty field|пустое поле|(?:sr|ru|lv|yt) —/i);
+   assert.ok(await menu.locator('[role=option]').evaluateAll(opts=>opts.every(o=>o.scrollWidth<=o.clientWidth+1)));
+   await menu.locator('[data-value=lv]').click();
+   assert.equal(await row.locator('select').inputValue(),'lv');
+   await row.locator('input').click();
+   assert.equal(await button.isVisible(),false);
+   await row.locator('input').click();
+   assert.equal(await row.locator('select').inputValue(),'lv');
+  }
   console.log('PASS',engine.name(),'slow account and capabilities, timer, late response');
  }finally{await browser.close();}
 }

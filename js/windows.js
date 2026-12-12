@@ -41,10 +41,26 @@ const windowsMode = document.getElementById('windowsDeviceMode');
 const pointKeys={riga:'windowsServerRiga',moscow:'windowsServerMoscow',spb:'windowsServerSpb',us:'windowsServerUs'};
 const chosenWindowsPoints=new Map();
 const windowsPointCopy=()=>({
-  ru:['Точки входа','Выберите точки входа и маршрутизацию. Один файл установит все выбранные подключения.','Выберите хотя бы одну точку входа.'],
-  en:['Entry points','Choose entry points and routing. One file installs all selected connections.','Select at least one entry point.'],
-  lv:['Ieejas punkti','Izvēlieties ieejas punktus un maršrutēšanu. Viens fails instalēs visus atlasītos savienojumus.','Izvēlieties vismaz vienu ieejas punktu.']
+  ru:['Точки входа и маршрутизация','Выберите точки входа и маршрутизацию. Один файл установит все выбранные подключения.','Выберите хотя бы одну точку входа.'],
+  en:['Entry points and routing','Choose entry points and routing. One file installs all selected connections.','Select at least one entry point.'],
+  lv:['Ieejas punkti un maršrutēšana','Izvēlieties ieejas punktus un maršrutēšanu. Viens fails instalēs visus atlasītos savienojumus.','Izvēlieties vismaz vienu ieejas punktu.']
 })[currentLanguage];
+const windowsRoutes={
+  routingRigaSr:['Россия → Москва, остальное → Рига','Russia → Moscow, other traffic → Riga','Krievija → Maskava, pārējais → Rīga'],
+  routingMoscowSr:['DNS и выбранные сервером сайты → Рига, остальное → Москва','DNS and selected sites → Riga, other traffic → Moscow','DNS un atlasītās vietnes → Rīga, pārējais → Maskava'],
+  routingRu:['Весь трафик → Москва','All traffic → Moscow','Visa datplūsma → Maskava'],
+  routingLv:['Весь трафик → Рига','All traffic → Riga','Visa datplūsma → Rīga'],
+  routingYt:['Россия и YouTube → Москва, остальное → Рига','Russia and YouTube → Moscow, other traffic → Riga','Krievija un YouTube → Maskava, pārējais → Rīga'],
+  routingSpbAuto:['Весь трафик → Санкт-Петербург','All traffic → Saint Petersburg','Visa datplūsma → Sanktpēterburga'],
+  routingSpbYt:['YouTube → Рига, остальное → Санкт-Петербург','YouTube → Riga, other traffic → Saint Petersburg','YouTube → Rīga, pārējais → Sanktpēterburga'],
+  routingUsAuto:['Россия → Москва, остальное → Нью-Йорк','Russia → Moscow, other traffic → New York','Krievija → Maskava, pārējais → Ņujorka'],
+  routingUsYt:['Россия и YouTube → Москва, остальное → Нью-Йорк','Russia and YouTube → Moscow, other traffic → New York','Krievija un YouTube → Maskava, pārējais → Ņujorka']
+};
+function windowsRouteLabel(key){
+  const alias={routingMoscowDefault:'routingRigaSr',routingSpbRu:'routingSpbAuto'};
+  return windowsRoutes[alias[key]||key]?.[{ru:0,en:1,lv:2}[currentLanguage]]||t(key);
+}
+const windowsRouteMenus=[];
 function resetWindowsPoints(){
   chosenWindowsPoints.clear();
   for(const id of Object.keys(pointKeys)){
@@ -61,6 +77,7 @@ function renderWindowsPoints(){
   if(description)description.hidden=true;
   group.hidden=false;
   const legend=document.createElement('legend');legend.textContent=copy[0];
+  for(const menu of windowsRouteMenus.splice(0))menu.destroy();
   group.replaceChildren(legend);
   const warning=document.createElement('span');warning.textContent=copy[2];warning.setAttribute('role','status');
   function validate(){
@@ -77,17 +94,21 @@ function renderWindowsPoints(){
     route.setAttribute('aria-label',t(key)+' — '+t('windowsRoutingLabel'));
     for(const mode of windowsRoutingModes[id]||[]){
       const option=document.createElement('option');
-      option.value=mode;option.textContent=t(LOCAL_ID_OPTIONS[id][mode]);route.append(option);
+      option.value=mode;option.textContent=windowsRouteLabel(LOCAL_ID_OPTIONS[id][mode]);route.append(option);
     }
     if(box.checked)route.value=chosenWindowsPoints.get(id);
     route.hidden=!box.checked;route.disabled=vpnBusy||!box.checked;
+    let menu;
     function change(){
       windowsRequestId=null;
       if(box.checked)chosenWindowsPoints.set(id,route.value);else chosenWindowsPoints.delete(id);
-      route.hidden=route.disabled=!box.checked;validate();
+      route.hidden=route.disabled=!box.checked;menu?.update();validate();
     }
     box.onchange=route.onchange=change;
+    row.className='windows-point-row';
     row.append(label,route);group.append(row);
+    menu=window.windowsRouteDropdown?.(id,route,box);
+    if(menu)windowsRouteMenus.push(menu);
   }
   group.append(warning);validate();
 }
@@ -98,7 +119,7 @@ function renderWindowsModes() {
   for (const mode of windowsRoutingModes[windowsServer.value] || []) {
     const option = document.createElement('option');
     option.value = mode;
-    option.textContent = t(LOCAL_ID_OPTIONS[windowsServer.value][mode]);
+    option.textContent = windowsRouteLabel(LOCAL_ID_OPTIONS[windowsServer.value][mode]);
     windowsMode.append(option);
   }
   if ((windowsRoutingModes[windowsServer.value] || []).includes(previous)) windowsMode.value = previous;
@@ -323,9 +344,9 @@ function renderWindowsDevices() {
     const mode = device.localId === undefined ? 'sr' : device.localId;
     const key = (LOCAL_ID_OPTIONS[device.server || 'riga'] || {})[mode];
     if(points.length){
-      route.textContent=points.map(([id,m])=>t(pointKeys[id])+' — '+t(LOCAL_ID_OPTIONS[id][m])).join('\n');
+      route.textContent=points.map(([id,m])=>t(pointKeys[id])+' — '+windowsRouteLabel(LOCAL_ID_OPTIONS[id][m])).join('\n');
       route.style.whiteSpace='pre-line';body.prepend(route);
-    }else if (key) { route.textContent = t(key); body.prepend(route); }
+    }else if (key) { route.textContent = windowsRouteLabel(key); body.prepend(route); }
     body.append(remove);
     card.append(name, body);
     windowsList.append(card);

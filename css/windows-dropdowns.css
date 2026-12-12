@@ -14,3 +14,15 @@
 #windowsPoints input[type=checkbox] {width:18px;height:18px;margin:0;padding:0;flex:none}
 #windowsPoints select {width:100%;margin-top:6px;min-height:44px;font-size:15px}
 #windowsPoints select[hidden] {display:none!important}
+#windowsPoints {container-type:inline-size}
+#windowsPoints .windows-point-row {display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:6px;min-width:0}
+#windowsPoints .windows-dropdown-field {margin:0;width:100%}
+#windowsPoints .vpn-dropdown-button {height:auto;min-height:44px;padding:10px 12px;gap:10px;white-space:normal;line-height:1.35}
+#windowsPoints .vpn-dropdown-menu {position:static;width:100%;margin:0}
+#windowsPoints .vpn-dropdown-option {height:auto;line-height:1.35}
+#windowsPoints .vpn-dropdown-value,#windowsPoints .vpn-dropdown-option-label {white-space:normal;overflow-wrap:anywhere;overflow:visible}
+#windowsPoints label {margin:0}
+@container (min-width:570px) {
+  #windowsPoints .windows-point-row {grid-template-columns: max(175px,26%) minmax(0,1fr);gap:12px}
+  #windowsPoints .windows-point-row label {min-height:44px}
+}
