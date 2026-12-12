@@ -26,3 +26,15 @@
   #windowsPoints .windows-point-row {grid-template-columns: max(175px,26%) minmax(0,1fr);gap:12px}
   #windowsPoints .windows-point-row label {min-height:44px}
 }
+#windowsStartActions #windowsAddButton {width:100%}
+.windows-device-body {container-type:inline-size}
+.windows-route-summary {
+  display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);
+  gap:6px 18px;align-items:baseline;margin:12px 0 16px;line-height:1.35;
+}
+.windows-route-summary dt {font-weight:600;overflow-wrap:anywhere}
+.windows-route-summary dd {margin:0;overflow-wrap:anywhere}
+@container (max-width:440px) {
+  .windows-route-summary {grid-template-columns:minmax(0,1fr);row-gap:2px}
+  .windows-route-summary dd:not(:last-child) {margin-bottom:8px}
+}

@@ -8,7 +8,7 @@ let windowsPasswordManagement = false;
 let windowsCertificatePackages = false;
 const windowsPackageFiles = new Map();
 function windowsCertificateCopy(key) {
-  const copy = {ru:{save:"Загрузить PPKG",wait:"Подготовка PPKG…",retry:"Не удалось подготовить файл. Повторите загрузку.",auth:"Авторизация сертификатом",help:"Откройте PPKG на компьютере Windows и подтвердите установку. Логин и пароль не требуются."},en:{save:"Download PPKG",wait:"Preparing PPKG…",retry:"Could not prepare the file. Try downloading again.",auth:"Certificate authentication",help:"Open the PPKG on your Windows computer and confirm installation. No username or password is needed."},lv:{save:"Lejupielādēt PPKG",wait:"Gatavojam PPKG…",retry:"Neizdevās sagatavot failu. Mēģiniet lejupielādēt vēlreiz.",auth:"Sertifikāta autentifikācija",help:"Atveriet PPKG Windows datorā un apstipriniet instalēšanu. Lietotājvārds un parole nav vajadzīgi."}};
+  const copy = {ru:{save:"Загрузить PPKG",wait:"Подготовка PPKG…",retry:"Не удалось подготовить файл. Повторите загрузку.",help:"Откройте PPKG на компьютере Windows и подтвердите установку. Логин и пароль не требуются."},en:{save:"Download PPKG",wait:"Preparing PPKG…",retry:"Could not prepare the file. Try downloading again.",help:"Open the PPKG on your Windows computer and confirm installation. No username or password is needed."},lv:{save:"Lejupielādēt PPKG",wait:"Gatavojam PPKG…",retry:"Neizdevās sagatavot failu. Mēģiniet lejupielādēt vēlreiz.",help:"Atveriet PPKG Windows datorā un apstipriniet instalēšanu. Lietotājvārds un parole nav vajadzīgi."}};
   return (copy[currentLanguage] || copy.en)[key];
 }
 const windowsPasswords = new Map();
@@ -233,6 +233,7 @@ function appendWindowsPackage(body,device){
     if(file && share){
       try{
         if(navigator.canShare({files:[file]})){
+          save.focus({preventScroll:true});
           await navigator.share({files:[file],title:'TOLF VPN — Windows'});
           return;
         }
@@ -344,12 +345,25 @@ function renderWindowsDevices() {
         renderWindowsDevices();
       }
     });
-    const user = document.createElement('p');
-    user.textContent = t(device.server === 'spb' ? 'windowsServerSpb' : device.server === 'us' ? 'windowsServerUs' : device.server === 'moscow' ? 'windowsServerMoscow' : 'windowsServerRiga') + ' · ' + (device.authentication === 'certificate' ? windowsCertificateCopy('auth') : device.username || t('windowsPreparing'));
     const points=Object.entries(device.points||{});
-    if(points.length)user.textContent=windowsCertificateCopy('auth');
-    user.className = 'windows-device-username';
-    body.append(user);
+    if(!points.length)points.push([device.server||'riga',device.localId??'sr']);
+    const routes=document.createElement('dl');
+    routes.className='windows-route-summary';
+    for(const [id,mode] of points){
+      if(!Object.hasOwn(pointKeys,id))continue;
+      const city=document.createElement('dt'),route=document.createElement('dd');
+      city.textContent=t(pointKeys[id]);
+      const key=LOCAL_ID_OPTIONS[id]?.[mode];
+      route.textContent=key?windowsRouteLabel(key):'—';
+      routes.append(city,route);
+    }
+    body.append(routes);
+    if(device.authentication!=='certificate'){
+      const user=document.createElement('p');
+      user.textContent=device.username||t('windowsPreparing');
+      user.className='windows-device-username';
+      body.append(user);
+    }
     if(device.state==='active' && device.authentication==='certificate'){
       appendWindowsPackage(body,device);
     }else{
@@ -386,13 +400,6 @@ function renderWindowsDevices() {
     });
 
     appendWindowsPassword(body, device);
-    const route = document.createElement('p');
-    const mode = device.localId === undefined ? 'sr' : device.localId;
-    const key = (LOCAL_ID_OPTIONS[device.server || 'riga'] || {})[mode];
-    if(points.length){
-      route.textContent=points.map(([id,m])=>t(pointKeys[id])+' — '+windowsRouteLabel(LOCAL_ID_OPTIONS[id][m])).join('\n');
-      route.style.whiteSpace='pre-line';body.prepend(route);
-    }else if (key) { route.textContent = windowsRouteLabel(key); body.prepend(route); }
     body.append(remove);
     card.append(name, body);
     windowsList.append(card);
@@ -424,7 +431,6 @@ function renderWindowsDevices() {
   moscowOption.textContent = t(windowsServers.has('moscow') ? 'windowsServerMoscow' : 'windowsServerMoscowUnavailable');
   document.getElementById('windowsServerHelp').textContent = t(windowsServers.has('moscow') ? 'windowsServerHelpReady' : 'windowsServerHelp');
   if(window.tolfWindowsPoints)renderWindowsPoints();
-  document.getElementById("windowsBackButton").disabled = vpnBusy;
   window.syncWindowsDropdowns?.();
 }
 

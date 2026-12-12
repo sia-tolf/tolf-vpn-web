@@ -19,7 +19,7 @@ async function run(engine){
     if(path==='/me'){await account;return json({authenticated:true,userId:'test',vpn:{configured:true,username:'test'}});}
     if(path.endsWith('/capabilities'))await slow;
     if(path==='/windows/capabilities')return json({version:'1.0',servers:['riga','moscow','spb','us'],certificatePackages:true,multipleEntryPoints:true,routingModes:{riga:['sr','ru','yt'],moscow:['','sr','ru','lv','yt'],spb:['auto','lv','yt'],us:['auto','ru','lv','yt']}});
-    if(path==='/windows/devices')return json({devices:[{id:'sample',name:'Office',state:'active',server:'riga',authentication:'certificate'}]});
+    if(path==='/windows/devices')return json({devices:[{id:'sample',name:'Office',state:'active',server:'riga',authentication:'certificate',points:{riga:'sr',moscow:'',spb:'auto',us:'auto'}}]});
     if(path==='/windows/devices/sample/profile')return json({profileUrl:'https://api.tolf.is/windows/p/test'});
     if(path==='/windows/p/test/download')return route.fulfill({body:'sample-package',contentType:'application/octet-stream',headers:{'Content-Disposition':'attachment; filename="Office.ppkg"','Access-Control-Allow-Origin':'https://vpn.test'}});
     if(path.endsWith('/devices'))return json({devices:[]});
@@ -86,6 +86,19 @@ async function run(engine){
    navigator.share=async data=>{window.sent=data;};
   });
   await card.locator('summary').click();
+  assert.equal(await page.locator('#windowsBackButton,.windows-device-username').count(),0);
+  for(const width of [1100,375]){
+   await page.setViewportSize({width,height:900});
+   const start=await page.locator('#windowsStartActions').boundingBox();
+   const add=await page.locator('#windowsAddButton').boundingBox();
+   assert.ok(Math.abs(start.width-add.width)<1);
+   const layout=await card.locator('.windows-route-summary').evaluate(el=>({
+    left:[...el.querySelectorAll('dd')].map(x=>x.getBoundingClientRect().left),
+    bold:[...el.querySelectorAll('dt')].every(x=>Number(getComputedStyle(x).fontWeight)>=600),
+    fits:el.scrollWidth<=el.clientWidth+1
+   }));
+   assert.ok(layout.fits&&layout.bold&&layout.left.length===4&&new Set(layout.left).size===1,JSON.stringify(layout));
+  }
   assert.equal(await card.locator('input,.windows-link-row,.windows-link-create').count(),0);
   assert.equal(await save.count(),1);
   assert.match(await save.innerText(),/PPKG/);
