@@ -6,18 +6,18 @@
     lv: ['Vienmēr izveidot savienojumu', 'Ieejas punkti automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
   };
   const help = {
-    ru: ['Как отключить автоподключение в iOS?',
+    ru: ['Как отключить режим «Подключаться всегда» в iOS?',
       'Откройте «Настройки» → «Основные» → «VPN и управление устройством» → «VPN».',
       'Нажмите ⓘ справа от нужной точки входа, например TOLF AnyConnect — Riga.',
-      'Выключите «Подключение по требованию» (Connect On Demand). Если VPN сейчас подключён, отключите его в Cisco Secure Client.'],
-    en: ['How do I turn off Connect On Demand in iOS?',
+      'В iOS этот переключатель называется «Подключение по требованию» (Connect On Demand). Выключите его. Если VPN сейчас подключён, отключите его в Cisco Secure Client.'],
+    en: ['How to disable Always connect in iOS?',
       'Open Settings → General → VPN & Device Management → VPN.',
       'Tap ⓘ next to the entry point, for example TOLF AnyConnect — Riga.',
-      'Turn off Connect On Demand. If the VPN is currently connected, disconnect it in Cisco Secure Client.'],
-    lv: ['Kā iOS iestatījumos izslēgt automātisko savienojumu?',
+      'In iOS, this switch is called Connect On Demand. Turn it off. If the VPN is currently connected, disconnect it in Cisco Secure Client.'],
+    lv: ['Kā iOS iestatījumos izslēgt režīmu “Vienmēr izveidot savienojumu”?',
       'Atveriet iestatījumus: Settings → General → VPN & Device Management → VPN.',
       'Pieskarieties ⓘ blakus vajadzīgajam ieejas punktam, piemēram, TOLF AnyConnect — Riga.',
-      'Izslēdziet Connect On Demand. Ja VPN pašlaik ir savienots, atvienojiet to lietotnē Cisco Secure Client.']
+      'iOS iestatījumos šī slēdža nosaukums ir “Connect On Demand”. Izslēdziet to. Ja VPN pašlaik ir savienots, atvienojiet to lietotnē Cisco Secure Client.']
   };
   window.createAnyConnectOnDemand = () => {
     let enabled = false;
