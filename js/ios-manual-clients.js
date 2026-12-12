@@ -49,13 +49,10 @@
   const ciscoCard=panels.cisco.button.parentElement;
   const sing=document.createElement('section');
   sing.className='ios-manual-client';
-  sing.innerHTML='<button type="button" class="ios-manual-client-head" disabled><span class="ios-manual-client-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7L12 2Zm-9 5 9 5 9-5M12 12v10"/></svg></span><span class="ios-manual-client-copy"><strong>Sing-box</strong><small data-sr-text="singHelp"></small></span></button>';
+  sing.innerHTML='<button type="button" class="ios-manual-client-head" disabled><span class="ios-manual-client-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7L12 2Zm-9 5 9 5 9-5M12 12v10"/></svg></span><span class="ios-manual-client-copy"><strong>Sing-box</strong><small data-sr-text="srHelp"></small></span><span class="sing-status" data-sr-text="singHelp"></span></button>';
   androidMenu.append(sing);
-  const ike=document.createElement('button');
-  ike.type='button';ike.id='androidManualIke';ike.textContent='IKEv2 · strongSwan VPN Client';
-  ike.setAttribute('aria-controls',shared.id);
-  ike.addEventListener('click',()=>selectClient(client==='native'?null:'native'));
-  parent.append(choiceHelp,menu,androidMenu,ike,shared);
+  const ikeCard=panels.native.button.parentElement;
+  parent.append(choiceHelp,menu,androidMenu,shared);
   const sr=document.createElement('section');sr.id='shadowrocketSetup';
   const eyeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="sr-eye-slash" d="m3 3 18 18"/></svg>';
   sr.innerHTML=`
@@ -185,15 +182,15 @@
   function render() {
     const isActive=active(), android=isActive&&currentPlatform==='android';
     document.body.classList.toggle('ios-manual-setup',isActive&&!android);
-    androidMenu.hidden=ike.hidden=!android;
-    ike.setAttribute('aria-expanded',String(android&&client==='native'));
-    if(android && ciscoCard.parentElement!==androidMenu)androidMenu.prepend(ciscoCard);
-    if(!android && ciscoCard.parentElement!==menu)menu.insertBefore(ciscoCard,panels.shadowrocket.button.parentElement);
-    sing.querySelector('small').textContent=tr('singHelp');
+    androidMenu.hidden=!android;
+    const target=android?androidMenu:menu;
+    if(ikeCard.parentElement!==target)target.prepend(ikeCard,ciscoCard);
+    panels.native.button.querySelector('strong').dataset.srText=android?'strongSwan VPN Client':'native';
+    panels.native.button.querySelector('small').dataset.srText=android?'IKEv2':'nativeHelp';
     document.body.dataset.iosManualClient=isActive?(client||''):'';
     menu.hidden=!isActive||android;
     choiceHelp.hidden=!isActive;choiceHelp.textContent=tr('chooseConnection');
-    if(isActive&&client&&client!=='shadowrocket'&&!(android&&client==='native')) {if(shared.parentElement!==panels[client].body)panels[client].body.append(shared);}
+    if(isActive&&client&&client!=='shadowrocket') {if(shared.parentElement!==panels[client].body)panels[client].body.append(shared);}
     else if(shared.parentElement!==parent)parent.append(shared);
     shared.hidden=isActive&&(!client||client==='shadowrocket');
     for(const [id,panel] of Object.entries(panels)) {panel.body.hidden=!isActive||id!==client;panel.button.setAttribute('aria-expanded',String(isActive&&id===client));}
