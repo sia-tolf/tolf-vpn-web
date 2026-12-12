@@ -30,6 +30,7 @@ async function run(engine){
    return route.fulfill({path:file});
   });
   await page.goto('https://vpn.tolf.is/admin/index.html');
+  const periodGap=()=>page.evaluate(()=>document.querySelector('#results > p').getBoundingClientRect().top-document.querySelector('.admin-toolbar').getBoundingClientRect().bottom);
   const group=page.locator('.traffic-period-switch');
   const buttons=group.locator('button');
   await group.waitFor();
@@ -40,6 +41,7 @@ async function run(engine){
    assert.equal(await buttons.count(),3);
    for(const width of [320,375,700,768,1100]){
     await page.setViewportSize({width,height:800});
+    assert.equal(await periodGap(),10);
     const back=await page.locator('.admin-header [data-return-control]').boundingBox();
     const languages=await page.locator('.admin-languages').boundingBox();
     assert(Math.abs(back.y+back.height/2-languages.y-languages.height/2)<1 && back.x+back.width<=languages.x && languages.x+languages.width<=width,JSON.stringify({lang,width,back,languages}));
@@ -57,6 +59,7 @@ async function run(engine){
     await buttons.nth(i).click();
     await page.waitForSelector('tbody[aria-busy=true]');
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.traffic-table tbody')).opacity) < .95);
+    assert.equal(await periodGap(),10);
     assert.deepEqual(await page.evaluate(()=>window.kept.map(n=>n.isConnected?n.textContent:null)),old);
     hold=null;release();
     await page.waitForSelector('tbody[aria-busy=false]');
@@ -81,6 +84,8 @@ async function run(engine){
    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.traffic-table tbody')).opacity) === 1);
    assert.equal(await buttons.last().getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('.traffic-nickname strong').first().textContent(),'24h');
+   assert(await page.locator('#status').isVisible());
+   assert((await page.locator('#status').boundingBox()).height>1);
    fail=false;
    console.log(engine.name(),lang,'PASS');
   }
