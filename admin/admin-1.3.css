@@ -41,7 +41,7 @@
 .server-summary td small { margin-top: 2px; white-space: nowrap; }
 .server-summary td:first-child { white-space: nowrap; }
 .server-summary td .admin-node-error { color: var(--error); white-space: normal; }
-.session-list h2 { font-size: 20px; margin: 18px 0 8px; }
+.server-summary-title, .session-list h2 { font-size: 20px; margin: 18px 0 8px; }
 .admin-node-error { color: var(--error); }
 .session-list .admin-table th { font-weight: 700; vertical-align: middle; padding: 8px; }
 .session-list .admin-table tr > :nth-child(5),
