@@ -96,6 +96,13 @@ for(const [language,copy] of Object.entries({
  lv:{download:'Lejupielādēt iestatīšanas failu',alternative:'Izpildīt komandu manuāli',help:'1. Ja OpenConnect GUI ir atvērts: Disconnect → File → Quit.\n2. Lejupielādējiet iestatīšanas failu un atveriet to ar dubultklikšķi.\n3. Pēc iestatīšanas laukā Server izvēlieties jauno profilu un nospiediet Connect.',downloaded:'Iestatīšanas fails lejupielādēts. Atveriet to šajā datorā. Neizplatiet failu: tas satur piekļuvi jūsu sertifikātam.'}
 }))Object.assign(OC_AUTO_TEXT[language],copy);
 const windowsBundle=nativePlatform==='windows'&&protocol==='anyconnect';
+const ikeWindows=nativePlatform==='windows'&&protocol==='ikev2';
+const ikePoints={riga:'sr',moscow:'',spb:'auto',us:'auto'};
+const ikeCopy={
+ ru:['Рига, Москва, Санкт-Петербург, Нью-Йорк','Один файл установит четыре подключения IKEv2 в Windows.','Откройте файл PPKG на компьютере Windows и подтвердите установку.','В разделе «Параметры → Сеть и Интернет → VPN» выберите нужный город.','Скачать файл PPKG','Создать четыре подключения'],
+ en:['Riga, Moscow, Saint Petersburg, New York','One file installs four IKEv2 connections in Windows.','Open the PPKG file on your Windows PC and confirm installation.','Choose a city under Settings → Network & Internet → VPN.','Download PPKG file','Create four connections'],
+ lv:['Rīga, Maskava, Sanktpēterburga, Ņujorka','Viens fails instalēs četrus IKEv2 savienojumus sistēmā Windows.','Atveriet PPKG failu Windows datorā un apstipriniet instalēšanu.','Izvēlieties pilsētu sadaļā Iestatījumi → Tīkls un internets → VPN.','Lejupielādēt PPKG failu','Izveidot četrus savienojumus']
+};
 let windowsPoints=[];
 const bundleText={
  ru:['Один файл установит четыре подключения в OpenConnect GUI.','Выберите точку входа в списке Server и нажмите Connect. Файлы Restore и Remove на рабочем столе восстанавливают и удаляют весь комплект в той же учётной записи Windows. Перед их запуском закройте OpenConnect через File → Quit. Для удаления введите REMOVE.'],
@@ -174,6 +181,14 @@ function render() {
  document.querySelectorAll('[data-lang]').forEach(el => { el.setAttribute('aria-pressed', String(el.dataset.lang === lang)); el.disabled = busy; });
  $('deviceSummary').textContent = platform === 'ios' ? 'iPhone / iPad' : platform === 'android' ? 'Android' : platform==='windows'?'Windows':t('unsupportedDevice');
  $('platform').value = platform||''; $('server').textContent = server?t(server):'—'; $('serverLabel').parentElement.hidden = protocol==='anyconnect' && nativePlatform==='ios';
+ if(ikeWindows&&!deviceQuickBlocked){
+  $('intro').textContent=ikeCopy[lang][1];
+  $('serverLabel').textContent=({ru:'Точки входа',en:'Entry points',lv:'Ieejas punkti'})[lang];
+  $('server').textContent=ikeCopy[lang][0];
+  $('prepare').textContent=ikeCopy[lang][5];
+  const hint=document.querySelector('[data-text="defaults"]');
+  if(hint)hint.textContent=ikeCopy[lang][2];
+ }
  if(windowsBundle){
   $('intro').textContent=bundleText[lang][0];
   $('serverLabel').textContent=({ru:'Точки входа',en:'Entry points',lv:'Ieejas punkti'})[lang];
@@ -273,7 +288,8 @@ async function initialize() {
   if(capabilities.version!==1) throw new Error('Unavailable');
   if(!nativePlatform){ready=false;message('unsupportedDevice',true);return;}
   failure='recommendationFailed';
-  if(windowsBundle)server='moscow';
+  if(ikeWindows)server='riga';
+  else if(windowsBundle)server='moscow';
   else {
   const r=await fetch(API+'/entry-point-recommendation',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw new Error('Recommendation unavailable');
@@ -310,7 +326,17 @@ async function prepare() {
  if(!clientReady()||!authenticated||!ready||!nativePlatform||(deviceQuickBlocked))return;
  locked=true;$('choices').hidden=true; message('busy');
  if(protocol==='anyconnect'){await prepareOc();return;}
- const data=await api('/quick-setup/prepare',{method:'POST',body:JSON.stringify({platform:nativePlatform,server,language:lang,currentDevice:true})});
+ let data;
+ if(ikeWindows){
+  const key='tolfIkeWindowsRequest:'+accountId;
+  const requestId=get(key)||crypto.randomUUID();
+  put(key,requestId);
+  try{
+   data=await api('/windows/devices',{method:'POST',body:JSON.stringify({
+    requestId,name:'Windows',points:ikePoints,language:lang,packageFormat:'ppkg'
+   })});
+  }catch(e){if(e.status===410)put(key,'');throw e;}
+ }else data=await api('/quick-setup/prepare',{method:'POST',body:JSON.stringify({platform:nativePlatform,server,language:lang,currentDevice:true})});
  const url=new URL(data.profileUrl);
  const allowed=['api.tolf.is','config.tolf.is','install-ru.tolf.is'];
  if(url.protocol!=='https:' || !allowed.includes(url.hostname) || url.username || url.password)throw new Error('Invalid profile link');
@@ -326,6 +352,11 @@ function renderDelivery(){
  let url=new URL(profile);
  if(platform!=='android' && !/\.(mobileconfig|sswan)$/i.test(url.pathname) && !url.pathname.endsWith('/download'))url.pathname=url.pathname.replace(/\/$/,'')+'/download';
  $('download').href=url.href;$('download').textContent=t(platform+'Download');
+ if(ikeWindows){
+  $('deliveryHelp').textContent=ikeCopy[lang][2];
+  $('downloadHelp').textContent=ikeCopy[lang][3];
+  $('download').textContent=ikeCopy[lang][4];
+ }
  $('android').hidden=other || platform!=='android';
  $('sharing').hidden=!other;$('profileLink').value=profile;
  $('share').hidden=typeof navigator.share!=='function';

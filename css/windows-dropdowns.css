@@ -6,3 +6,11 @@
 .windows-dropdown-field .vpn-dropdown-option-label{grid-column:2;min-width:0;overflow-wrap:anywhere}
 .windows-dropdown-field .vpn-dropdown-menu{max-height:min(380px,55vh);overflow-y:auto}
 .windows-create-form select[hidden]{display:none!important}
+
+#windowsSinglePoint:not([hidden]), #windowsPoints:not([hidden]) {display:grid;gap:12px;min-width:0}
+#windowsPoints {border:1px solid var(--border);border-radius:12px;margin:0;padding:14px}
+#windowsPoints legend {padding:0 6px;font-weight:600}
+#windowsPoints label {display:flex;align-items:center;gap:9px;color:var(--text);font-weight:600}
+#windowsPoints input[type=checkbox] {width:18px;height:18px;margin:0;padding:0;flex:none}
+#windowsPoints select {width:100%;margin-top:6px;min-height:44px;font-size:15px}
+#windowsPoints select[hidden] {display:none!important}

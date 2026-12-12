@@ -114,9 +114,14 @@
     if(typeof setInstallLink==="function")setInstallLink(null);
     sync();
   }
+  function windowsPointsEnabled(){
+    return typeof currentPlatform!=="undefined" && currentPlatform==="windows" &&
+      window.getVpnTransport?.()==="ikev2" && window.tolfWindowsPoints===true;
+  }
   window.tolfManualEntry={
     selected:chosenEntry,
     ensure(){
+      if(windowsPointsEnabled())return true;
       if((window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&['ios','windows'].includes(currentPlatform)&&window.getVpnTransport?.()==='anyconnect'))return true;
       if(!document.body.classList.contains("manual-setup-open")||chosenEntry())return true;
       entryDD.field.querySelector(".vpn-dropdown-button").focus();
@@ -268,8 +273,8 @@
     if (offerBundle) loadBundleOptions();
     if (supportsBundle()) allowed.push("all");
     renderBundlePanel(bundleSelected());
-    const pending=!shadowrocket&&(!current||!allowed.includes(current));
-    entryDD.field.hidden=Boolean(shadowrocket)||!transport;
+    const pending=!windowsPointsEnabled()&&!shadowrocket&&(!current||!allowed.includes(current));
+    entryDD.field.hidden=windowsPointsEnabled()||Boolean(shadowrocket)||!transport;
     document.getElementById("vpnCard").classList.toggle("manual-entry-pending",pending);
     for(const element of document.querySelectorAll("#anyConnectAccess,.vpn-profile-actions,#windowsPanel")){
       element.inert=pending;

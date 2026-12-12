@@ -38,6 +38,58 @@ const windowsServer = document.getElementById('windowsDeviceServer');
 const windowsMode = document.getElementById('windowsDeviceMode');
 
 
+const pointKeys={riga:'windowsServerRiga',moscow:'windowsServerMoscow',spb:'windowsServerSpb',us:'windowsServerUs'};
+const chosenWindowsPoints=new Map();
+const windowsPointCopy=()=>({
+  ru:['Точки входа','Выберите точки входа и маршрутизацию. Один файл установит все выбранные подключения.','Выберите хотя бы одну точку входа.'],
+  en:['Entry points','Choose entry points and routing. One file installs all selected connections.','Select at least one entry point.'],
+  lv:['Ieejas punkti','Izvēlieties ieejas punktus un maršrutēšanu. Viens fails instalēs visus atlasītos savienojumus.','Izvēlieties vismaz vienu ieejas punktu.']
+})[currentLanguage];
+function resetWindowsPoints(){
+  chosenWindowsPoints.clear();
+  for(const id of Object.keys(pointKeys)){
+    if(windowsServers.has(id)&&windowsRoutingModes[id]?.length)chosenWindowsPoints.set(id,windowsRoutingModes[id][0]);
+  }
+}
+function renderWindowsPoints(){
+  const group=document.getElementById('windowsPoints');
+  const copy=windowsPointCopy();
+  document.getElementById('windowsSinglePoint').hidden=true;
+  const intro=document.querySelector('[data-i18n="windowsRoutingIntro"]');
+  if(intro)intro.textContent=copy[1];
+  group.hidden=false;
+  const legend=document.createElement('legend');legend.textContent=copy[0];
+  group.replaceChildren(legend);
+  const warning=document.createElement('span');warning.textContent=copy[2];warning.setAttribute('role','status');
+  function validate(){
+    warning.hidden=chosenWindowsPoints.size>0;
+    document.getElementById('windowsCreateButton').disabled=vpnBusy||!chosenWindowsPoints.size;
+    if(chosenWindowsPoints.size)windowsServer.value=chosenWindowsPoints.keys().next().value;
+  }
+  for(const [id,key] of Object.entries(pointKeys)){
+    const row=document.createElement('div'),label=document.createElement('label');
+    const box=document.createElement('input'),route=document.createElement('select');
+    box.type='checkbox';box.value=id;box.checked=chosenWindowsPoints.has(id);
+    box.disabled=vpnBusy||!windowsServers.has(id)||!windowsRoutingModes[id]?.length;
+    label.append(box,document.createTextNode(t(key)));
+    route.setAttribute('aria-label',t(key)+' — '+t('windowsRoutingLabel'));
+    for(const mode of windowsRoutingModes[id]||[]){
+      const option=document.createElement('option');
+      option.value=mode;option.textContent=t(LOCAL_ID_OPTIONS[id][mode]);route.append(option);
+    }
+    if(box.checked)route.value=chosenWindowsPoints.get(id);
+    route.hidden=!box.checked;route.disabled=vpnBusy||!box.checked;
+    function change(){
+      windowsRequestId=null;
+      if(box.checked)chosenWindowsPoints.set(id,route.value);else chosenWindowsPoints.delete(id);
+      route.hidden=route.disabled=!box.checked;validate();
+    }
+    box.onchange=route.onchange=change;
+    row.append(label,route);group.append(row);
+  }
+  group.append(warning);validate();
+}
+
 function renderWindowsModes() {
   const previous = windowsMode.value;
   windowsMode.replaceChildren();
@@ -231,6 +283,8 @@ function renderWindowsDevices() {
     });
     const user = document.createElement('p');
     user.textContent = t(device.server === 'spb' ? 'windowsServerSpb' : device.server === 'us' ? 'windowsServerUs' : device.server === 'moscow' ? 'windowsServerMoscow' : 'windowsServerRiga') + ' · ' + (device.authentication === 'certificate' ? windowsCertificateCopy('auth') : device.username || t('windowsPreparing'));
+    const points=Object.entries(device.points||{});
+    if(points.length)user.textContent=windowsCertificateCopy('auth');
     user.className = 'windows-device-username';
     const actions = document.createElement('div'); actions.className = 'actions windows-device-links windows-link-create';
     const download = document.createElement('button'); download.type = 'button';
@@ -266,7 +320,10 @@ function renderWindowsDevices() {
     const route = document.createElement('p');
     const mode = device.localId === undefined ? 'sr' : device.localId;
     const key = (LOCAL_ID_OPTIONS[device.server || 'riga'] || {})[mode];
-    if (key) { route.textContent = t(key); body.prepend(route); }
+    if(points.length){
+      route.textContent=points.map(([id,m])=>t(pointKeys[id])+' — '+t(LOCAL_ID_OPTIONS[id][m])).join('\n');
+      route.style.whiteSpace='pre-line';body.prepend(route);
+    }else if (key) { route.textContent = t(key); body.prepend(route); }
     body.append(remove);
     card.append(name, body);
     windowsList.append(card);
@@ -297,6 +354,7 @@ function renderWindowsDevices() {
   moscowOption.disabled = !windowsServers.has('moscow');
   moscowOption.textContent = t(windowsServers.has('moscow') ? 'windowsServerMoscow' : 'windowsServerMoscowUnavailable');
   document.getElementById('windowsServerHelp').textContent = t(windowsServers.has('moscow') ? 'windowsServerHelpReady' : 'windowsServerHelp');
+  if(window.tolfWindowsPoints)renderWindowsPoints();
   document.getElementById("windowsBackButton").disabled = vpnBusy;
   window.syncWindowsDropdowns?.();
 }
@@ -344,6 +402,7 @@ async function windowsAction(action,kind='file') {
 document.getElementById('windowsAddButton').addEventListener('click', () => {
   if (vpnBusy || !windowsReady || !lastVpnState) return;
   if (!windowsServers.has(windowsServer.value)) windowsServer.value = 'riga';
+  if(window.tolfWindowsPoints){resetWindowsPoints();windowsRequestId=null;}
   windowsAdding = true;
   renderWindowsDevices();
   windowsName.focus();
@@ -368,7 +427,7 @@ windowsForm.addEventListener('submit', event => {
   event.preventDefault();
   if (window.tolfManualEntry && !window.tolfManualEntry.ensure()) return;
   if (!windowsAdding || vpnBusy || !windowsReady || !lastVpnState) return;
-  if (!windowsServers.has(windowsServer.value)) return;
+  if (window.tolfWindowsPoints ? !chosenWindowsPoints.size : !windowsServers.has(windowsServer.value)) return;
   const name = windowsName.value.trim();
   if (!name) {
     windowsName.setCustomValidity(t('windowsNameRequired'));
@@ -378,7 +437,7 @@ windowsForm.addEventListener('submit', event => {
   if (!windowsRequestId) windowsRequestId = crypto.randomUUID();
   windowsAction(async epoch => {
     const data = await apiRequest('/windows/devices', {timeoutMs:70000,
-      method:'POST', body:JSON.stringify({requestId:windowsRequestId,name,server:windowsServer.value,localId:windowsMode.value,language:currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
+      method:'POST', body:JSON.stringify({requestId:windowsRequestId,name,...(window.tolfWindowsPoints?{points:Object.fromEntries(chosenWindowsPoints)}:{server:windowsServer.value,localId:windowsMode.value}),language:currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
     });
     if (epoch !== windowsEpoch) return;
     windowsProfileLinks.set(data.device.id, data.profileUrl);
@@ -397,12 +456,15 @@ windowsForm.addEventListener('submit', event => {
     windowsCertificatePackages = capabilities.certificatePackages === true;
     windowsServers = new Set(capabilities.servers.filter(server => ['riga', 'moscow', 'us', 'spb'].includes(server)));
     windowsRoutingModes = capabilities.routingModes || {riga: ['sr']};
+    window.tolfWindowsPoints=windowsCertificatePackages&&capabilities.multipleEntryPoints===true;
+    if(window.tolfWindowsPoints)resetWindowsPoints();
     windowsReady = true;
     const windowsPlatformButton = document.getElementById('platformWindows');
     windowsPlatformButton.classList.remove('hidden');
     windowsPlatformButton.disabled = false;
     windowsPlatformButton.removeAttribute('aria-disabled');
     renderWindowsDevices();
+    if(window.tolfWindowsPoints)window.dispatchEvent(new Event('vpncapabilitieschange'));
     if (currentPlatform === 'windows') await loadWindowsDevices();
   } catch {
     const windowsPlatformButton = document.getElementById('platformWindows');

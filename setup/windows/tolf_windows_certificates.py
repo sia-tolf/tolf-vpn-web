@@ -51,6 +51,12 @@ def rpc(ctx, action, row, issued=None):
         certificate = x509.load_pem_x509_certificate(issued['certificate'])
         data = {'certificate': issued['certificate'].decode(), 'ca': authority.cert.public_bytes(serialization.Encoding.PEM).decode(),
                 'publicKey': certificate.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()}
+    if node == 'spb':
+        import tolf_windows_spb
+        return tolf_windows_spb.provision(action,row,data)
+    if node == 'us':
+        import tolf_windows_us
+        return tolf_windows_us.provision(action,row,data)
     if 'windows_certificate_rpc' in ctx:
         return ctx['windows_certificate_rpc'](action, row, data)
     command = ['/usr/bin/ssh', '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
@@ -78,13 +84,21 @@ def ensure(ctx, row):
     certificate = x509.load_pem_x509_certificate(issued['certificate'])
     if certificate.not_valid_after_utc <= datetime.now(timezone.utc):
         raise HTTPException(410, 'Windows certificate expired; create a new Windows device')
-    rpc(ctx, 'apply', row, issued)
+    for node, mode in (row.get('points') or {row['server']:row['local_id']}).items():
+        rpc(ctx, 'apply', dict(row,server=node,local_id=mode), issued)
     return issued
 
 def revoke(ctx, row):
     if not exists(row['id']): return
     # A deletion stays pending until the gateway confirms removal.
-    rpc(ctx, 'remove', row)
+    failed = []
+    for node, mode in (row.get('points') or {row['server']:row['local_id']}).items():
+        try:
+            rpc(ctx, 'remove', dict(row,server=node,local_id=mode))
+        except Exception as exc:
+            failed.append(exc)
+    if failed:
+        raise failed[0]
     path = path_for(row['id'])
     data = json.loads(path.read_text())
     data['state'] = 'revoked'

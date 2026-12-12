@@ -21,7 +21,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
 VERSION = '1.0'
-NODES = {'riga': ('ikev2-riga.tolf.is', 'sr'), 'moscow': ('ikev2.tolf.is', '')}
+NODES = {'riga': ('ikev2-riga.tolf.is', 'sr'), 'moscow': ('ikev2.tolf.is', ''), 'us': ('ikev2-us.tolf.is','auto'), 'spb': ('ikev2-spb.tolf.is','auto')}
 ROUTING_REVISION = 'windows-routing-2.6-v1'
 INSTALLER = Path(__file__).with_name('TOLF-Setup.exe')
 CTX = None
@@ -55,6 +55,9 @@ def initialize():
         # Separate table preserves compatibility with older API rollback versions.
         c.execute('CREATE TABLE IF NOT EXISTS windows_device_nodes (device_id TEXT PRIMARY KEY, server TEXT NOT NULL)')
         c.execute('CREATE TABLE IF NOT EXISTS windows_device_routes (device_id TEXT PRIMARY KEY, server TEXT NOT NULL, local_id TEXT NOT NULL, routing_managed INTEGER NOT NULL DEFAULT 0)')
+        c.execute('''CREATE TABLE IF NOT EXISTS windows_device_points (
+            device_id TEXT NOT NULL REFERENCES windows_devices(id) ON DELETE CASCADE,
+            server TEXT NOT NULL, local_id TEXT NOT NULL, PRIMARY KEY(device_id,server))''')
         c.execute('CREATE TABLE IF NOT EXISTS windows_password_changes (device_id TEXT NOT NULL, request_id TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY(device_id,request_id))')
 
 
@@ -69,6 +72,23 @@ def identity(value):
         raise HTTPException(400, 'Invalid device ID')
 
 
+def bundle_points(c, device_id):
+    return dict(c.execute("SELECT server,local_id FROM windows_device_points WHERE device_id=? ORDER BY rowid", (device_id,)))
+
+
+def selection_for_device(payload):
+    if 'points' not in payload:
+        return (*routes.selection(payload), {})
+    points = payload['points']
+    if (payload.get('packageFormat') != 'ppkg' or not isinstance(points, dict)
+            or not points or len(points) > 4 or 'server' in payload or 'localId' in payload):
+        raise HTTPException(400, 'Invalid Windows entry points')
+    for server, mode in points.items():
+        routes.selection({'server':server, 'localId':mode})
+    first = next(iter(points))
+    return first, points[first], points
+
+
 def owned(user_id, device_id):
     with db() as c:
         row = c.execute(DEVICE_QUERY+' WHERE d.user_id=? AND d.id=?',
@@ -77,7 +97,8 @@ def owned(user_id, device_id):
         raise HTTPException(404, 'Windows device not found')
     if row['state'] == 'deleted':
         raise HTTPException(410, 'Windows device was deleted')
-    return dict(row)
+    with db() as c:
+        return {**dict(row), 'points':bundle_points(c, row['id'])}
 
 
 def public(row):
@@ -106,9 +127,10 @@ def remove(user_id, device_id):
     certificates.revoke(CTX, row)
     if row['username'] and row['username'].startswith('user_'):
         CTX['remove_provisioned_vpn'](row['id'], row['username'])
-    CTX['provision_on_riga']('revoke-moscow', row['id'])
-    if row['routing_managed']:
-        routes.rpc(CTX, 'remove', row['id'])
+    if not row.get('points') and row['server'] not in ('us','spb'):
+        CTX['provision_on_riga']('revoke-moscow', row['id'])
+        if row['routing_managed']:
+            routes.rpc(CTX, 'remove', row['id'])
     with db() as c:
         c.execute("UPDATE windows_devices SET state='deleted' WHERE id=? AND user_id=?", (row['id'], user_id))
 
@@ -129,6 +151,12 @@ def language(payload):
 
 
 def route_description(server, mode, lang):
+    if server == 'spb':
+        import tolf_windows_spb
+        return tolf_windows_spb.description(mode,lang)
+    if server == 'us':
+        import tolf_windows_us
+        return tolf_windows_us.description(mode,lang)
     names = {'en': {'riga': 'Riga', 'moscow': 'Moscow'}, 'ru': {'riga': 'Рига', 'moscow': 'Москва'}, 'lv': {'riga': 'Rīga', 'moscow': 'Maskava'}}
     descriptions = {
         'en': {'split': 'Russian destinations through Moscow, other traffic through Riga.', 'ru': 'Internet traffic through Moscow.', 'lv': 'Internet traffic through Riga.', 'sr': 'Destinations in the Riga routing lists through Riga, other traffic through Moscow.'},
@@ -185,6 +213,8 @@ def certificate_package(row, lang):
                 'username':issued['username'],'server':row['server'],'localId':row['local_id'],
                 'language':lang,'expiresAt':(now()+timedelta(hours=24)).isoformat(),
                 'sha256':hashlib.sha256(content).hexdigest()}
+    if row.get('points'):
+        metadata['points'] = row['points']
     archive = profiles.PROFILE_DIR/(token+'.windows.ppkg')
     meta = profiles.PROFILE_DIR/(token+'.json')
     try:
@@ -208,7 +238,7 @@ def certificate_package(row, lang):
 def wants_certificate(payload, row=None):
     value = payload.get('packageFormat')
     if value not in (None, 'ppkg'): raise HTTPException(400, 'Unsupported Windows package format')
-    return value == 'ppkg' or (row and certificates.exists(row['id']))
+    return value == 'ppkg' or bool(row and row.get('points')) or (row and (row['server'] in ('us','spb') or certificates.exists(row['id'])))
 
 
 def load(token):
@@ -245,21 +275,22 @@ def install(app, context):
     @app.get('/windows/capabilities')
     def capabilities():
         modes = routes.available(CTX)
-        return {'version': VERSION, 'servers': list(NODES), 'routing': 'sr', 'routingModes': modes, 'routingRevision': ROUTING_REVISION, 'installerVersion': '2.6.1', 'profileLabels': True, 'passwordManagement': True, 'certificatePackages': ppkg.available()}
+        return {'version': VERSION, 'servers': [n for n in NODES if n not in ('us','spb') or n in modes], 'routing': 'sr', 'routingModes': modes, 'routingRevision': ROUTING_REVISION, 'installerVersion': '2.6.1', 'profileLabels': True, 'passwordManagement': True, 'certificatePackages': ppkg.available(), 'multipleEntryPoints': ppkg.available()}
 
     @app.get('/windows/devices')
     def devices(request: Request):
         user_id = CTX['authenticated_user_id'](request)
         with db() as c:
             rows = c.execute(DEVICE_QUERY+" WHERE d.user_id=? AND d.state!='deleted' ORDER BY d.created_at,d.id", (user_id,)).fetchall()
-        return Response(json.dumps({'devices': [public(r) for r in rows]}), media_type='application/json', headers=HEADERS)
+            items = [dict(public(r), points=bundle_points(c,r['id'])) for r in rows]
+        return Response(json.dumps({'devices': items}), media_type='application/json', headers=HEADERS)
 
     @app.post('/windows/devices')
     def create(request: Request, payload: dict):
         user_id = CTX['authenticated_user_id'](request)
         lang = language(payload)
         request_id = identity(payload.get('requestId'))
-        server, mode = routes.selection(payload)
+        server, mode, points = selection_for_device(payload)
         name = payload.get('name', '')
         if not isinstance(name, str) or not 1 <= len(name.strip()) <= 64 or any(ord(ch)<32 for ch in name):
             raise HTTPException(400, 'Enter a device name (1–64 characters)')
@@ -268,11 +299,13 @@ def install(app, context):
         with CTX['tolf_promos'].account_operation(CTX['DB'], user_id):
             with db() as c:
                 existing = c.execute(DEVICE_QUERY+' WHERE d.id=? AND d.user_id=?', (device_id, user_id)).fetchone()
+                if existing and bundle_points(c,device_id) != points:
+                    raise HTTPException(409, 'Windows entry points differ from the original request')
                 if existing and (existing['server'], existing['local_id']) != (server, mode):
                     raise HTTPException(409, 'This request already belongs to another Windows routing selection')
                 if not existing:
                     supported = routes.available(CTX)
-                    if mode not in supported.get(server, []):
+                    if any(m not in supported.get(n, []) for n,m in (points or {server:mode}).items()):
                         raise HTTPException(503, 'Selected Windows route is not available yet')
                     managed = int(supported != {'riga': ['sr']})
                     count = c.execute("SELECT count(*) FROM windows_devices WHERE user_id=? AND state!='deleted'", (user_id,)).fetchone()[0]
@@ -281,6 +314,8 @@ def install(app, context):
                     c.execute('INSERT INTO windows_devices (id,user_id,name,username,state,created_at) VALUES (?,?,?,?,?,?)',
                               (device_id, user_id, name.strip(), None, 'provisioning', now().isoformat()))
                     c.execute('INSERT INTO windows_device_routes VALUES (?,?,?,?)', (device_id, server, mode, managed))
+                    c.executemany('INSERT INTO windows_device_points(device_id,server,local_id) VALUES(?,?,?)',
+                                  [(device_id,n,m) for n,m in points.items()])
             row = owned(user_id, device_id)
             if row['state'] == 'deleting':
                 raise HTTPException(409, 'Device deletion is pending')
@@ -418,7 +453,8 @@ def install(app, context):
         escape = html.escape
         server = metadata.get('server', 'riga')
         mode = metadata.get('localId', 'sr')
-        route_text = route_description(server, mode, lang)
+        route_text = ' · '.join(route_description(n,m,lang) for n,m in
+                                (metadata.get('points') or {server:mode}).items())
         url = 'https://api.tolf.is/windows/p/' + token
         expiry = datetime.fromisoformat(metadata['expiresAt']).strftime('%d.%m.%Y, %H:%M UTC')
         nonce = secrets.token_urlsafe(18)

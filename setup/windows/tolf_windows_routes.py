@@ -1,5 +1,6 @@
 """Windows routing contract and restricted Riga RPC (no VPN passwords)."""
 import json
+from importlib.util import find_spec
 import subprocess
 import uuid
 from fastapi import HTTPException
@@ -8,12 +9,17 @@ MODES = {'riga': ('sr', 'ru'), 'moscow': ('', 'sr', 'ru', 'lv')}
 HOSTS = {'riga': 'ikev2-riga.tolf.is', 'moscow': 'ikev2.tolf.is'}
 
 
+# Certificate-only node adapters are installed separately on the control server.
+EXTRA = {'us':'tolf_windows_us','spb':'tolf_windows_spb'}
+CERT_MODES = ('auto','ru','lv','yt')
+
+
 def selection(payload):
     server = payload.get('server', 'riga')
-    if not isinstance(server, str) or server not in MODES:
+    if not isinstance(server, str) or server not in (*MODES, *EXTRA):
         raise HTTPException(400, 'Unsupported Windows VPN location')
-    mode = payload.get('localId', 'sr' if server == 'riga' else '')
-    if not isinstance(mode, str) or mode not in MODES[server]:
+    mode = payload.get('localId', 'auto' if server in EXTRA else 'sr' if server == 'riga' else '')
+    if not isinstance(mode, str) or mode not in MODES.get(server,CERT_MODES):
         raise HTTPException(400, 'Unsupported Windows routing mode')
     return server, mode
 
@@ -43,14 +49,18 @@ def rpc(ctx, action, device=None, server=None, mode=None):
 
 
 def available(ctx):
+    result = {'riga': ['sr']}
     # Compatibility: old Riga/sr devices remain usable before node installation.
     try:
         data = rpc(ctx, 'capabilities')
         if data.get('protocol') == 1 and data.get('modes') == {k:list(v) for k,v in MODES.items()}:
-            return data['modes']
+            result = dict(data['modes'])
     except HTTPException:
         pass
-    return {'riga': ['sr']}
+    for node, adapter in EXTRA.items():
+        if find_spec(adapter) and __import__(adapter).available():
+            result[node] = list(CERT_MODES)
+    return result
 
 
 def apply(ctx, row):
