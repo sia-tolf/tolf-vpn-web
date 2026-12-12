@@ -1,8 +1,10 @@
 [hidden] { display: none !important; }
-.admin-shell { max-width: 1120px; margin: 0 auto; padding: 32px 24px; }
+.admin-shell { max-width: 1120px; margin: 0 auto; padding: 12px 24px 32px; }
 .admin-header, .admin-toolbar, .admin-detail-heading { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
-.admin-header h1 { margin: 14px 0 8px; font-size: 32px; }
-.admin-header p, .admin-note, .admin-muted { color: var(--secondary); }
+.admin-header { gap: 6px 8px; }
+.admin-header > div:first-child { display: flex; }
+.admin-header h1 { flex: 0 0 100%; margin: 0; font-size: clamp(24px, 6vw, 32px); }
+.admin-note, .admin-muted { color: var(--secondary); }
 .admin-header a { color: var(--text); text-decoration: none; }
 .admin-languages, .admin-tabs { display: flex; flex-wrap: wrap; padding: 4px; gap: 4px; border: 1px solid var(--border); border-radius: 12px; }
 .admin-languages button, .admin-tabs button, .admin-tabs a { min-height: 38px; padding: 8px 12px; font-weight: 500; background: transparent; color: var(--secondary); border: 1px solid transparent; border-radius: 8px; }
@@ -10,7 +12,7 @@
 .admin-card { padding: 24px; margin-top: 24px; }
 .admin-card > p:first-child { margin-top: 0; }
 .admin-card > .button-link { max-width: 320px; }
-.admin-toolbar { margin-top: 32px; }
+.admin-toolbar { margin-top: 12px; }
 .admin-tabs { min-width: 0; }
 .admin-tabs a { display: inline-flex; align-items: center; text-decoration: none; }
 .admin-tabs > :is(button, a) { font-size: 15px; line-height: 1.25; padding-inline: 9px; }
@@ -34,7 +36,7 @@
 .admin-device { border-top: 1px solid var(--border); padding: 14px 0; }
 .admin-device p { margin: 6px 0; }
 .admin-shell footer { text-align: center; margin: 36px 0 0; color: var(--secondary); font-size: 13px; }
-@media(max-width:640px) { .admin-shell { padding: 20px 16px; } .admin-toolbar { align-items: stretch; } .admin-table td,.admin-table th { padding: 12px; } }
+@media(max-width:640px) { .admin-shell { padding: 8px 16px 20px; } .admin-toolbar { align-items: stretch; } .admin-table td,.admin-table th { padding: 12px; } }
 
 .server-summary th, .server-summary td { padding: 8px; vertical-align: middle; font-variant-numeric: tabular-nums; }
 .admin-table.server-summary th { font-weight: 700; }

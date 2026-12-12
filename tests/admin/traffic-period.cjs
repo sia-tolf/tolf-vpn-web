@@ -40,6 +40,10 @@ async function run(engine){
    assert.equal(await buttons.count(),3);
    for(const width of [320,375,700,768,1100]){
     await page.setViewportSize({width,height:800});
+    const back=await page.locator('.admin-header [data-return-control]').boundingBox();
+    const languages=await page.locator('.admin-languages').boundingBox();
+    assert(Math.abs(back.y+back.height/2-languages.y-languages.height/2)<1 && back.x+back.width<=languages.x && languages.x+languages.width<=width,JSON.stringify({lang,width,back,languages}));
+    assert.equal(await page.locator('.admin-header [data-text="subtitle"]').count(),0);
     const sizes=await buttons.evaluateAll(items=>items.map(b=>({w:b.getBoundingClientRect().width,y:b.getBoundingClientRect().top,fit:b.scrollWidth<=b.clientWidth})));
     assert(sizes.every(b=>b.fit&&Math.abs(b.w-sizes[0].w)<0.1&&b.y===sizes[0].y),JSON.stringify({lang,width,sizes}));
    }
