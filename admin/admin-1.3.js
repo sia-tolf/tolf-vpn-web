@@ -346,6 +346,7 @@ function showTraffic(data){
  const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
  total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)+' '+t('trafficUnit')));
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
+ body.closest('table').classList.add('traffic-table');
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
   const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
