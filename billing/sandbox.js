@@ -260,6 +260,21 @@ function showHistory(){
 }
 
 function update(){
+ if(cap?.freeVpn){
+  const note=document.querySelector('.preview-note');
+  note.hidden=true;
+  note.style.display='none';
+  $('paymentMethods').hidden=true;
+  $('paymentPreviewNote').hidden=true;
+  $('checkoutButton').disabled=true;
+  $('checkoutButton').hidden=true;
+  $('checkoutAvailability').textContent=({
+   ru:'Администратор включил бесплатный VPN. Покупка трафика отключена.',
+   en:'Your administrator enabled free VPN. Traffic purchases are disabled.',
+   lv:'Administrators ir ieslēdzis bezmaksas VPN. Datu apjoma iegāde ir atspējota.'
+  })[lang()];
+  return;
+ }
  if(!enabled)return;
  const x=t(),isTrial=window.TolfBillingVolume.isTrial();renderRecordsUI();
  document.documentElement.classList.add('billing-sandbox');
@@ -371,6 +386,7 @@ $('checkoutButton').addEventListener('click',checkout);
 (async()=>{
  try{
   cap=returnEnvironment==='sandbox'?await request('/billing/capabilities'):await request('/billing/live/capabilities');
+  if(cap.freeVpn){update();return;}
   if(cap.mode==='live'&&!cap.enabled){document.querySelector('.preview-note').textContent=liveText[lang()].notConfigured;return;}
   if(cap.mode!=='live')cap=await request('/billing/capabilities');
   if(!cap.enabled||!['sandbox','live'].includes(cap.mode))return;
