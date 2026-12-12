@@ -131,3 +131,19 @@
   white-space: nowrap;
   font: 12px ui-monospace, monospace;
 }
+
+.admin-traffic-controls .traffic-zero-filter {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  cursor: pointer;
+  font-size: 15px;
+}
+.traffic-zero-filter input[type=checkbox] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}

@@ -299,10 +299,26 @@ function trafficSettingsTitle(user){
  return t('account')+' #'+user.number;
 }
 
+let hideZeroTraffic=true;
+copy.ru.hideZeroTraffic='Скрывать пользователей с нулевым трафиком';
+copy.en.hideZeroTraffic='Hide users with zero traffic';
+copy.lv.hideZeroTraffic='Slēpt lietotājus bez datu patēriņa';
+
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
  const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
  for(const value of ['24h','7d','30d']){const labels={'24h':'period24h','7d':'period7d','30d':'period30d'};const button=node('button',t(labels[value]),value===trafficPeriod?'primary':'secondary');button.type='button';button.setAttribute('aria-pressed',String(value===trafficPeriod));button.addEventListener('click',()=>{if(trafficPeriod===value)return;trafficPeriod=value;load();});controls.append(button);}
+ const label=node('label',undefined,'traffic-zero-filter');
+ const checkbox=node('input');
+ checkbox.type='checkbox';
+ checkbox.checked=hideZeroTraffic;
+ label.append(checkbox,node('span',t('hideZeroTraffic')));
+ controls.append(label);
+ const zeroRows=[];
+ checkbox.addEventListener('change',()=>{
+  hideZeroTraffic=checkbox.checked;
+  for(const row of zeroRows)row.hidden=hideZeroTraffic;
+ });
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
  const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
@@ -314,6 +330,10 @@ function showTraffic(data){
   line.append(name);
   cell.append(line);
   row.className='traffic-user-row';
+  if(Number(u.traffic?.totalBytes||0)===0){
+   zeroRows.push(row);
+   row.hidden=hideZeroTraffic;
+  }
   row.tabIndex=0;
   row.setAttribute('aria-label',t('configureUser')+' #'+u.number+' '+(u.nickname||''));
   function openSettings(){detail(u.userId,{user:u,name});}
