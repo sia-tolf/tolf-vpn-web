@@ -126,6 +126,19 @@ async function run(engine){
   const fallback=page.waitForEvent('download');
   await save.click();
   assert.equal((await fallback).suggestedFilename(),'TOLF-Windows-sample.ppkg');
+  for(const name of ['Windows','Ios','Android']){
+   await select(name);
+   await page.evaluate(()=>document.getElementById('vpnTransportAnyConnect').click());
+   await page.waitForFunction(()=>document.documentElement.dataset.vpnTransport==='anyconnect');
+   assert.equal(await page.isVisible('#vpnOverviewTitle'),false);
+   assert.equal(await page.isVisible('#usernameRow'),false);
+   assert.equal(await page.isVisible('#vpnProtocolDropdown'),true);
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('serverRow')).display!=='none'),name==='Android');
+   if(name!=='Android')assert.equal(await page.isVisible('#legacyVpnPanel .vpn-overview'),false);
+  }
+  await page.evaluate(()=>document.getElementById('vpnTransportIkev2').click());
+  assert.notEqual(await page.evaluate(()=>getComputedStyle(document.querySelector('#vpnOverviewTitle').parentElement).display),'none');
+  console.log('PASS',engine.name(),'AnyConnect summary and switch back to IKEv2');
   console.log('PASS',engine.name(),'Windows download, iPad file share and unsupported file fallback');
   console.log('PASS',engine.name(),'slow account and capabilities, timer, late response');
  }finally{await browser.close();}
