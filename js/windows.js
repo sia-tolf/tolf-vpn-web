@@ -157,7 +157,7 @@ async function requestWindowsPackage(id){
   });
   return data.profileUrl;
 }
-function prepareSharedPackage(id){
+function preparePackageFile(id){
   const existing=windowsPackageFiles.get(id);
   if(existing && (existing.pending||packageUrl(id)))return existing;
   const entry={started:Date.now(),pending:true};
@@ -179,7 +179,7 @@ function prepareSharedPackage(id){
       }
       const file=new File([await response.blob()],'TOLF-Windows-'+id+'.ppkg',{type:'application/octet-stream'});
       if(!file.size)throw Error();
-      if(navigator.canShare({files:[file]}))entry.file=file;
+      entry.file=file;
     }catch{
       entry.failed=true;
       if(current())windowsPackageFiles.delete(id);
@@ -195,23 +195,25 @@ function appendWindowsPackage(body,device){
   const share=mobile && navigator.share && navigator.canShare;
   const delivery=document.createElement('div');
   delivery.className='windows-device-delivery';
-  const save=document.createElement('a');
-  save.className='button-link constructive windows-device-open';
+  const save=document.createElement('button');
+  save.type='button';save.disabled=vpnBusy;
+  save.className='constructive windows-device-open';
   save.textContent=windowsCertificateCopy('save');
   const message=document.createElement('p');message.className='message';message.setAttribute('role','status');
   const hint=document.createElement('p');hint.className='hint';hint.textContent=windowsCertificateCopy('help');
   delivery.append(save,message,hint);body.append(delivery);
-  let file=null;
-  function enable(){
-    const url=packageUrl(id);
-    if(url&&!file)save.href=url+'/download';
-    else save.href='#';
-    save.removeAttribute('aria-disabled');
-    save.tabIndex=0;
+  function download(file){
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(file);
+    link.download=file.name;
+    document.body.append(link);
+    link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
   }
+  let file=null;
   async function prepare(){
-    const entry=prepareSharedPackage(id);
-    save.setAttribute('aria-disabled','true');save.tabIndex=-1;
+    const entry=preparePackageFile(id);
+    save.disabled=true;
     const tick=()=>{
       const seconds=Math.floor((Date.now()-entry.started)/1000);
       message.textContent=windowsCertificateCopy('wait')+' '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
@@ -223,33 +225,29 @@ function appendWindowsPackage(body,device){
     if(!delivery.isConnected)return;
     message.textContent=entry.failed?windowsCertificateCopy('retry'):'';
     file=entry.file;
-    enable();
+    save.disabled=vpnBusy;
   }
   if(share && expandedWindowsDevice===id && !vpnBusy)prepare();
-  else if(!vpnBusy)enable();
-  else save.setAttribute('aria-disabled','true');
-  save.addEventListener('click',async event=>{
-    if(vpnBusy||save.getAttribute('aria-disabled')==='true'){event.preventDefault();return;}
-    if(file){
-      event.preventDefault();
-      try{await navigator.share({files:[file],title:'TOLF VPN — Windows'});}
-      catch(error){
-        if(error.name!=='AbortError'){
-          file=null;enable();
-          message.textContent=windowsCertificateCopy('retry');
+  save.addEventListener('click',async ()=>{
+    if(vpnBusy||save.disabled)return;
+    if(file && share){
+      try{
+        if(navigator.canShare({files:[file]})){
+          await navigator.share({files:[file],title:'TOLF VPN — Windows'});
+          return;
         }
-      }
+      }catch(error){if(error.name==='AbortError')return;}
+      download(file);
       return;
     }
-    if(packageUrl(id)&&save.getAttribute('href')!=='#')return;
-    event.preventDefault();
     if(share){await prepare();return;}
     windowsAction(async epoch=>{
-      const url=await requestWindowsPackage(id);
+      const entry=preparePackageFile(id);
+      await entry.ready;
       if(epoch!==windowsEpoch)return;
-      rememberPackage(id,url);
+      if(!entry.file)throw Error(windowsCertificateCopy('retry'));
       windowsMessage.textContent='';
-      window.location.assign(url+'/download');
+      download(entry.file);
     });
   });
 }

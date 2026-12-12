@@ -91,7 +91,7 @@ async function run(engine){
   assert.match(await save.innerText(),/PPKG/);
   const downloaded=page.waitForEvent('download');
   await save.click();
-  assert.equal((await downloaded).suggestedFilename(),'Office.ppkg');
+  assert.equal((await downloaded).suggestedFilename(),'TOLF-Windows-sample.ppkg');
   await page.waitForFunction(()=>!vpnBusy);
   assert.equal(await page.evaluate(()=>!!window.sent),false);
   await card.locator('summary').click();
@@ -102,17 +102,17 @@ async function run(engine){
    windowsProfileLinks.clear();
   });
   await card.locator('summary').click();
-  await card.locator('.windows-device-open[href="#"]').waitFor();
+  await card.locator('.windows-device-open:enabled').waitFor();
   await save.click();
   await page.waitForFunction(()=>!!window.sent);
   assert.deepEqual(await page.evaluate(async()=>[sent.files.length,sent.files[0].name,await sent.files[0].text(),!!sent.url]),[1,'TOLF-Windows-sample.ppkg','sample-package',false]);
   await card.locator('summary').click();
   await page.evaluate(()=>{navigator.canShare=()=>false;windowsPackageFiles.clear();});
   await card.locator('summary').click();
-  await card.locator('.windows-device-open[href$="/download"]').waitFor();
+  await card.locator('.windows-device-open:enabled').waitFor();
   const fallback=page.waitForEvent('download');
   await save.click();
-  assert.equal((await fallback).suggestedFilename(),'Office.ppkg');
+  assert.equal((await fallback).suggestedFilename(),'TOLF-Windows-sample.ppkg');
   console.log('PASS',engine.name(),'Windows download, iPad file share and unsupported file fallback');
   console.log('PASS',engine.name(),'slow account and capabilities, timer, late response');
  }finally{await browser.close();}

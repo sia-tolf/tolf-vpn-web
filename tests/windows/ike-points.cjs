@@ -31,7 +31,8 @@ const tick=()=>new Promise(r=>setTimeout(r,25));
    await tick();
    assert.equal(calls.length,1);assert.deepEqual(calls[0].points,{riga:'sr',us:'lv'});
    assert.equal(d.querySelectorAll('.windows-device-delete').length,1);
-   assert(d.querySelector('a.windows-device-open').href.endsWith('/download'));
+   assert.equal(d.querySelector('button.windows-device-open').textContent,({ru:'Загрузить PPKG',en:'Download PPKG',lv:'Lejupielādēt PPKG'})[lang]);
+   assert.equal(d.querySelectorAll('.windows-link-row,.windows-link-create').length,0);
    console.log(lang,'manual IKEv2 PASS');
   }finally{w.close()}
  }
