@@ -1,0 +1,15 @@
+#tolfOperation {
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(340px,calc(100vw - 36px));padding:26px 22px;
+ border:1px solid #8394aa44;border-radius:18px;background:#fff;color:#152438;text-align:center;
+ box-shadow:0 12px 55px #081e3933;font:16px/1.4 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+#tolfOperation::backdrop {background:rgb(10 25 45 / 23%)}
+#tolfOperation strong {display:block;font-size:18px;font-weight:650}
+#tolfOperation p {margin:9px 0 14px;font-size:14px;color:inherit;opacity:.8}
+#tolfOperation span {display:block;font:600 16px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#tolfOperation button {margin:14px auto 0}
+#tolfOperation button[hidden] {display:none}
+#tolfOperation .tolf-wait-ring {width:30px;height:30px;border-radius:50%;border:3px solid #5084bc40;border-top-color:#1664ae;margin:0 auto 16px;animation:tolf-turn .95s linear infinite}
+@keyframes tolf-turn {to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#tolfOperation .tolf-wait-ring{animation:none}}
+@media(prefers-color-scheme:dark){#tolfOperation{background:#1b2635;color:#f5f8ff}#tolfOperation .tolf-wait-ring{border-top-color:#9bd1ff}}

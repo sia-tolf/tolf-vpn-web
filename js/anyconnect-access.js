@@ -103,7 +103,8 @@
   let deviceName = "", creationRequest = null, addingDevice = false;
   let copyNotice = null, copyNoticeTimer = null;
   let downloadedPackage = null;
-  let statusBadge = null;
+  let statusBadge = null, revokingId=null, revokeNotice=null;
+  window.isAnyConnectRevoking=()=>Boolean(revokingId);
   const incomingDevice = new URLSearchParams(window.location?.search || "").get("ocDevice");
   let setupDestination = null, transferNotice = "";
   let setupSteps = null;
@@ -163,7 +164,7 @@
   };
   const sessionCopy = () => SESSION_COPY[document.documentElement.lang] || SESSION_COPY.en;
   window.updateAnyConnectSessionStatus = () => {
-    if (!statusBadge) return;
+    if (!statusBadge || revokingId) return;
     const d = devices.find(d => d.id === selectedId);
     if (!d) return;
     const snapshot = window.getAnyConnectSessionStatus?.();
@@ -253,6 +254,7 @@
     try { sessionStorage.setItem(setupKey(), JSON.stringify({selectedId, ingressId})); } catch {}
   }
   function choose(id) {
+    revokeNotice=null;
     confirmedDeviceId = null;
     importedDeviceId = null;
     transferGrant = null; clearTimeout(transferTimer);
@@ -334,17 +336,46 @@
       document.body.appendChild(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
       message=windowsCopy().done;
-    });
+    },sendLink?'link':'file');
   }
 
   function revokeDevice(d) {
-    if (!window.confirm(copy().confirm)) return;
-    perform(async token => {
-      const result = await apiRequest(path(d.id) + "/revoke", {method:"POST", timeoutMs:70000});
-      if (token !== epoch) return;
-      grant = null; clearCopyNotice(); clearDownloadedPackage(); await refresh();
-      if (token === epoch) message = result.device?.state === "revoked" ? copy().revoked : copy().revokePending;
-    });
+    if (busy||loading||d.state==='revoking'||!window.confirm(copy().confirm+'\n'+d.label)) return;
+    return perform(async (token,progress) => {
+      revokingId=d.id;
+      window.pauseAnyConnectChecks?.();
+      let state;
+      try{
+        const result=await apiRequest(path(d.id)+'/revoke',{method:'POST',timeoutMs:70000});
+        if(result.device?.id===d.id)state=result.device.state;
+      }catch(cause){
+        if(token!==epoch)return;
+        if(cause.status===401||cause.status===403)throw cause;
+      }
+      if(token!==epoch)return;
+      if(!['revoking','revoked'].includes(state)){
+        progress?.stage?.('check');
+        try{
+          const result=await apiRequest('/oc/access/devices',{cache:'no-store',timeoutMs:12000});
+          state=result.devices.find(item=>item.id===d.id)?.state;
+        }catch{}
+      }
+      if(token!==epoch)return;
+      if(!['revoking','revoked'].includes(state)){
+        error=true;
+        const text={ru:'Сервер не подтвердил отзыв. Проверьте статус доступа позже.',en:'Revocation was not confirmed. Check access again later.',lv:'Atsaukšana nav apstiprināta. Vēlāk pārbaudiet piekļuves statusu.'};
+        revokeNotice=d.label+' — '+(text[document.documentElement.lang]||text.en);
+        return;
+      }
+      windowsChoices.delete(d.id);windowsExclusions.delete(d.id);demandByDevice.delete(d.id);
+      if(state==='revoked')devices=devices.filter(item=>item.id!==d.id);
+      else d.state=state;
+      selectedId=state==='revoked'?null:d.id;
+      grant=null;transferGrant=null;setupDestination=null;transferNotice='';
+      confirmedDeviceId=null;importedDeviceId=null;
+      clearTimeout(transferTimer);clearCopyNotice();clearDownloadedPackage();saveSetup();
+      revokeNotice=d.label+' — '+(state==='revoked'?copy().revoked:copy().revokePending);
+    },'revoke');
   }
   function clearCopyNotice() {
     clearTimeout(copyNoticeTimer);
@@ -387,14 +418,35 @@
     saveSetup();
     window.refreshAnyConnectTransport?.(); render();
   }
-  async function perform(action) {
+  async function perform(action,kind='cert') {
     if (window.tolfManualEntry && !window.tolfManualEntry.ensure()) return;
     if (busy || loading || !account || !window.isCiscoClientConfirmed?.(currentPlatform)) return;
     const token = epoch;
-    busy = true; message = ""; error = false; render();
-    try { await action(token); }
-    catch (cause) { if (token === epoch) { await refresh(); if (token !== epoch) return; message = actionError(cause); error = true; if (cause?.message === "Device limit reached") addingDevice = false; } }
-    finally { if (token === epoch) { busy = false; render(); } }
+    const progress=window.tolfProgress?.(kind);
+    busy=true;message="";error=false;revokeNotice=null;
+    try {
+      if(kind!=='revoke')render();
+      await action(token,progress);
+    }
+    catch (cause) {
+      if(token!==epoch)return;
+      if(kind==='access')await refresh();
+      if(token!==epoch)return;
+      message=actionError(cause);error=true;
+      if(kind==='revoke'){revokeNotice=message;message='';}
+      if(cause?.message==='Device limit reached')addingDevice=false;
+    }finally{
+      progress?.();
+      if(token===epoch){
+        busy=false;
+        if(kind==='revoke'){
+          revokingId=null;
+          window.refreshAnyConnectTransport?.();
+        }
+        render();
+        if(revokeNotice)document.getElementById('ocRevokeResult')?.focus?.();
+      }
+    }
   }
   async function create(requestId, label, token) {
     const platform=currentPlatform;
@@ -460,6 +512,7 @@
     return text;
   }
   function render() {
+    if(revokingId)return;
     for (const dropdown of dropdowns) dropdown.destroy?.();
     dropdowns = [];
     statusBadge = null;
@@ -475,6 +528,11 @@
     if (visible.length && !addingDevice) header.append(button(c.additional, beginAdditionalDevice));
     root.append(header, element("p", c.separate, "oc-note"));
     root.append(element("h4", "2. " + c.device));
+    if(revokeNotice){
+      const result=element('p',revokeNotice,'oc-message'+(error?' oc-error':''));
+      result.id='ocRevokeResult';result.tabIndex=-1;result.setAttribute('role',error?'alert':'status');
+      root.append(result);
+    }
     if (message === errorCopy().limit) {
       const notice = element("p", message, "oc-message oc-error");
       notice.setAttribute("role", "alert"); root.append(notice);
@@ -496,7 +554,7 @@
       statusBadge.setAttribute("role", "status"); statusBadge.setAttribute("aria-live", "polite");
       row.append(statusBadge); window.updateAnyConnectSessionStatus();
       const current = visible.find(d => d.id === selectedId);
-      if (current) {
+      if (current && current.state!=="revoking") {
         const revoke = button(c.revoke, () => revokeDevice(current));
         revoke.className = "oc-action danger";
         row.append(revoke);
@@ -504,7 +562,7 @@
       root.append(row);
     }
     const pending = visible.find(d => d.id === selectedId && d.state === "pending");
-    if (pending) root.append(button(c.resume, () => perform(token => create(pending.request_id, pending.label, token)), true));
+    if (pending) root.append(button(c.resume, () => perform(token => create(pending.request_id, pending.label, token),'access'), true));
     if ((!visible.length && !loading && capabilities) || addingDevice) {
     root.append(element("label", c.newDevice));
     const name = element("input"); name.type = "text"; name.maxLength = 80; name.value = deviceName;
@@ -517,7 +575,7 @@
       if (!deviceName.trim()) { name.focus(); return; }
       creationRequest ||= crypto.randomUUID();
       return create(creationRequest, deviceName.trim(), token);
-    }), true);
+    },'access'), true);
     createButton.disabled ||= capabilities?.issuance !== true || !deviceName.trim();
     const createActions = element("div", null, "oc-actions oc-create-actions");
     createActions.append(createButton);
@@ -590,15 +648,16 @@
           event.preventDefault();
           if (save.dataset.busy) return;
           save.dataset.busy = "true";
+          const progress=window.tolfProgress?.("file");
           try {
-            const response = await fetch(save.href, {credentials:"include", cache:"no-store"});
+            const response = await fetch(save.href, {credentials:"include", cache:"no-store",signal:AbortSignal.timeout(60000)});
             if (!response.ok) throw Error("Profile download failed");
             const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:"application/octet-stream"}));
             const a = element("a"); a.href = url; a.download = "TOLF-AnyConnect.mobileconfig";
             document.body.append(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
           } catch { message = c.failed; error = true; render(); }
-          finally { delete save.dataset.busy; }
+          finally { progress?.();delete save.dataset.busy; }
         });
         destinations.append(save);
       }
@@ -683,7 +742,7 @@
           const createLink = button(t.create, () => currentPlatform==='windows'?downloadWindowsSetup(d,true):perform(async token => {
             const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
             if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
-          }), true);
+          },'link'), true);
           createLink.disabled ||= capabilities?.guestSetup !== true;
           transfer.append(createLink);
           if (capabilities?.guestSetup !== true) transfer.append(element("p", t.update, "oc-note"));
@@ -775,6 +834,7 @@
       window.renderVpnProtocol?.();
       return;
     }
+    revokingId=null;revokeNotice=null;
     epoch++; account = data?.authenticated ? data : null;
     clearCopyNotice();
     clearDownloadedPackage();
@@ -801,7 +861,7 @@
   window.addEventListener('vpntransportchange',render);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   setInterval(() => {
-    if (grant && Date.parse(grant.expiresAt) <= Date.now()) { grant = null; clearCopyNotice(); clearDownloadedPackage(); message = copy().expired; render(); }
+    if (!busy && grant && Date.parse(grant.expiresAt) <= Date.now()) { grant = null; clearCopyNotice(); clearDownloadedPackage(); message = copy().expired; render(); }
   }, 1000);
   window.addEventListener("pagehide", () => { grant = null; confirmedDeviceId = null; importedDeviceId = null; transferGrant = null; transferNotice = ""; clearTimeout(transferTimer); clearCopyNotice(); clearDownloadedPackage(); });
   window.addEventListener("pageshow", render);

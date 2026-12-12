@@ -277,14 +277,15 @@
     event.preventDefault();if(busy||$('srPrepare').disabled||!event.currentTarget.reportValidity())return;
     const token=epoch,password=$('srPassword').value,username=login,directCountries=selectedDirectCountries();
     busy=true;announce('working');render();
+    const finish=window.tolfProgress?.('file');
     try{
-      const current=await apiRequest('/password/account',{cache:'no-store'});
+      const current=await apiRequest('/password/account',{timeoutMs:30000,cache:'no-store'});
       if(token!==epoch)return;if(!current.enabled||current.username!==username)throw new Error('account_changed');
       const useLink=remoteInstallAvailable;
       const manualPassword=!TolfShadowrocketConfig.supportsPassword(password);
       const verification={password};
       if(useLink)verification.shadowrocketInstall={directCountries,manualPassword};
-      const result=await apiRequest('/password/verify',{method:'POST',body:JSON.stringify(verification)});
+      const result=await apiRequest('/password/verify',{timeoutMs:60000,method:'POST',body:JSON.stringify(verification)});
       if(token!==epoch||currentPlatform!=='ios'||!$('srInstalled').checked)return;
       if(result.username!==username)throw new Error('account_changed');
       manualFile=manualPassword;
@@ -296,7 +297,7 @@
       if(useLink)acceptInstallLink(result);
       else announce('');
     }catch(error){if(token===epoch)announce(words.en[error.message]?error.message:'error',true);}
-    finally{if(token===epoch){busy=false;render();}}
+    finally{finish?.();if(token===epoch){busy=false;render();}}
   });
   $('srInstallLink').addEventListener('click',event=>{
     if(!installLink||Date.now()>=installExpires){event.preventDefault();render();return;}
@@ -310,15 +311,16 @@
     const token=epoch,file=configFile,username=login,password=$('srPassword').value;
     if(!password){configFile=null;resumeLinkSetup=true;render();return;}
     busy=true;announce('working');render();
+    const finish=window.tolfProgress?.('link');
     try{
-      const result=await apiRequest('/password/verify',{method:'POST',body:JSON.stringify({
+      const result=await apiRequest('/password/verify',{timeoutMs:60000,method:'POST',body:JSON.stringify({
         password,shadowrocketInstall:{directCountries:fileDirectCountries,manualPassword:manualFile}
       })});
       if(token!==epoch||configFile!==file)return;
       if(result.username!==username)throw new Error('account_changed');
       acceptInstallLink(result);
     }catch(error){if(token===epoch&&configFile===file)announce(words.en[error.message]?error.message:'error',true);}
-    finally{if(token===epoch){busy=false;render();}}
+    finally{finish?.();if(token===epoch){busy=false;render();}}
   });
   $('srSaveCredentials').addEventListener('click',()=>{if(savedCredentials)download(new File(['\uFEFF',TolfShadowrocketConfig.credentialsText(savedCredentials.username,savedCredentials.password)],savedCredentials.username+'_TOLF_credentials.txt',{type:'text/plain;charset=utf-8'}));});
   $('srShareConfig').addEventListener('click',async()=>{

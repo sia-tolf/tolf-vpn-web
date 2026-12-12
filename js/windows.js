@@ -152,11 +152,11 @@ function appendWindowsPassword(body, device) {
     forgetWindowsPasswords();
     const passwordEpoch = windowsPasswordEpoch;
     windowsAction(async epoch => {
-      const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/password`, {method:'POST',body:'{}'});
+      const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/password`, {timeoutMs:70000,method:'POST',body:'{}'});
       if (epoch !== windowsEpoch || passwordEpoch !== windowsPasswordEpoch || document.hidden) return;
       rememberWindowsPassword(device.id, data.password);
       windowsMessage.textContent = '';
-    });
+    },'load');
   });
   const rotate = document.createElement('button'); rotate.type = 'button'; rotate.className = 'danger';
   rotate.textContent = t('windowsPasswordRotate'); rotate.disabled = vpnBusy;
@@ -168,12 +168,12 @@ function appendWindowsPassword(body, device) {
     windowsAction(async epoch => {
       let data;
       try {
-        data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/password/rotate`, {method:'POST',body:JSON.stringify({requestId})});
+        data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/password/rotate`, {timeoutMs:70000,method:'POST',body:JSON.stringify({requestId})});
       } catch (error) { throw new Error(t('windowsPasswordUncertain')); }
       if (epoch !== windowsEpoch) return;
       if (passwordEpoch === windowsPasswordEpoch && !document.hidden) rememberWindowsPassword(device.id, data.password);
       windowsMessage.textContent = t('windowsPasswordChanged');
-    });
+    },'settings');
   });
   actions.append(reveal, rotate); section.append(title, actions);
   if (visible) {
@@ -239,7 +239,7 @@ function renderWindowsDevices() {
     download.disabled = vpnBusy || device.state === 'deleting' || (!setupAllowed && device.state !== 'active');
     download.classList.toggle('hidden', !setupAllowed && device.state !== 'active');
     download.addEventListener('click', () => windowsAction(async epoch => {
-      const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/profile`, {
+      const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/profile`, {timeoutMs:70000,
         method: 'POST', body: JSON.stringify({language: currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
       });
       if (epoch !== windowsEpoch) return;
@@ -252,13 +252,13 @@ function renderWindowsDevices() {
     remove.addEventListener('click', () => {
       if (!window.confirm(t('windowsDeleteConfirm', {name: device.name}))) return;
       windowsAction(async epoch => {
-        await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/delete`, {method:'POST',body:'{}'});
+        await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/delete`, {timeoutMs:70000,method:'POST',body:'{}'});
         windowsRequestId = null;
         if (epoch !== windowsEpoch) return;
         windowsProfileLinks.delete(device.id);
         forgetWindowsPasswords();
         windowsMessage.textContent = t('windowsDeleted');
-      });
+      },'revoke');
     });
     actions.append(download); body.append(user, actions);
     appendWindowsDelivery(body, device);
@@ -305,7 +305,7 @@ async function loadWindowsDevices() {
   if (!lastVpnState || !windowsReady) return;
   const epoch = windowsEpoch;
   try {
-    const data = await apiRequest('/windows/devices', {method:'GET',cache:'no-store'});
+    const data = await apiRequest('/windows/devices', {timeoutMs:70000,method:'GET',cache:'no-store'});
     if (epoch !== windowsEpoch) return;
     windowsDevices = data.devices;
     const activeIds = new Set(windowsDevices.map(device => device.id));
@@ -322,10 +322,10 @@ async function loadWindowsDevices() {
   }
 }
 
-async function windowsAction(action) {
+async function windowsAction(action,kind='file') {
   if (vpnBusy || !lastVpnState || !windowsReady) return;
   const epoch = windowsEpoch;
-  setVpnBusy(true); renderWindowsDevices();
+  setVpnBusy(true,kind); renderWindowsDevices();
   windowsMessage.textContent = t('windowsWorking'); windowsMessage.className = 'message';
   try {
     await action(epoch);
@@ -336,8 +336,8 @@ async function windowsAction(action) {
       windowsMessage.className = 'message error';
     }
   } finally {
-    setVpnBusy(false); renderWindowsDevices();
-    if (epoch === windowsEpoch) await loadWindowsDevices();
+    try { if (epoch === windowsEpoch) await loadWindowsDevices(); }
+    finally { setVpnBusy(false); renderWindowsDevices(); }
   }
 }
 
@@ -377,7 +377,7 @@ windowsForm.addEventListener('submit', event => {
   }
   if (!windowsRequestId) windowsRequestId = crypto.randomUUID();
   windowsAction(async epoch => {
-    const data = await apiRequest('/windows/devices', {
+    const data = await apiRequest('/windows/devices', {timeoutMs:70000,
       method:'POST', body:JSON.stringify({requestId:windowsRequestId,name,server:windowsServer.value,localId:windowsMode.value,language:currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
     });
     if (epoch !== windowsEpoch) return;
@@ -391,7 +391,7 @@ windowsForm.addEventListener('submit', event => {
 
 (async () => {
   try {
-    const capabilities = await apiRequest('/windows/capabilities', {method:'GET',cache:'no-store'});
+    const capabilities = await apiRequest('/windows/capabilities', {timeoutMs:70000,method:'GET',cache:'no-store'});
     if (capabilities.version !== '1.0' || !capabilities.servers.includes('riga')) throw new Error('Windows unavailable');
     windowsPasswordManagement = capabilities.passwordManagement === true;
     windowsCertificatePackages = capabilities.certificatePackages === true;

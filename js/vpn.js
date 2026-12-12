@@ -664,7 +664,10 @@ new MutationObserver(() => {
   profileQrCaption.textContent = profileQrText("caption");
 }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
 
-function setVpnBusy(value) {
+let finishVpnOperation;
+function setVpnBusy(value,kind) {
+  if(!value){finishVpnOperation?.();finishVpnOperation=null;}
+  else if(kind&&!finishVpnOperation)finishVpnOperation=window.tolfProgress?.(kind);
   vpnBusy = value;
   for (const id of ["platformIos", "platformAndroid", "platformWindows"]) document.getElementById(id).disabled = value;
   for (const button of [createVpnButton, generateProfileButton, rotatePasswordButton,
@@ -680,19 +683,19 @@ function setVpnBusy(value) {
 
 async function issueIkeProfile(action, selection) {
   const {localIds, ...single} = selection;
-  if (!localIds) return apiRequest("/vpn/"+action,{method:"POST",body:JSON.stringify(single)});
+  if (!localIds) return apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
   let result = {};
   if (action !== "profile") {
-    result = await apiRequest("/vpn/"+action,{method:"POST",body:JSON.stringify(single)});
+    result = await apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
     if (result.vpn) showVpn(result.vpn);
   }
-  const combined = await apiRequest("/vpn/ikev2-all",{method:"POST",body:JSON.stringify(selection)});
+  const combined = await apiRequest("/vpn/ikev2-all",{method:"POST",timeoutMs:70000,body:JSON.stringify(selection)});
   return {...result, ...combined};
 }
 
 createVpnButton.addEventListener("click", async () => {
+  if (vpnBusy) return;
   try {
-    if (vpnBusy) return;
 
     const selection = getProfileSelection();
 
@@ -702,7 +705,7 @@ createVpnButton.addEventListener("click", async () => {
 
     const { server } = selection;
 
-    setVpnBusy(true);
+    setVpnBusy(true,'access');
     vpnMessage.textContent = t("creatingVpn");
     vpnMessage.className = "message";
 
@@ -725,7 +728,7 @@ generateProfileButton.addEventListener("click", async () => {
   if (vpnBusy) return;
   const selection = getProfileSelection();
   if (!selection) return;
-  setVpnBusy(true);
+  setVpnBusy(true,'file');
   setInstallLink(null);
   vpnMessage.textContent = t("generatingInstall");
   vpnMessage.className = "message";
@@ -791,7 +794,7 @@ rotatePasswordButton.addEventListener("click", async () => {
   const selection = getProfileSelection();
   if (!selection) return;
   if (!confirmLocalized("changeVpnConfirmTitle", "changeVpnConfirmBody")) return;
-  setVpnBusy(true);
+  setVpnBusy(true,'settings');
   setInstallLink(null);
   vpnMessage.textContent = t("changingVpnPassword");
   vpnMessage.className = "message";
@@ -852,13 +855,13 @@ deleteVpnButton.addEventListener("click", async () => {
   if (vpnBusy) return;
   if (!await confirmVpnDeletion()) return;
   if (vpnBusy) return;
-  setVpnBusy(true);
+  setVpnBusy(true,'revoke');
   setInstallLink(null);
   vpnMessage.textContent = t("deletingVpn");
   vpnMessage.className = "message";
   try {
     const data = await apiRequest("/vpn/delete", {
-      method: "POST", body: "{}"
+      timeoutMs:70000,method: "POST", body: "{}"
     });
     showVpn(data.vpn);
     vpnMessage.textContent = t("vpnDeleted");

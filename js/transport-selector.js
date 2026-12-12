@@ -195,7 +195,12 @@
     modeStatus.classList.toggle("status-error", error);
   }
 
+  window.pauseAnyConnectChecks=()=>{
+    selectionToken++;sessionRequestToken++;
+    policyLoaded=false;policyBusy=false;policyConfirmed=false;
+  };
   async function pollSession() {
+    if(window.isAnyConnectRevoking?.())return;
     const selected = device();
     if (!selected) return;
     if (transport !== "anyconnect" || !policyLoaded || policyBusy ||
@@ -238,6 +243,7 @@
   }
 
   async function loadPolicy() {
+    if(window.isAnyConnectRevoking?.())return;
     const selected = device();
     if (!selected) return;
     const token = selectionToken;
@@ -277,10 +283,12 @@
   }
 
   async function savePolicy(mode) {
+    if(window.isAnyConnectRevoking?.())return;
     const selected = device();
     if (!selected) return;
     const token = selectionToken;
     if (policyBusy || !["auto", "ru", "lv", "us", "yt"].includes(mode)) return;
+    const finish=window.tolfProgress?.('settings');
     const previous = anyConnectMode;
     anyConnectMode = mode;
     sessionRequestToken++;
@@ -294,6 +302,7 @@
     try {
       const response = await fetch(endpoint(selected.id, "policy"), {
         method: "POST",
+        ...(typeof AbortSignal!=="undefined"&&AbortSignal.timeout?{signal:AbortSignal.timeout(60000)}:{}),
         cache: "no-store",
         credentials: "include",
         headers: {
@@ -318,6 +327,7 @@
       policyConfirmed = false;
       setModeStatus(copy().failed, true);
     } finally {
+      finish?.();
       if (token === selectionToken) {
         policyBusy = false;
         renderMode();

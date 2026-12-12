@@ -47,19 +47,21 @@
   function clearPackage() { if(cached)URL.revokeObjectURL(cached);cached=null; }
   async function claim() {
     if(busy||grant||!connectionConfirmed)return;certificateImported=false;busy=true;message="";render();
+    const finish=window.tolfProgress?.('cert');
     try { grant=await request(endpoint+"/claim","POST"); }
     catch(error) { message=error.status===410?c().failed:c().retry; }
-    finally { busy=false;render(); }
+    finally { finish?.();busy=false;render(); }
   }
   async function download() {
     if(busy||!grant)return;const current=grant;busy=true;message="";render();
+    const finish=window.tolfProgress?.('cert');
     try {
       if(!cached){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
         try { const response=await fetch(current.certificateUrl,{credentials:"omit",cache:"no-store",signal:controller.signal});if(!response.ok)throw Error("Download");const bytes=await response.arrayBuffer();if(grant!==current)return;cached=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"})); }
         finally { clearTimeout(timeout); }
       }
       if(grant!==current)return;const a=el("a");a.href=cached;a.download="TOLF-AnyConnect.p12";a.style.display="none";document.body.append(a);a.click();a.remove();
-    } catch {message=c().retry;} finally {busy=false;render();}
+    } catch {message=c().retry;} finally {finish?.();busy=false;render();}
   }
   async function copyPassword() {
     const current=grant;if(!current)return;
@@ -75,6 +77,7 @@
   async function windowsDownload(){
     if(busy)return;
     busy=true;message='';render();
+    const finish=window.tolfProgress?.('file');
     try{
       if(!window.TolfWindowsSetup)throw Error('Missing installer');
       if(!grant)grant=await request(endpoint+'/claim','POST');
@@ -89,7 +92,7 @@
       setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(error){
       message=error.status===409?win()[4]:error.status===410?c().failed:c().retry;
-    }finally{busy=false;render();}
+    }finally{finish?.();busy=false;render();}
   }
   function windowsPanel(){
     const t=win(),cities=INGRESS_TEXT[language.value]||INGRESS_TEXT.en;

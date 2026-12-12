@@ -207,6 +207,7 @@ function panels(name) {
  render();
 }
 async function api(path, options={}) {
+ if(typeof AbortSignal!=='undefined'&&AbortSignal.timeout&&!options.signal)options.signal=AbortSignal.timeout(70000);
  const response = await fetch(API+path,{credentials:'include',cache:'no-store',...options,
  headers:{'Content-Type':'application/json',...(options.headers||{})}});
  let data;
@@ -223,10 +224,11 @@ function errorMessage(error) {
  if(error && error.name === 'AbortError')return 'passkeyCancelled';
  return 'failed';
 }
-async function action(fn) {
+async function action(fn,kind) {
  if(busy) return;
- busy=true; render();
- try { await fn(); }
+ const finish=kind?window.tolfProgress?.(kind):null;
+ busy=true;
+ try { render();await fn(); }
  catch(e) {
   if(e.status===401) { authenticated=false; panels('auth'); message('loginRequired',true); }
   else if(protocol==='anyconnect' && e.status===503 && e.message==='AnyConnect node activation is not completed'){
@@ -237,7 +239,7 @@ async function action(fn) {
   }
   else message(errorMessage(e),true);
  }
- finally { busy=false; render(); }
+ finally { finish?.();busy=false; render(); }
 }
 async function loadAccount() {
  const me = await api('/me');
@@ -263,6 +265,7 @@ function saveIosSetup(){
 async function initialize() {
  const number=++loadNumber;
  let failure='setupFailed';
+ const finish=window.tolfProgress?.('load');
  busy=true; ready=false; panels(''); message('loading');
  try {
   if(deviceQuickBlocked){ready=false;message('windowsQuickOnly');return;}
@@ -297,7 +300,7 @@ async function initialize() {
   try { await loadAccount(); if(!locked) message(''); }
   catch(e) { if(e.status!==401)throw e; panels('auth'); message(uncertain?'uncertain':'',uncertain); }
  } catch { ready=false; message(failure,true); $('retry').hidden=false; }
- finally { busy=false;render(); }
+ finally { finish?.();busy=false;render(); }
 }
 document.querySelectorAll('[data-lang]').forEach(el=>el.onclick=()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}render();});
 $('retry').onclick=()=>initialize();
@@ -313,8 +316,8 @@ async function prepare() {
  if(url.protocol!=='https:' || !allowed.includes(url.hostname) || url.username || url.password)throw new Error('Invalid profile link');
  profile=url.href;panels('delivery');message('');
 }
-$('saved').onclick=()=>action(async()=>{$('code').value='';panels('preparePanel');await prepare();});
-$('prepare').onclick=()=>action(prepare);
+$('saved').onclick=()=>action(async()=>{$('code').value='';panels('preparePanel');await prepare();},'access');
+$('prepare').onclick=()=>action(prepare,protocol==='anyconnect'?'access':'file');
 function renderDelivery(){
  const other=platform!==nativePlatform;
  $('deliveryHelp').textContent=t(other?'otherHelp':platform+'Help');
@@ -485,14 +488,14 @@ $('ocWindowsAutoCopy').onclick=()=>action(async()=>{
  if(!await prepareWindowsCommand())return;
  try{await navigator.clipboard.writeText(ocWindowsCommand);message(OC_AUTO_TEXT[lang].copied);}
  catch{$('ocWindowsCommand').focus();$('ocWindowsCommand').select();message('');}
-});
+},'file');
 $('ocWindowsAutoDownload').onclick=()=>action(async()=>{
  if(!await prepareWindowsCommand())return;
  const blob=new Blob([windowsCommandFile(ocWindowsCommand)],{type:'text/plain;charset=us-ascii'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='TOLF VPN Setup.cmd';document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);message(OC_AUTO_TEXT[lang].downloaded);
-});
+},'file');
 $('ocConfirmConnection').onclick=()=>{if(!clientReady()||busy||!ocDevice)return;ocConfirmed=true;message('');};
 $('ocAgain').onclick=()=>{if(busy)return;ocConfirmed=false;ocImported=false;ocGrant=null;clearTimeout(ocExpiryTimer);message('');};
 $('ocAlreadyImported').onclick=()=>{if(!clientReady()||busy||!ocConfirmed)return;ocImported=true;ocGrant=null;clearTimeout(ocExpiryTimer);message('');};
@@ -507,7 +510,7 @@ for(const [button,input] of [['ocCopyName','ocWindowsName'],['ocCopyGateway','oc
 }
 $('ocCopyPassword').onclick=()=>action(async()=>{if(!clientReady()||!ocGrantValid(ocGrant))throw Error('Expired');await navigator.clipboard.writeText(ocGrant.password);message('copied');});
 $('ocImport').onclick=event=>{if(!clientReady()||!ocGrantValid(ocGrant)){event.preventDefault();message('ocExpired',true);}};
-$('ocRenew').onclick=()=>action(prepareOcImport);
+$('ocRenew').onclick=()=>action(prepareOcImport,'cert');
 $('ocDownload').onclick=()=>action(async()=>{
  if(!clientReady()||!ocGrantValid(ocGrant))throw Error('Expired');
  const response=await fetch(ocGrant.certificateUrl,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)});
@@ -515,7 +518,7 @@ $('ocDownload').onclick=()=>action(async()=>{
  const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');
  a.href=url;a.download='TOLF-AnyConnect.p12';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);message('started');
-});
+},'cert');
 
 render();
 initialize();
