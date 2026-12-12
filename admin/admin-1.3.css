@@ -99,12 +99,21 @@
 @media (prefers-color-scheme: dark) {
   .traffic-name-line strong { color: #fff; }
 }
-.admin-table.traffic-table th { font-weight: 700; }
+.admin-table.traffic-table th { font-weight: 700; vertical-align: middle; }
+.traffic-table .traffic-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.traffic-table .traffic-online { background-color: #16a34a; margin-inline-end: 6px; }
+.traffic-table .traffic-offline { background-color: #dc2626; }
 .traffic-user-row { cursor: pointer; }
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) { white-space: nowrap; }
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) small { white-space: nowrap; }
 .admin-table .traffic-user-row > td:last-child strong { font-weight: 700; }
-.admin-table .traffic-user-row > td { padding-block: 5px; }
+.admin-table .traffic-user-row > td { padding-block: 5px; vertical-align: middle; }
 .admin-table .traffic-user-row > td small { margin-top: 2px; }
 .traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (hover: hover) {

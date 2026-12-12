@@ -370,8 +370,21 @@ function showTraffic(data){
    }
   });
   const ac=Boolean(u.connections?.anyconnect),ike=Boolean(u.connections?.ikev2);
-  let online=t(u.connections?.anyconnectComplete===false?'connectionUnknown':'notConnected');if(ac&&ike)online=t('anyconnect')+' + '+t('ikev2');else if(ac)online=t('anyconnect');else if(ike)online=t('ikev2');
-  const onlineCell=node('td',online);
+  const onlineCell=node('td');
+  if(ac||ike){
+   const dot=node('span',undefined,'traffic-dot traffic-online');
+   dot.setAttribute('aria-hidden','true');
+   const protocol=ac&&ike?t('anyconnect')+' + '+t('ikev2'):t(ac?'anyconnect':'ikev2');
+   onlineCell.append(dot,protocol);
+  }else if(!u.connections||u.connections.anyconnectComplete===false||u.connections.ikev2Complete===false){
+   onlineCell.textContent=t('connectionUnknown');
+  }else{
+   const dot=node('span',undefined,'traffic-dot traffic-offline');
+   dot.setAttribute('role','img');
+   dot.title=t('notConnected');
+   dot.setAttribute('aria-label',dot.title);
+   onlineCell.append(dot);
+  }
   if(ac&&u.connections?.anyconnectNodes?.length)onlineCell.append(node('small',u.connections.anyconnectNodes.map(n=>t(n)).join(', ')));
   if(ike&&u.connections?.ikev2Nodes?.length)onlineCell.append(node('small',u.connections.ikev2Nodes.map(n=>t(n)).join(', ')));
   const acCell=node('td',trafficGB(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
