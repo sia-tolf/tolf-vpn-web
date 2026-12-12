@@ -1,9 +1,9 @@
 (() => {
   const cities = ['moscow', 'riga', 'spb', 'us'];
   const labels = {
-    ru: ['Подключаться по требованию', 'Точки входа для автоподключения', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
-    en: ['Connect on demand', 'Entry points for automatic connection', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
-    lv: ['Savienoties pēc pieprasījuma', 'Ieejas punkti automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
+    ru: ['Подключаться всегда', 'Точки входа для автоподключения', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
+    en: ['Always connect', 'Entry points for automatic connection', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
+    lv: ['Vienmēr izveidot savienojumu', 'Ieejas punkti automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
   };
   const help = {
     ru: ['Как отключить автоподключение в iOS?',
