@@ -8,7 +8,7 @@ let windowsPasswordManagement = false;
 let windowsCertificatePackages = false;
 const windowsPackageFiles = new Map();
 function windowsCertificateCopy(key) {
-  const copy = {ru:{save:"Сохранить PPKG",share:"Поделиться PPKG",auth:"Авторизация сертификатом",help:"Откройте PPKG на компьютере Windows и подтвердите установку. Логин и пароль не требуются."},en:{save:"Save PPKG",share:"Share PPKG",auth:"Certificate authentication",help:"Open the PPKG on your Windows computer and confirm installation. No username or password is needed."},lv:{save:"Saglabāt PPKG",share:"Kopīgot PPKG",auth:"Sertifikāta autentifikācija",help:"Atveriet PPKG Windows datorā un apstipriniet instalēšanu. Lietotājvārds un parole nav vajadzīgi."}};
+  const copy = {ru:{save:"Загрузить PPKG",wait:"Подготовка PPKG…",retry:"Не удалось подготовить файл. Повторите загрузку.",auth:"Авторизация сертификатом",help:"Откройте PPKG на компьютере Windows и подтвердите установку. Логин и пароль не требуются."},en:{save:"Download PPKG",wait:"Preparing PPKG…",retry:"Could not prepare the file. Try downloading again.",auth:"Certificate authentication",help:"Open the PPKG on your Windows computer and confirm installation. No username or password is needed."},lv:{save:"Lejupielādēt PPKG",wait:"Gatavojam PPKG…",retry:"Neizdevās sagatavot failu. Mēģiniet lejupielādēt vēlreiz.",auth:"Sertifikāta autentifikācija",help:"Atveriet PPKG Windows datorā un apstipriniet instalēšanu. Lietotājvārds un parole nav vajadzīgi."}};
   return (copy[currentLanguage] || copy.en)[key];
 }
 const windowsPasswords = new Map();
@@ -142,74 +142,116 @@ function clearWindowsDevices() {
   renderWindowsDevices();
 }
 
-function appendWindowsDelivery(card, device) {
-  const url = windowsProfileLinks.get(device.id);
-  if (device.state !== 'active' || !url) return;
-  const delivery = document.createElement('div');
-  delivery.className = 'windows-device-delivery';
-  const label = document.createElement('label');
-  label.htmlFor = 'windows-link-' + device.id;
-  label.textContent = t('windowsLinkLabel');
-  const row = document.createElement('div');
-  row.className = 'windows-link-row';
-  const field = document.createElement('input');
-  field.id = label.htmlFor; field.className = 'windows-link-value';
-  field.type = 'text'; field.readOnly = true; field.value = url;
-  field.autocomplete = 'off'; field.spellcheck = false;
-  field.addEventListener('click', () => field.select());
-  const feedback = document.createElement('p');
-  feedback.className = 'message';
-  feedback.setAttribute('role', 'status');
-  feedback.setAttribute('aria-live', 'polite');
-  const copy = document.createElement('button');
-  copy.type = 'button'; copy.className = 'secondary';
-  copy.textContent = t('windowsCopy'); copy.disabled = vpnBusy;
-  copy.addEventListener('click', async () => {
-    try {
-      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(url);
-      feedback.textContent = t('windowsLinkCopied');
-    } catch {
-      field.focus(); field.select();
-      feedback.textContent = t('windowsLinkCopyManual');
-    }
+function rememberPackage(id,url){
+  windowsProfileLinks.set(id,{url,until:Date.now()+23*3600000});
+}
+function packageUrl(id){
+  const entry=windowsProfileLinks.get(id);
+  if(entry && entry.until>Date.now())return entry.url;
+  windowsProfileLinks.delete(id);
+  return null;
+}
+async function requestWindowsPackage(id){
+  const data=await apiRequest('/windows/devices/'+encodeURIComponent(id)+'/profile',{
+    timeoutMs:70000,method:'POST',body:JSON.stringify({language:currentLanguage,packageFormat:'ppkg'})
   });
-  row.append(field, copy); delivery.append(label, row, feedback);
-  if (device.authentication === 'certificate') {
-    const downloadUrl = url + '/download';
-    const save = document.createElement('a');
-    save.className = 'button-link constructive windows-device-open';
-    save.href = downloadUrl; save.textContent = windowsCertificateCopy('save');
-    delivery.append(save);
-    const hint = document.createElement('p'); hint.className = 'hint'; hint.textContent = windowsCertificateCopy('help');
-    delivery.append(hint);
-    if (navigator.share && navigator.canShare) {
-      const share = document.createElement('button'); share.type = 'button'; share.className = 'secondary';
-      share.textContent = windowsCertificateCopy('share'); share.disabled = true;
-      delivery.append(share);
-      let pending = windowsPackageFiles.get(url);
-      if (!pending) {
-        pending = fetch(downloadUrl, {cache:'no-store',credentials:'omit'}).then(async response => {
-          if (!response.ok) throw new Error('PPKG download failed');
-          return new File([await response.blob()], 'TOLF-Windows-' + device.id + '.ppkg', {type:'application/octet-stream'});
-        });
-        windowsPackageFiles.set(url, pending);
+  return data.profileUrl;
+}
+function prepareSharedPackage(id){
+  const existing=windowsPackageFiles.get(id);
+  if(existing && (existing.pending||packageUrl(id)))return existing;
+  const entry={started:Date.now(),pending:true};
+  windowsPackageFiles.set(id,entry);
+  const current=()=>windowsPackageFiles.get(id)===entry;
+  entry.ready=(async()=>{
+    try{
+      let url=packageUrl(id);
+      if(!url){
+        url=await requestWindowsPackage(id);
+        if(!current())return;
+        rememberPackage(id,url);
       }
-      pending.then(file => {
-        share.disabled = vpnBusy || !navigator.canShare({files:[file]});
-        share.addEventListener('click', async () => {
-          try { await navigator.share({title:'TOLF VPN — Windows',files:[file]}); }
-          catch (error) { if (error.name !== 'AbortError') feedback.textContent = error.message; }
-        });
-      }).catch(error => { feedback.textContent = error.message; windowsPackageFiles.delete(url); });
-    }
-  } else if (/Windows NT/i.test(navigator.userAgent || '')) {
-    const open = document.createElement('a');
-    open.className = 'button-link primary windows-device-open';
-    open.href = url; open.target = '_blank'; open.rel = 'noopener noreferrer';
-    open.textContent = t('windowsOpen'); delivery.append(open);
+      const response=await fetch(url+'/download',{cache:'no-store',credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(60000)});
+      if(!current())return;
+      if(!response.ok){
+        if([404,410].includes(response.status))windowsProfileLinks.delete(id);
+        throw Error();
+      }
+      const file=new File([await response.blob()],'TOLF-Windows-'+id+'.ppkg',{type:'application/octet-stream'});
+      if(!file.size)throw Error();
+      if(navigator.canShare({files:[file]}))entry.file=file;
+    }catch{
+      entry.failed=true;
+      if(current())windowsPackageFiles.delete(id);
+    }finally{entry.pending=false;}
+  })();
+  return entry;
+}
+
+function appendWindowsPackage(body,device){
+  const id=device.id;
+  const mobile=/iPad|iPhone|iPod|Android/i.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const share=mobile && navigator.share && navigator.canShare;
+  const delivery=document.createElement('div');
+  delivery.className='windows-device-delivery';
+  const save=document.createElement('a');
+  save.className='button-link constructive windows-device-open';
+  save.textContent=windowsCertificateCopy('save');
+  const message=document.createElement('p');message.className='message';message.setAttribute('role','status');
+  const hint=document.createElement('p');hint.className='hint';hint.textContent=windowsCertificateCopy('help');
+  delivery.append(save,message,hint);body.append(delivery);
+  let file=null;
+  function enable(){
+    const url=packageUrl(id);
+    if(url&&!file)save.href=url+'/download';
+    else save.href='#';
+    save.removeAttribute('aria-disabled');
+    save.tabIndex=0;
   }
-  card.append(delivery);
+  async function prepare(){
+    const entry=prepareSharedPackage(id);
+    save.setAttribute('aria-disabled','true');save.tabIndex=-1;
+    const tick=()=>{
+      const seconds=Math.floor((Date.now()-entry.started)/1000);
+      message.textContent=windowsCertificateCopy('wait')+' '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    };
+    tick();
+    const timer=setInterval(tick,1000);
+    await entry.ready;
+    clearInterval(timer);
+    if(!delivery.isConnected)return;
+    message.textContent=entry.failed?windowsCertificateCopy('retry'):'';
+    file=entry.file;
+    enable();
+  }
+  if(share && expandedWindowsDevice===id && !vpnBusy)prepare();
+  else if(!vpnBusy)enable();
+  else save.setAttribute('aria-disabled','true');
+  save.addEventListener('click',async event=>{
+    if(vpnBusy||save.getAttribute('aria-disabled')==='true'){event.preventDefault();return;}
+    if(file){
+      event.preventDefault();
+      try{await navigator.share({files:[file],title:'TOLF VPN — Windows'});}
+      catch(error){
+        if(error.name!=='AbortError'){
+          file=null;enable();
+          message.textContent=windowsCertificateCopy('retry');
+        }
+      }
+      return;
+    }
+    if(packageUrl(id)&&save.getAttribute('href')!=='#')return;
+    event.preventDefault();
+    if(share){await prepare();return;}
+    windowsAction(async epoch=>{
+      const url=await requestWindowsPackage(id);
+      if(epoch!==windowsEpoch)return;
+      rememberPackage(id,url);
+      windowsMessage.textContent='';
+      window.location.assign(url+'/download');
+    });
+  });
 }
 
 function appendWindowsPassword(body, device) {
@@ -309,21 +351,28 @@ function renderWindowsDevices() {
     const points=Object.entries(device.points||{});
     if(points.length)user.textContent=windowsCertificateCopy('auth');
     user.className = 'windows-device-username';
-    const actions = document.createElement('div'); actions.className = 'actions windows-device-links windows-link-create';
-    const download = document.createElement('button'); download.type = 'button';
-    download.className = 'constructive';
-    download.textContent = t(device.state !== 'active' ? 'windowsContinue' : windowsProfileLinks.has(device.id) ? 'windowsLinkNew' : 'windowsReissue');
-    download.disabled = vpnBusy || device.state === 'deleting' || (!setupAllowed && device.state !== 'active');
-    download.classList.toggle('hidden', !setupAllowed && device.state !== 'active');
-    download.addEventListener('click', () => windowsAction(async epoch => {
-      const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/profile`, {timeoutMs:70000,
-        method: 'POST', body: JSON.stringify({language: currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
-      });
-      if (epoch !== windowsEpoch) return;
-      windowsProfileLinks.set(device.id, data.profileUrl);
-      windowsRequestId = null;
-      windowsMessage.textContent = '';
-    }));
+    body.append(user);
+    if(device.state==='active' && device.authentication==='certificate'){
+      appendWindowsPackage(body,device);
+    }else{
+      const actions = document.createElement('div'); actions.className = 'actions windows-device-links windows-link-create';
+      const download = document.createElement('button'); download.type = 'button';
+      download.className = 'constructive';
+      download.textContent = t('windowsContinue');
+      download.disabled = vpnBusy || device.state === 'deleting' || (!setupAllowed && device.state !== 'active');
+      download.classList.toggle('hidden', !setupAllowed && device.state !== 'active');
+      download.addEventListener('click', () => windowsAction(async epoch => {
+        const data = await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/profile`, {timeoutMs:70000,
+          method: 'POST', body: JSON.stringify({language: currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
+        });
+        if (epoch !== windowsEpoch) return;
+        rememberPackage(device.id,data.profileUrl);
+        if(!windowsCertificatePackages)window.location.assign(data.profileUrl+'/download');
+        windowsRequestId = null;
+        windowsMessage.textContent = '';
+      }));
+      actions.append(download);body.append(actions);
+    }
     const remove = document.createElement('button'); remove.type = 'button';
     remove.className = 'danger windows-device-delete'; remove.textContent = t('windowsDelete'); remove.disabled = vpnBusy;
     remove.addEventListener('click', () => {
@@ -332,13 +381,12 @@ function renderWindowsDevices() {
         await apiRequest(`/windows/devices/${encodeURIComponent(device.id)}/delete`, {timeoutMs:70000,method:'POST',body:'{}'});
         windowsRequestId = null;
         if (epoch !== windowsEpoch) return;
-        windowsProfileLinks.delete(device.id);
+        windowsProfileLinks.delete(device.id);windowsPackageFiles.delete(device.id);
         forgetWindowsPasswords();
         windowsMessage.textContent = t('windowsDeleted');
       },'revoke');
     });
-    actions.append(download); body.append(user, actions);
-    appendWindowsDelivery(body, device);
+
     appendWindowsPassword(body, device);
     const route = document.createElement('p');
     const mode = device.localId === undefined ? 'sr' : device.localId;
@@ -392,6 +440,7 @@ async function loadWindowsDevices() {
     windowsDevices = data.devices;
     const activeIds = new Set(windowsDevices.map(device => device.id));
     if (!activeIds.has(expandedWindowsDevice)) expandedWindowsDevice = null;
+    for(const id of windowsPackageFiles.keys())if(!activeIds.has(id))windowsPackageFiles.delete(id);
     for (const id of windowsProfileLinks.keys()) {
       if (!activeIds.has(id)) windowsProfileLinks.delete(id);
     }
@@ -471,7 +520,7 @@ windowsForm.addEventListener('submit', event => {
       method:'POST', body:JSON.stringify({requestId:windowsRequestId,name,...(window.tolfWindowsPoints?{points:Object.fromEntries(chosenWindowsPoints)}:{server:windowsServer.value,localId:windowsMode.value}),language:currentLanguage,...(windowsCertificatePackages ? {packageFormat:"ppkg"} : {})})
     });
     if (epoch !== windowsEpoch) return;
-    windowsProfileLinks.set(data.device.id, data.profileUrl);
+    rememberPackage(data.device.id,data.profileUrl);
     expandedWindowsDevice = data.device.id;
     windowsRequestId = null; windowsName.value = '';
     windowsAdding = false;

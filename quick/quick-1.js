@@ -99,9 +99,9 @@ const windowsBundle=nativePlatform==='windows'&&protocol==='anyconnect';
 const ikeWindows=nativePlatform==='windows'&&protocol==='ikev2';
 const ikePoints={riga:'sr',moscow:'',spb:'auto',us:'auto'};
 const ikeCopy={
- ru:['Рига, Москва, Санкт-Петербург, Нью-Йорк','Один файл установит четыре подключения IKEv2 в Windows.','Откройте файл PPKG на компьютере Windows и подтвердите установку.','В разделе «Параметры → Сеть и Интернет → VPN» выберите нужный город.','Скачать файл PPKG','Создать четыре подключения'],
- en:['Riga, Moscow, Saint Petersburg, New York','One file installs four IKEv2 connections in Windows.','Open the PPKG file on your Windows PC and confirm installation.','Choose a city under Settings → Network & Internet → VPN.','Download PPKG file','Create four connections'],
- lv:['Rīga, Maskava, Sanktpēterburga, Ņujorka','Viens fails instalēs četrus IKEv2 savienojumus sistēmā Windows.','Atveriet PPKG failu Windows datorā un apstipriniet instalēšanu.','Izvēlieties pilsētu sadaļā Iestatījumi → Tīkls un internets → VPN.','Lejupielādēt PPKG failu','Izveidot četrus savienojumus']
+ ru:['Рига, Москва, Санкт-Петербург, Нью-Йорк','Один файл установит четыре подключения IKEv2 в Windows.','Откройте файл PPKG на компьютере Windows и подтвердите установку.','В разделе «Параметры → Сеть и Интернет → VPN» выберите нужный город.','Загрузить PPKG','Создать четыре подключения'],
+ en:['Riga, Moscow, Saint Petersburg, New York','One file installs four IKEv2 connections in Windows.','Open the PPKG file on your Windows PC and confirm installation.','Choose a city under Settings → Network & Internet → VPN.','Download PPKG','Create four connections'],
+ lv:['Rīga, Maskava, Sanktpēterburga, Ņujorka','Viens fails instalēs četrus IKEv2 savienojumus sistēmā Windows.','Atveriet PPKG failu Windows datorā un apstipriniet instalēšanu.','Izvēlieties pilsētu sadaļā Iestatījumi → Tīkls un internets → VPN.','Lejupielādēt PPKG','Izveidot četrus savienojumus']
 };
 let windowsPoints=[];
 const bundleText={

@@ -19,6 +19,9 @@ async function run(engine){
     if(path==='/me'){await account;return json({authenticated:true,userId:'test',vpn:{configured:true,username:'test'}});}
     if(path.endsWith('/capabilities'))await slow;
     if(path==='/windows/capabilities')return json({version:'1.0',servers:['riga','moscow','spb','us'],certificatePackages:true,multipleEntryPoints:true,routingModes:{riga:['sr','ru','yt'],moscow:['','sr','ru','lv','yt'],spb:['auto','lv','yt'],us:['auto','ru','lv','yt']}});
+    if(path==='/windows/devices')return json({devices:[{id:'sample',name:'Office',state:'active',server:'riga',authentication:'certificate'}]});
+    if(path==='/windows/devices/sample/profile')return json({profileUrl:'https://api.tolf.is/windows/p/test'});
+    if(path==='/windows/p/test/download')return route.fulfill({body:'sample-package',contentType:'application/octet-stream',headers:{'Content-Disposition':'attachment; filename="Office.ppkg"','Access-Control-Allow-Origin':'https://vpn.test'}});
     if(path.endsWith('/devices'))return json({devices:[]});
     return json({});
    }
@@ -74,6 +77,43 @@ async function run(engine){
    await row.locator('input').click();
    assert.equal(await row.locator('select').inputValue(),'lv');
   }
+  await page.click('#windowsCancelButton');
+  const card=page.locator('#windowsDeviceList details');
+  const save=card.locator('.windows-device-open');
+  await page.evaluate(()=>{
+   Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Windows NT 10.0'});
+   navigator.canShare=()=>true;
+   navigator.share=async data=>{window.sent=data;};
+  });
+  await card.locator('summary').click();
+  assert.equal(await card.locator('input,.windows-link-row,.windows-link-create').count(),0);
+  assert.equal(await save.count(),1);
+  assert.match(await save.innerText(),/PPKG/);
+  const downloaded=page.waitForEvent('download');
+  await save.click();
+  assert.equal((await downloaded).suggestedFilename(),'Office.ppkg');
+  await page.waitForFunction(()=>!vpnBusy);
+  assert.equal(await page.evaluate(()=>!!window.sent),false);
+  await card.locator('summary').click();
+  await page.evaluate(()=>{
+   Object.defineProperty(navigator,'userAgent',{configurable:true,value:'Macintosh'});
+   Object.defineProperty(navigator,'platform',{configurable:true,value:'MacIntel'});
+   Object.defineProperty(navigator,'maxTouchPoints',{configurable:true,value:5});
+   windowsProfileLinks.clear();
+  });
+  await card.locator('summary').click();
+  await card.locator('.windows-device-open[href="#"]').waitFor();
+  await save.click();
+  await page.waitForFunction(()=>!!window.sent);
+  assert.deepEqual(await page.evaluate(async()=>[sent.files.length,sent.files[0].name,await sent.files[0].text(),!!sent.url]),[1,'TOLF-Windows-sample.ppkg','sample-package',false]);
+  await card.locator('summary').click();
+  await page.evaluate(()=>{navigator.canShare=()=>false;windowsPackageFiles.clear();});
+  await card.locator('summary').click();
+  await card.locator('.windows-device-open[href$="/download"]').waitFor();
+  const fallback=page.waitForEvent('download');
+  await save.click();
+  assert.equal((await fallback).suggestedFilename(),'Office.ppkg');
+  console.log('PASS',engine.name(),'Windows download, iPad file share and unsupported file fallback');
   console.log('PASS',engine.name(),'slow account and capabilities, timer, late response');
  }finally{await browser.close();}
 }
