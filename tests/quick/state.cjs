@@ -3,12 +3,12 @@ const vm=require('vm'),fs=require('fs'),assert=require('assert/strict');
 const path=require('path'),root=path.resolve(__dirname,'../..');
 async function scenario(country,device='ios',credentialError=''){
  const ids=[...fs.readFileSync(path.join(root,'quick/index.html'),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
- const elements=Object.fromEntries(ids.map(id=>[id,{hidden:false,disabled:false,value:'',textContent:'',dataset:{},setAttribute(){},replaceChildren(){},focus(){},select(){}}]));
+ const elements=Object.fromEntries(ids.map(id=>[id,{parentElement:{},hidden:false,disabled:false,value:'',textContent:'',dataset:{},setAttribute(){},replaceChildren(){},focus(){},select(){}}]));
  const storage=new Map(),langs=['en','ru','lv'].map(lang=>({dataset:{lang},setAttribute(){}}));
  let auth=false,record=null,requests=0,registeredName='';
  const context={URL,AbortSignal,console,location:{href:'https://vpn.tolf.is/quick/?protocol=ikev2'},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},localStorage:{getItem:()=>null,setItem(){}},
  navigator:{userAgent:device==='windows'?'Windows NT':'iPhone',language:'ru',credentials:{create:async()=>{if(credentialError)throw Object.assign(new Error('credential failed'),{name:credentialError});return{id:'fake'};}}},
- document:{getElementById:id=>elements[id],documentElement:{lang:'ru'},querySelectorAll:s=>s==='[data-lang]'?langs:[]},window:{location:{assign:url=>{elements.destination={value:url};}},PublicKeyCredential:function(){},addEventListener(){}},
+ document:{querySelector:()=>null,getElementById:id=>elements[id],documentElement:{lang:'ru'},querySelectorAll:s=>s==='[data-lang]'?langs:[]},window:{location:{assign:url=>{elements.destination={value:url};}},PublicKeyCredential:function(){},addEventListener(){}},
  prepareRegistrationOptions:x=>x,serializeCredential:x=>x,
  fetch:async(url,options={})=>{
   const p=new URL(url).pathname;let data={},ok=true,status=200;
@@ -29,7 +29,7 @@ async function scenario(country,device='ios',credentialError=''){
    assert.equal(elements.retry.hidden,false,'no recommendation offers retry');
    return true;
  }
- assert.equal(elements.server.textContent,country==='moscow'?'Москва':'Рига');
+ assert.equal(elements.server.textContent,device==='windows'?'Рига, Москва, Санкт-Петербург, Нью-Йорк':country==='moscow'?'Москва':'Рига');
  assert.equal(elements.register.disabled,false);
  assert.equal(elements.windowsPrep.hidden,true);
  assert.equal(elements.passkeyNameField.hidden,true);
