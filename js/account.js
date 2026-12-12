@@ -55,6 +55,7 @@ const accountLoadMessage = document.getElementById("accountLoadMessage");
 async function loadAccount() {
   if (accountLoadPending) return;
   accountLoadPending = true;
+  const finishWait=window.tolfSetupWait?.('account');
   accountLoadFailed = false;
   accountRetry.classList.add("hidden");
   accountLoadMessage.dataset.i18n = "loadingDescription";
@@ -91,6 +92,7 @@ async function loadAccount() {
     }
   } finally {
     accountLoadPending = false;
+    finishWait?.();
   }
 }
 

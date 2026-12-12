@@ -13,3 +13,7 @@
 @keyframes tolf-turn {to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#tolfOperation .tolf-wait-ring{animation:none}}
 @media(prefers-color-scheme:dark){#tolfOperation{background:#1b2635;color:#f5f8ff}#tolfOperation .tolf-wait-ring{border-top-color:#9bd1ff}}
+#setupWait:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 16px;font-size:15px}
+#setupWait time {font-variant-numeric:tabular-nums;font-weight:600}
+#setupWait::before {content:"";width:16px;height:16px;border:2px solid #5084bc40;border-top-color:#1664ae;border-radius:50%;animation:tolf-turn .95s linear infinite}
+@media(prefers-reduced-motion:reduce){#setupWait::before{animation:none}}

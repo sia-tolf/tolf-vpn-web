@@ -398,10 +398,11 @@
     if (!account) return;
     const token = epoch;
     loading = true; render();
+    const finishWait=window.tolfSetupWait?.('anyconnect');
     const results = await Promise.allSettled([
       apiRequest("/oc/access/capabilities", { cache: "no-store", timeoutMs: 30000 }),
       apiRequest("/oc/access/devices", { cache: "no-store", timeoutMs: 30000 })
-    ]);
+    ]).finally(()=>finishWait?.());
     if (token !== epoch) return;
     capabilities = results[0].status === "fulfilled" ? results[0].value : null;
     if (!ingresses().some(item => item.id === ingressId)) { ingressId = ingress().id; confirmedDeviceId = null; }

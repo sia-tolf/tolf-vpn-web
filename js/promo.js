@@ -131,7 +131,8 @@ promoInput.addEventListener(
 );
 
 // Only expose mobile New York after the control plane enables issuance.
-fetch(API + "/vpn/capabilities", {cache:"no-store",credentials:"omit"})
+const finishMobileWait=window.tolfSetupWait?.('mobile');
+fetch(API + "/vpn/capabilities", {cache:"no-store",credentials:"omit",signal:globalThis.AbortSignal?.timeout?.(30000)})
   .then(response => { if (!response.ok) throw new Error("Capabilities unavailable"); return response.json(); })
   .then(data => {
     window.tolfMobileSpbReady = data.mobileIkev2SaintPetersburg === true && data.servers?.includes("spb");
@@ -140,4 +141,5 @@ fetch(API + "/vpn/capabilities", {cache:"no-store",credentials:"omit"})
     updateServerAvailability();
     window.dispatchEvent(new Event("vpncapabilitieschange"));
   })
-  .catch(() => { window.tolfMobileIkev2Ready = false; window.tolfMobileSpbReady = false; });
+  .catch(() => { window.tolfMobileIkev2Ready = false; window.tolfMobileSpbReady = false; })
+  .finally(()=>finishMobileWait?.());

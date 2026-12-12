@@ -333,7 +333,7 @@ function renderWindowsDevices() {
   windowsForm.classList.toggle('hidden', !windowsAdding);
   document.getElementById('windowsStartActions').classList.toggle('hidden', windowsAdding);
   document.getElementById('windowsAddButton').setAttribute('aria-expanded', String(windowsAdding));
-  document.getElementById('windowsAddButton').disabled = vpnBusy || !windowsReady || !setupAllowed;
+  document.getElementById('windowsAddButton').disabled = vpnBusy || !setupAllowed;
   document.getElementById('windowsCancelButton').disabled = vpnBusy;
   document.getElementById('windowsCreateButton').disabled = vpnBusy || !windowsReady || !setupAllowed;
   windowsName.disabled = vpnBusy || !setupAllowed;
@@ -364,6 +364,7 @@ function renderWindowsDevices() {
 async function loadWindowsDevices() {
   if (!lastVpnState || !windowsReady) return;
   const epoch = windowsEpoch;
+  const finishWait=window.tolfSetupWait?.('windows');
   try {
     const data = await apiRequest('/windows/devices', {timeoutMs:70000,method:'GET',cache:'no-store'});
     if (epoch !== windowsEpoch) return;
@@ -379,7 +380,7 @@ async function loadWindowsDevices() {
       windowsMessage.textContent = error.message;
       windowsMessage.className = 'message error';
     }
-  }
+  } finally { finishWait?.(); }
 }
 
 async function windowsAction(action,kind='file') {
@@ -401,8 +402,15 @@ async function windowsAction(action,kind='file') {
   }
 }
 
-document.getElementById('windowsAddButton').addEventListener('click', () => {
-  if (vpnBusy || !windowsReady || !lastVpnState) return;
+document.getElementById('windowsAddButton').addEventListener('click', async () => {
+  if (vpnBusy || !lastVpnState || windowsAdding) return;
+  if (!windowsReady) {
+    const epoch=windowsEpoch;
+    await ensureWindowsCapabilities();
+    if (!windowsReady || epoch!==windowsEpoch || vpnBusy || windowsAdding ||
+        currentPlatform!=='windows' || window.getVpnTransport?.()!=='ikev2' ||
+        window.tolfSetupMode?.get()!=='manual') return;
+  }
   if (!windowsServers.has(windowsServer.value)) windowsServer.value = 'riga';
   if(window.tolfWindowsPoints){resetWindowsPoints();windowsRequestId=null;}
   windowsAdding = true;
@@ -450,7 +458,16 @@ windowsForm.addEventListener('submit', event => {
   });
 });
 
-(async () => {
+let windowsCapabilitiesRequest;
+function ensureWindowsCapabilities(){
+  if(!windowsCapabilitiesRequest){
+    windowsCapabilitiesRequest=readWindowsCapabilities().finally(()=>{windowsCapabilitiesRequest=null;});
+  }
+  return windowsCapabilitiesRequest;
+}
+async function readWindowsCapabilities(){
+  window.tolfWindowsPending=true;
+  const finishWait=window.tolfSetupWait?.('windows');
   try {
     const capabilities = await apiRequest('/windows/capabilities', {timeoutMs:70000,method:'GET',cache:'no-store'});
     if (capabilities.version !== '1.0' || !capabilities.servers.includes('riga')) throw new Error('Windows unavailable');
@@ -461,18 +478,18 @@ windowsForm.addEventListener('submit', event => {
     window.tolfWindowsPoints=windowsCertificatePackages&&capabilities.multipleEntryPoints===true;
     if(window.tolfWindowsPoints)resetWindowsPoints();
     windowsReady = true;
-    const windowsPlatformButton = document.getElementById('platformWindows');
-    windowsPlatformButton.classList.remove('hidden');
-    windowsPlatformButton.disabled = false;
-    windowsPlatformButton.removeAttribute('aria-disabled');
+    windowsMessage.textContent='';
+    window.tolfWindowsPending=false;
     renderWindowsDevices();
-    if(window.tolfWindowsPoints)window.dispatchEvent(new Event('vpncapabilitieschange'));
+    window.dispatchEvent?.(new Event('vpncapabilitieschange'));
     if (currentPlatform === 'windows') await loadWindowsDevices();
   } catch {
-    const windowsPlatformButton = document.getElementById('platformWindows');
-    windowsPlatformButton.disabled = true;
-    windowsPlatformButton.setAttribute('aria-disabled', 'true');
-    // Do not expose creation controls before the server supports independent devices.
-    if (currentPlatform === 'windows') setPlatform('ios');
-  }
-})();
+    windowsMessage.textContent=({
+      ru:'Не удалось загрузить настройки Windows. Нажмите кнопку добавления компьютера ещё раз.',
+      en:'Could not load Windows settings. Click Add Windows device to retry.',
+      lv:'Neizdevās ielādēt Windows iestatījumus. Mēģiniet pievienot datoru vēlreiz.'
+    })[currentLanguage];
+    windowsMessage.className='message error';
+  } finally { finishWait?.(); }
+}
+ensureWindowsCapabilities();

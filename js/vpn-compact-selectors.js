@@ -116,7 +116,7 @@
   }
   function windowsPointsEnabled(){
     return typeof currentPlatform!=="undefined" && currentPlatform==="windows" &&
-      window.getVpnTransport?.()==="ikev2" && window.tolfWindowsPoints===true;
+      window.getVpnTransport?.()==="ikev2" && (window.tolfWindowsPoints===true || window.tolfWindowsPending===true);
   }
   window.tolfManualEntry={
     selected:chosenEntry,

@@ -6,7 +6,7 @@
  const quickTab=$('quickSetupLink'),manualTab=$('manualSetupLink'),start=$('quickStartLink');
  const notice=$('quickWindowsNotice');
  if(!card||!manual||!panel||!quickTab||!manualTab||!start||!notice)return;
- let enabled=false,mode=null,noticeOpen=false;
+ let mode=null,noticeOpen=false;
  const protocolChoices=new Map();let activeContext=null,restoring=false;
  const contextKey=()=>mode?currentPlatform+':'+mode:null;
  function restoreProtocol(){
@@ -41,7 +41,7 @@
   notice.replaceChildren(title,steps);
  }
  function render(){
-  card.classList.toggle('hidden',!enabled||(typeof vpnInvitation!=='undefined'&&Boolean(vpnInvitation)));
+  card.classList.toggle('hidden',(typeof vpnInvitation!=='undefined'&&Boolean(vpnInvitation)));
   document.body.dataset.vpnSetupMode=mode||'';
   document.body.classList.toggle('manual-setup-open',mode==='manual');
   panel.hidden=mode!=='quick';
@@ -64,7 +64,7 @@
     lv:'Viens PPKG fails instalēs četrus IKEv2 savienojumus sistēmā Windows.'
    })[document.documentElement.lang]||tr().help;
   }
-  const canStart=enabled&&mode==='quick'&&['ikev2','anyconnect'].includes(protocol);
+  const canStart=mode==='quick'&&['ikev2','anyconnect'].includes(protocol);
   start.setAttribute('aria-disabled',String(!canStart));
   start.toggleAttribute('inert',!canStart);
   start.tabIndex=canStart?0:-1;
@@ -91,7 +91,7 @@
  });
  start.addEventListener('click',event=>{
   const protocol=window.getVpnTransport?.()||'';
-  if(!enabled||mode!=='quick'||!['ikev2','anyconnect'].includes(protocol)){event.preventDefault();event.stopImmediatePropagation();document.querySelector('#vpnProtocolDropdown button')?.focus();return;}
+  if(mode!=='quick'||!['ikev2','anyconnect'].includes(protocol)){event.preventDefault();event.stopImmediatePropagation();document.querySelector('#vpnProtocolDropdown button')?.focus();return;}
   if(currentPlatform!==nativePlatform()){
    event.preventDefault();noticeOpen=true;renderNotice();return;
   }
@@ -115,7 +115,6 @@
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  new MutationObserver(render).observe(manual,{attributes:true,attributeFilter:['class']});
  new MutationObserver(render).observe($('invitationCard'),{attributes:true,attributeFilter:['class']});
- fetch('https://api.tolf.is/quick-setup/capabilities',{credentials:'omit',cache:'no-store'})
-  .then(r=>r.ok?r.json():null).then(data=>{enabled=data?.version===1;render();}).catch(()=>render());
+ // The destination checks quick setup availability before preparing a profile.
  render();fromHash();
 })();
