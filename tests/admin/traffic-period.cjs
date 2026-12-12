@@ -19,7 +19,7 @@ async function run(engine){
     periods.push(key);
     if(hold)await hold;
     if(fail)return route.fulfill({headers,status:500,json:{}});
-    const day={ '30d':1,'7d':24,'24h':30 }[key];
+    const day={ 'month':12,'30d':1,'7d':24,'24h':30 }[key];
     return route.fulfill({headers,json:{
      from:Date.UTC(2026,0,day),observedAt:Date.UTC(2026,0,31),
      users:[{number:1,nickname:key,traffic:{totalBytes:day*1e9}},{number:2,traffic:{totalBytes:0}}]
@@ -38,8 +38,8 @@ async function run(engine){
   for(const lang of ['ru','lv','en']){
    await page.locator('[data-lang="'+lang+'"]').first().click();
    await group.waitFor();
-   assert.equal(await buttons.count(),3);
-   for(const width of [320,375,700,768,1100]){
+   assert.equal(await buttons.count(),4);
+   for(const width of [320,375,560,561,700,768,1100]){
     await page.setViewportSize({width,height:800});
     assert.equal(await periodGap(),10);
     const back=await page.locator('.admin-header [data-return-control]').boundingBox();
@@ -49,7 +49,7 @@ async function run(engine){
     const sizes=await buttons.evaluateAll(items=>items.map(b=>({w:b.getBoundingClientRect().width,y:b.getBoundingClientRect().top,fit:b.scrollWidth<=b.clientWidth})));
     assert(sizes.every(b=>b.fit&&Math.abs(b.w-sizes[0].w)<0.1&&b.y===sizes[0].y),JSON.stringify({lang,width,sizes}));
    }
-   for(const [i,key] of ['30d','7d','24h'].entries()){
+   for(const [i,key] of ['month','30d','7d','24h'].entries()){
     const old=await page.evaluate(()=>{
      window.kept=[...document.querySelectorAll('#results > p,.admin-traffic-controls,.traffic-period-switch,.traffic-zero-filter input,.traffic-list-total strong,.traffic-table,.traffic-table thead,.traffic-table tbody')];
      return window.kept.map(n=>n.textContent);

@@ -4,6 +4,7 @@ import json
 import re
 import sqlite3
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException, Request
 from tolf_oc_live import SCHEMA as OC_LIVE_SCHEMA, usage as oc_live_usage
@@ -537,17 +538,19 @@ def install(app,context):
             "30d":30*24*60*60,
         }.get(period)
 
-        if seconds is None:
+        if seconds is None and period != "month":
             raise HTTPException(
                 400,
                 "invalid_period",
             )
 
         now=datetime.now(timezone.utc)
-        start_dt=datetime.fromtimestamp(
-            now.timestamp()-seconds,
-            timezone.utc,
-        )
+        if period == "month":
+            start_dt = now.astimezone(ZoneInfo("Europe/Riga")).replace(
+                day=1, hour=0, minute=0, second=0, microsecond=0
+            ).astimezone(timezone.utc)
+        else:
+            start_dt=datetime.fromtimestamp(now.timestamp()-seconds, timezone.utc)
         start=start_dt.isoformat()
 
         # An active IKE session must have reported recently.

@@ -48,6 +48,21 @@ INSERT INTO oc_devices VALUES('owner','oc-two','active','2099-01-01');
         user=result["users"][0]
         assert user["traffic"]["totalBytes"]==900
         assert user["connections"]["anyconnectNodes"]==["moscow"]
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls.fromisoformat(instant).astimezone(tz)
+    monkeypatch.setattr(traffic, "datetime", Clock)
+    for instant, expected in (
+        ("2026-12-31T22:00:00+00:00", "2026-12-31T22:00:00+00:00"),
+        ("2026-03-31T20:59:59+00:00", "2026-02-28T22:00:00+00:00"),
+        ("2026-03-31T21:00:00+00:00", "2026-03-31T21:00:00+00:00"),
+        ("2026-10-30T12:00:00+00:00", "2026-09-30T21:00:00+00:00"),
+    ):
+        result=endpoint(None,"month")
+        assert result["from"]==expected
+        assert result["observedAt"]==instant
+        assert result["users"][0]["traffic"]["totalBytes"]==900
     monkeypatch.setattr(tolf_admin,"query_sessions_node",lambda node:{"node":node,"status":"error"})
     result=endpoint(None,"24h")
     assert result["users"][0]["traffic"]["totalBytes"]==900
