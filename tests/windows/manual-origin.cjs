@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 class E{
  constructor(){this.events={};this.children=[];this.dataset={};this.value='';this.validity={};const s=new Set();this.classList={add:x=>s.add(x),remove:x=>s.delete(x),contains:x=>s.has(x),toggle:(x,v)=>v?s.add(x):s.delete(x)};}
- addEventListener(n,f){this.events[n]=f;} setAttribute(){} removeAttribute(){}
+ addEventListener(n,f){this.events[n]=f;} toggleAttribute(){} setAttribute(){} removeAttribute(){}
  append(...x){this.children.push(...x);} replaceChildren(...x){this.children=x;}
  focus(){} setCustomValidity(){} reportValidity(){} querySelector(){return new E();} querySelectorAll(){return [];}
  after(){} before(){}
@@ -9,7 +9,7 @@ class E{
 async function manual(){
  const elements=new Map(),el=id=>{if(!elements.has(id))elements.set(id,new E());return elements.get(id);};
  const posts=[];
- const c={document:{getElementById:el,createElement:()=>new E(),querySelectorAll:()=>[],addEventListener(){}},
+ const c={Event,history:{replaceState(){}},document:{getElementById:el,createElement:()=>new E(),querySelectorAll:()=>[],addEventListener(){}},
  navigator:{userAgent:'Mozilla iPad',platform:'MacIntel',maxTouchPoints:5},window:{confirm:()=>true},
  currentLanguage:'ru',currentPlatform:'windows',lastVpnState:{configured:true},vpnBusy:false,
  crypto:require('node:crypto').webcrypto,LOCAL_ID_OPTIONS:{riga:{sr:'Split'},moscow:{}},
@@ -29,22 +29,26 @@ async function quick(hash=''){
  const created=[];const windowEvents={};
  const link=el('quickSetupLink');link.href='https://vpn.tolf.is/quick/?protocol=ikev2';link.parentElement=new E();
  let protocol='ikev2';
- const c={document:{getElementById:el,createElement:()=>{const e=new E();created.push(e);return e;},documentElement:{lang:'ru'},body:{classList:{add(){}}}},
+ const c={Event,history:{replaceState(){}},document:{getElementById:el,createElement:()=>{const e=new E();created.push(e);return e;},documentElement:{lang:'ru'},body:new E()},
  currentPlatform:'windows',navigator:{userAgent:'iPad',platform:'MacIntel',maxTouchPoints:5},
- window:{addEventListener:(n,f)=>{windowEvents[n]=f;},getVpnTransport:()=>protocol},location:{href:'https://vpn.tolf.is/',hash},
+ window:{dispatchEvent(){},addEventListener:(n,f)=>{windowEvents[n]=f;},getVpnTransport:()=>protocol},location:{href:'https://vpn.tolf.is/',hash},
  MutationObserver:class{observe(){}},URL,fetch:async()=>({ok:true,json:async()=>({version:1})})};
  vm.createContext(c);vm.runInContext(fs.readFileSync('js/quick-entry.js','utf8'),c);
- let prevented=false;link.events.click({preventDefault(){prevented=true;}});
+ await new Promise(resolve=>setImmediate(resolve));
+ const start=el('quickStartLink');
+ link.events.click();
+ assert.match(el('quickSetupHelp').textContent,/PPKG/);
+ let prevented=false;start.events.click({preventDefault(){prevented=true;}});
  assert.equal(prevented,true,'Windows IKEv2 quick setup must stay on iPad and show instructions');
- const notice=created.find(e=>e.id==='quickWindowsNotice');
+ const notice=el('quickWindowsNotice');
  assert.equal(notice.classList.contains('hidden'),false,'Quick instructions are visible');
  el('manualSetupLink').events.click();
  assert.equal(notice.classList.contains('hidden'),true,'Manual setup hides quick instructions');
- link.events.click({preventDefault(){}});
+ link.events.click();start.events.click({preventDefault(){}});
  assert.equal(notice.classList.contains('hidden'),false,'Quick instructions can be reopened');
  c.location.hash='#vpnCard';windowEvents.hashchange();
  assert.equal(notice.classList.contains('hidden'),true,'Manual hash navigation hides quick instructions');
- protocol='anyconnect';prevented=false;link.events.click({preventDefault(){prevented=true;}});
+ protocol='anyconnect';prevented=false;link.events.click();start.events.click({preventDefault(){prevented=true;}});
  assert.equal(prevented,true,'Windows AnyConnect also requires the Windows device for quick setup');
 }
 (async()=>{await manual();await quick();await quick('#vpnCard');console.log('PASS: iPad manual device creation and Windows quick guidance are separate');})().catch(e=>{console.error(e);process.exit(1);});

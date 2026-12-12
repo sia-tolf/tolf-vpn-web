@@ -57,6 +57,8 @@ function renderWindowsPoints(){
   document.getElementById('windowsSinglePoint').hidden=true;
   const intro=document.querySelector('[data-i18n="windowsRoutingIntro"]');
   if(intro)intro.textContent=copy[1];
+  const description=document.querySelector('[data-i18n="windowsDescription"]');
+  if(description)description.hidden=true;
   group.hidden=false;
   const legend=document.createElement('legend');legend.textContent=copy[0];
   group.replaceChildren(legend);

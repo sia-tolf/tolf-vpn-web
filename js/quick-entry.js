@@ -57,6 +57,13 @@
   quickTab.textContent=tr().quick;manualTab.textContent=tr().manual;
   start.textContent=tr().start;$('quickSetupHelp').textContent=tr().help;
   const protocol=window.getVpnTransport?.()||'';
+  if(currentPlatform==='windows'&&protocol==='ikev2'){
+   $('quickSetupHelp').textContent=({
+    ru:'Один файл PPKG установит четыре подключения IKEv2 в Windows.',
+    en:'One PPKG file installs four IKEv2 connections in Windows.',
+    lv:'Viens PPKG fails instalēs četrus IKEv2 savienojumus sistēmā Windows.'
+   })[document.documentElement.lang]||tr().help;
+  }
   const canStart=enabled&&mode==='quick'&&['ikev2','anyconnect'].includes(protocol);
   start.setAttribute('aria-disabled',String(!canStart));
   start.toggleAttribute('inert',!canStart);

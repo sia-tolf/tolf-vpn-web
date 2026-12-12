@@ -49,6 +49,8 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts jsdom@24
       - run: node tests/quick-current-device.cjs
+      - run: node tests/windows/frontend.cjs
+      - run: node tests/windows/manual-origin.cjs
       - run: node tests/windows/ike-points.cjs
   api:
     runs-on: ubuntu-latest
