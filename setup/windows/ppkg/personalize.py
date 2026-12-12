@@ -177,27 +177,37 @@ CITIES = {'riga':'Riga', 'moscow':'Moscow', 'spb':'Saint Petersburg', 'us':'New 
 
 
 def expand_profiles(path, points, suffix):
-    """One VPNv2 provider with one independent ProfileXML per selected gateway."""
+    """WCD needs a separate runtime group for each VPNv2 profile."""
     if not points or len(set(points)) != len(points) or not set(points) <= CITIES.keys():
         raise ValueError('Invalid Windows entry points')
+    index = path.parent.parent / 'RunTime.xml'
+    raw = index.read_bytes()
+    doc = minidom.parseString(raw)
+    template, = [e for e in doc.getElementsByTagName('ConfigurationSet')
+                 if e.getAttribute('Data').endswith(path.name)]
     original = path.read_bytes()
-    doc = minidom.parseString(original)
-    provider, = [e for e in doc.documentElement.childNodes
-                 if e.nodeType == Node.ELEMENT_NODE and e.getAttribute('type') == 'VPNv2']
-    template, = [e for e in provider.childNodes if e.nodeType == Node.ELEMENT_NODE]
-    provider.removeChild(template)
-    for point in points:
-        child = template.cloneNode(True)
-        child.setAttribute('type', 'TOLF IKEv2 - ' + CITIES[point] + ' - ' + suffix)
-        parm, = child.getElementsByTagName('parm')
-        if parm.getAttribute('name') != 'ProfileXML':
-            raise ValueError('Invalid Windows profile')
-        vpn = ET.fromstring(parm.getAttribute('value'))
+    outputs = []
+    for i, point in enumerate(points):
+        target = path
+        if i:
+            target = path.with_name('TOLF-' + point + '.provxml')
+            target.write_bytes(original)
+            entry = template.cloneNode(True)
+            entry.setAttribute('SettingsGroup', str(uuid.uuid5(uuid.UUID(template.getAttribute('SettingsGroup')), point)))
+            entry.setAttribute('Data', template.getAttribute('Data').replace(path.name, target.name))
+            doc.documentElement.appendChild(entry)
+        tree = ET.ElementTree(ET.fromstring(original))
+        profile = tree.find("characteristic[@type='VPNv2']/characteristic")
+        profile.set('type', 'TOLF IKEv2 - ' + CITIES[point] + ' - ' + suffix)
+        parm = profile.find("parm[@name='ProfileXML']")
+        vpn = ET.fromstring(parm.get('value'))
         vpn.find('NativeProfile/Servers').text = HOSTS[point]
-        parm.setAttribute('value', ET.tostring(vpn, encoding='unicode'))
-        provider.appendChild(child)
-    prefix = original[:original.index(b'?>') + 2]
-    path.write_bytes(prefix + b'\r\n' + doc.documentElement.toxml(encoding='utf-8') + b'\r\n')
+        parm.set('value', ET.tostring(vpn, encoding='unicode'))
+        write_xml(target,tree)
+        outputs.append(target)
+    prefix = raw[:raw.index(b'?>') + 2]
+    index.write_bytes(prefix + b'\r\n' + doc.documentElement.toxml(encoding='utf-8') + b'\r\n')
+    return outputs
 
 
 def build(row, pfx, password, ca_der):

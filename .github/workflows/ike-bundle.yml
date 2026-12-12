@@ -29,7 +29,11 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           Install-ProvisioningPackage -PackagePath (Resolve-Path four.ppkg).Path -QuietInstall -ForceInstall
-          $profiles = @(Get-VpnConnection -AllUserConnection | Where-Object Name -like 'TOLF IKEv2 - * - CI')
+          for ($i=0; $i -lt 20; $i++) {
+            Start-Sleep -Seconds 2
+            $profiles = @(Get-VpnConnection -AllUserConnection | Where-Object Name -like 'TOLF IKEv2 - * - CI')
+            if ($profiles.Count -eq 4) { break }
+          }
           $profiles | Format-Table Name,ServerAddress,TunnelType,AuthenticationMethod
           if ($profiles.Count -ne 4) { throw 'Expected four profiles' }
           foreach ($address in 'ikev2-riga.tolf.is','ikev2.tolf.is','ikev2-spb.tolf.is','ikev2-us.tolf.is') {
