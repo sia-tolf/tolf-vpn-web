@@ -307,6 +307,7 @@
       if (token !== selectionToken) return;
       if (data?.mode !== mode || data?.applied !== true) throw new Error("Mode not applied");
       anyConnectMode = data.mode;
+      if(typeof currentPlatform!=='undefined'&&currentPlatform==='windows')window.dispatchEvent(new Event('tolf:windows-policy-change'));
       policyLoaded = true;
       policyConfirmed = true;
       setModeStatus(copy().saved);

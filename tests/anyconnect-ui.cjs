@@ -401,7 +401,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   assert.equal(window.ocAccess.selected(),null,'Windows must not inherit another device');
   chooseAccess(winDevice.id);await settle();
   window.ocAccess.selectIngress('moscow');await settle();
-  button(ids.anyConnectAccess,'Настроить на этом устройстве').click();await settle();
+  assert(!ids.anyConnectAccess.textContent.includes('Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.textContent==='Соединение добавлено'),'Windows setup does not require manual certificate entry');
   const exclusionsField=descendants(ids.anyConnectAccess).find(n=>n.id==='ocWindowsExcludedNetworks');
   assert(exclusionsField);

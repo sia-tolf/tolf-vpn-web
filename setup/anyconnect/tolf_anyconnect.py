@@ -5,6 +5,7 @@ import datetime as dt
 import fcntl
 import os
 import sqlite3
+import ipaddress
 import tempfile
 import asyncio
 import hashlib
@@ -226,6 +227,14 @@ CREATE TABLE IF NOT EXISTS oc_setup_links (
     user_id TEXT NOT NULL,
     expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS oc_windows_delivery (
+    token_hash BLOB PRIMARY KEY,
+    options TEXT NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS oc_windows_delivery_delete AFTER DELETE ON oc_setup_links
+BEGIN
+    DELETE FROM oc_windows_delivery WHERE token_hash=OLD.token_hash;
+END;
 CREATE TRIGGER IF NOT EXISTS oc_after_account_delete AFTER DELETE ON users
 BEGIN
     UPDATE oc_devices SET state='revoking',
@@ -530,29 +539,73 @@ def install(app, context):
                 "importUri":"anyconnect://import/?" + urlencode({"type":"pkcs12", "uri":url}, quote_via=quote),
                 "connectionUri":create, "connectionName":connection_name, "server":"oc.tolf.is:4443", "username":row["username"], 'connections': connections}
 
+    def check_windows_policy(con, row, options):
+        ids = options["points"]
+        mode = row["mode"]
+        if "moscow" in ids and con.execute("SELECT 1 FROM sqlite_master WHERE name='oc_external_exit'").fetchone():
+            exit_row = con.execute("SELECT choice FROM oc_external_exit WHERE device_id=?", (row["id"],)).fetchone()
+            if exit_row and exit_row[0] == "all_us":
+                mode = "us"
+        if (mode != options["mode"] or row["mode"] != options["baseMode"]
+                or not set(ids).issubset(names)
+                or con.execute("SELECT 1 FROM oc_policy_retries WHERE device_id=?", (row["id"],)).fetchone()):
+            raise HTTPException(409, "Windows setup settings changed")
+
+    @app.post("/oc/access/devices/{device_id}/windows-setup-link")
+    async def windows_setup_link(device_id: str, request: Request):
+        user = authenticate(request, True)
+        options = await payload(request, {"points", "mode", "excludedNetworks"})
+        ids, networks = options["points"], options["excludedNetworks"]
+        if (not isinstance(ids,list) or not 1 <= len(ids) <= 4
+                or not all(isinstance(k,str) and k in names for k in ids)
+                or len(set(ids)) != len(ids)
+                or not isinstance(networks,list) or len(networks)>32
+                or not isinstance(options["mode"],str) or options["mode"] not in MODES | {"us"}):
+            raise HTTPException(400,"Invalid Windows setup")
+        for value in networks:
+            try:
+                if not isinstance(value,str) or not ipaddress.IPv4Network(value,strict=True).prefixlen:
+                    raise ValueError()
+            except ValueError:
+                raise HTTPException(400,"Invalid IPv4 exclusion") from None
+        return await run_in_threadpool(issue_setup_link, device_id, user, options)
+
     def setup_record(con, token):
         if not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
             raise HTTPException(404, "Setup link not found")
         con.row_factory = sqlite3.Row
-        row = con.execute("""SELECT d.*, s.expires_at AS setup_expires FROM oc_setup_links s
+        row = con.execute("""SELECT d.*, s.expires_at AS setup_expires,w.options AS windows_options FROM oc_setup_links s
+            LEFT JOIN oc_windows_delivery w ON w.token_hash=s.token_hash
             JOIN oc_devices d ON d.id=s.device_id AND d.user_id=s.user_id JOIN users u ON u.id=d.user_id
             WHERE s.token_hash=? AND s.expires_at>? AND d.state='active' AND d.expires_at>?""",
             (hashlib.sha256(token.encode()).digest(), utc_now().isoformat(), utc_now().isoformat())).fetchone()
         if row is None:
             raise HTTPException(410, "Setup link expired, revoked or already used")
+        if row["windows_options"]:
+            check_windows_policy(con, row, json.loads(row["windows_options"]))
         return row
 
     @app.post("/oc/access/devices/{device_id}/setup-link")
     def create_setup_link(device_id: str, request: Request):
-        user = authenticate(request, True)
+        return issue_setup_link(device_id, authenticate(request, True))
+
+    def issue_setup_link(device_id, user, options=None):
         ensure_ready()
         with context["tolf_promos"].account_operation(db, user):
             row = record(user, device_id, True)
             token = secrets.token_urlsafe(32)
             expires = (utc_now() + dt.timedelta(hours=24)).isoformat()
             with closing(sqlite3.connect(db, timeout=30)) as con, con:
+                if options is not None:
+                    if row["platform"] != "windows":
+                        raise HTTPException(409, "Not a Windows device")
+                    options["baseMode"] = row["mode"]
+                    check_windows_policy(con, row, options)
                 con.execute("DELETE FROM oc_setup_links WHERE device_id=? OR expires_at<=?", (row["id"], utc_now().isoformat()))
                 con.execute("INSERT INTO oc_setup_links VALUES (?,?,?,?)", (hashlib.sha256(token.encode()).digest(), row["id"], user, expires))
+                if options is not None:
+                    con.execute("INSERT INTO oc_windows_delivery VALUES (?,?)",
+                                (hashlib.sha256(token.encode()).digest(),json.dumps(options)))
             return JSONResponse({"deviceId":row["id"], "expiresAt":expires,
                                  "setupUrl":"https://vpn.tolf.is/anyconnect-setup.html#" + token}, headers=HEADERS)
 
@@ -561,6 +614,10 @@ def install(app, context):
         with closing(sqlite3.connect(db, timeout=30)) as con:
             row = setup_record(con, token)
         info = package_response(row, None, None, "", row["setup_expires"])
+        if row["windows_options"]:
+            options = json.loads(row["windows_options"])
+            return JSONResponse({"label":row["label"], "expiresAt":row["setup_expires"],
+                                 "windowsPoints":options["points"]}, headers=HEADERS)
         return JSONResponse({key:info[key] for key in ("label", "connectionUri", "connectionName", "server", "expiresAt", 'connections')}, headers=HEADERS)
 
     @app.post("/oc/access/setup/{token}/claim")
@@ -580,7 +637,10 @@ def install(app, context):
                 con.execute("DELETE FROM oc_setup_links WHERE token_hash=?", (hashlib.sha256(token.encode()).digest(),))
                 con.execute("DELETE FROM oc_import_grants WHERE device_id=? OR expires_at<=?", (row["id"], utc_now().isoformat()))
                 con.execute("INSERT INTO oc_import_grants VALUES (?,?,?,?,?)", (hashlib.sha256(import_token.encode()).digest(), row["id"], owner, expires, package))
-            return JSONResponse(package_response(row, package, password, import_token, expires), headers=HEADERS)
+            result = package_response(row, package, password, import_token, expires)
+            if row["windows_options"]:
+                result["windowsSetup"] = json.loads(row["windows_options"])
+            return JSONResponse(result, headers=HEADERS)
 
     @app.post("/oc/access/devices/{device_id}/import")
     def import_grant(device_id: str, request: Request):

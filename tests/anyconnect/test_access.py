@@ -109,6 +109,27 @@ class PersonalAccess(unittest.TestCase):
         self.assertEqual(result.status_code,200,result.text)
         return urlparse(result.json()['setupUrl']).fragment
 
+    def test_windows_delivery(self):
+        path='/oc/access/devices'
+        device=self.client.post(path,headers=self.headers,json={
+            'requestId':str(uuid.uuid4()),'label':'PC','platform':'windows'}).json()['device']
+        endpoint=path+'/'+device['id']+'/windows-setup-link'
+        settings={'points':['moscow'],'mode':'auto','excludedNetworks':['192.168.3.0/24']}
+        for invalid in [dict(points=[]),dict(points=['moscow','moscow']),dict(excludedNetworks=['0.0.0.0/0'])]:
+            self.assertEqual(self.client.post(endpoint,json={**settings,**invalid},headers=self.headers).status_code,400)
+        response=self.client.post(endpoint,json=settings,headers=self.headers)
+        self.assertEqual(response.status_code,200)
+        guest='/oc/access/setup/'+urlparse(response.json()['setupUrl']).fragment
+        self.client.cookies.clear()
+        info=self.client.get(guest).json()
+        self.assertEqual(info['windowsPoints'],settings['points'])
+        self.assertNotIn('excludedNetworks',info)
+        result=self.client.post(guest+'/claim',headers=self.headers).json()
+        self.assertEqual(result['windowsSetup'],dict(settings,baseMode='auto'))
+        self.assertEqual(self.client.post(guest+'/claim',headers=self.headers).status_code,410)
+        with sqlite3.connect(self.db) as con:
+            self.assertEqual(con.execute('SELECT count(*) FROM oc_windows_delivery').fetchone()[0],0)
+
     def test_guest_setup_metadata_does_not_consume_and_claim_needs_no_login(self):
         device=self.create().json()['device'];token=self.setup_link(device)
         self.client.cookies.clear()

@@ -66,9 +66,43 @@
     try {await navigator.clipboard.writeText(current.password);if(grant!==current)return;feedback=true;render();clearTimeout(timer);timer=setTimeout(()=>{feedback=false;render();},2000);}
     catch {message=c().retry;render();}
   }
+  const winText={
+    ru:['Скачать файл настройки','Сначала установите OpenConnect GUI на компьютере Windows. Если программа запущена, закройте её через File → Quit. Скачайте и запустите TOLF VPN Setup.cmd в течение двух часов после скачивания.','Установить OpenConnect GUI','Откройте эту ссылку на компьютере Windows.','Настройки изменились. Попросите отправителя создать новую ссылку.','Ссылка одноразовая. Не передавайте файл другим.','Файл подготовлен. До запуска установщика его можно скачать повторно в этой вкладке.'],
+    en:['Download setup file','Install OpenConnect GUI on Windows first. If it is running, exit via File → Quit. Download TOLF VPN Setup.cmd and run it within two hours of downloading.','Install OpenConnect GUI','Open this link on a Windows PC.','Settings changed. Ask the sender for a new link.','This link works once. Keep the file private.','File prepared. You can download it again in this tab before running setup.'],
+    lv:['Lejupielādēt iestatīšanas failu','Vispirms instalējiet OpenConnect GUI Windows datorā. Ja programma darbojas, aizveriet to ar File → Quit. Lejupielādējiet TOLF VPN Setup.cmd un palaidiet to divu stundu laikā pēc lejupielādes.','Instalēt OpenConnect GUI','Atveriet šo saiti Windows datorā.','Iestatījumi mainīti. Lūdziet sūtītājam jaunu saiti.','Saite ir vienreizēja. Neizpaudiet failu citiem.','Fails sagatavots. Pirms instalēšanas varat to atkārtoti lejupielādēt šajā cilnē.']
+  };
+  const win=()=>winText[language.value]||winText.en;
+  async function windowsDownload(){
+    if(busy)return;
+    busy=true;message='';render();
+    try{
+      if(!window.TolfWindowsSetup)throw Error('Missing installer');
+      if(!grant)grant=await request(endpoint+'/claim','POST');
+      const options=grant.windowsSetup;
+      if(!options||JSON.stringify(options.points)!==JSON.stringify(info.windowsPoints))throw Error('Selection changed');
+      const points=options.points.map(id=>grant.connections.find(p=>p.id===id));
+      const cmd=window.TolfWindowsSetup.command(grant,points,options.mode,options.excludedNetworks);
+      const file=window.TolfWindowsSetup.file(cmd);
+      const url=URL.createObjectURL(new Blob([file],{type:'text/plain;charset=us-ascii'}));
+      const a=el('a');a.href=url;a.download='TOLF VPN Setup.cmd';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(error){
+      message=error.status===409?win()[4]:error.status===410?c().failed:c().retry;
+    }finally{busy=false;render();}
+  }
+  function windowsPanel(){
+    const t=win(),cities=INGRESS_TEXT[language.value]||INGRESS_TEXT.en;
+    root.append(el('h3','Windows — '+info.label),el('p',info.windowsPoints.map(id=>cities[id]).join(', ')));
+    if(platform!=='windows'){root.append(el('p',t[3]));return;}
+    root.append(el('p',t[1]),link(t[2],'https://www.infradead.org/openconnect-gui/download/openconnect-gui-1.6.2-win64.exe',false),
+      button(t[0],windowsDownload,true),el('p',grant&&!message?t[6]:t[5],'oc-note'));
+    if(message)root.append(el('p',message,'oc-error'));
+  }
   function render() {
     document.documentElement.lang=language.value;root.replaceChildren();const t=c();
     if(!info){root.append(el("p",message||t.loading,"oc-note"));if(message===t.retry)root.append(button(t.prepare,load));return;}
+    if(info.windowsPoints){windowsPanel();return;}
     root.append(el("h3",t.title+" — «"+info.label+"»"),el("p",t.intro,"oc-note"));
     root.append(el("h4","1. "+t.install));
     const app=platform==="ios"?"https://apps.apple.com/app/id1135064690":platform==="android"?"https://play.google.com/store/apps/details?id=com.cisco.anyconnect.vpn.android.avf":"https://www.cisco.com/c/en/us/support/security/secure-client-5/model.html";
@@ -109,7 +143,7 @@
     if(!certificateImported)root.append(el("p",t.manual,"oc-note"));root.append(el("h4","4. "+t.enable),el("p",t.finish));
     if(message){const note=el("p",message,"oc-error");note.setAttribute("role","status");root.append(note);}
   }
-  async function load() { if(!/^[A-Za-z0-9_-]{43}$/.test(token)){message=c().failed;render();return;}message="";render();try {info=await request(endpoint);}catch(error){message=error.status===410||error.status===404?c().failed:c().retry;}render(); }
+  async function load() { if(!/^[A-Za-z0-9_-]{43}$/.test(token)){message=c().failed;render();return;}message="";render();try {info=await request(endpoint);}catch(error){message=error.status===409?win()[4]:error.status===410||error.status===404?c().failed:c().retry;}render(); }
   language.value=(navigator.language||"ru").slice(0,2);if(!TEXT[language.value])language.value="en";
   language.addEventListener("change",render);
   setInterval(()=>{if(grant&&Date.parse(grant.expiresAt)<=Date.now()){grant=null;info=null;clearPackage();message=c().expired;render();}},1000);

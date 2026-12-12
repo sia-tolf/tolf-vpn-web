@@ -3,6 +3,25 @@ const id='aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',username='tolf-oc-'+id.replaceAl
 const ingresses=Object.entries({moscow:'oc.tolf.is:4443',riga:'oc-riga.tolf.is:443',spb:'oc-spb.tolf.is:4443',us:'oc-us.tolf.is:4443'}).map(([id,host])=>({id,host}));
 const grant={deviceId:id,username,password:'x',expiresAt:device.expires_at,certificateUrl:'https://api.tolf.is/oc/access/import/'+'x'.repeat(43)+'.p12',connections:ingresses};
 const tick=()=>new Promise(r=>setTimeout(r,25));
+let windowsSetup,links=0;
+async function receive(files,options){
+ const w=new JSDOM(fs.readFileSync('anyconnect-setup.html','utf8'),{url:'https://vpn.tolf.is/anyconnect-setup.html#'+'z'.repeat(43),runScripts:'outside-only'}).window;
+ try{
+ Object.defineProperty(w.navigator,'userAgent',{value:'Windows NT 10.0'});
+ w.TextEncoder=TextEncoder;w.URL.createObjectURL=b=>{files.push(b);return 'blob:test'};
+ w.HTMLAnchorElement.prototype.click=()=>{};
+ let claims=0;
+ w.fetch=async (url,opts)=>{
+  assert.equal(opts.credentials,'omit');
+  if(opts.method==='POST'){assert(url.endsWith('/claim'));claims++;return {ok:true,json:()=>({...grant,windowsSetup:options})}}
+  return {ok:true,json:()=>({label:'Windows',windowsPoints:options.points})}
+ };
+ for(const name of ['openconnect-windows-setup','anyconnect-setup'])w.eval(fs.readFileSync('js/'+name+'.js','utf8'));
+ await tick();assert.equal(claims,0);
+ const button=w.document.querySelector('#anyConnectAccess button');
+ assert.equal(button.textContent,'Download setup file');button.click();await tick();assert.equal(claims,1);
+ }finally{w.close()}
+}
 async function test(quick){
 const w=new JSDOM(fs.readFileSync(quick?'quick/index.html':'index.html','utf8'),{url:'https://vpn.tolf.is/'+(quick?'quick/?platform=windows&protocol=anyconnect&lang=ru':'?ocDevice='+id),runScripts:'outside-only'}).window;
 try{
@@ -12,11 +31,15 @@ Object.assign(w,{TextEncoder,TextDecoder,AbortSignal,currentPlatform:'windows',i
 let files=[],imports=0,creates=0;
 w.URL.createObjectURL=b=>{files.push(b);return 'blob:test'};w.HTMLAnchorElement.prototype.click=()=>{};w.URL.revokeObjectURL=()=>{};
 w.apiRequest=async (path,opts={})=>{
+ if(path.endsWith('/windows-setup-link')){
+  links++;windowsSetup=JSON.parse(opts.body);
+  return {deviceId:id,setupUrl:'https://vpn.tolf.is/anyconnect-setup.html#'+'z'.repeat(43),expiresAt:device.expires_at};
+ }
  if(path.endsWith('/import')){imports++;return grant}
  if(path.includes('/policy?'))return {mode:'auto',applied:true};
  if(path.endsWith('/devices')){if(opts.method==='POST'){assert.equal(JSON.parse(opts.body).platform,'windows');creates++}
  return {devices:[device,{...device,id:'tablet',label:'iPad',platform:'ios'}],device}}
- if(path.endsWith('/capabilities'))return {version:1,issuance:true,ingresses};
+ if(path.endsWith('/capabilities'))return {version:1,issuance:true,guestSetup:true,ingresses};
  if(path==='/me')return w.tolfAccountState;
  throw Error('Unexpected '+path)
 };
@@ -49,21 +72,27 @@ if(quick){
  assert.equal(get('ocDeviceSelect').options.length,1);
  assert.equal(get('ocDeviceSelect').options[0].textContent,'Windows');
  assert(!d.querySelector('.oc-destinations').textContent.includes('Set up on this device'));
- assert(d.querySelector('.oc-destinations').textContent.includes('Prepare file for Windows'));
+ assert(d.querySelector('.oc-destinations').textContent.includes('Download setup file'));
  const boxes=()=>[...d.querySelectorAll('.oc-win-points input')];
- const btn=()=>get('ocWindowsExcludedNetworks').parentElement.querySelector('button');
+ const btn=()=>get('ocWinDownload');
  assert.equal(boxes().length,4);assert(boxes().every(b=>b.checked));
  const field=get('ocWindowsExcludedNetworks');field.value='192.168.3.22/24';field.dispatchEvent(new w.Event('input'));
  for(let mask=0;mask<=15;mask++){
   for(let i=0;i<4;i++)if(boxes()[i].checked!==Boolean(mask&(1<<i)))boxes()[i].click();
-  assert.equal(btn().disabled,!mask);
+  assert.equal(btn().disabled,!mask);assert.equal(get("ocWinSend").disabled,!mask);
   if(!mask)continue;
-  btn().click();await tick();await verify(ingresses.filter((p,i)=>mask&(1<<i)));
+  const selected=ingresses.filter((p,i)=>mask&(1<<i));
+  btn().click();await tick();await verify(selected);
+  get('ocWinSend').click();await tick();
+  assert(get('ocWindowsTransfer'));assert.equal(links,mask);
+  assert.deepEqual(windowsSetup.points,selected.map(p=>p.id));
+  assert.equal(windowsSetup.mode,'auto');
+  await receive(files,windowsSetup);await verify(selected);
  }
  assert.equal(imports,15);
  w.tolfClientPlatform='windows';
  w.dispatchEvent(new w.Event('vpntransportchange'));
- assert(d.querySelector('.oc-destinations').textContent.includes('Set up on this device'));
+ assert.equal(get('ocWinSend').textContent,'Send setup link');
  w.isCiscoClientConfirmed=()=>true;
  w.currentPlatform='ios';w.dispatchEvent(new w.Event('vpnplatformchange'));
  assert.deepEqual([...get('ocDeviceSelect').options].map(o=>o.value),['','tablet']);

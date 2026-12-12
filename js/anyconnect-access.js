@@ -299,7 +299,13 @@
   }[document.documentElement.lang] || windowsCopyEnglish);
   const windowsCopyEnglish={title:"3. Set up OpenConnect GUI",download:"Download setup file",help:"Run the downloaded setup file. Restore and Remove files will appear on your Desktop.",done:"Run TOLF VPN Setup.cmd on Windows."};
   const windowsExclusions=new Map();
-  function downloadWindowsSetup(d){
+  function clearWindowsLink(){
+    if(currentPlatform!=='windows')return;
+    transferGrant=null;transferNotice='';setupDestination=null;
+    document.getElementById('ocWindowsTransfer')?.remove();
+  }
+  window.addEventListener('tolf:windows-policy-change',clearWindowsLink);
+  function downloadWindowsSetup(d,sendLink=false){
     const points=windowsPoints(d.id);
     if(!points.length)return;
     const point=points[0];
@@ -307,6 +313,16 @@
     return perform(async token=>{
       const policy=await apiRequest(path(d.id)+"/policy?ingress="+encodeURIComponent(point.id),{cache:"no-store",timeoutMs:30000});
       if(!["auto","ru","lv","us","yt"].includes(policy.mode)||policy.applied!==true)throw Error("Route not applied");
+      if(token!==epoch||selectedId!==d.id||currentPlatform!=='windows')return;
+      if(sendLink){
+        const body=JSON.stringify({points:points.map(p=>p.id),mode:policy.mode,
+          excludedNetworks:window.TolfWindowsSetup.parseExclusions(exclusions)});
+        const result=await apiRequest(path(d.id)+'/windows-setup-link',{method:'POST',body,timeoutMs:30000});
+        if(token!==epoch||selectedId!==d.id||currentPlatform!=='windows')return;
+        if(result.deviceId!==d.id)throw Error('Link identity mismatch');
+        transferGrant=result;transferNotice='';setupDestination='remote';
+        return;
+      }
       const result=await apiRequest(path(d.id)+"/import",{method:"POST",timeoutMs:30000});
       if(token!==epoch||selectedId!==d.id||ingress().id!==point.id)return;
       if(result.deviceId!==d.id||result.username!==d.username)throw Error("Certificate identity mismatch");
@@ -420,9 +436,9 @@
   function platformOptions(list){
     const os={ios:'iOS',windows:'Windows',android:'Android'}[currentPlatform];
     const strings={
-      ru:['Доступы без указанной системы','Закрепить за '+os,'Подготовить файл для Windows','Передать на компьютер Windows','Откройте скачанный файл на компьютере Windows с установленным OpenConnect GUI.'],
-      en:['Access without a platform','Assign to '+os,'Prepare file for Windows','Transfer to Windows PC','Open the downloaded file on a Windows PC with OpenConnect GUI installed.'],
-      lv:['Piekļuves bez norādītas sistēmas','Piesaistīt sistēmai '+os,'Sagatavot failu Windows datoram','Pārsūtīt uz Windows datoru','Atveriet lejupielādēto failu Windows datorā ar instalētu OpenConnect GUI.']
+      ru:['Доступы без указанной системы','Закрепить за '+os,'Скачать файл настройки','Отправить ссылку для установки','Откройте скачанный файл на компьютере Windows с установленным OpenConnect GUI.'],
+      en:['Access without a platform','Assign to '+os,'Download setup file','Send setup link','Open the downloaded file on a Windows PC with OpenConnect GUI installed.'],
+      lv:['Piekļuves bez norādītas sistēmas','Piesaistīt sistēmai '+os,'Lejupielādēt iestatīšanas failu','Nosūtīt iestatīšanas saiti','Atveriet lejupielādēto failu Windows datorā ar instalētu OpenConnect GUI.']
     };
     const text=strings[document.documentElement.lang]||strings.en;
     if(list.length){
@@ -514,7 +530,7 @@
     const d = selected();
     if (d) {
       const delivery = {...deliveryCopy()};
-      if(otherWindows){delivery.local=platformText[2];delivery.remote=platformText[3];}
+      if(currentPlatform==="windows"){delivery.local=platformText[2];delivery.remote=platformText[3];}
       const connectionSettings = element('div', null, 'oc-connection-settings');
       if(currentPlatform==='windows'){
         const group=element('fieldset',null,'oc-win-points');
@@ -534,7 +550,7 @@
           box.addEventListener('change',()=>{
             const before=ingress().id;
             if(box.checked)checked.add(id);else checked.delete(id);
-            windowsChoices.set(d.id,checked);
+            clearWindowsLink();windowsChoices.set(d.id,checked);
             message='';render();
             if(before!==ingress().id)window.refreshAnyConnectIngress?.();
             root.querySelector('.oc-win-points input[value="'+id+'"]')?.focus({preventScroll:true});
@@ -586,7 +602,42 @@
         });
         destinations.append(save);
       }
-      for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
+      if(currentPlatform==='windows'){
+        const section=element("section",null,"oc-step");
+        const text=windowsCopy();
+        section.append(element("h4",text.title));
+        if(otherWindows)section.append(element('p',platformText[4],'oc-note'));
+        const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
+        const download=button(delivery.local,()=>downloadWindowsSetup(d),true);
+        const send=button(delivery.remote,()=>downloadWindowsSetup(d,true));
+        download.id='ocWinDownload';send.id='ocWinSend';
+        destinations.append(download,send);
+        download.disabled ||= capabilities?.issuance !== true||!windowsPoints(d.id).length;
+        const language=document.documentElement.lang;
+        const labels={
+          ru:["Исключить из VPN (IPv4)","По одной сети или IP-адресу в строке. Например: 192.168.200.0/24 или 10.0.21.10. Трафик к ним пойдёт по текущему маршруту вне VPN. Для виртуальной машины укажите адрес клиента удалённого управления."],
+          en:["Exclude from VPN (IPv4)","One network or IP address per line. Example: 192.168.200.0/24 or 10.0.21.10. These destinations keep their current route outside the VPN. For a virtual machine, include the remote management client address."],
+          lv:["Izslēgt no VPN (IPv4)","Viena tīkla vai IP adrese rindā. Piemēram: 192.168.200.0/24 vai 10.0.21.10. Šīm adresēm saglabāsies pašreizējais maršruts ārpus VPN. Virtuālajai mašīnai norādiet attālās pārvaldības klienta adresi."]
+        }[language]||["Exclude from VPN (IPv4)","One IPv4 network or address per line."];
+        const field=element("textarea");field.id="ocWindowsExcludedNetworks";field.rows=3;
+        field.placeholder="192.168.200.0/24\n10.0.21.10/32";field.spellcheck=false;
+        field.value=windowsExclusions.get(d.id)||"";
+        field.disabled=busy||loading;
+        const label=element("label",labels[0]);label.htmlFor=field.id;
+        const validation=element("p","","oc-note");
+        field.addEventListener("input",()=>{
+          clearWindowsLink();windowsExclusions.set(d.id,field.value);
+          try{window.TolfWindowsSetup.parseExclusions(field.value);validation.textContent="";download.disabled=busy||loading||capabilities?.issuance!==true||!windowsPoints(d.id).length;}
+          catch(error){validation.textContent=error.message;download.disabled=true;}
+          send.disabled=download.disabled||!capabilities?.guestSetup;
+        });
+        try{window.TolfWindowsSetup.parseExclusions(field.value);}catch{download.disabled=true;}
+        send.disabled=download.disabled||!capabilities?.guestSetup;
+        const instructions=element('details');
+        instructions.append(element('summary',({ru:'Как установить на Windows',en:'How to install on Windows',lv:'Kā instalēt Windows datorā'})[language]||'Windows'),help);
+        section.append(label,field,element("p",labels[1],"oc-note"),validation,destinations,instructions);
+        root.append(section);
+      }else for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
         if (destination==='local'&&(currentPlatform==='ios'||(currentPlatform==='android'&&window.tolfClientPlatform!=='android')))continue;
         const action = button(text, () => {
           setupDestination = destination; transferNotice = "";
@@ -599,9 +650,10 @@
         }, setupDestination === destination);
         action.setAttribute("aria-pressed", String(setupDestination === destination)); destinations.append(action);
       }
-      root.append(destinations);
-      if (setupDestination === "remote") {
+      if(currentPlatform!=='windows')root.append(destinations);
+      if (setupDestination === "remote" && (currentPlatform!=='windows'||transferGrant?.deviceId===d.id)) {
         const transfer = element("section", null, "oc-transfer");
+        if(currentPlatform==='windows')transfer.id='ocWindowsTransfer';
         const t = transferCopy();
         transfer.append(element("h4", delivery.remote + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
         if (transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) {
@@ -628,7 +680,7 @@
           }));
           transfer.append(actions, element("p", t.expires + " " + new Date(transferGrant.expiresAt).toLocaleString(), "oc-note"));
         } else {
-          const createLink = button(t.create, () => perform(async token => {
+          const createLink = button(t.create, () => currentPlatform==='windows'?downloadWindowsSetup(d,true):perform(async token => {
             const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
             if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
           }), true);
@@ -637,33 +689,6 @@
           if (capabilities?.guestSetup !== true) transfer.append(element("p", t.update, "oc-note"));
         }
         root.append(transfer);
-      } else if (setupDestination === "local" && currentPlatform === "windows") {
-        const section=element("section",null,"oc-step");
-        const text=windowsCopy();
-        section.append(element("h4",text.title));
-        if(otherWindows)section.append(element('p',platformText[4],'oc-note'));
-        const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
-        const download=button(text.download,()=>downloadWindowsSetup(d),true);
-        download.disabled ||= capabilities?.issuance !== true||!windowsPoints(d.id).length;
-        const language=document.documentElement.lang;
-        const labels={
-          ru:["Исключить из VPN (IPv4)","По одной сети или IP-адресу в строке. Например: 192.168.200.0/24 или 10.0.21.10. Трафик к ним пойдёт по текущему маршруту вне VPN. Для виртуальной машины укажите адрес клиента удалённого управления."],
-          en:["Exclude from VPN (IPv4)","One network or IP address per line. Example: 192.168.200.0/24 or 10.0.21.10. These destinations keep their current route outside the VPN. For a virtual machine, include the remote management client address."],
-          lv:["Izslēgt no VPN (IPv4)","Viena tīkla vai IP adrese rindā. Piemēram: 192.168.200.0/24 vai 10.0.21.10. Šīm adresēm saglabāsies pašreizējais maršruts ārpus VPN. Virtuālajai mašīnai norādiet attālās pārvaldības klienta adresi."]
-        }[language]||["Exclude from VPN (IPv4)","One IPv4 network or address per line."];
-        const field=element("textarea");field.id="ocWindowsExcludedNetworks";field.rows=3;
-        field.placeholder="192.168.200.0/24\n10.0.21.10/32";field.spellcheck=false;
-        field.value=windowsExclusions.get(d.id)||"";
-        field.disabled=busy||loading;
-        const label=element("label",labels[0]);label.htmlFor=field.id;
-        const validation=element("p","","oc-note");
-        field.addEventListener("input",()=>{
-          windowsExclusions.set(d.id,field.value);
-          try{window.TolfWindowsSetup.parseExclusions(field.value);validation.textContent="";download.disabled=busy||loading||capabilities?.issuance!==true||!windowsPoints(d.id).length;}
-          catch(error){validation.textContent=error.message;download.disabled=true;}
-        });
-        try{window.TolfWindowsSetup.parseExclusions(field.value);}catch{download.disabled=true;}
-        section.append(help,label,field,element("p",labels[1],"oc-note"),validation,download);root.append(section);
       } else if (setupDestination === "local" && currentPlatform !== "ios") {
       const steps = element("div", null, "oc-steps");
       setupSteps = steps; steps.setAttribute('tabindex', '-1');
