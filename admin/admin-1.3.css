@@ -117,6 +117,13 @@
 .traffic-table .traffic-online { background-color: #16a34a; margin-inline-end: 6px; }
 .traffic-table .traffic-offline { background-color: #dc2626; }
 .traffic-user-row { cursor: pointer; }
+.traffic-table .traffic-service-row { background-color: #edf8ef; }
+@media (prefers-color-scheme: dark) {
+  .traffic-table .traffic-service-row { background-color: rgba(74, 222, 128, .10); }
+}
+@media (hover: hover) {
+  .traffic-table .traffic-service-row:hover { background-color: rgba(74, 190, 105, .18); }
+}
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) { white-space: nowrap; }
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) small { white-space: nowrap; }
 .admin-table .traffic-user-row > td:last-child strong { font-weight: 700; }

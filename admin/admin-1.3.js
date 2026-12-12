@@ -363,6 +363,7 @@ function showTraffic(data){
   line.append(name);
   cell.append(line);
   row.className='traffic-user-row';
+  if(u.number===9||u.number===16)row.classList.add('traffic-service-row');
   if(Number(u.traffic?.totalBytes||0)===0){
    zeroRows.push(row);
    row.hidden=hideZeroTraffic;
