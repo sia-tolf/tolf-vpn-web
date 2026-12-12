@@ -52,13 +52,21 @@ async function run(engine){
     hold=new Promise(resolve=>{release=resolve});
     await buttons.nth(i).click();
     await page.waitForSelector('tbody[aria-busy=true]');
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.traffic-table tbody')).opacity) < .95);
     assert.deepEqual(await page.evaluate(()=>window.kept.map(n=>n.isConnected?n.textContent:null)),old);
     hold=null;release();
     await page.waitForSelector('tbody[aria-busy=false]');
+    await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.traffic-table tbody')).opacity) === 1);
     assert(await page.evaluate(()=>window.kept.every(n=>n.isConnected)));
     assert.notEqual(await page.locator('#results > p').first().textContent(),old[0]);
     assert.notEqual(await page.locator('.traffic-list-total strong').textContent(),old[4]);
     assert.equal(await page.locator('.traffic-nickname strong').first().textContent(),key);
+    const weights=await page.locator('.traffic-user-row').first().evaluate(row=>{
+     const weight=selector=>Number(getComputedStyle(row.querySelector(selector)).fontWeight);
+     return ['td:last-child strong','td:last-child','td:nth-child(5)','td:last-child small'].map(weight);
+    });
+    assert(weights[0]>700 && weights[1]>weights[2] && weights[0]>weights[1]);
+    assert.equal(weights[3],weights[2]);
     assert.equal(periods.at(-1),key);
     assert.equal(await group.locator('[aria-pressed=true]').count(),1);
     assert.equal(await buttons.nth(i).getAttribute('aria-pressed'),'true');
@@ -66,6 +74,7 @@ async function run(engine){
    fail=true;
    await buttons.first().click();
    await page.waitForSelector('tbody[aria-busy=false]');
+   await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.traffic-table tbody')).opacity) === 1);
    assert.equal(await buttons.last().getAttribute('aria-pressed'),'true');
    assert.equal(await page.locator('.traffic-nickname strong').first().textContent(),'24h');
    fail=false;

@@ -133,7 +133,13 @@
 }
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) { white-space: nowrap; }
 .admin-table .traffic-user-row > td:nth-last-child(-n+3) small { white-space: nowrap; }
-.admin-table .traffic-user-row > td:last-child strong { font-weight: 700; }
+.traffic-table tbody[aria-busy="true"] { opacity: .68; }
+@media (prefers-reduced-motion: no-preference) {
+  .traffic-table tbody { transition: opacity .15s ease; }
+}
+.admin-table .traffic-user-row > td:last-child { font-weight: 500; }
+.admin-table .traffic-user-row > td:last-child strong { font-weight: 800; }
+.admin-table .traffic-user-row > td:last-child small { font-weight: 400; }
 .admin-table .traffic-user-row > td { padding-block: 5px; vertical-align: middle; }
 .admin-table .traffic-user-row > td small { margin-top: 2px; }
 .session-account-row:focus-visible, .traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
