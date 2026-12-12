@@ -33,6 +33,9 @@ const tick=()=>new Promise(r=>setTimeout(r,25));
    assert.equal(d.querySelectorAll('.windows-device-delete').length,1);
    assert.equal(d.querySelector('button.windows-device-open').textContent,({ru:'Загрузить PPKG',en:'Download PPKG',lv:'Lejupielādēt PPKG'})[lang]);
    assert.equal(d.querySelectorAll('.windows-link-row,.windows-link-create').length,0);
+   assert.deepEqual([...d.querySelectorAll('.windows-route-summary th[scope=col]')].map(n=>n.textContent),
+     {ru:['Серверы','Маршрутизация'],en:['Servers','Routing'],lv:['Serveri','Maršrutēšana']}[lang]);
+   assert.equal(d.querySelectorAll('.windows-route-summary tbody tr').length,2);
    console.log(lang,'manual IKEv2 PASS');
   }finally{w.close()}
  }

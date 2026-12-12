@@ -29,12 +29,16 @@
 #windowsStartActions #windowsAddButton {width:100%}
 .windows-device-body {container-type:inline-size}
 .windows-route-summary {
-  display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr);
-  gap:6px 18px;align-items:baseline;margin:12px 0 16px;line-height:1.35;
+  width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 16px;line-height:1.35;
 }
-.windows-route-summary dt {font-weight:600;overflow-wrap:anywhere}
-.windows-route-summary dd {margin:0;overflow-wrap:anywhere}
+.windows-route-summary :is(th,td) {
+  padding:4px 0;text-align:left;vertical-align:top;overflow-wrap:anywhere;
+}
+.windows-route-summary th {font-weight:600}
+.windows-route-summary th:first-child {width:clamp(160px,26%,38%);padding-right:12px;box-sizing:border-box}
+.windows-route-summary thead th {padding-bottom:7px;border-bottom:1px solid var(--border)}
+.windows-route-summary tbody tr:first-child > * {padding-top:8px}
 @container (max-width:440px) {
-  .windows-route-summary {grid-template-columns:minmax(0,1fr);row-gap:2px}
-  .windows-route-summary dd:not(:last-child) {margin-bottom:8px}
+  .windows-route-summary {font-size:14px}
+  .windows-route-summary th:first-child {width:38%;padding-right:8px}
 }

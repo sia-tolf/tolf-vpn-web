@@ -347,15 +347,27 @@ function renderWindowsDevices() {
     });
     const points=Object.entries(device.points||{});
     if(!points.length)points.push([device.server||'riga',device.localId??'sr']);
-    const routes=document.createElement('dl');
+    const routes=document.createElement('table');
     routes.className='windows-route-summary';
+    routes.setAttribute('aria-label',device.name);
+    const headings={ru:['Серверы','Маршрутизация'],en:['Servers','Routing'],lv:['Serveri','Maršrutēšana']};
+    const head=document.createElement('thead'),titles=document.createElement('tr');
+    for(const text of headings[currentLanguage]||headings.en){
+      const title=document.createElement('th');
+      title.scope='col';title.textContent=text;titles.append(title);
+    }
+    head.append(titles);
+    const rows=document.createElement('tbody');
+    routes.append(head,rows);
     for(const [id,mode] of points){
       if(!Object.hasOwn(pointKeys,id))continue;
-      const city=document.createElement('dt'),route=document.createElement('dd');
+      const row=document.createElement('tr');
+      const city=document.createElement('th'),route=document.createElement('td');
+      city.scope='row';
       city.textContent=t(pointKeys[id]);
       const key=LOCAL_ID_OPTIONS[id]?.[mode];
       route.textContent=key?windowsRouteLabel(key):'—';
-      routes.append(city,route);
+      row.append(city,route);rows.append(row);
     }
     body.append(routes);
     if(device.authentication!=='certificate'){

@@ -93,13 +93,13 @@ async function run(engine){
    const start=await page.locator('#windowsStartActions').boundingBox();
    const add=await page.locator('#windowsAddButton').boundingBox();
    assert.ok(Math.abs(start.width-add.width)<1);
-   await page.waitForFunction(()=>document.querySelector('.windows-route-summary dd')?.getBoundingClientRect().width>0);
+   await page.waitForFunction(()=>document.querySelector('.windows-route-summary td')?.getBoundingClientRect().width>0);
    const layout=await card.locator('.windows-route-summary').evaluate(el=>({
-    left:[...el.querySelectorAll('dd')].map(x=>x.getBoundingClientRect().left),
-    bold:[...el.querySelectorAll('dt')].every(x=>Number(getComputedStyle(x).fontWeight)>=600),
+    left:[...el.querySelectorAll('thead th:last-child,tbody td')].map(x=>x.getBoundingClientRect().left),
+    bold:[...el.querySelectorAll('tbody th')].every(x=>Number(getComputedStyle(x).fontWeight)>=600),
     fits:el.scrollWidth<=el.clientWidth+1
    }));
-   assert.ok(layout.fits&&layout.bold&&layout.left.length===4&&new Set(layout.left).size===1,JSON.stringify(layout));
+   assert.ok(layout.fits&&layout.bold&&layout.left.length===5&&new Set(layout.left).size===1,JSON.stringify(layout));
   }
   assert.equal(await card.locator('input,.windows-link-row,.windows-link-create').count(),0);
   assert.equal(await save.count(),1);
