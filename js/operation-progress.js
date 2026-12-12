@@ -1,9 +1,9 @@
 // User-initiated operations only. Background polling never opens a dialog.
 (()=>{
  const labels={
-  ru:{file:'Готовим файл настройки',access:'Настраиваем доступ',link:'Создаём ссылку для установки',revoke:'Отзываем доступ',check:'Уточняем статус отзыва',cert:'Готовим сертификат',settings:'Сохраняем настройки',load:'Загружаем настройки',wait:'Дождитесь ответа сервера. Повторно нажимать не нужно.',long:'Сервер пока не ответил. Продолжаем ждать.',hide:'Скрыть окно без отмены операции'},
-  en:{file:'Preparing setup file',access:'Setting up access',link:'Creating setup link',revoke:'Revoking access',check:'Checking revocation status',cert:'Preparing certificate',settings:'Saving settings',load:'Loading settings',wait:'Please wait for the server to respond. No need to click again.',long:'Still waiting for the server to respond.',hide:'Hide without cancelling'},
-  lv:{file:'Gatavojam iestatīšanas failu',access:'Iestatām piekļuvi',link:'Veidojam iestatīšanas saiti',revoke:'Atsaucam piekļuvi',check:'Pārbaudām atsaukšanas statusu',cert:'Gatavojam sertifikātu',settings:'Saglabājam iestatījumus',load:'Ielādējam iestatījumus',wait:'Lūdzu, uzgaidiet servera atbildi. Nav jāspiež vēlreiz.',long:'Joprojām gaidām servera atbildi.',hide:'Paslēpt, neatceļot darbību'}
+  ru:{file:'Готовим файл настройки',access:'Настраиваем доступ',link:'Создание ссылки…',revoke:'Отзываем доступ',check:'Уточняем статус отзыва',cert:'Готовим сертификат',settings:'Сохраняем настройки',load:'Загружаем настройки',wait:'Дождитесь ответа сервера. Повторно нажимать не нужно.',long:'Сервер пока не ответил. Продолжаем ждать.',hide:'Скрыть окно без отмены операции'},
+  en:{file:'Preparing setup file',access:'Setting up access',link:'Creating link…',revoke:'Revoking access',check:'Checking revocation status',cert:'Preparing certificate',settings:'Saving settings',load:'Loading settings',wait:'Please wait for the server to respond. No need to click again.',long:'Still waiting for the server to respond.',hide:'Hide without cancelling'},
+  lv:{file:'Gatavojam iestatīšanas failu',access:'Iestatām piekļuvi',link:'Veidojam saiti…',revoke:'Atsaucam piekļuvi',check:'Pārbaudām atsaukšanas statusu',cert:'Gatavojam sertifikātu',settings:'Saglabājam iestatījumus',load:'Ielādējam iestatījumus',wait:'Lūdzu, uzgaidiet servera atbildi. Nav jāspiež vēlreiz.',long:'Joprojām gaidām servera atbildi.',hide:'Paslēpt, neatceļot darbību'}
  };
  const tasks=new Set();
  let panel,title,note,elapsed,hide,clock;

@@ -146,9 +146,9 @@
   const completedCopy = () => ({ru:{done:"✓ Соединение добавлено",again:"Добавить заново"},en:{done:"✓ Connection added",again:"Add again"},lv:{done:"✓ Savienojums pievienots",again:"Pievienot vēlreiz"}}[document.documentElement.lang] || {done:"✓ Connection added",again:"Add again"});
   let transferGrant = null, transferTimer = null;
   const TRANSFER_COPY = {
-    ru: {create:"Создать ссылку для установки", help:"Отправьте ссылку получателю. Вход в аккаунт для установки не требуется.", expires:"Ссылка действует 24 часа и используется один раз для получения сертификата.", update:"Передача без входа станет доступна после обновления API на UK."},
-    en: {create:"Create installation link", help:"Send this link to the recipient. No account sign-in is needed for installation.", expires:"The link lasts 24 hours and can be used once to obtain the certificate.", update:"Guest transfer requires the UK API update."},
-    lv: {create:"Izveidot instalēšanas saiti", help:"Nosūtiet saiti saņēmējam. Instalēšanai nav jāpiesakās kontā.", expires:"Saite derīga 24 stundas un izmantojama vienu reizi sertifikāta saņemšanai.", update:"Pārsūtīšanai bez pieteikšanās nepieciešams UK API atjauninājums."}
+    ru: {create:"Создать ссылку для установки", title:"Ссылка для установки", help:"Отправьте ссылку получателю. Вход в аккаунт для установки не требуется.", expires:"Ссылка действует 24 часа и используется один раз для получения сертификата.", update:"Передача без входа станет доступна после обновления API на UK."},
+    en: {create:"Create installation link", title:"Installation link", help:"Send this link to the recipient. No account sign-in is needed for installation.", expires:"The link lasts 24 hours and can be used once to obtain the certificate.", update:"Guest transfer requires the UK API update."},
+    lv: {create:"Izveidot instalēšanas saiti", title:"Instalēšanas saite", help:"Nosūtiet saiti saņēmējam. Instalēšanai nav jāpiesakās kontā.", expires:"Saite derīga 24 stundas un izmantojama vienu reizi sertifikāta saņemšanai.", update:"Pārsūtīšanai bez pieteikšanās nepieciešams UK API atjauninājums."}
   };
   const transferCopy = () => TRANSFER_COPY[document.documentElement.lang] || TRANSFER_COPY.en;
   const DELIVERY_COPY = {
@@ -488,9 +488,9 @@
   function platformOptions(list){
     const os={ios:'iOS',windows:'Windows',android:'Android'}[currentPlatform];
     const strings={
-      ru:['Доступы без указанной системы','Закрепить за '+os,'Скачать файл настройки','Отправить ссылку для установки','Откройте скачанный файл на компьютере Windows с установленным OpenConnect GUI.'],
-      en:['Access without a platform','Assign to '+os,'Download setup file','Send setup link','Open the downloaded file on a Windows PC with OpenConnect GUI installed.'],
-      lv:['Piekļuves bez norādītas sistēmas','Piesaistīt sistēmai '+os,'Lejupielādēt iestatīšanas failu','Nosūtīt iestatīšanas saiti','Atveriet lejupielādēto failu Windows datorā ar instalētu OpenConnect GUI.']
+      ru:['Доступы без указанной системы','Закрепить за '+os,'Скачать файл настройки','Откройте скачанный файл на компьютере Windows с установленным OpenConnect GUI.'],
+      en:['Access without a platform','Assign to '+os,'Download setup file','Open the downloaded file on a Windows PC with OpenConnect GUI installed.'],
+      lv:['Piekļuves bez norādītas sistēmas','Piesaistīt sistēmai '+os,'Lejupielādēt iestatīšanas failu','Atveriet lejupielādēto failu Windows datorā ar instalētu OpenConnect GUI.']
     };
     const text=strings[document.documentElement.lang]||strings.en;
     if(list.length){
@@ -588,7 +588,7 @@
     const d = selected();
     if (d) {
       const delivery = {...deliveryCopy()};
-      if(currentPlatform==="windows"){delivery.local=platformText[2];delivery.remote=platformText[3];}
+      if(currentPlatform==="windows"){delivery.local=platformText[2];delivery.remote=transferCopy().create;}
       const connectionSettings = element('div', null, 'oc-connection-settings');
       if(currentPlatform==='windows'){
         const group=element('fieldset',null,'oc-win-points');
@@ -665,7 +665,7 @@
         const section=element("section",null,"oc-step");
         const text=windowsCopy();
         section.append(element("h4",text.title));
-        if(otherWindows)section.append(element('p',platformText[4],'oc-note'));
+        if(otherWindows)section.append(element('p',platformText[3],'oc-note'));
         const help=element("p",text.help,"oc-note");help.style.whiteSpace="pre-line";
         const download=button(delivery.local,()=>downloadWindowsSetup(d),true);
         const send=button(delivery.remote,()=>downloadWindowsSetup(d,true));
@@ -714,7 +714,7 @@
         const transfer = element("section", null, "oc-transfer");
         if(currentPlatform==='windows')transfer.id='ocWindowsTransfer';
         const t = transferCopy();
-        transfer.append(element("h4", delivery.remote + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
+        transfer.append(element("h4", (currentPlatform==="windows" ? t.title : delivery.remote) + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
         if (transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) {
           const setupLink = transferGrant.setupUrl;
           const actions = element("div", null, "oc-actions oc-import-actions oc-transfer-actions");

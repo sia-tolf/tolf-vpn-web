@@ -92,7 +92,7 @@ if(quick){
  assert.equal(imports,15);
  w.tolfClientPlatform='windows';
  w.dispatchEvent(new w.Event('vpntransportchange'));
- assert.equal(get('ocWinSend').textContent,'Send setup link');
+ assert.equal(get('ocWinSend').textContent,'Create installation link');
  w.isCiscoClientConfirmed=()=>true;
  w.currentPlatform='ios';w.dispatchEvent(new w.Event('vpnplatformchange'));
  assert.deepEqual([...get('ocDeviceSelect').options].map(o=>o.value),['','tablet']);
