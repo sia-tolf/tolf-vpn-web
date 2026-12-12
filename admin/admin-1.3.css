@@ -36,13 +36,25 @@
 .admin-shell footer { text-align: center; margin: 36px 0 0; color: var(--secondary); font-size: 13px; }
 @media(max-width:640px) { .admin-shell { padding: 20px 16px; } .admin-toolbar { align-items: stretch; } .admin-table td,.admin-table th { padding: 12px; } }
 
-.admin-node { margin: 20px 0 28px; }
-.admin-node h2 { font-size: 22px; margin-bottom: 8px; }
+.admin-node { margin: 14px 0; }
+.node-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px; }
+.node-heading span { font-size: 13px; }
+.node-heading h2, .session-list h2 { font-size: 20px; margin: 0; }
+.session-list h2 { margin: 18px 0 8px; }
 .admin-node-error { color: var(--error); }
-.admin-node .admin-table th { font-weight: 700; vertical-align: middle; }
-.admin-node .admin-table td { padding-block: 5px; vertical-align: middle; }
-.admin-node .admin-table td small { margin-top: 2px; }
-.admin-node td button { display: block; margin-top: 10px; }
+.session-list .admin-table th { font-weight: 700; vertical-align: middle; padding: 8px; }
+.session-list .admin-table td {
+  padding: 3px 8px;
+  padding-block: 3px;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 18px;
+}
+.session-list .admin-table td small { margin: 0; font-size: 12px; line-height: 16px; }
+.session-list td button { display: block; }
+.admin-node .admin-resources { margin: 5px 0 0; gap: 6px; }
+.admin-node .admin-resource { padding: 6px 10px; gap: 2px; }
 
 .admin-table button.admin-disconnect{color:#bd2436;background:#fff;border:1px solid #bd2436;margin-top:8px;}
 .admin-table button.admin-disconnect:hover{background:#fff5f6;}
@@ -113,8 +125,8 @@
   .traffic-name-line strong.traffic-free-vpn { color: #4ade80; }
 }
 .admin-table.traffic-table th { font-weight: 700; vertical-align: middle; }
-.admin-node .session-established { background-color: #16a34a; }
-.admin-node .session-established, .traffic-table .traffic-dot {
+.session-list .session-established { background-color: #16a34a; }
+.session-list .session-established, .traffic-table .traffic-dot {
   display: inline-block;
   width: 10px;
   height: 10px;

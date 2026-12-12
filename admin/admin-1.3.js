@@ -450,20 +450,35 @@ function showNodeMetrics(metrics,section){
   }
   grid.append(card);
  }
- section.append(node('p',t('resourcesChecked')+': '+date(metrics.observedAt),'admin-muted'),grid);
+ section.append(grid);
 }
 function showSessions(data){
+ const clients=node('section',undefined,'session-list');
+ let body;
  for(const result of data.nodes){
   const section=node('section',undefined,'admin-node');section.dataset.node=result.node;
-  section.append(node('h2',t(result.node?.toLowerCase()==='spb'?'petersburgNode':result.node)));$('results').append(section);
+  const city=t(result.node?.toLowerCase()==='spb'?'petersburgNode':result.node);
+  const heading=node('div',undefined,'node-heading');
+  heading.append(node('h2',city));
+  section.append(heading);
+  $('results').append(section);
+  if(result.status==='ok'){
+   heading.append(node('span',t('checked')+': '+date(result.observedAt),'admin-muted'));
+   if(!result.sessions.length)heading.append(node('span',t('noSessions'),'admin-muted'));
+  }else heading.append(node('span',t('nodeError'),'admin-node-error'));
+  if(result.metrics?.status==='ok'&&result.metrics.observedAt!==result.observedAt)
+   heading.append(node('span',t('resourcesChecked')+': '+date(result.metrics.observedAt),'admin-muted'));
   if(result.metrics)showNodeMetrics(result.metrics,section);
-  if(result.status!=='ok'){section.append(node('p',t('nodeError'),'admin-node-error'));continue;}
-  section.append(node('p',t('checked')+': '+date(result.observedAt),'admin-muted'));
+  if(result.status!=='ok')continue;
   for(const item of result.protocolStatus||[]){
    if(item.status!=='ok')section.append(node('p',t('protocolUnavailable')+': '+item.protocol,'admin-node-error'));
   }
-  if(!result.sessions.length){section.append(node('p',t('noSessions')));continue;}
-  const body=table(['account','protocol','peer','addresses','sessionState','duration','traffic'],section);
+  if(!result.sessions.length)continue;
+  if(!body){
+   clients.append(node('h2',t('sessions')));
+   body=table(['account','protocol','peer','addresses','sessionState','duration','traffic'],clients);
+   body.closest('table').querySelectorAll('th')[1].textContent=t('protocol')+' / '+t('node');
+  }
   for(const session of result.sessions){
    const row=node('tr');const match=session.account;
    const account=node('td',match?(match.number==null?match.accountId:'#'+match.number):t('unmatched'));
@@ -495,10 +510,12 @@ function showSessions(data){
    const peer=node('td',session.identity||'—');peer.append(node('small','#'+session.id));
    const addresses=node('td',session.remoteHost||'—');addresses.append(node('small',session.virtualAddresses.join(', ')));
    const traffic=node('td',t('received')+': '+bytes(session.bytesIn));traffic.append(node('small',t('sent')+': '+bytes(session.bytesOut)));
-   row.append(account,node('td',session.protocol||'IKEv2'),peer,addresses,stateCell,node('td',duration(session.establishedSeconds)),traffic);body.append(row);
+   const protocol=node('td',session.protocol||'IKEv2');
+   protocol.append(node('small',city));
+   row.append(account,protocol,peer,addresses,stateCell,node('td',duration(session.establishedSeconds)),traffic);body.append(row);
   }
  }
- $('results').append(node('p',t('trafficNote'),'admin-muted'));
+ if(body)$('results').append(clients,node('p',t('trafficNote'),'admin-muted'));
 }
 async function load(){if(!allowed)return;const own=++epoch;detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();$('results').replaceChildren();$('status').textContent=t('loading');$('pagination').hidden=true;$('searchForm').hidden=tab!=='users';$('inventoryNote').hidden=tab==='traffic';$('inventoryNote').textContent=tab==='traffic'?'':t(tab==='sessions'?'sessionNote':tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
  try{const query=new URLSearchParams({offset:String(offset),limit:'50'});if(tab==='users'){query.set('q',$('search').value.trim());query.set('trial',$('accountKindFilter')?.value||'all');}const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='users')showUsers(data);else if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
