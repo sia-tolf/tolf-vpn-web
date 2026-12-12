@@ -10,7 +10,7 @@ $source=$source.Replace("if (!"+'$exe'+")", '$exe=Join-Path $root "mock.exe";if 
 $installer=[scriptblock]::Create($source)
 $id=[guid]::NewGuid().ToString()
 $user='tolf-oc-'+$id.Replace('-','')
-$key=[Security.Cryptography.RSA]::Create();$key.KeySize=2048
+$key=[Security.Cryptography.RSACng]::new(2048)
 $req=[Security.Cryptography.X509Certificates.CertificateRequest]::new("CN=$user",$key,[Security.Cryptography.HashAlgorithmName]::SHA256,[Security.Cryptography.RSASignaturePadding]::Pkcs1)
 $cert=$req.CreateSelfSigned([datetimeoffset]::Now.AddMinutes(-1),[datetimeoffset]::Now.AddHours(1))
 $testPfx=$cert.Export([Security.Cryptography.X509Certificates.X509ContentType]::Pfx,'test')
