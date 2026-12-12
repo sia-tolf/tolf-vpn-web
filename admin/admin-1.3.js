@@ -264,8 +264,7 @@ function trafficSettings(selection,content,own){
   try{
    const result=await postControl('traffic/users/'+user.number+'/nickname',{nickname:input.value});
    user.nickname=result.nickname;
-   name.textContent=user.nickname||'—';
-   name.title=user.nickname;
+   applyTrafficNickname(user,name);
    name.closest('tr').setAttribute('aria-label',t('configureUser')+' #'+user.number+' '+user.nickname);
    if(current())closeDetail();
   }catch(error){
@@ -283,6 +282,7 @@ function trafficSettings(selection,content,own){
    const data=await api('traffic-policy');
    if(!current())return;
    const view=data.users.find(item=>item.number===user.number);
+   applyTrafficNickname(user,name,view);
    limits.replaceChildren();
    if(view&&!view.unrestricted)policyForm(view,limits,user.number,refreshLimits,current);
    else limits.textContent=t('limitsTab')+' — '+t(view?'unlimited':'unavailable');
@@ -323,6 +323,12 @@ function trafficTotalCell(value){
  else cell.textContent=formatted;
  return cell;
 }
+function applyTrafficNickname(user,name,view){
+ if(view)user.adminFreeVpn=!view.unrestricted&&view.policy?.freeVpn===true;
+ name.textContent=user.nickname||'—';
+ name.title=user.nickname||'';
+ name.classList.toggle('traffic-free-vpn',Boolean(user.nickname)&&user.adminFreeVpn===true);
+}
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
  const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
@@ -347,11 +353,13 @@ function showTraffic(data){
  total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)+' '+t('trafficUnit')));
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  body.closest('table').classList.add('traffic-table');
+ const names=new Map();
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
   const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');
-  const name=node('strong',u.nickname||'—');
-  name.title=u.nickname||'';
+  const name=node('strong');
+  names.set(u,name);
+  applyTrafficNickname(u,name);
   line.append(name);
   cell.append(line);
   row.className='traffic-user-row';
@@ -399,6 +407,17 @@ function showTraffic(data){
   body.append(row);
  }
  $('results').append(node('p',t('trafficNoteAdmin'),'admin-muted'));
+ if(!names.size)return;
+ const reportEpoch=epoch;
+ api('traffic-policy').then(data=>{
+  if(reportEpoch!==epoch||!allowed)return;
+  const policies=new Map(data.users.map(view=>[view.number,view]));
+  for(const [user,name] of names){
+   if(user.adminFreeVpn===undefined)applyTrafficNickname(user,name,policies.get(user.number));
+  }
+ }).catch(error=>{
+  if(reportEpoch===epoch&&allowed)fail(error);
+ });
 }
 function showUsers(data){const body=table(['account','vpn','devices','keys','created','open']);for(const u of data.users){const row=node('tr'),account=node('td',u.number==null?u.id:'#'+u.number);if(u.trialRegistration)account.append(node('small',t(u.trialRegistration.hasPaidTraffic?'trialPaid':'trialAccount'),'admin-trial-badge'));if(u.isAdmin)account.append(node('small',t('administrator')));if(u.protected)account.append(node('small',t('protected')));const access=node('td');if(!u.access.length)access.textContent=t('none');for(const a of u.access){access.append(node('div',a.username),node('small',t(a.server)));}const action=node('td'),button=node('button',t('open'),'secondary');button.type='button';button.addEventListener('click',()=>detail(u.id));action.append(button);row.append(account,access,node('td',u.windowsDevices),node('td',u.passkeys),node('td',date(u.createdAt)),action);body.append(row);}}
 function showRegistry(data){const body=table(['account','vpn','linked','provisioned','source']);for(const u of data.records){const row=node('tr');row.append(node('td','#'+u.number),node('td',u.username||'—'),node('td',u.accountId||t('unlinked'),'admin-id'),node('td',u.provisioned?t('yes'):t('no')),node('td',u.source||'—'));body.append(row);}}
