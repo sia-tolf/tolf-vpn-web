@@ -304,6 +304,10 @@ copy.ru.hideZeroTraffic='Скрывать пользователей с нуле
 copy.en.hideZeroTraffic='Hide users with zero traffic';
 copy.lv.hideZeroTraffic='Slēpt lietotājus bez datu patēriņa';
 
+function trafficGB(value){
+ if(!Number.isFinite(value)||value<0)return '—';
+ return (value/1e9).toLocaleString(lang,{minimumFractionDigits:3,maximumFractionDigits:3})+(lang==='ru'?' ГБ':' GB');
+}
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
  const controls=node('div',undefined,'admin-traffic-controls');controls.append(node('span',t('trafficPeriod'),'admin-muted'));
@@ -325,7 +329,7 @@ function showTraffic(data){
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
  const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
- total.append(node('span',t('totalTraffic')+':'),node('strong',bytes(sum)));
+ total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)));
  const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
@@ -354,9 +358,9 @@ function showTraffic(data){
   const onlineCell=node('td',online);
   if(ac&&u.connections?.anyconnectNodes?.length)onlineCell.append(node('small',u.connections.anyconnectNodes.map(n=>t(n)).join(', ')));
   if(ike&&u.connections?.ikev2Nodes?.length)onlineCell.append(node('small',u.connections.ikev2Nodes.map(n=>t(n)).join(', ')));
-  const acCell=node('td',bytes(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
-  const ikeCell=node('td',bytes(Number(u.traffic?.ikev2Bytes||0)));ikeCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.ikev2Sessions||0)));
-  row.append(account,cell,onlineCell,acCell,ikeCell,node('td',bytes(Number(u.traffic?.totalBytes||0))));body.append(row);
+  const acCell=node('td',trafficGB(Number(u.traffic?.anyconnectBytes||0)));acCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.anyconnectSessions||0)));
+  const ikeCell=node('td',trafficGB(Number(u.traffic?.ikev2Bytes||0)));ikeCell.append(node('small',t('trafficSessions')+': '+Number(u.traffic?.ikev2Sessions||0)));
+  row.append(account,cell,onlineCell,acCell,ikeCell,node('td',trafficGB(Number(u.traffic?.totalBytes||0))));body.append(row);
  }
  $('results').append(node('p',t('trafficNoteAdmin'),'admin-muted'));
 }
