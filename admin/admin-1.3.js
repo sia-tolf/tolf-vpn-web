@@ -313,7 +313,10 @@ function showTraffic(data){
  checkbox.type='checkbox';
  checkbox.checked=hideZeroTraffic;
  label.append(checkbox,node('span',t('hideZeroTraffic')));
- controls.append(label);
+ const summary=node('div',undefined,'traffic-summary');
+ const total=node('div',undefined,'traffic-list-total');
+ summary.append(label,total);
+ controls.append(summary);
  const zeroRows=[];
  checkbox.addEventListener('change',()=>{
   hideZeroTraffic=checkbox.checked;
@@ -321,6 +324,8 @@ function showTraffic(data){
  });
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
+ const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
+ total.append(node('span',t('totalTraffic')+':'),node('strong',bytes(sum)));
  const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
