@@ -35,6 +35,50 @@ for(const [language,messages] of Object.entries({
  lv:{ocGrantInvalid:'Neizdevās pārbaudīt sertifikāta atbildi. Pārbaudes kods:',ocDownloadFailed:'Neizdevās lejupielādēt sertifikātu. Iegūstiet jaunu sertifikātu un mēģiniet vēlreiz.'}
 }))Object.assign(QUICK_TEXT[language],messages);
 const t = key => QUICK_TEXT[lang][key] || key;
+for(const [language,messages] of Object.entries({
+ ru:{
+  device_config:'Настройки устройств не прошли проверку.',
+  node_unavailable:'Сервер не подтвердил готовность.',
+  ocPaused:'Выдача профилей AnyConnect временно приостановлена. Повторите попытку позже.',
+  ocInactive:'Выдача профилей AnyConnect ещё не активирована.',
+  ocCheck:'Не удалось проверить доступность AnyConnect.',
+  ocPointInvalid:'Для выбранной точки входа нет корректного адреса AnyConnect.',
+  recommendationFailed:'Не удалось определить рекомендуемую точку входа.',
+  accountFailed:'Не удалось загрузить данные аккаунта.',
+  setupFailed:'Не удалось загрузить параметры быстрой установки.'
+ },
+ en:{
+  device_config:'Device configuration failed validation.',
+  node_unavailable:'The server did not confirm readiness.',
+  ocPaused:'AnyConnect profile issuance is temporarily paused. Try again later.',
+  ocInactive:'AnyConnect profile issuance has not been activated yet.',
+  ocCheck:'Could not check AnyConnect availability.',
+  ocPointInvalid:'No valid AnyConnect address is available for this entry point.',
+  recommendationFailed:'Could not determine the recommended entry point.',
+  accountFailed:'Could not load account details.',
+  setupFailed:'Could not load quick setup settings.'
+ },
+ lv:{
+  device_config:'Ierīču iestatījumi neizturēja pārbaudi.',
+  node_unavailable:'Serveris neapstiprināja gatavību.',
+  ocPaused:'AnyConnect profilu izsniegšana uz laiku apturēta. Mēģiniet vēlreiz vēlāk.',
+  ocInactive:'AnyConnect profilu izsniegšana vēl nav aktivizēta.',
+  ocCheck:'Neizdevās pārbaudīt AnyConnect pieejamību.',
+  ocPointInvalid:'Šim ieejas punktam nav derīgas AnyConnect adreses.',
+  recommendationFailed:'Neizdevās noteikt ieteicamo ieejas punktu.',
+  accountFailed:'Neizdevās ielādēt konta datus.',
+  setupFailed:'Neizdevās ielādēt ātrās iestatīšanas parametrus.'
+ }
+}))Object.assign(QUICK_TEXT[language],messages);
+let unavailableNodes=[];
+function readinessError(data){
+ unavailableNodes=Array.isArray(data.unavailableNodes)?data.unavailableNodes.filter(n=>n&&Object.hasOwn(OC_HOSTS,n.id)):[];
+ return data.reason==='node_activation_required'?'ocInactive':'ocPaused';
+}
+function statusText(key){
+ if(key!=='ocPaused')return t(key);
+ return [...unavailableNodes.map(n=>t(n.id)+' — '+t(n.issue==='device_config'?'device_config':'node_unavailable')),t(key)].join(' ');
+}
 const accountText = {en:['Create account','Sign in','Choose Passkey or username and password. No email address is required.'],ru:['Создать аккаунт','Войти','Выберите Passkey или логин и пароль. Электронная почта не нужна.'],lv:['Izveidot kontu','Pieteikties','Izvēlieties Passkey vai lietotājvārdu un paroli. E-pasts nav nepieciešams.']};
 const OC_WINDOWS_TEXT={
  ru:{copy:'Копировать',start:'Откройте OpenConnect GUI. Нажмите шестерёнку → New profile (advanced).',fields:'Скопируйте значения в одноимённые поля:',defaults:'VPN protocol: Cisco AnyConnect or OpenConnect.\nUsername, Groupname, CA Certificate, User Key — оставьте пустыми. Остальные параметры оставьте без изменений.\nНажмите Save, затем здесь — «Соединение добавлено».',certificate:'1. Нажмите «Получить сертификат», скопируйте пароль и скачайте файл .p12.\n2. В OpenConnect GUI выберите профиль → шестерёнка → Edit selected profile.\n3. Откройте Local Certificate. Нажмите … у User Certificate и выберите скачанный .p12. Поле User Key оставьте пустым.\n4. Введите пароль сертификата, когда программа его запросит. Нажмите Save.',enable:'В OpenConnect GUI выберите профиль и нажмите Connect. Если появится запрос пароля сертификата, вставьте пароль с этой страницы.',help:'Скачайте .p12 и выберите его в Local Certificate → User Certificate.'},
@@ -124,7 +168,7 @@ function render() {
  document.querySelectorAll('[data-lang]').forEach(el => { el.setAttribute('aria-pressed', String(el.dataset.lang === lang)); el.disabled = busy; });
  $('deviceSummary').textContent = platform === 'ios' ? 'iPhone / iPad' : platform === 'android' ? 'Android' : platform==='windows'?'Windows':t('unsupportedDevice');
  $('platform').value = platform||''; $('server').textContent = server?t(server):'—'; $('serverLabel').parentElement.hidden = protocol==='anyconnect' && nativePlatform==='ios';
- $('message').textContent = t(messageKey); $('message').className = failed ? 'error' : '';
+ $('message').textContent = statusText(messageKey); $('message').className = failed ? 'error' : '';
  for (const id of ['change','platform','server']) $(id).disabled = busy || locked;
  $('change').hidden = true; $('choices').hidden = true;
  for (const id of ['register','login','saved','prepare','copyCode','copyLink','copyChromeSettings','share','retry']) $(id).disabled = busy || (!ready && id==='prepare');
@@ -174,6 +218,12 @@ async function action(fn) {
  try { await fn(); }
  catch(e) {
   if(e.status===401) { authenticated=false; panels('auth'); message('loginRequired',true); }
+  else if(protocol==='anyconnect' && e.status===503 && e.message==='AnyConnect node activation is not completed'){
+   const caps=await api('/oc/access/capabilities').catch(()=>({}));
+   locked=false;ready=false;
+   message(readinessError(caps),true);
+   $('retry').hidden=false;
+  }
   else message(errorMessage(e),true);
  }
  finally { busy=false; render(); }
@@ -201,28 +251,34 @@ function saveIosSetup(){
 }
 async function initialize() {
  const number=++loadNumber;
- busy=true; panels(''); message('loading');
+ let failure='setupFailed';
+ busy=true; ready=false; panels(''); message('loading');
  try {
   if(deviceQuickBlocked){ready=false;message('windowsQuickOnly');return;}
   const capabilities=await api('/quick-setup/capabilities');
   if(capabilities.version!==1) throw new Error('Unavailable');
   if(!nativePlatform){ready=false;message('unsupportedDevice',true);return;}
+  failure='recommendationFailed';
   const r=await fetch(API+'/entry-point-recommendation',{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)});
   if(!r.ok)throw new Error('Recommendation unavailable');
   const recommendation=await r.json();
   server=protocol==='anyconnect'&&requestedIngress&&nativePlatform!=='windows'?requestedIngress:recommendation.entryPoint;
   if(!(protocol==='anyconnect'?Object.hasOwn(OC_HOSTS,server):['riga','moscow'].includes(server)))throw new Error('Invalid recommendation');
-  platform=nativePlatform;ready=true;
+  platform=nativePlatform;
   if(protocol==='anyconnect'){
+   failure='ocCheck';
    const oc=await api('/oc/access/capabilities');
+   if(oc.issuance!==true){failure=readinessError(oc);throw new Error(failure);}
+   failure='ocPointInvalid';
    ocPoint=oc.ingresses?.find(p=>p.id===server);
-   if(oc.issuance!==true||!ocPoint||!ocHostAllowed(server,ocPoint.host))throw new Error('AnyConnect node unavailable');
+   if(!ocPoint||!ocHostAllowed(server,ocPoint.host))throw new Error('AnyConnect node unavailable');
   }
   if(number!==loadNumber)return;
+  ready=true;failure='accountFailed';
   persist();
   try { await loadAccount(); if(!locked) message(''); }
   catch(e) { if(e.status!==401)throw e; panels('auth'); message(uncertain?'uncertain':'',uncertain); }
- } catch { ready=false; message('unavailable',true); $('retry').hidden=false; }
+ } catch { ready=false; message(failure,true); $('retry').hidden=false; }
  finally { busy=false;render(); }
 }
 document.querySelectorAll('[data-lang]').forEach(el=>el.onclick=()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}render();});
