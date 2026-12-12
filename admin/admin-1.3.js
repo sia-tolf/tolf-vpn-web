@@ -304,9 +304,16 @@ copy.ru.hideZeroTraffic='Скрывать пользователей с нуле
 copy.en.hideZeroTraffic='Hide users with zero traffic';
 copy.lv.hideZeroTraffic='Slēpt lietotājus bez datu patēriņa';
 
+for(const locale of ['ru','en','lv']){
+ const labels=copy[locale];
+ labels.trafficUnit=locale==='ru'?'ГБ':'GB';
+ for(const key of ['anyconnect','ikev2','totalTraffic']){
+  labels[key+'GB']=(labels[key]||copy.en[key])+', '+labels.trafficUnit;
+ }
+}
 function trafficGB(value){
  if(!Number.isFinite(value)||value<0)return '—';
- return (value/1e9).toLocaleString(lang,{minimumFractionDigits:3,maximumFractionDigits:3})+(lang==='ru'?' ГБ':' GB');
+ return (value/1e9).toLocaleString(lang,{minimumFractionDigits:3,maximumFractionDigits:3});
 }
 function showTraffic(data){
  $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
@@ -329,8 +336,8 @@ function showTraffic(data){
  $('results').append(controls);
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
  const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
- total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)));
- const body=table(['account','nickname','onlineNow','anyconnect','ikev2','totalTraffic']);
+ total.append(node('span',t('totalTraffic')+':'),node('strong',trafficGB(sum)+' '+t('trafficUnit')));
+ const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
   const cell=node('td',undefined,'traffic-nickname'),line=node('div',undefined,'traffic-name-line');

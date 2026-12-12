@@ -100,6 +100,8 @@
   .traffic-name-line strong { color: #fff; }
 }
 .traffic-user-row { cursor: pointer; }
+.admin-table .traffic-user-row > td { padding-block: 7px; }
+.admin-table .traffic-user-row > td small { margin-top: 2px; }
 .traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (hover: hover) {
   .traffic-user-row:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
