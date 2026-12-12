@@ -8,12 +8,22 @@ async function run(engine){
   const page=await browser.newPage();
   page.setDefaultTimeout(5000);
   const periods=[];
-  await page.route('**/*',route=>{
+  let hold=null,fail=false;
+  const headers={'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'};
+  await page.route('**/*',async route=>{
    const url=new URL(route.request().url());
    if(url.host==='api.tolf.is'){
-    const me=url.pathname.endsWith('/me');
-    if(!me)periods.push(url.searchParams.get('period'));
-    return route.fulfill({headers:{'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'},json:me?{isAdmin:true}:{users:[]}});
+    if(url.pathname.endsWith('/me'))return route.fulfill({headers,json:{isAdmin:true}});
+    if(url.pathname.endsWith('/traffic-policy'))return route.fulfill({headers,json:{users:[]}});
+    const key=url.searchParams.get('period');
+    periods.push(key);
+    if(hold)await hold;
+    if(fail)return route.fulfill({headers,status:500,json:{}});
+    const day={ '30d':1,'7d':24,'24h':30 }[key];
+    return route.fulfill({headers,json:{
+     from:Date.UTC(2026,0,day),observedAt:Date.UTC(2026,0,31),
+     users:[{number:1,nickname:key,traffic:{totalBytes:day*1e9}},{number:2,traffic:{totalBytes:0}}]
+    }});
    }
    const file=path.resolve(__dirname,'../..',url.pathname.slice(1));
    if(!file.startsWith(path.resolve(__dirname,'../..')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
@@ -34,12 +44,31 @@ async function run(engine){
     assert(sizes.every(b=>b.fit&&Math.abs(b.w-sizes[0].w)<0.1&&b.y===sizes[0].y),JSON.stringify({lang,width,sizes}));
    }
    for(const [i,key] of ['30d','7d','24h'].entries()){
+    const old=await page.evaluate(()=>{
+     window.kept=[...document.querySelectorAll('#results > p,.admin-traffic-controls,.traffic-period-switch,.traffic-zero-filter input,.traffic-list-total strong,.traffic-table,.traffic-table thead,.traffic-table tbody')];
+     return window.kept.map(n=>n.textContent);
+    });
+    let release;
+    hold=new Promise(resolve=>{release=resolve});
     await buttons.nth(i).click();
-    await group.waitFor();
+    await page.waitForSelector('tbody[aria-busy=true]');
+    assert.deepEqual(await page.evaluate(()=>window.kept.map(n=>n.isConnected?n.textContent:null)),old);
+    hold=null;release();
+    await page.waitForSelector('tbody[aria-busy=false]');
+    assert(await page.evaluate(()=>window.kept.every(n=>n.isConnected)));
+    assert.notEqual(await page.locator('#results > p').first().textContent(),old[0]);
+    assert.notEqual(await page.locator('.traffic-list-total strong').textContent(),old[4]);
+    assert.equal(await page.locator('.traffic-nickname strong').first().textContent(),key);
     assert.equal(periods.at(-1),key);
     assert.equal(await group.locator('[aria-pressed=true]').count(),1);
     assert.equal(await buttons.nth(i).getAttribute('aria-pressed'),'true');
    }
+   fail=true;
+   await buttons.first().click();
+   await page.waitForSelector('tbody[aria-busy=false]');
+   assert.equal(await buttons.last().getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('.traffic-nickname strong').first().textContent(),'24h');
+   fail=false;
    console.log(engine.name(),lang,'PASS');
   }
  }finally{await browser.close()}

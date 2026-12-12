@@ -330,7 +330,8 @@ function applyTrafficNickname(user,name,view){
  name.classList.toggle('traffic-free-vpn',Boolean(user.nickname)&&user.adminFreeVpn===true);
 }
 function showTraffic(data){
- $('results').append(node('p',t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt),'admin-muted'));
+ const range=node('p',undefined,'admin-muted');
+ $('results').append(range);
  const controls=node('div',undefined,'admin-traffic-controls');
  const periods=node('div',undefined,'admin-tabs traffic-period-switch');
  periods.setAttribute('role','group');
@@ -338,12 +339,8 @@ function showTraffic(data){
  for(const value of ['30d','7d','24h']){
   const button=node('button',t('period'+value));
   button.type='button';
-  button.setAttribute('aria-pressed',String(value===trafficPeriod));
-  button.addEventListener('click',()=>{
-   if(trafficPeriod===value)return;
-   trafficPeriod=value;
-   load();
-  });
+  button.dataset.period=value;
+  button.addEventListener('click',()=>changePeriod(value));
   periods.append(button);
  }
  controls.append(node('span',t('trafficPeriod'),'admin-muted'),periods);
@@ -356,17 +353,48 @@ function showTraffic(data){
  const total=node('div',undefined,'traffic-list-total');
  summary.append(label,total);
  controls.append(summary);
- const zeroRows=[];
- checkbox.addEventListener('change',()=>{
-  hideZeroTraffic=checkbox.checked;
-  for(const row of zeroRows)row.hidden=hideZeroTraffic;
- });
+ const amount=node('strong');
+ total.append(node('span',t('totalTraffic')+':'),amount);
  $('results').append(controls);
- const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
- const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
- total.append(node('span',t('totalTraffic')+':'),node('strong',sum===0?'—':trafficGB(sum)+' '+t('trafficUnit')));
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  body.closest('table').classList.add('traffic-table');
+ checkbox.addEventListener('change',()=>{
+  hideZeroTraffic=checkbox.checked;
+  for(const row of body.querySelectorAll('[data-zero]'))row.hidden=hideZeroTraffic;
+ });
+ function selectPeriod(value){
+  for(const button of periods.children)button.setAttribute('aria-pressed',String(button.dataset.period===value));
+ }
+ async function changePeriod(value){
+  if(!allowed||tab!=='traffic'||!periods.isConnected||value===periods.querySelector('[aria-pressed=true]').dataset.period)return;
+  const own=++epoch;
+  selectPeriod(value);
+  const pending=value!==trafficPeriod;
+  body.setAttribute('aria-busy',String(pending));
+  $('status').textContent=pending?t('loading'):'';
+  if(!pending)return;
+  try{
+   const next=await api('vpn-status?period='+encodeURIComponent(value));
+   if(own!==epoch||!allowed)return;
+   updateTraffic(next,body,range,amount);
+   trafficPeriod=value;
+   $('status').textContent='';
+  }catch(e){
+   if(own!==epoch)return;
+   selectPeriod(trafficPeriod);
+   fail(e);
+  }finally{
+   if(own===epoch)body.setAttribute('aria-busy','false');
+  }
+ }
+ selectPeriod(trafficPeriod);
+ updateTraffic(data,body,range,amount);
+}
+
+function updateTraffic(data,body,range,amount){
+ const rows=document.createDocumentFragment();
+ const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
+ const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
  const names=new Map();
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
@@ -379,7 +407,7 @@ function showTraffic(data){
   row.className='traffic-user-row';
   if(u.number===9||u.number===16)row.classList.add('traffic-service-row');
   if(Number(u.traffic?.totalBytes||0)===0){
-   zeroRows.push(row);
+   row.dataset.zero='';
    row.hidden=hideZeroTraffic;
   }
   row.tabIndex=0;
@@ -419,8 +447,13 @@ function showTraffic(data){
    target.append(node('small',t('trafficSessions')+': '+count));
   }
   row.append(account,cell,onlineCell,acCell,ikeCell,totalCell);
-  body.append(row);
+  rows.append(row);
  }
+ const windowText=t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt);
+ const sumText=sum===0?'—':trafficGB(sum)+' '+t('trafficUnit');
+ body.replaceChildren(rows);
+ range.textContent=windowText;
+ amount.textContent=sumText;
  if(!names.size)return;
  const reportEpoch=epoch;
  api('traffic-policy').then(data=>{
