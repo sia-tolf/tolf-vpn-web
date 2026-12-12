@@ -427,53 +427,55 @@ function bytes(value){if(!Number.isFinite(value)||value<0)return '—';const uni
 Object.assign(copy.en,{cpuNow:'Now',cpu15m:'Last 15 minutes',cpuCollecting:'Collecting data'});
 Object.assign(copy.ru,{cpuNow:'Сейчас',cpu15m:'За 15 минут',cpuCollecting:'Данные собираются'});
 Object.assign(copy.lv,{cpuNow:'Tagad',cpu15m:'Pēdējās 15 minūtēs',cpuCollecting:'Dati tiek vākti'});
-function showNodeMetrics(metrics,section){
- if(metrics?.status!=='ok'){
-  section.append(node('p',t('resourcesUnavailable'),'admin-muted'));
-  return;
+Object.assign(copy.ru,{london:'Лондон',serverName:'Сервер',cpuCurrent:'CPU сейчас',cpuMean:'CPU за 15 мин',sessionCount:'Сеансы',sessionNote:'Время проверки указано отдельно для ресурсов и VPN-сеансов.'});
+Object.assign(copy.en,{london:'London',serverName:'Server',cpuCurrent:'CPU now',cpuMean:'CPU 15 min avg',sessionCount:'Sessions',sessionNote:'Resources and VPN sessions have separate check times.'});
+Object.assign(copy.lv,{london:'Londona',serverName:'Serveris',cpuCurrent:'CPU pašlaik',cpuMean:'CPU vidēji 15 min',sessionCount:'Sesijas',sessionNote:'Resursu un VPN sesiju pārbaudes laiki ir norādīti atsevišķi.'});
+function serverName(node){
+ return t(node.toLowerCase()==='spb'?'petersburgNode':node);
+}
+function showServerSummary(data){
+ const rows=table(['serverName','cpuCurrent','cpuMean','memoryUsage','diskUsage','resourcesChecked','sessionCount']);
+ rows.closest('table').classList.add('server-summary');
+ function capacity(used,total){
+  const cell=node('td',Math.round(100*used/total)+'%');
+  cell.append(node('small',bytes(used)+' / '+bytes(total)));
+  return cell;
  }
- const used=(value,total)=>bytes(value)+' / '+bytes(total)+' ('+Math.round(value/total*100)+'%)';
- const items=[
-  ['cpuUsage',metrics.cpuPercent+'%'],
-  ['memoryUsage',used(metrics.memoryUsedBytes,metrics.memoryTotalBytes)],
-  ['diskUsage',used(metrics.diskUsedBytes,metrics.diskTotalBytes)]
- ];
- const grid=node('div',undefined,'admin-resources');
- for(const [label,value] of items){
-  const card=node('div',undefined,'admin-resource');
-  card.append(node('span',t(label),'admin-resource-label'),
-              node('strong',label==='cpuUsage'?t('cpuNow')+': '+value:value));
-  if(label==='cpuUsage'){
-   const average=Number.isInteger(metrics.cpu15mPercent)
-    ? metrics.cpu15mPercent+'%' : t('cpuCollecting');
-   card.append(node('small',t('cpu15m')+': '+average,'admin-resource-average'));
+ for(const result of [...data.nodes,data.control||{node:'london'}]){
+  const m=result.metrics,row=node('tr'),server=node('td');
+  row.dataset.node=result.node;
+  server.append(node('strong',serverName(result.node)));
+  row.append(server);
+  if(m?.status==='ok'){
+   row.append(node('td',m.cpuPercent+'%'),
+    node('td',Number.isInteger(m.cpu15mPercent)?m.cpu15mPercent+'%':t('cpuCollecting')),
+    capacity(m.memoryUsedBytes,m.memoryTotalBytes),capacity(m.diskUsedBytes,m.diskTotalBytes),
+    node('td',date(m.observedAt)));
+  }else{
+   const error=node('td',t('resourcesUnavailable'),'admin-node-error');
+   error.colSpan=5;
+   row.append(error);
   }
-  grid.append(card);
+  const sessions=node('td');
+  if(result.node==='london')sessions.textContent='—';
+  else if(result.status!=='ok')sessions.append(node('span',t('nodeError'),'admin-node-error'));
+  else{
+   sessions.append(node('strong',String(result.sessions.length)),node('small',date(result.observedAt)));
+   for(const item of result.protocolStatus||[]){
+    if(item.status!=='ok')sessions.append(node('small',t('protocolUnavailable')+': '+item.protocol,'admin-node-error'));
+   }
+  }
+  row.append(sessions);
+  rows.append(row);
  }
- section.append(grid);
 }
 function showSessions(data){
+ showServerSummary(data);
  const clients=node('section',undefined,'session-list');
  let body;
  for(const result of data.nodes){
-  const section=node('section',undefined,'admin-node');section.dataset.node=result.node;
-  const city=t(result.node?.toLowerCase()==='spb'?'petersburgNode':result.node);
-  const heading=node('div',undefined,'node-heading');
-  heading.append(node('h2',city));
-  section.append(heading);
-  $('results').append(section);
-  if(result.status==='ok'){
-   heading.append(node('span',t('checked')+': '+date(result.observedAt),'admin-muted'));
-   if(!result.sessions.length)heading.append(node('span',t('noSessions'),'admin-muted'));
-  }else heading.append(node('span',t('nodeError'),'admin-node-error'));
-  if(result.metrics?.status==='ok'&&result.metrics.observedAt!==result.observedAt)
-   heading.append(node('span',t('resourcesChecked')+': '+date(result.metrics.observedAt),'admin-muted'));
-  if(result.metrics)showNodeMetrics(result.metrics,section);
-  if(result.status!=='ok')continue;
-  for(const item of result.protocolStatus||[]){
-   if(item.status!=='ok')section.append(node('p',t('protocolUnavailable')+': '+item.protocol,'admin-node-error'));
-  }
-  if(!result.sessions.length)continue;
+  if(result.status!=='ok'||!result.sessions.length)continue;
+  const city=serverName(result.node);
   if(!body){
    clients.append(node('h2',t('sessions')));
    body=table(['account','protocol','peer','addresses','sessionState','duration','traffic'],clients);
