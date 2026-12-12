@@ -54,9 +54,10 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     addEventListener(name, fn) { (handlers[name] ||= []).push(fn); },
     dispatchEvent(event) { for (const fn of handlers[event.type] || []) fn(event); },
     isCiscoClientConfirmed: () => ciscoConfirmed, confirm: () => true, setInterval(){}};
-  const first = {id:'one',label:'iPad',username:'tolf-oc-'+'1'.repeat(32),state:'active',mode:'auto'};
-  const second = {id:'two',label:'Phone',username:'tolf-oc-'+'2'.repeat(32),state:'active',mode:'lv'};
-  const devices = [first,second], calls = [];
+  const first = {id:'phone1',platform:'android',label:'iPad',username:'tolf-oc-'+'1'.repeat(32),state:'active',mode:'auto'};
+  const second = {id:'two',platform:'android',label:'Phone',username:'tolf-oc-'+'2'.repeat(32),state:'active',mode:'lv'};
+  const tablet={...first,id:'one',platform:'ios',username:'tolf-oc-'+'4'.repeat(32)};
+  const devices = [tablet,first,second], calls = [];
   const downloads = [], revokedUrls = [], setupBlobs=[];
   let windowsGrant=false;
   let heldSession = null, connected = true, sessionError = false, sessionNodes = null, policyApplied = true;
@@ -65,7 +66,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     if (p.endsWith('/capabilities')) return {issuance:true,nodeReady:true,version:2,guestSetup:true,ingresses:[{id:'moscow',host:'oc.tolf.is:4443'},{id:'riga',host:'oc-riga.tolf.is:443'},{id:'us',host:'oc-us-moscow.tolf.is:4443'}]};
     if (p === '/oc/access/devices') {
       if (options.method === 'POST') {
-        const data=JSON.parse(options.body),device={id:'three',label:data.label,username:'tolf-oc-'+'3'.repeat(32),state:'active',mode:'auto'};
+        const data=JSON.parse(options.body),device={id:'three',platform:data.platform,label:data.label,username:'tolf-oc-'+'3'.repeat(32),state:'active',mode:'auto'};
         devices.push(device);return {device};
       }
       return {devices};
@@ -81,7 +82,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
       if (options.method === 'POST') d.mode = JSON.parse(options.body).mode;
       return {username:d.username,mode:d.mode,applied:policyApplied,supportedModes:new URL(url,'https://api.tolf.is').searchParams.get('ingress')==='moscow'?['auto','ru','lv','us','yt']:['auto','ru','lv','yt']};
     }
-    if(p.endsWith('/import') && windowsGrant)return {deviceId:d.id,username:d.username,password:'test-only',certificateUrl:'https://api.tolf.is/oc/access/import/'+'A'.repeat(43)+'.p12'};
+    if(p.endsWith('/import') && windowsGrant)return {connections:(await request('/oc/access/capabilities')).ingresses,deviceId:d.id,username:d.username,password:'test-only',certificateUrl:'https://api.tolf.is/oc/access/import/'+'A'.repeat(43)+'.p12'};
     if (p.endsWith('/import')) return {deviceId:d.id,password:'private-import-password',
       expiresAt:new Date(Date.now()+600000).toISOString(),certificateUrl:'https://api.tolf.is/import/token.p12',
       importUri:'anyconnect://import/?type=pkcs12',connectionUri:'anyconnect://create/?host=oc.tolf.is'};
@@ -126,7 +127,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     const select=descendants(ids.anyConnectAccess).find(n=>n.id==='ocDeviceSelect');
     assert(select);select.value=id;select.events.change();
   }
-  chooseAccess(first.id);await settle();
+  chooseAccess(tablet.id);await settle();
   const usButton=modes.find(n=>n.dataset.mode==='us');
   assert(!usButton.classList.contains('hidden'));
   assert.deepEqual(modes.map(n=>n.textContent),['Авто','Россия','Рига','Нью-Йорк','YouTube']);
@@ -175,8 +176,10 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   demandChecks[0].checked=false;demandChecks[0].events.change();
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect'));
-  c.currentPlatform='android';
+  window.tolfClientPlatform='android';c.currentPlatform='android';
   window.dispatchEvent(new c.Event('vpnplatformchange'));await settle();
+  assert.equal(window.ocAccess.selected(),null);
+  chooseAccess(first.id);await settle();
   // Legacy Android/manual flow remains available; further tests cover it.
   assert(descendants(ids.anyConnectAccess).includes(ids.anyConnectModeRow), 'routing is in the selected device section');
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='ol'));
@@ -329,7 +332,8 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   window.setAnyConnectAccount({authenticated:true,userId:'owner',vpn:{username:'user0_ipad'}});
   assert.equal(ids.vpnUsername.textContent,'user0_ipad');
   // A page reload must not silently restore the previous access.
-  c.currentPlatform='ios';
+  c.currentPlatform='ios';window.dispatchEvent(new c.Event('vpnplatformchange'));
+  chooseAccess(tablet.id);await settle();
   ids.vpnTransportAnyConnect.click();
   window.ocAccess.selectIngress('moscow');
   await settle();
@@ -350,15 +354,16 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   assert.equal(window.ocAccess.selected(),null);
   chooseAccess(selectedBefore);await settle();
   assert.equal(window.ocAccess.ingress().id,'us');
-  assert.equal(ids.networkMetrics.children[0].children[0].textContent,'Нью-Йорк ↔ Рига');
-  assert.equal(ids.networkMetrics.children[1].children[0].textContent,'Нью-Йорк ↔ Москва');
+  assert.equal(descendants(ids.networkMetrics).filter(n=>n.className==='network-table-pair')[0].textContent,'Нью-Йорк ↔ Рига');
+  assert.equal(descendants(ids.networkMetrics).filter(n=>n.className==='network-table-pair')[1].textContent,'Нью-Йорк ↔ Москва');
 
   let usPanel=descendants(ids.anyConnectAccess);
-  assert(!usPanel.some(n=>n.type==='checkbox'),'US must not install another city shortcut');
+  assert.equal(usPanel.filter(n=>n.type==='checkbox').length,5,'Only the on-demand controls are offered');
   const usInstall=usPanel.find(n=>n.href?.includes('ios-all.mobileconfig'));
   assert(usInstall && !usInstall.hidden);
   assert(!new URL(usInstall.href).searchParams.has('buttons'));
-  c.currentPlatform='android'; window.dispatchEvent(new c.Event('vpnplatformchange'));
+  window.tolfClientPlatform='android';c.currentPlatform='android'; window.dispatchEvent(new c.Event('vpnplatformchange'));
+  chooseAccess(second.id);await settle();
   button(ids.anyConnectAccess,'Настроить на этом устройстве').click();
   const usUri=descendants(ids.anyConnectAccess).find(n=>n.textContent==='Добавить в AnyConnect').href;
   const usParams=new URLSearchParams(usUri.split('?')[1]);
@@ -386,9 +391,9 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   // Windows manual delivery uses the shared setup and the selected applied route.
   window.setAnyConnectAccount(null);
   windowsGrant=true;policyApplied=true;
-  const winDevice={id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',label:'Windows',username:'tolf-oc-aaaaaaaabbbbccccddddeeeeeeeeeeee',state:'active',mode:'us'};
+  const winDevice={platform:'windows',id:'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',label:'Windows',username:'tolf-oc-aaaaaaaabbbbccccddddeeeeeeeeeeee',state:'active',mode:'us'};
   devices.push(winDevice);
-  c.currentPlatform='windows';
+  c.currentPlatform='windows';window.tolfClientPlatform='windows';
   vm.runInContext(fs.readFileSync(path.join(root,'js/openconnect-windows-setup.js'),'utf8'),c);
   window.location={search:''};
   window.tolfAccountState={authenticated:true,userId:'windows-owner',vpn:{username:'windows'}};
@@ -407,9 +412,9 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   const cmd=await setupBlobs[0].text();
   const encoded=cmd.match(/-ConfigBase64 '([^']+)'/)[1];
   const config=JSON.parse(Buffer.from(encoded,'base64').toString('utf8'));
-  assert.equal(config.name,'TOLF Moscow US');
+  assert.equal(config.profiles[0].name,'TOLF Moscow');
   assert.deepEqual(config.excludedNetworks,['192.168.200.0/24','10.0.21.10/32']);
-  assert.equal(config.gateway,'https://oc.tolf.is:4443');
+  assert.equal(config.profiles[0].gateway,'https://oc.tolf.is:4443');
   assert.equal(config.deviceId,winDevice.id);
   assert(document.body.children.some(n=>n.download==='TOLF VPN Setup.cmd'));
   policyApplied=false;
