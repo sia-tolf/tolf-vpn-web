@@ -468,14 +468,35 @@ function showSessions(data){
   for(const session of result.sessions){
    const row=node('tr');const match=session.account;
    const account=node('td',match?(match.number==null?match.accountId:'#'+match.number):t('unmatched'));
-   if(match?.accountId){const button=node('button',t('open'),'secondary');button.type='button';button.addEventListener('click',()=>detail(match.accountId));account.append(button);}
+   if(match?.accountId){
+    row.className='session-account-row';
+    row.tabIndex=0;
+    row.setAttribute('aria-label',t('open')+' '+account.textContent);
+    row.addEventListener('click',event=>{
+     if(!event.target.closest('button,a,input,select,textarea'))detail(match.accountId);
+    });
+    row.addEventListener('keydown',event=>{
+     if(event.target===row&&(event.key==='Enter'||event.key===' ')){
+      event.preventDefault();
+      detail(match.accountId);
+     }
+    });
+   }
+   const stateCell=node('td');
+   if(session.state==='ESTABLISHED'){
+    const dot=node('span',undefined,'session-established');
+    dot.title=t('ESTABLISHED');
+    dot.setAttribute('role','img');
+    dot.setAttribute('aria-label',dot.title);
+    stateCell.append(dot);
+   }else stateCell.textContent=t(session.state||'unknown');
    if((session.protocol||'IKEv2')==='IKEv2'&&testControl&&match?.number===26&&match.accountId==='0888048c-ac6e-44d2-8aed-9857aa31e9ed'&&session.identity==='user_0888048cac6e44d28aed9857aa31e9ed'&&session.state==='ESTABLISHED'){
     const button=node('button',t('disconnectTest'),'admin-disconnect');button.type='button';button.addEventListener('click',()=>disconnectTest(result.node,session.id,button));account.append(button);
    }
    const peer=node('td',session.identity||'—');peer.append(node('small','#'+session.id));
    const addresses=node('td',session.remoteHost||'—');addresses.append(node('small',session.virtualAddresses.join(', ')));
    const traffic=node('td',t('received')+': '+bytes(session.bytesIn));traffic.append(node('small',t('sent')+': '+bytes(session.bytesOut)));
-   row.append(account,node('td',session.protocol||'IKEv2'),peer,addresses,node('td',t(session.state||'unknown')),node('td',duration(session.establishedSeconds)),traffic);body.append(row);
+   row.append(account,node('td',session.protocol||'IKEv2'),peer,addresses,stateCell,node('td',duration(session.establishedSeconds)),traffic);body.append(row);
   }
  }
  $('results').append(node('p',t('trafficNote'),'admin-muted'));

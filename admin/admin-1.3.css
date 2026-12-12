@@ -110,7 +110,8 @@
   .traffic-name-line strong.traffic-free-vpn { color: #4ade80; }
 }
 .admin-table.traffic-table th { font-weight: 700; vertical-align: middle; }
-.traffic-table .traffic-dot {
+.admin-node .session-established { background-color: #16a34a; }
+.admin-node .session-established, .traffic-table .traffic-dot {
   display: inline-block;
   width: 10px;
   height: 10px;
@@ -119,7 +120,7 @@
 }
 .traffic-table .traffic-online { background-color: #16a34a; margin-inline-end: 6px; }
 .traffic-table .traffic-offline { background-color: #dc2626; }
-.traffic-user-row { cursor: pointer; }
+.session-account-row, .traffic-user-row { cursor: pointer; }
 .traffic-table .traffic-service-row { background-color: #edf8ef; }
 @media (prefers-color-scheme: dark) {
   .traffic-table .traffic-service-row { background-color: rgba(74, 222, 128, .10); }
@@ -132,9 +133,9 @@
 .admin-table .traffic-user-row > td:last-child strong { font-weight: 700; }
 .admin-table .traffic-user-row > td { padding-block: 5px; vertical-align: middle; }
 .admin-table .traffic-user-row > td small { margin-top: 2px; }
-.traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.session-account-row:focus-visible, .traffic-user-row:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 @media (hover: hover) {
-  .traffic-user-row:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+  .session-account-row:hover, .traffic-user-row:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
 }
 #accountIdentity.admin-policy-section { margin-top: 0; }
 #identityFields, #accountIdentity button { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
