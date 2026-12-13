@@ -192,7 +192,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     await page.locator('#manualSetupLink').click();assert.equal(await page.locator('#manualProtocolField #vpnProtocolDropdown').isVisible(),platform==='Windows');
     if(platform==='Android'){
      const cards=page.locator('#androidManualClients .ios-manual-client-head');
-     assert.deepEqual(await cards.locator('strong').allTextContents(),['strongSwan VPN Client','Cisco Secure Client','Sing-box']);
+     assert.deepEqual(await cards.locator('strong').allTextContents(),['strongSwan VPN Client','Cisco Secure Client','Sing-box','Throne']);
      assert(await cards.last().isEnabled());await cards.first().click();
      assert(await page.locator('#iosManualBody-native #iosManualShared').isVisible());
      await cards.nth(1).click();

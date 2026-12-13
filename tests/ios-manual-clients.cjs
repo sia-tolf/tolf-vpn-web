@@ -74,7 +74,7 @@ if(require.main===module)(async()=>{
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  const cards=q('androidManualClients').querySelectorAll('button.ios-manual-client-head');
- assert.deepEqual([...cards].map(b=>b.querySelector('strong').textContent),['strongSwan VPN Client','Cisco Secure Client','Sing-box']);
+ assert.deepEqual([...cards].map(b=>b.querySelector('strong').textContent),['strongSwan VPN Client','Cisco Secure Client','Sing-box','Throne']);
  assert(!cards[2].disabled); assert(cards[2].querySelector('.sing-status').textContent); assert.equal(w.tolfIosManual.client(),null);
  cards[1].click();await f.settle();
  assert.equal(w.getVpnTransport(),'anyconnect');assert(q('androidManualClients').contains(q('iosManualShared')));

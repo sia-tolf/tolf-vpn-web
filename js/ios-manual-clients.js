@@ -56,7 +56,15 @@
       location.assign('/sing-box/?lang='+(['ru','lv','en'].includes(lang)?lang:'en'));
     }
   });
-  androidMenu.append(sing);
+  const throne=sing.cloneNode(true);
+  throne.querySelector('strong').textContent='Throne';
+  throne.querySelector('path').setAttribute('d','M3 6l5 4 4-7 4 7 5-4-2 12H5L3 6Zm2 9h14');
+  throne.querySelector('button').addEventListener('click',()=>{
+    if(currentPlatform!=='android')return;
+    const lang=document.documentElement.lang;
+    location.assign('/throne/?lang='+(['ru','lv','en'].includes(lang)?lang:'en'));
+  });
+  androidMenu.append(sing,throne);
   const ikeCard=panels.native.button.parentElement;
   parent.append(choiceHelp,menu,androidMenu,shared);
   const sr=document.createElement('section');sr.id='shadowrocketSetup';
