@@ -24,7 +24,7 @@ function browser({storage=new Map(),url='https://vpn.tolf.is/billing/?private=SE
   vm.runInNewContext(source,context);
   return {calls,events,windowEvents,storage,body,footer,history,context,ready:()=>events.DOMContentLoaded?.(),count:async()=>{events.visibilitychange();await new Promise(setImmediate);}};
 }
-function permitted(storage=new Map()) {storage.set('tolfAnalyticsChoice',JSON.stringify({allow:true,expires:clock+86400000}));return storage;}
+function permitted(storage=new Map()) {storage.set('tolfAnalyticsChoice',JSON.stringify({version:2,allow:true,expires:clock+86400000}));return storage;}
 (async()=>{
   let b=browser();b.ready();await b.count();
   assert.equal(b.calls.length,1);assert.equal(b.calls[0].payload.page,'/billing/');assert.equal(b.calls[0].payload.referrer,'search.example');
@@ -32,10 +32,10 @@ function permitted(storage=new Map()) {storage.set('tolfAnalyticsChoice',JSON.st
   await b.count();assert.equal(b.calls.length,1,'visibility does not duplicate the current page view');
   b.windowEvents.pageshow({persisted:true});await new Promise(setImmediate);assert.equal(b.calls.length,2);assert.notEqual(b.calls[0].payload.eventId,b.calls[1].payload.eventId);
   let storage=permitted();b=browser({storage});b.ready();await b.count();
-  const first=b.calls[0].payload;assert.equal(first.consent,true);assert(first.browserId&&first.visitId);
+  const first=b.calls[0].payload;assert.equal(first.consent,true);assert.equal(first.details,true);assert(first.browserId&&first.visitId);
   clock+=1000;let next=browser({storage});next.ready();await next.count();assert.equal(next.calls[0].payload.browserId,first.browserId);assert.equal(next.calls[0].payload.visitId,first.visitId);
   clock+=1800001;next=browser({storage});next.ready();await next.count();assert.equal(next.calls[0].payload.browserId,first.browserId);assert.notEqual(next.calls[0].payload.visitId,first.visitId);
-  clock+=31*86400000;storage.set('tolfAnalyticsChoice',JSON.stringify({allow:true,expires:clock+86400000}));next=browser({storage});next.ready();await next.count();assert.notEqual(next.calls[0].payload.browserId,first.browserId);
+  clock+=31*86400000;storage.set('tolfAnalyticsChoice',JSON.stringify({version:2,allow:true,expires:clock+86400000}));next=browser({storage});next.ready();await next.count();assert.notEqual(next.calls[0].payload.browserId,first.browserId);
   // A choice must precede creation of a persistent identifier.
   b=browser();b.ready();const panel=b.body.children[0];assert.equal(panel.hidden,false);assert.equal(b.storage.has('tolfAnalyticsBrowser'),false);
   panel.querySelector('[data-allow]').handlers.click();await b.count();assert.equal(b.calls[0].payload.consent,true);

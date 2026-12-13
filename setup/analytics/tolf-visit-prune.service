@@ -1,0 +1,10 @@
+[Unit]
+Description=Expire TOLF opt-in website details
+ConditionPathExists=/var/cache/tolf-visits/details.db
+[Service]
+Type=oneshot
+User=tolfa
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/cache/tolf-visits
+ExecStart=/usr/bin/python3 -c "import sqlite3,time; c=sqlite3.connect('/var/cache/tolf-visits/details.db',timeout=15); c.execute('PRAGMA secure_delete=ON'); c.execute('DELETE FROM hits WHERE at<=?',(time.time()-14*86400,)); c.commit(); c.close()"

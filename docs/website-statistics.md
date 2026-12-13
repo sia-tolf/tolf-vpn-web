@@ -16,7 +16,7 @@ removes the local browser identifier and stops future recognition.
 `admin/visits.html` reads `GET /admin/analytics?days=1|7|30|90`, requiring the existing
 authenticated session and a live administrator role. It shows totals, daily counts,
 pages, referrers and collection start. It exposes no account IDs or browser IDs.
-Daily buckets use UTC. Start/last-view timestamps use the viewer's local timezone.
+Reports and day boundaries use Europe/Riga. Detail rows group by IP, operating system and page, with the most recent timestamp and a per-IP total for the visible interval.
 
 Administrators and the two known owner accounts are excluded server-side. Account
 exclusions are frozen as hashes from account numbers 9/user0_ipad and 16/user0 at
@@ -28,7 +28,7 @@ its visits after logout are excluded. A browser can be marked directly at
 The collector stores its own SQLite file at `/var/lib/tolf-api/web-analytics.db`
 (mode 0600), separate from accounts and billing. Events and browser records are
 retained for at most 90 days in reports and purged during active collection at most
-hourly. IPs and user-agent strings are never persisted by this module. An ephemeral
+hourly. Full user-agent strings are never persisted. Only explicit version 2 consent permits IP and OS details for 14 days. The separate private SQLite store in /var/cache/tolf-visits is cleaned by tolf-visit-prune.timer even without traffic. The admin report resolves locations locally with DB-IP City Lite (CC BY 4.0, https://db-ip.com/db/download/ip-to-city-lite) in /usr/local/share/tolf-geo/city.mmdb and maxminddb in the packages subdirectory. An ephemeral
 minute-keyed IP digest exists in memory only for rate limiting. Infrastructure may
 process network metadata independently, as described in the privacy notice.
 

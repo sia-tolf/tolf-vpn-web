@@ -51,6 +51,39 @@ class StatisticsTests(unittest.TestCase):
     def event(self, **kwargs):
         return {'eventId':str(uuid.uuid4()),'page':'/billing/','referrer':'search.example',**kwargs}
 
+    def test_details(self):
+        req=self.request(headers={'user-agent':'Mozilla Android','x-forwarded-for':'1.1.1.1'})
+        req.scope['client']=('8.8.8.8',123)
+        args=dict(consent=True,browserId=str(uuid.uuid4()),visitId=str(uuid.uuid4()))
+        self.a.record(req,self.event(**args))
+        self.assertEqual(self.stats()['details'],[])
+        self.assert_status(400,lambda:self.a.record(req,self.event(details=True)))
+        for page in ['/','/billing/','/billing/']:
+            event=self.event(page=page,details=True,**args)
+            self.a.record(req,event)
+            self.a.record(req,event)
+        rows=self.stats()['details']
+        self.assertEqual(sorted(r['views'] for r in rows),[1,2])
+        for r in rows:
+            self.assertEqual((r['ip'],r['os'],r['ipViews']),('8.8.8.8','Android',3))
+        self.now+=14*86400
+        self.assertEqual(self.a.stats(self.request('owner'),30)['details'],[])
+        self.a.record(req,self.event())
+        with self.a.db() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM detail.hits').fetchone()[0],0)
+        self.assertEqual(self.a.stats(self.request('owner'),30)['totals']['views'],5)
+
+    def test_riga_midnight(self):
+        for day in ['2026-03-29','2026-10-25','2026-12-13']:
+            self.now=module.datetime.fromisoformat(day).replace(tzinfo=module.RIGA).timestamp()-1
+            self.a.record(self.request(),self.event())
+            self.now+=1
+            self.a.record(self.request(),self.event())
+            data=self.a.stats(self.request('owner'),1)
+            self.assertEqual(data['firstDay'],day)
+            self.assertEqual(data['daily'][0]['day'],day)
+            self.assertEqual(data['totals']['views'],1)
+
     def stats(self):
         return self.a.stats(self.request('owner'),7)
 

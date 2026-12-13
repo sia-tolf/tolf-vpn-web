@@ -5,9 +5,9 @@
   const API = 'https://api.tolf.is', PREF = 'tolfAnalyticsChoice', BROWSER = 'tolfAnalyticsBrowser', EXCLUDE = 'tolfAnalyticsExcluded';
   const DAY = 86400000;
   const text = {
-    en: {title:'Website statistics',note:'We count page openings without saving IP addresses. May we also recognise repeat visits in this browser for 30 days?',allow:'Allow recognition',basic:'Page counts only',settings:'Website statistics',excluded:'This browser is excluded from statistics.',privacy:'Privacy'},
-    ru: {title:'Статистика посещений',note:'Мы считаем открытия страниц без сохранения IP-адресов. Разрешить также распознавать повторные посещения в этом браузере в течение 30 дней?',allow:'Разрешить распознавание',basic:'Только общий счётчик',settings:'Статистика посещений',excluded:'Этот браузер исключён из статистики.',privacy:'Приватность'},
-    lv: {title:'Vietnes statistika',note:'Mēs skaitām lapu atvēršanas, nesaglabājot IP adreses. Vai atļaujat arī atpazīt atkārtotus apmeklējumus šajā pārlūkā 30 dienas?',allow:'Atļaut atpazīšanu',basic:'Tikai lapu skaitītājs',settings:'Vietnes statistika',excluded:'Šis pārlūks ir izslēgts no statistikas.',privacy:'Privātums'}
+    en: {title:'Website statistics',note:'We count page views. May we recognise repeat visits for 30 days and keep your IP, approximate country and city, OS, page and time for up to 14 days?',allow:'Allow detailed statistics',basic:'Page counts only',settings:'Website statistics',excluded:'This browser is excluded from statistics.',privacy:'Privacy'},
+    ru: {title:'Статистика посещений',note:'Мы считаем открытия страниц. Разрешить распознавать повторные посещения 30 дней и хранить IP, примерную страну и город, ОС, страницу и время просмотра до 14 дней?',allow:'Разрешить подробную статистику',basic:'Только общий счётчик',settings:'Статистика посещений',excluded:'Этот браузер исключён из статистики.',privacy:'Приватность'},
+    lv: {title:'Vietnes statistika',note:'Mēs skaitām lapu skatījumus. Vai atļaujat 30 dienas atpazīt atkārtotus apmeklējumus un līdz 14 dienām glabāt IP adresi, aptuveno valsti un pilsētu, operētājsistēmu, lapu un skatījuma laiku?',allow:'Atļaut detalizētu statistiku',basic:'Tikai lapu skaitītājs',settings:'Vietnes statistika',excluded:'Šis pārlūks ir izslēgts no statistikas.',privacy:'Privātums'}
   };
   const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const put = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
@@ -21,7 +21,7 @@
   let choice = null, panel, settings, timer, sent = false;
   try {
     const stored = JSON.parse(get(PREF));
-    if (stored && stored.expires > Date.now() && typeof stored.allow === 'boolean') choice = stored.allow;
+    if (stored && stored.expires > Date.now() && typeof stored.allow === 'boolean' && (!stored.allow || stored.version === 2)) choice = stored.allow;
     else { remove(PREF); remove(BROWSER); }
   } catch { remove(BROWSER); }
   function exclude() {
@@ -45,7 +45,7 @@
     if (!valid(stored.visit) || !stored.lastSeen || now - stored.lastSeen > 1800000) stored.visit = uuid();
     stored.lastSeen = now;
     if (!put(BROWSER, JSON.stringify(stored))) return {};
-    return {consent:true,browserId:stored.id,visitId:stored.visit};
+    return {consent:true,details:true,browserId:stored.id,visitId:stored.visit};
   }
   async function count() {
     if (sent || excluded() || signal() || location.pathname.startsWith('/admin/') || document.visibilityState === 'hidden') return;
@@ -60,7 +60,7 @@
     } catch {} finally { clearTimeout(timeout); }
   }
   function choose(allow) {
-    choice = allow; put(PREF, JSON.stringify({allow,expires:Date.now() + 180 * DAY}));
+    choice = allow; put(PREF, JSON.stringify({version:2,allow,expires:Date.now() + 180 * DAY}));
     if (!allow) remove(BROWSER);
     panel.hidden = true;
   }

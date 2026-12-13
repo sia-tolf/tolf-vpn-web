@@ -1,4 +1,4 @@
-"""First-party, aggregate website statistics. No IPs, raw URLs or user agents on disk."""
+"""First-party statistics with a separate, opt-in 14-day detail store."""
 import hashlib
 import hmac
 import ipaddress
@@ -17,6 +17,47 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from zoneinfo import ZoneInfo
+import sys
+
+RIGA = ZoneInfo('Europe/Riga')
+DETAIL_SECONDS = 14 * 86400
+DETAIL_DB = '/var/cache/tolf-visits/details.db'
+sys.path.append('/usr/local/share/tolf-geo/packages')
+try:
+    import maxminddb
+    GEO = maxminddb.open_database('/usr/local/share/tolf-geo/city.mmdb')
+except (ImportError, OSError, ValueError):
+    GEO = None
+
+
+def source_ip(request):
+    try:
+        addr = ipaddress.ip_address(request.client.host)
+        if addr.is_loopback:
+            addr = ipaddress.ip_address(request.headers.get('x-forwarded-for','').split(',')[-1].strip())
+        addr = getattr(addr, 'ipv4_mapped', None) or addr
+        if addr.is_global and not addr.is_multicast and '%' not in str(addr):
+            return str(addr)
+    except (ValueError, AttributeError):
+        pass
+    return None
+
+
+def platform(ua):
+    for token, name in [('iPad','iPadOS'),('iPhone','iOS'),('iPod','iOS'),('Android','Android'),
+                        ('Windows','Windows'),('CrOS','ChromeOS'),('Macintosh','macOS'),('Linux','Linux')]:
+        if token in ua:
+            return name
+    return '—'
+
+
+def geocode(ip):
+    result = GEO.get(ip) if GEO else None
+    result = result or {}
+    return (result.get('country',{}).get('iso_code',''),result.get('city',{}).get('names',{}).get('en',''))
+
+
 ORIGIN = 'https://vpn.tolf.is'
 RETENTION_DAYS = 90
 HEADERS = {'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff'}
@@ -33,6 +74,13 @@ class Analytics:
         self.limit_lock = threading.Lock()
         self.limits = {}
         self.cleanup_at = 0
+        self.details = DETAIL_DB if self.path == '/var/lib/tolf-api/web-analytics.db' else self.path + '.details'
+        with closing(sqlite3.connect(self.details)) as detail:
+            os.chmod(self.details, 0o600)
+            detail.executescript("""
+                CREATE TABLE IF NOT EXISTS hits(event TEXT PRIMARY KEY, at REAL NOT NULL, ip TEXT NOT NULL, os TEXT NOT NULL);
+                CREATE INDEX IF NOT EXISTS hits_at ON hits(at);
+            """)
         with self.db() as c:
             c.executescript('''
             CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -58,6 +106,9 @@ class Analytics:
     def db(self):
         c = sqlite3.connect(self.path, timeout=5)
         c.row_factory = sqlite3.Row
+        c.execute('ATTACH DATABASE ? AS detail', (self.details,))
+        c.execute('PRAGMA detail.secure_delete=ON')
+        c.create_function('riga_day',1,lambda ts: datetime.fromtimestamp(ts,RIGA).date().isoformat())
         try:
             with c:
                 yield c
@@ -131,7 +182,7 @@ class Analytics:
             return {'status': 'excluded', 'excluded': True}
         if self.limited(request):
             raise HTTPException(429, 'analytics_rate_limited')
-        if not isinstance(payload, dict) or set(payload) - {'eventId', 'page', 'referrer', 'consent', 'browserId', 'visitId'}:
+        if not isinstance(payload, dict) or set(payload) - {'eventId', 'page', 'referrer', 'consent', 'details', 'browserId', 'visitId'}:
             raise HTTPException(400, 'invalid_event')
         event_id, page = payload.get('eventId'), payload.get('page')
         if not isinstance(event_id, str) or not UUID.fullmatch(event_id):
@@ -145,6 +196,9 @@ class Analytics:
         consent = payload.get('consent', False)
         if type(consent) is not bool:
             raise HTTPException(400, 'invalid_consent')
+        details = payload.get('details', False)
+        if type(details) is not bool or (details and not consent):
+            raise HTTPException(400,'invalid_details_consent')
         browser = visit = None
         if consent:
             for field in ('browserId', 'visitId'):
@@ -166,7 +220,11 @@ class Analytics:
                 returning = int(prior is not None and prior['first_visit'] != visit)
                 c.execute('INSERT INTO browsers VALUES(?,?,?,?) ON CONFLICT(browser_key) DO UPDATE SET last_seen=excluded.last_seen', (browser, visit, now, now))
             c.execute('INSERT INTO views VALUES(?,?,?,?,?,?,?,?)', (event_id, now, day, page, referrer, browser, visit, returning))
+            ip = source_ip(request) if details else None
+            if ip:
+                c.execute('INSERT INTO detail.hits VALUES(?,?,?,?)',(event_id,now,ip,platform(ua)))
             if now >= self.cleanup_at:
+                c.execute('DELETE FROM detail.hits WHERE at<=?',(now-DETAIL_SECONDS,))
                 cutoff = now - RETENTION_DAYS * 86400
                 c.execute('DELETE FROM views WHERE at<?', (cutoff,))
                 c.execute('DELETE FROM browsers WHERE last_seen<?', (cutoff,))
@@ -177,16 +235,27 @@ class Analytics:
         self.admin(request)
         if days not in (1, 7, 30, 90):
             raise HTTPException(400, 'invalid_period')
-        now = datetime.fromtimestamp(self.clock(), timezone.utc)
-        start = datetime.combine(now.date() - timedelta(days=days - 1), datetime.min.time(), timezone.utc).timestamp()
+        now = datetime.fromtimestamp(self.clock(), RIGA)
+        start = datetime.combine(now.date() - timedelta(days=days - 1), datetime.min.time(), RIGA).timestamp()
         cutoff = max(start, self.clock() - RETENTION_DAYS * 86400)
         with self.db() as c:
             started = float(c.execute("SELECT value FROM meta WHERE key='started_at'").fetchone()[0])
             totals = dict(c.execute('SELECT COUNT(*) AS views,COUNT(DISTINCT visit_key) AS visits,COUNT(DISTINCT browser_key) AS browsers,COUNT(DISTINCT CASE WHEN is_returning=1 THEN browser_key END) AS returningBrowsers,COALESCE(SUM(browser_key IS NULL),0) AS unrecognisedViews,MAX(at) AS lastViewAt FROM views WHERE at>=?', (cutoff,)).fetchone())
-            daily = [dict(r) for r in c.execute('SELECT day,COUNT(*) AS views,COUNT(DISTINCT visit_key) AS visits,COUNT(DISTINCT browser_key) AS browsers FROM views WHERE at>=? GROUP BY day ORDER BY day DESC', (cutoff,))]
+            daily = [dict(r) for r in c.execute('SELECT riga_day(at) AS day,COUNT(*) AS views,COUNT(DISTINCT visit_key) AS visits,COUNT(DISTINCT browser_key) AS browsers FROM views WHERE at>=? GROUP BY 1 ORDER BY 1 DESC', (cutoff,))]
             pages = [dict(r) for r in c.execute('SELECT page,COUNT(*) AS views FROM views WHERE at>=? GROUP BY page ORDER BY views DESC,page LIMIT 30', (cutoff,))]
             sources = [dict(r) for r in c.execute('SELECT referrer,COUNT(*) AS views FROM views WHERE at>=? GROUP BY referrer ORDER BY views DESC,referrer LIMIT 20', (cutoff,))]
-        return {'startedAt': started, 'from': start, 'to': self.clock(), 'days': days, 'timezone': 'UTC', 'retentionDays': RETENTION_DAYS, 'totals': totals, 'daily': daily, 'pages': pages, 'sources': sources}
+            rows = [dict(r) for r in c.execute("""
+                SELECT h.ip,h.os,v.page,max(h.at) AS last,count(*) AS views,
+                    sum(count(*)) OVER (PARTITION BY h.ip) AS ipViews
+                FROM detail.hits h JOIN views v ON v.event_id=h.event
+                WHERE h.at>=? AND h.at>? GROUP BY h.ip,h.os,v.page ORDER BY last DESC
+            """,(cutoff,self.clock()-DETAIL_SECONDS))]
+        locations = {}
+        for r in rows:
+            if r['ip'] not in locations:
+                locations[r['ip']] = geocode(r['ip'])
+            r['country'],r['city'] = locations[r['ip']]
+        return {'details': rows,'firstDay': datetime.fromtimestamp(start,RIGA).date().isoformat(),'startedAt': started, 'from': start, 'to': self.clock(), 'days': days, 'timezone': 'Europe/Riga', 'retentionDays': RETENTION_DAYS, 'totals': totals, 'daily': daily, 'pages': pages, 'sources': sources}
 
 
 def install(app, context, path='/var/lib/tolf-api/web-analytics.db'):

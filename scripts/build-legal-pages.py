@@ -48,7 +48,7 @@ def build(page, lang, alias=False):
     dest.parent.mkdir(exist_ok=True)
     article = re.search(r'<article\b.*?</article>', html, re.S)[0]
     urls = {l: f'{BASE}/{l}/{page}.html' for l in editions(page)}
-    extra = '<script defer src="/js/legal.js?v=20261118-static"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261026-2"></script>'
+    extra = '<script defer src="/js/legal.js?v=20261118-static"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261213-detail"></script>'
     if page=='terms':
         extra=extra.replace('20261118-static','terms-lv-en')
     attrs = f'data-legal-page="{page}" data-legal-static="{str(not alias).lower()}"'
