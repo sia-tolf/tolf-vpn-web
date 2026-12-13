@@ -7,10 +7,10 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.tolf.is; base-uri 'none'; form-action 'none'">
 <title data-copy="title">sing-box для Android · TOLF VPN</title>
-<link rel="stylesheet" href="page.css?v=5">
+<link rel="stylesheet" href="page.css?v=6">
 <script defer src="/js/api.js"></script>
 <script defer src="vendor/forge-1.4.4.min.js"></script>
-<script defer src="locale.js?v=5"></script>
+<script defer src="locale.js?v=6"></script>
 <script defer src="profile.js?v=2"></script>
 <script defer src="page.js?v=5"></script>
 </head>
@@ -21,8 +21,11 @@
 <p data-copy="intro">Один профиль для Москвы, Риги, Санкт-Петербурга и Нью-Йорка. В режиме Auto приложение выбирает между Москвой и Санкт-Петербургом по задержке. Вручную можно выбрать любой из четырёх серверов.</p>
 <p class="notice" data-copy="sessions">При запуске профиль может занять сразу четыре VPN-сеанса. Для каждого телефона создайте отдельный доступ.</p>
 <h2 data-copy="install">1. Установите приложение</h2>
-<a href="https://github.com/SagerNet/sing-box/releases/tag/v1.14.9" target="_blank" rel="noopener noreferrer" data-copy="release">sing-box для Android 1.14.9 ↗</a>
-<p data-copy="apk">Для большинства современных телефонов подходит файл SFA-1.14.9-arm64-v8a.apk.</p>
+<div class="actions app-links">
+<a id="playStore" href="https://play.google.com/store/apps/details?id=io.nekohasekai.sfa" target="_blank" rel="noopener noreferrer" data-copy="play">Установить из Google Play</a>
+<a id="apkFile" href="https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-universal.apk" rel="noreferrer" data-copy="release">Скачать APK</a>
+</div>
+<p data-copy="apk">Если Google Play недоступен, скачайте универсальный APK версии 1.14.9 с GitHub.</p>
 <label class="check"><input type="checkbox" id="installed" autocomplete="off" aria-controls="controls"><span data-copy="installed">sing-box установлен</span></label>
 <h2 data-copy="step">2. Добавьте профиль</h2>
 <fieldset disabled id="controls">
@@ -47,7 +50,7 @@
 <button id="retry" hidden type="button" data-copy="retry">Повторить запрос</button>
 <p data-copy="migration"></p>
 <details><summary data-copy="manual"></summary>
-<p data-copy="import"></p>
+<p data-copy="import">В sing-box откройте «Профили», нажмите «+» и импортируйте файл TOLF-Android.json.</p>
 <p><strong data-copy="key">Файл содержит личный ключ VPN.</strong> <span data-copy="privacy">Никому его не передавайте. После импорта удалите файл из загрузок.</span></p>
 </details>
 <h2 data-copy="connect">3. Подключитесь</h2>

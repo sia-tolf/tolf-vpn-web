@@ -34,13 +34,12 @@ const sbText = (() => {
     "1. Install the app",
     "1. Instalējiet lietotni"
   ],
-  "release": [
-    "sing-box for Android 1.14.9 ↗",
-    "sing-box Android ierīcēm 1.14.9 ↗"
-  ],
+  "play": ["Install from Google Play", "Instalēt no Google Play", "Установить из Google Play"],
+  "release": ["Download APK", "Lejupielādēt APK", "Скачать APK"],
   "apk": [
-    "Most recent phones use SFA-1.14.9-arm64-v8a.apk.",
-    "Vairumam mūsdienu tālruņu der SFA-1.14.9-arm64-v8a.apk."
+    "If Google Play is unavailable, download the universal APK (version 1.14.9) from GitHub.",
+    "Ja Google Play nav pieejams, lejupielādējiet universālo APK failu (versija 1.14.9) no GitHub.",
+    "Если Google Play недоступен, скачайте универсальный APK версии 1.14.9 с GitHub."
   ],
   "step": [
     "2. Add your profile",
@@ -248,7 +247,7 @@ const sbText = (() => {
   ]
 };
   const text=key=>words[key][languages.indexOf(lang)];
-  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=text(node.dataset.copy));
+  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=text(node.dataset.copy) ?? node.textContent);
   document.querySelectorAll('a[href^="/"]').forEach(node=>node.search='?lang='+lang);
   return text;
 })();

@@ -40,6 +40,14 @@ const dir=process.argv[2];
   assert.equal(await p.getAttribute('html','lang'),lang);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.waitForLoadState('networkidle');
+  assert.equal(await p.getAttribute('#playStore','href'),'https://play.google.com/store/apps/details?id=io.nekohasekai.sfa');
+  assert.equal(await p.getAttribute('#apkFile','href'),'https://github.com/SagerNet/sing-box/releases/download/v1.14.9/SFA-1.14.9-universal.apk');
+  assert.deepEqual(await p.locator('[data-copy]').evaluateAll(nodes=>nodes.filter(n=>!n.textContent.trim()).map(n=>n.dataset.copy)),[]);
+  for(const width of [320,720]){
+   await p.setViewportSize({width,height:800});
+   const [play,apk]=await p.locator('.app-links a').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().toJSON()));
+   assert(play.width===apk.width && play.height===apk.height && play.y===apk.y && apk.right<=width);
+  }
   assert.equal(await p.textContent('[data-copy="installed"]'),{ru:'sing-box установлен',en:'sing-box is installed',lv:'sing-box ir instalēts'}[lang]);
   const locked=async expected=>{
    for(const id of ['devices','bypass','download','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
