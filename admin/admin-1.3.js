@@ -88,7 +88,9 @@ Object.assign(copy.en,{protocol:'Connection type',protocolUnavailable:'Could not
 Object.assign(copy.lv,{protocol:'Savienojuma veids',protocolUnavailable:'Neizdevās iegūt protokola sesijas',us:'Ņujorka',trafficNote:'Skaitītāji attiecas uz pašreizējo sesiju. IKEv2 skaitītāji var atiestatīties, atjauninot atslēgas. Kopējais patēriņš redzams sadaļā Datu apjoms.'});
 let tab='traffic',offset=0,total=0,epoch=0,detailEpoch=0,allowed=false,hiddenSince=0,trafficPeriod='24h';
 const initialQuery=new URL(location.href).searchParams;
-if(initialQuery.get('tab')==='users')tab='users';
+Object.assign(copy.ru,{flagYes:'Да',flagNo:'Нет',created:'Дата регистрации',searchLabel:'Номер, никнейм, ID, имя VPN или устройство Windows'});
+Object.assign(copy.en,{flagYes:'Yes',flagNo:'No',created:'Registered',searchLabel:'Number, nickname, ID, VPN username or Windows device'});
+Object.assign(copy.lv,{flagYes:'Jā',flagNo:'Nē',created:'Reģistrācijas datums',searchLabel:'Numurs, segvārds, ID, VPN lietotājvārds vai Windows ierīce'});
 if($('accountKindFilter'))$('accountKindFilter').value=initialQuery.get('trial')==='only'?'only':'all';
 const t=key=>copy[lang][key]||copy.en[key]||key;
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);if(cls)el.className=cls;return el;};
@@ -100,7 +102,14 @@ async function api(path) {
   if(!r.ok){const e=new Error('request');e.status=r.status;throw e;}return await r.json();
  }finally{clearTimeout(timer);}
 }
-function clearData(){stopSessionRefresh();$('identityFields').replaceChildren();epoch++;detailEpoch++;$('results').replaceChildren();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
+function clearResults(){
+ const form=$('searchForm');
+ form.hidden=true;
+ if(form.closest?.('#results'))$('status').before(form);
+ form.onsubmit=$('search').oninput=$('accountKindFilter').onchange=null;
+ $('results').replaceChildren();
+}
+function clearData(){stopSessionRefresh();$('identityFields').replaceChildren();epoch++;detailEpoch++;clearResults();$('detailContent').replaceChildren();$('detail').hidden=true;$('status').textContent='';}
 function gate(message){allowed=false;clearData();$('workspace').hidden=true;$('gate').hidden=false;$('gateMessage').textContent=message;}
 function fail(e){if(e.status===401)gate(t('auth'));else if(e.status===403)gate(t('denied'));else $('status').textContent=t(e.status===429?'pollBusy':e.status===404&&tab==='sessions'?'backendPending':'error');}
 function language(){document.documentElement.lang=lang;if($('bankPaymentsAdminLink'))$('bankPaymentsAdminLink').href='bank-payments.html?lang='+lang;if($('visitsAdminLink'))$('visitsAdminLink').href='visits.html?lang='+lang;document.title='TOLF — '+t('title');document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));}
@@ -266,6 +275,7 @@ function trafficSettings(selection,content,own){
    user.nickname=result.nickname;
    applyTrafficNickname(user,name);
    name.closest('tr').setAttribute('aria-label',t('configureUser')+' #'+user.number+' '+user.nickname);
+   name.dispatchEvent(new Event('nicknamechange',{bubbles:true}));
    if(current())closeDetail();
   }catch(error){
    if(current()){
@@ -329,6 +339,20 @@ function applyTrafficNickname(user,name,view){
  name.title=user.nickname||'';
  name.classList.toggle('traffic-free-vpn',Boolean(user.nickname)&&user.adminFreeVpn===true);
 }
+async function matchingAccounts(q,trial){
+ const ids=new Set();
+ const query=new URLSearchParams({q,trial,limit:'50'});
+ let offset=0;
+ while(allowed){
+  query.set('offset',String(offset));
+  const page=await api('users?'+query);
+  for(const user of page.users)ids.add(user.id);
+  offset+=page.users.length;
+  if(!page.users.length||offset>=page.total)break;
+ }
+ return ids;
+}
+
 function showTraffic(data){
  const range=node('p',undefined,'admin-muted');
  $('results').append(range);
@@ -355,13 +379,62 @@ function showTraffic(data){
  controls.append(summary);
  const amount=node('strong');
  total.append(node('span',t('totalTraffic')+':'),amount);
- $('results').append(controls);
+ const form=$('searchForm'),search=$('search'),kind=$('accountKindFilter');
+ search.placeholder=t('searchLabel');
+ kind.setAttribute('aria-label',t('allAccounts')+' / '+t('trialOnly'));
+ $('results').append(controls,form);
+ form.hidden=false;
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  body.closest('table').classList.add('traffic-table');
+ const feedback=node('p',undefined,'admin-muted');
+ feedback.setAttribute('role','status');
+ form.after(feedback);
+ let revision=0,active=false,query='',matches=null,trials=null,pending=false,filterError=false;
+ function applyRows(){
+  let sum=0,count=0;
+  for(const row of body.rows){
+   const u=row.trafficUser;
+   const found=!query||matches.has(u.userId)||(u.nickname||'').toLowerCase().includes(query);
+   row.hidden=pending||!found||(trials&&!trials.has(u.userId))||(checkbox.checked&&row.hasAttribute('data-zero'));
+   if(!row.hidden){sum+=Number(u.traffic?.totalBytes||0);count++;}
+  }
+  amount.textContent=sum===0?'—':trafficGB(sum)+' '+t('trafficUnit');
+  feedback.textContent=filterError?t('error'):pending?t('loading'):count?'':t('empty');
+  feedback.hidden=!feedback.textContent;
+ }
+ async function filter(){
+  const own=++revision,q=search.value.trim().replace(/^#(?=[0-9]+$)/,'');
+  const only=kind.value==='only';
+  filterError=false;
+  pending=Boolean(q||only);
+  checkbox.checked=pending?false:hideZeroTraffic;
+  active=pending;
+  applyRows();
+  try{
+   const [ids,trialIds]=await Promise.all([
+    q?matchingAccounts(q,'all'):null,
+    only?(trials||matchingAccounts('','only')):null
+   ]);
+   if(own!==revision||!body.isConnected||!allowed)return;
+   query=q.toLowerCase();
+   matches=ids;
+   trials=trialIds;
+   pending=false;
+   applyRows();
+  }catch(error){
+   if(own!==revision||!body.isConnected)return;
+   if([401,403].includes(error.status))fail(error);
+   else {filterError=true;applyRows();}
+  }
+ }
+ form.onsubmit=e=>{e.preventDefault();filter();};
+ kind.onchange=filter;
+ search.oninput=()=>{if(!search.value)filter();};
  checkbox.addEventListener('change',()=>{
-  hideZeroTraffic=checkbox.checked;
-  for(const row of body.querySelectorAll('[data-zero]'))row.hidden=hideZeroTraffic;
+  if(!active)hideZeroTraffic=checkbox.checked;
+  applyRows();
  });
+ body.addEventListener('nicknamechange',applyRows);
  function selectPeriod(value){
   for(const button of periods.children)button.setAttribute('aria-pressed',String(button.dataset.period===value));
  }
@@ -376,7 +449,8 @@ function showTraffic(data){
   try{
    const next=await api('vpn-status?period='+encodeURIComponent(value));
    if(own!==epoch||!allowed)return;
-   updateTraffic(next,body,range,amount);
+   updateTraffic(next,body,range);
+   applyRows();
    trafficPeriod=value;
    $('status').textContent='';
   }catch(e){
@@ -388,13 +462,13 @@ function showTraffic(data){
   }
  }
  selectPeriod(trafficPeriod);
- updateTraffic(data,body,range,amount);
+ updateTraffic(data,body,range);
+ if(search.value||kind.value==='only')filter();else applyRows();
 }
 
-function updateTraffic(data,body,range,amount){
+function updateTraffic(data,body,range){
  const rows=document.createDocumentFragment();
  const users=[...(data.users||[])].sort((a,b)=>Number(b.traffic?.totalBytes||0)-Number(a.traffic?.totalBytes||0)||Number(a.number||999999)-Number(b.number||999999));
- const sum=users.reduce((acc,u)=>acc+Number(u.traffic?.totalBytes||0),0);
  const names=new Map();
  for(const u of users){
   const row=node('tr'),account=trafficAccountCell(u);
@@ -404,6 +478,7 @@ function updateTraffic(data,body,range,amount){
   applyTrafficNickname(u,name);
   line.append(name);
   cell.append(line);
+  row.trafficUser=u;
   row.className='traffic-user-row';
   if(u.number===9||u.number===16)row.classList.add('traffic-service-row');
   if(Number(u.traffic?.totalBytes||0)===0){
@@ -450,10 +525,8 @@ function updateTraffic(data,body,range,amount){
   rows.append(row);
  }
  const windowText=t('trafficWindow')+': '+date(data.from)+' — '+date(data.observedAt);
- const sumText=sum===0?'—':trafficGB(sum)+' '+t('trafficUnit');
  body.replaceChildren(rows);
  range.textContent=windowText;
- amount.textContent=sumText;
  if(!names.size)return;
  const reportEpoch=epoch;
  api('traffic-policy').then(data=>{
@@ -466,7 +539,6 @@ function updateTraffic(data,body,range,amount){
   if(reportEpoch===epoch&&allowed)fail(error);
  });
 }
-function showUsers(data){const body=table(['account','vpn','devices','keys','created','open']);for(const u of data.users){const row=node('tr'),account=node('td',u.number==null?u.id:'#'+u.number);if(u.trialRegistration)account.append(node('small',t(u.trialRegistration.hasPaidTraffic?'trialPaid':'trialAccount'),'admin-trial-badge'));if(u.isAdmin)account.append(node('small',t('administrator')));if(u.protected)account.append(node('small',t('protected')));const access=node('td');if(!u.access.length)access.textContent=t('none');for(const a of u.access){access.append(node('div',a.username),node('small',t(a.server)));}const action=node('td'),button=node('button',t('open'),'secondary');button.type='button';button.addEventListener('click',()=>detail(u.id));action.append(button);row.append(account,access,node('td',u.windowsDevices),node('td',u.passkeys),node('td',date(u.createdAt)),action);body.append(row);}}
 function showRegistry(data){const body=table(['account','vpn','linked','provisioned','source']);for(const u of data.records){const row=node('tr');row.append(node('td','#'+u.number),node('td',u.username||'—'),node('td',u.accountId||t('unlinked'),'admin-id'),node('td',u.provisioned?t('yes'):t('no')),node('td',u.source||'—'));body.append(row);}}
 function showAudit(data){const body=table(['when','actor','action','target']);for(const e of data.events){const row=node('tr');row.append(node('td',date(e.createdAt)),node('td',e.actor==='root'?t('root'):e.actor),node('td',e.action==='admin.grant'?t('grant'):e.action==='admin.revoke'?t('revoke'):t(e.action)),node('td',e.target,'admin-id'));body.append(row);}}
 function duration(value){if(value==null)return '—';const n=Math.floor(value);return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n/60)%60).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
@@ -601,8 +673,8 @@ function startSessionRefresh(own){
 }
 async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;
  if(tab==='sessions')startSessionRefresh(own);
- detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();$('results').replaceChildren();$('status').textContent=t('loading');$('pagination').hidden=true;$('searchForm').hidden=tab!=='users';$('inventoryNote').hidden=tab==='traffic'||tab==='sessions';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
- try{const query=new URLSearchParams({offset:String(offset),limit:'50'});if(tab==='users'){query.set('q',$('search').value.trim());query.set('trial',$('accountKindFilter')?.value||'all');}const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='users')showUsers(data);else if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
+ detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();clearResults();$('status').textContent=t('loading');$('pagination').hidden=true;$('inventoryNote').hidden=tab==='traffic'||tab==='sessions';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+ try{const query=new URLSearchParams({offset:String(offset),limit:'50'});const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
  }catch(e){if(own===epoch)fail(e);}}
 
 function accountActions(u,content,own){
@@ -672,6 +744,13 @@ async function detail(id,selection=null){
   if(selection&&u.siteLogin)identity.lastElementChild.before(identityField('siteLogin',u.siteLogin));
   if(!selection)identity.append(identityField('accountId',u.id));
   identity.append(identityField('names',u.passkeyNames.filter(Boolean).join(', ')||t('none')));
+  const access=(u.access||[]).map(a=>a.username+' ('+t(a.server)+')');
+  identity.append(identityField('created',u.createdAt?date(u.createdAt):'—'),
+                  identityField('keys',String(u.passkeys??u.passkeyNames.length)),
+                  identityField('devices',String(u.windowsDevices??u.devices.length)),
+                  identityField('administrator',t(u.isAdmin?'flagYes':'flagNo')),
+                  identityField('protected',t(u.protected?'flagYes':'flagNo')));
+  if(access.length)identity.append(identityField('vpn',access.join(', ')));
   renderAccountDetails(u,content,own);
   panel.hidden=false;
   if(!selection)panel.scrollIntoView({block:'nearest'});
@@ -680,11 +759,10 @@ async function detail(id,selection=null){
 function renderAccountDetails(u,content,own){
  content.append(node('h3',t('devices')));if(!u.devices.length)content.append(node('p',t('none')));for(const d of u.devices){const box=node('div',undefined,'admin-device');box.append(node('strong',d.name),node('p',t(d.server)+' · '+(d.username||'—')),node('p',t('deviceState')+': '+t(d.state),'admin-muted'));content.append(box);}accountActions(u,content,own);if(testAccess&&u.id==='0888048c-ac6e-44d2-8aed-9857aa31e9ed')accessPanel(content);
 }
-async function start(){const own=++epoch;try{const me=await api('me');if(own!==epoch)return;if(!me.isAdmin){gate(t('denied')+(me.number==null?'':' '+t('accountNumber')+': '+me.number+'.'));return;}allowed=true;testAccess=me.features?.testAccess===true;testControl=me.features?.testDisconnect===true;const hasSessions=me.features?.sessions===true;$('sessionsTab').hidden=!hasSessions;if(tab==='sessions'&&!hasSessions)tab='users';$('gate').hidden=true;$('workspace').hidden=false;await load();}catch(e){if(own!==epoch)return;gate(e.status===401?t('auth'):e.status===404||e.status===503?t('unavailable'):t('error'));}}
+async function start(){const own=++epoch;try{const me=await api('me');if(own!==epoch)return;if(!me.isAdmin){gate(t('denied')+(me.number==null?'':' '+t('accountNumber')+': '+me.number+'.'));return;}allowed=true;testAccess=me.features?.testAccess===true;testControl=me.features?.testDisconnect===true;const hasSessions=me.features?.sessions===true;$('sessionsTab').hidden=!hasSessions;if(tab==='sessions'&&!hasSessions)tab='traffic';$('gate').hidden=true;$('workspace').hidden=false;await load();}catch(e){if(own!==epoch)return;gate(e.status===401?t('auth'):e.status===404||e.status===503?t('unavailable'):t('error'));}}
 document.querySelectorAll('[data-lang]').forEach(el=>el.addEventListener('click',()=>{lang=el.dataset.lang;try{localStorage.setItem('tolfLanguage',lang);}catch{}language();clearData();start();}));
 document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>{tab=el.dataset.tab;offset=0;load();}));
-$('accountKindFilter')?.addEventListener('change',()=>{offset=0;load();});
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();offset=0;load();});$('previous').addEventListener('click',()=>{offset=Math.max(0,offset-50);load();});$('next').addEventListener('click',()=>{offset+=50;load();});$('closeDetail').onclick=closeDetail;
+$('previous').addEventListener('click',()=>{offset=Math.max(0,offset-50);load();});$('next').addEventListener('click',()=>{offset+=50;load();});$('closeDetail').onclick=closeDetail;
 // Revalidate the session after returning from another tab, including sign-out elsewhere.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenSince=Date.now();clearData();}else if(hiddenSince){hiddenSince=0;start();}});
 window.addEventListener('pageshow',e=>{if(e.persisted){clearData();start();}});
