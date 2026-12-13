@@ -16,3 +16,7 @@ button{background:#e7f5ee;color:#075732;font-weight:650;cursor:pointer}
 #launch{background:#0c3f85;color:white;border-color:#0c3f85}
 #openAgain:not([hidden]){display:block;margin:10px 0}
 details{margin-top:14px}summary{color:var(--link);font-weight:600;cursor:pointer}
+#subscription{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#subscription strong{font-size:14px;color:var(--link)}
+#revoke{background:var(--card);border-color:currentColor;color:var(--error)}
+@media(prefers-color-scheme:dark){#revoke{color:#ffaaaa}}

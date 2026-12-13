@@ -11,7 +11,7 @@ const dir=process.argv[2];
   const device={id:'test',platform:'android',label:'sing-box Android',state:'active',username:'test-user'};
   const certificateUrl='https://api.tolf.is/oc/access/import/'+'A'.repeat(43)+'.p12';
   const connections=['moscow','riga','spb','us'].map((id,i)=>({id,host:['oc.tolf.is:4443','oc-riga.tolf.is:443','oc-spb.tolf.is:4443','oc-us.tolf.is:4443'][i]}));
-  let creates=0,bypass;
+  let creates=0,bypass,active=false;
   await p.route('**/*',r=>{
    const q=r.request(),u=new URL(q.url());
    if(u.host==='vpn.tolf.is'){
@@ -20,15 +20,17 @@ const dir=process.argv[2];
    }
    const headers={'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'};
    if(u.pathname==='/me')return r.fulfill({headers,json:{authenticated:true,userId:'test-only-account',allowedServers:['riga','moscow','us','spb'],vpn:{configured:true,username:'test-vpn',server:'riga'}}});
+   if(u.pathname==='/sing-box/subscriptions')return r.fulfill({headers,json:{subscriptions:active?{test:bypass}:{}}});
    if(!u.pathname.startsWith('/oc/access/'))return r.fulfill({headers,json:{}});
    if(q.url()===certificateUrl)return r.fulfill({headers,body:fs.readFileSync(dir+'/demo.p12')});
    if(u.pathname.endsWith('/import'))return r.fulfill({headers,json:{deviceId:device.id,username:device.username,password:'demo',certificateUrl,connections}});
-   if(u.pathname.endsWith('/sing-box')){
+   if(u.pathname.endsWith('/sing-box-subscription')){
     bypass=q.postDataJSON().bypass;
-    return r.fulfill({headers,json:{token:'B'.repeat(43),expiresIn:1800}});
+    active=q.postDataJSON().action!=='revoke';
+    return r.fulfill({headers,json:{token:'B'.repeat(43),active}});
    }
    if(q.method()==='POST')creates++;
-   return r.fulfill({headers,json:{device,devices:[]}});
+   return r.fulfill({headers,json:{device,devices:creates?[device]:[]}});
   });
   await p.goto('https://vpn.tolf.is/?lang='+lang);
   await p.waitForFunction(()=>window.tolfAccountState?.authenticated);
@@ -45,7 +47,7 @@ const dir=process.argv[2];
    const link=new URL(await p.evaluate(()=>window.sfaLink));
    assert.equal(link.protocol,'sing-box:');assert.equal(link.hostname,'import-remote-profile');
    assert.equal(link.hash,'#TOLF');
-   assert.equal(link.searchParams.get('url'),'https://api.tolf.is/sing-box-install/'+'B'.repeat(43)+'/TOLF.json');
+   assert.equal(link.searchParams.get('url'),'https://api.tolf.is/sing-box-profile/'+'B'.repeat(43)+'/TOLF.json');
    const wait=p.waitForEvent('download');
    await p.click('#download');
    const download=await wait.catch(async e=>{console.error(await p.textContent('#status'));throw e});
@@ -55,7 +57,13 @@ const dir=process.argv[2];
    assert.equal(data.dns.rules[0].domain_suffix.includes('ru'),direct);
    fs.writeFileSync(dir+'/test.json',JSON.stringify(data),{mode:0o644});
   }
-  assert.equal(creates,1);console.log(lang,'OK');await p.close();
+  await p.reload();await p.waitForSelector('#subscription:visible');
+  assert(await p.isChecked('#bypass'));
+  await p.uncheck('#bypass');await p.click('#save');await p.waitForSelector('#save',{state:'hidden'});
+  assert.equal(bypass,false);
+  p.once('dialog',d=>d.dismiss());await p.click('#revoke');assert(active);
+  p.once('dialog',d=>d.accept());await p.click('#revoke');await p.waitForSelector('#subscription',{state:'hidden'});
+  assert.equal(active,false);assert.equal(creates,1);console.log(lang,'OK');await p.close();
  }
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
