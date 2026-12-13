@@ -39,6 +39,13 @@ const dir=process.argv[2];
   await p.waitForURL('https://vpn.tolf.is/sing-box/?lang='+lang);
   assert.equal(await p.getAttribute('html','lang'),lang);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.waitForLoadState('networkidle');
+  assert.equal(await p.textContent('[data-copy="installed"]'),{ru:'sing-box установлен',en:'sing-box is installed',lv:'sing-box ir instalēts'}[lang]);
+  const locked=async expected=>{
+   for(const id of ['devices','bypass','download','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
+  };
+  assert(!await p.isChecked('#installed'));await locked(true);
+  await p.click('[data-copy="installed"]');await locked(false);
   for(const direct of [false,true]){
    await p.setChecked('#bypass',direct);
    await p.evaluate(()=>document.querySelector('#openAgain').onclick=e=>{e.preventDefault();window.sfaLink=e.currentTarget.href;});
@@ -48,6 +55,9 @@ const dir=process.argv[2];
    assert.equal(link.protocol,'sing-box:');assert.equal(link.hostname,'import-remote-profile');
    assert.equal(link.hash,'#TOLF');
    assert.equal(link.searchParams.get('url'),'https://api.tolf.is/sing-box-profile/'+'B'.repeat(43)+'/TOLF.json');
+   await p.uncheck('#installed');await locked(true);
+   assert.equal(await p.getAttribute('#openAgain','href'),null);
+   await p.check('#installed');await locked(false);
    const wait=p.waitForEvent('download');
    await p.click('#download');
    const download=await wait.catch(async e=>{console.error(await p.textContent('#status'));throw e});
@@ -58,6 +68,7 @@ const dir=process.argv[2];
    fs.writeFileSync(dir+'/test.json',JSON.stringify(data),{mode:0o644});
   }
   await p.reload();await p.waitForSelector('#subscription:visible');
+  await locked(true);await p.check('#installed');await locked(false);
   assert(await p.isChecked('#bypass'));
   await p.uncheck('#bypass');await p.click('#save');await p.waitForSelector('#save',{state:'hidden'});
   assert.equal(bypass,false);

@@ -10,7 +10,7 @@ fieldset{padding:0;border:0;margin:0;min-width:0}
 button,select{width:100%;font:inherit;border:1px solid var(--line);padding:12px;border-radius:12px;margin:6px 0}
 button{background:#e7f5ee;color:#075732;font-weight:650;cursor:pointer}
 .check{display:flex;gap:8px;align-items:flex-start;margin-top:12px}input{flex:none;width:19px;height:19px;accent-color:#094481}
-:disabled{opacity:.68;cursor:wait}#status{color:var(--link);font-weight:600}#status.error{color:var(--error)}
+button:disabled,input:disabled,select:disabled{opacity:.55;cursor:not-allowed}#status{color:var(--link);font-weight:600}#status.error{color:var(--error)}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .actions button{min-width:0;overflow-wrap:anywhere;padding:12px 6px}
 #launch{background:#0c3f85;color:white;border-color:#0c3f85}

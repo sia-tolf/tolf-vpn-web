@@ -5,6 +5,7 @@ const sbText = (() => {
   const lang=languages.includes(requested)?requested:'ru';
   document.documentElement.lang=lang;
   const words={
+  "installed": ["sing-box is installed", "sing-box ir instalēts", "sing-box установлен"],
   "title": [
     "sing-box for Android · TOLF VPN",
     "sing-box Android ierīcēm · TOLF VPN"

@@ -30,12 +30,21 @@ const API = 'https://api.tolf.is';
     el('status').textContent='';
     render(event.target===el('devices'));
   });
+  const installed=el('installed');
+  function syncControls(){
+    el('controls').disabled=busy || !installed.checked || !el('retry').hidden || !el('login').hidden;
+  }
+  installed.addEventListener('change',()=>{
+    if(!installed.checked)clearLink();
+    syncControls();
+  });
   async function run(load,action='download') {
-    if (busy) return;
+    if (busy || (!load && !installed.checked)) return;
     if(['save','revoke'].includes(action)&&!subscriptions.has(el('devices').value))return;
     clearLink();
     busy = true;
-    el('controls').disabled = true;
+    installed.disabled = !load;
+    syncControls();
     el('login').hidden = el('retry').hidden = true;
     const status = el('status'), start = Date.now();
     status.className = '';
@@ -116,7 +125,8 @@ const API = 'https://api.tolf.is';
     } finally {
       clearInterval(timer);
       busy = false;
-      el('controls').disabled = !el('retry').hidden || !el('login').hidden;
+      installed.disabled=false;
+      syncControls();
     }
   }
   el('launch').onclick = () => run(false,'install');
