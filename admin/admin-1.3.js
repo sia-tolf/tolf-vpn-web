@@ -723,42 +723,73 @@ function accountActions(u,content,own){
  if(u.trialRegistration)content.prepend(node('p',t(u.trialRegistration.hasPaidTraffic?'trialPaid':'trialAccount')+' · '+date(u.trialRegistration.registeredAt),'admin-trial-badge'));
  if(!u.deletion)return;
  if(!u.deletion.allowed){content.append(node('p',t('deleteProtected'),'admin-muted'));return;}
- const box=node('section',undefined,'admin-delete-box'),message=node('p');message.setAttribute('role','status');
+ const box=node('section',undefined,'admin-delete-box'),message=node('span');message.setAttribute('role','status');
  const label=node('label',t('deleteNumber')+' #'+u.number),input=node('input');input.type='text';input.inputMode='numeric';input.autocomplete='off';input.setAttribute('aria-label',t('deleteNumber'));label.append(input);
  const button=node('button',t('deleteConfirm')+' #'+u.number,'admin-delete-button');button.type='button';button.disabled=true;
- box.append(node('h3',t('deleteAccount')),node('p',t('deleteWarning')),label,button,message);content.append(box);
- const requestId=crypto.randomUUID();let sent=false,busy=false;
+ const clock=node('span');clock.setAttribute('role','timer');clock.style.fontVariantNumeric='tabular-nums';
+ clock.style.fontWeight='600';clock.style.marginInlineStart='0.7em';
+ const progress=node('p');progress.append(message,clock);
+ box.append(node('h3',t('deleteAccount')),node('p',t('deleteWarning')),label,button,progress);content.append(box);
+ const requestId=crypto.randomUUID();let sent=false,busy=false,started=null,ticker,poll,misses=0;
  const current=()=>own===detailEpoch&&allowed;
- const enable=()=>{button.disabled=busy||input.value.trim()!==String(u.number);};
+ const enable=()=>{button.disabled=busy||input.value.trim()!==String(u.number);input.disabled=busy||sent;};
  input.addEventListener('input',enable);
- async function complete(result){
-  if(!current())return;
-  if(result.deleted){if(total===offset+1&&offset)offset=Math.max(0,offset-50);await load();if(allowed)$('status').textContent=t(result.vpnRevocationPending?'deletePending':'deleteDone');return true;}
-  if(result.status==='failed'){sent=false;message.textContent=t('deleteFailed');button.textContent=t('deleteRetry');return false;}
-  message.textContent=t('deleteRunning');button.textContent=t('deleteCheck');return false;
+ function stop(){
+  clearInterval(ticker);clearTimeout(poll);started=null;clock.textContent='';
  }
- button.addEventListener('click',async()=>{
-  if(!current()||busy||input.value.trim()!==String(u.number))return;
-  busy=true;enable();message.textContent=t('deleteWorking');
+ function tick(){
+  if(!current()){stop();return;}
+  const elapsed=Math.max(0,Math.floor((Date.now()-started)/1000));
+  clock.textContent=[Math.floor(elapsed/60),elapsed%60].map(n=>String(n).padStart(2,'0')).join(':');
+ }
+ function checkLater(){
+  button.textContent=t('deleteCheck');
+  poll=setTimeout(()=>run(true),3000);
+ }
+ async function run(automatic=false){
+  if(!current()||busy||input.value.trim()!==String(u.number)||automatic&&!sent)return;
+  clearTimeout(poll);
+  busy=true;
+  if(started===null){
+   started=Date.now();misses=0;tick();ticker=setInterval(tick,1000);
+  }
+  enable();
+  const checking=sent;
+  if(!automatic)message.textContent=t('deleteWorking');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
   try{
-   if(sent){const status=await api('account-deletions/'+requestId);await complete(status);}
+   let result;
+   if(sent)result=await api('account-deletions/'+requestId);
    else{
     sent=true;
     const response=await fetch('https://api.tolf.is/admin/users/'+encodeURIComponent(u.id)+'/delete',{method:'POST',credentials:'include',cache:'no-store',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,confirm:'DELETE',number:u.number})});
-    const result=await response.json();
     if(!response.ok){const error=new Error();error.status=response.status;throw error;}
-    await complete(result);
+    result=await response.json();
+   }
+   if(!current())return;
+   if(result.deleted){
+    tick();const duration=clock.textContent;stop();
+    if(total===offset+1&&offset)offset=Math.max(0,offset-50);
+    const refresh=load(),refreshEpoch=epoch;await refresh;
+    if(allowed&&epoch===refreshEpoch)$('status').textContent=t(result.vpnRevocationPending?'deletePending':'deleteDone')+' · '+duration;
+   }else if(result.status==='failed'){
+    stop();sent=false;message.textContent=t('deleteFailed');button.textContent=t('deleteRetry');
+   }else{
+    misses=0;message.textContent=t('deleteWorking');checkLater();
    }
   }catch(e){
    if(!current())return;
-   if(e.status===401||e.status===403){fail(e);return;}
-   if(e.status===400||e.status===409){sent=false;message.textContent=t('deleteBlocked');button.textContent=t('deleteConfirm');}
-   else if(e.status===502){sent=false;message.textContent=t('deleteFailed');button.textContent=t('deleteRetry');}
-   else if(e.status===404){sent=false;message.textContent=t('deleteUnknown');button.textContent=t('deleteRetry');}
-   else{message.textContent=t('deleteUnknown');button.textContent=t('deleteCheck');}
-  }finally{clearTimeout(timer);busy=false;if(current())enable();}
- });
+   if(e.status===401||e.status===403){stop();fail(e);return;}
+   if(e.status===400||e.status===409){stop();sent=false;message.textContent=t('deleteBlocked');button.textContent=t('deleteConfirm');}
+   else if(e.status===502&&!checking){stop();sent=false;message.textContent=t('deleteFailed');button.textContent=t('deleteRetry');}
+   else if(e.status===404){stop();sent=false;message.textContent=t('deleteUnknown');button.textContent=t('deleteRetry');}
+   else{
+    message.textContent=t('deleteUnknown');button.textContent=t('deleteCheck');
+    if(++misses<4)checkLater();else stop();
+   }
+  }finally{clearTimeout(timer);busy=false;if(current())enable();else stop();}
+ }
+ button.addEventListener('click',()=>run());
 }
 
 async function detail(id,selection=null){
