@@ -10,7 +10,7 @@ document.documentElement.lang=lang;
 document.title=$('h1').textContent=t[admin?13:0];
 $('#back').href=(admin?'/admin/':'/billing/')+'?lang='+lang;
 $('#note').textContent=admin?'':t[1];
-$('#terms').href='/'+lang+'/terms.html';$('#terms').textContent=t[2];
+$('#terms').href='/'+(lang==='en'?'en':'lv')+'/terms.html';$('#terms').textContent=t[2];
 if(admin)document.querySelectorAll('nav div a').forEach(a=>a.href+='&admin=1');
 function add(parent,tag,text){const el=document.createElement(tag);if(text)el.textContent=text;parent.append(el);return el;}
 function file(box,caption,name,body){
@@ -32,7 +32,7 @@ function render(o){
  if(!admin){
   const summary=o.gb+' '+t[16]+' · '+(o.cents/100).toFixed(2)+' EUR · '+new Date(o.created*1000).toLocaleString(lang);
   add(box,'h2',summary);add(box,'small',o.reference);
-  const pdf=o.version==='2026-12-13'?'https://vpn.tolf.is/legal/'+o.version+'/TOLF-Agreement-2026-12-13.pdf':'';
+  const pdf=o.version==='2026-12-13'?'https://vpn.tolf.is/legal/'+o.version+'/TOLF-Agreement-2026-12-13.pdf?v=lv-en':'';
   file(box,t[15],o.reference,['SIA Tolf · 40203551237',summary,o.reference,pdf,'support@tolf.is'].join('\n'));
  }
  if(o.receipt)return receipt(box,o);

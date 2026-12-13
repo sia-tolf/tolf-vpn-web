@@ -13,6 +13,9 @@ DESCRIPTIONS = {
     'terms': {'en': 'TOLF service terms: VPN and SmartDNS, traffic accounting, payments, refunds and support.', 'ru': 'Условия TOLF: VPN и SmartDNS, учёт трафика, оплата, возврат и поддержка.', 'lv': 'TOLF pakalpojuma noteikumi: VPN un SmartDNS, datu uzskaite, maksājumi, atmaksa un atbalsts.'},
 }
 
+def editions(page):
+    return ('lv','en') if page=='terms' else LANGS
+
 def build(page, lang, alias=False):
     html = (ROOT / 'templates' / f'{page}.html').read_text()
     html = re.sub(r'<html lang="en">', f'<html lang="{lang}" data-legal-page="{page}" data-legal-static="{str(not alias).lower()}">', html, count=1)
@@ -23,8 +26,8 @@ def build(page, lang, alias=False):
     meta = f'<title>{title} — TOLF</title><meta name="description" content="{DESCRIPTIONS[page][lang]}"><meta name="robots" content="index,follow"><link rel="canonical" href="{canonical}">'
     if page == 'contact':
         meta += '<meta name="format-detection" content="telephone=no">'
-    for alt in (*LANGS, 'x-default'):
-        target = 'en' if alt == 'x-default' else alt
+    for alt in (*editions(page), 'x-default'):
+        target = editions(page)[0] if alt == 'x-default' else alt
         meta += f'<link rel="alternate" hreflang="{alt}" href="{BASE}/{target}/{page}.html">'
     html = re.sub(r'<title>.*?</title>', lambda _: meta, html, count=1)
     html = re.sub(r'<button\b[^>]*data-legal-select="(en|ru|lv)"[^>]*>(.*?)</button>', lambda m: f'<a data-legal-select="{m[1]}" lang="{m[1]}" href="/{m[1]}/{page}.html"' + (' aria-current="page"' if m[1] == lang else '') + f'>{m[2]}</a>', html)
@@ -44,15 +47,20 @@ def build(page, lang, alias=False):
     dest = ROOT / (f'{page}.html' if alias else f'{lang}/{page}.html')
     dest.parent.mkdir(exist_ok=True)
     article = re.search(r'<article\b.*?</article>', html, re.S)[0]
-    urls = {l: f'{BASE}/{l}/{page}.html' for l in LANGS}
+    urls = {l: f'{BASE}/{l}/{page}.html' for l in editions(page)}
     extra = '<script defer src="/js/legal.js?v=20261118-static"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261026-2"></script>'
+    if page=='terms':
+        extra=extra.replace('20261118-static','terms-lv-en')
     attrs = f'data-legal-page="{page}" data-legal-static="{str(not alias).lower()}"'
     dest.write_text(document(lang, meta, article, urls, attrs, extra, show_footer=(page != 'contact')))
 
 for page in DESCRIPTIONS:
-    for lang in LANGS:
+    for lang in editions(page):
         build(page, lang)
-    build(page, 'en', alias=True)
+    build(page, editions(page)[0], alias=True)
+
+# Keep previously shared Russian URLs usable.
+(ROOT/'ru/terms.html').write_text('<!doctype html><html lang="lv"><head><meta charset="utf-8"><title>TOLF</title><meta name="robots" content="noindex"><link rel="canonical" href="https://vpn.tolf.is/lv/terms.html"><meta http-equiv="refresh" content="0;url=/lv/terms.html"></head><body><a href="/lv/terms.html">Lietotāja līgums</a> · <a href="/en/terms.html">User agreement</a></body></html>')
 
 ns = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 xhtml = 'http://www.w3.org/1999/xhtml'
@@ -65,11 +73,11 @@ for url in list(root):
     if re.search(r'/(?:contact|terms|privacy)\.html$', loc) or re.search(r'/(?:en|ru|lv)/(?:contact|terms|privacy)\.html$', loc):
         root.remove(url)
 for page in DESCRIPTIONS:
-    for lang in LANGS:
+    for lang in editions(page):
         url = ET.SubElement(root, f'{{{ns}}}url')
         ET.SubElement(url, f'{{{ns}}}loc').text = f'{BASE}/{lang}/{page}.html'
-        for alt in (*LANGS, 'x-default'):
-            target = 'en' if alt == 'x-default' else alt
+        for alt in (*editions(page), 'x-default'):
+            target = editions(page)[0] if alt == 'x-default' else alt
             ET.SubElement(url, f'{{{xhtml}}}link', rel='alternate', hreflang=alt, href=f'{BASE}/{target}/{page}.html')
 ET.indent(tree, space='  ')
 tree.write(ROOT / 'sitemap.xml', encoding='UTF-8', xml_declaration=True)

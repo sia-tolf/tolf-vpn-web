@@ -12,6 +12,7 @@
     }
     if (!langs.includes(lang)) lang = (navigator.language || 'en').slice(0, 2);
     if (!langs.includes(lang)) lang = 'en';
+    if(page==='terms'&&lang!=='en')lang='lv';
     url.pathname = '/' + lang + '/' + page + '.html';
     url.searchParams.delete('lang');
     location.replace(url.href);
@@ -21,7 +22,7 @@
     url.searchParams.delete('lang');
     history.replaceState(null, '', url.href);
   }
-  try { localStorage.setItem('tolfLanguage', lang); } catch {}
+  if(page!=='terms'){try { localStorage.setItem('tolfLanguage', lang); } catch {}}
   for (const link of document.querySelectorAll('[data-legal-select]')) {
     const target = new URL(link.href);
     target.search = url.search;

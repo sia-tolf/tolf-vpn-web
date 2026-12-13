@@ -72,23 +72,14 @@
   <url>
     <loc>https://vpn.tolf.is/en/terms.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://vpn.tolf.is/en/terms.html" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://vpn.tolf.is/ru/terms.html" />
     <xhtml:link rel="alternate" hreflang="lv" href="https://vpn.tolf.is/lv/terms.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vpn.tolf.is/en/terms.html" />
-  </url>
-  <url>
-    <loc>https://vpn.tolf.is/ru/terms.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://vpn.tolf.is/en/terms.html" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://vpn.tolf.is/ru/terms.html" />
-    <xhtml:link rel="alternate" hreflang="lv" href="https://vpn.tolf.is/lv/terms.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vpn.tolf.is/en/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vpn.tolf.is/lv/terms.html" />
   </url>
   <url>
     <loc>https://vpn.tolf.is/lv/terms.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://vpn.tolf.is/en/terms.html" />
-    <xhtml:link rel="alternate" hreflang="ru" href="https://vpn.tolf.is/ru/terms.html" />
     <xhtml:link rel="alternate" hreflang="lv" href="https://vpn.tolf.is/lv/terms.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://vpn.tolf.is/en/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vpn.tolf.is/lv/terms.html" />
   </url>
   <url>
     <loc>https://vpn.tolf.is/en/guides/</loc>

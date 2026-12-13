@@ -9,7 +9,7 @@ LABELS = {
 
 def header(lang, urls):
  c=LABELS[lang]
- switches=''.join(f'<a href="{escape(urls[l], quote=True)}" lang="{l}" hreflang="{l}" data-legal-select="{l}"'+(' aria-current="page"' if l==lang else '')+f'>{l.upper()}</a>' for l in LANGS)
+ switches=''.join(f'<a href="{escape(urls[l], quote=True)}" lang="{l}" hreflang="{l}" data-legal-select="{l}"'+(' aria-current="page"' if l==lang else '')+f'>{l.upper()}</a>' for l in urls)
  return f'<header class="public-header"><a class="public-return" href="https://tolf.is/{lang}/"><img src="https://tolf.is/tolf-logo-star.svg" width="28" height="28" alt="" aria-hidden="true"><span class="public-wordmark">TOLF</span><span class="public-arrow" aria-hidden="true">←</span><span>{c[0]}</span></a><nav class="public-language" aria-label="{c[1]}">{switches}</nav></header>'
 
 def footer(lang):
