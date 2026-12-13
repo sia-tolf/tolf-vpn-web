@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
 <link rel="stylesheet" href="../css/account-password.css?v=login-actions-row-20261016">
-<link rel="stylesheet" href="styles.css?v=admin-first-1213">
+<link rel="stylesheet" href="styles.css?v=passkey-row-1213">
 <script defer src="config.js?v=1"></script>
 <script defer src="../js/locales/en.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/ru.js?v=20261127-spb1"></script>
@@ -106,14 +106,13 @@
             class="passkey-list"
           ></div>
 
-          <div class="passkey-label-field"><label for="addPasskeyName" data-i18n="passkeyAdditionalName">Passkey name</label><input id="addPasskeyName" class="settings-input" type="text" maxlength="80" autocomplete="off"><p data-i18n="passkeyLabelHelp">Choose a name you will recognize when signing in.</p></div>
-<div class="passkey-add-row">
-            <button
-              id="addPasskeyButton"
-              class="primary add-passkey-button"
-              type="button"
-              data-i18n="addPasskey"
-            >Add Passkey</button>
+          <div class="passkey-label-field">
+            <label for="addPasskeyName" data-i18n="passkeyAdditionalName">Passkey name</label>
+            <div class="passkey-add-row">
+              <input id="addPasskeyName" class="settings-input" type="text" maxlength="80" autocomplete="off" aria-describedby="addPasskeyHelp">
+              <button id="addPasskeyButton" class="constructive add-passkey-button" type="button" data-i18n="addPasskey">Add Passkey</button>
+            </div>
+            <p id="addPasskeyHelp" data-i18n="passkeyLabelHelp">Choose a name you will recognize when signing in.</p>
           </div>
 
           <p
