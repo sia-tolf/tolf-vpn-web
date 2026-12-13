@@ -4,9 +4,9 @@ const passkeyList=$('passkeyList'), passkeyMessage=$('passkeyMessage'), addPassk
 const generateRecoveryButton=$('generateRecoveryButton'), accountRecoveryCode=$('accountRecoveryCode'), accountRecoveryBox=$('accountRecoveryBox'), copyAccountRecoveryButton=$('copyAccountRecoveryButton'), savedAccountRecoveryButton=$('savedAccountRecoveryButton'), recoveryMessage=$('recoveryMessage');
 for(const [lang,title] of Object.entries({en:'My account',ru:'Личный кабинет',lv:'Mans konts'})) Object.assign(I18N[lang],{accountTitle:title});
 for(const [lang,labels] of Object.entries({
- en:{accountUserNumber:'User number',accountUsername:'Username',accountVpnUsername:'VPN username',accountUsernameUnset:'Not set'},
- ru:{accountUserNumber:'Номер пользователя',accountUsername:'Имя пользователя',accountVpnUsername:'Имя пользователя VPN',accountUsernameUnset:'Не задано'},
- lv:{accountUserNumber:'Lietotāja numurs',accountUsername:'Lietotājvārds',accountVpnUsername:'VPN lietotājvārds',accountUsernameUnset:'Nav iestatīts'}
+ en:{userAgreement:'User agreement',accountUserNumber:'User number',accountUsername:'Username',accountVpnUsername:'VPN username',accountUsernameUnset:'Not set'},
+ ru:{userAgreement:'Пользовательское соглашение',accountUserNumber:'Номер пользователя',accountUsername:'Имя пользователя',accountVpnUsername:'Имя пользователя VPN',accountUsernameUnset:'Не задано'},
+ lv:{userAgreement:'Lietotāja līgums',accountUserNumber:'Lietotāja numurs',accountUsername:'Lietotājvārds',accountVpnUsername:'VPN lietotājvārds',accountUsernameUnset:'Nav iestatīts'}
 }))Object.assign(I18N[lang],labels);
 let accountIdentity=null;
 function renderAccountIdentity(){
@@ -31,6 +31,7 @@ function setLanguage(lang){
  $('backHome').href='https://tolf.is/?lang='+lang;
  $('backHome').setAttribute('aria-label',{en:'TOLF home',ru:'На главную TOLF',lv:'Uz TOLF sākumlapu'}[lang]);
  $('vpnNavigation').href='../?lang='+lang;
+ $('agreementNavigation').href=lang==='en'?'/en/terms.html':'/lv/terms.html';
  $('billingNavigation').href='../billing/?lang='+lang;
  $('smartDnsNavigation').href='https://smartdns.tolf.is/?lang='+encodeURIComponent(lang);
  document.title=t('accountTitle');setAdminLabel(lang);renderAccountIdentity();
