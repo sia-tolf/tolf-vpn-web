@@ -12,8 +12,26 @@ const API = 'https://api.tolf.is';
     devices.set(device.id, device);
     el('devices').value = device.id;
   }
-  async function run(load) {
+  let expiry, expiresAt=0;
+  const openAgain=el('openAgain');
+  function clearLink(){
+    clearTimeout(expiry);
+    expiresAt=0;
+    openAgain.hidden=true;
+    openAgain.removeAttribute('href');
+  }
+  function expire(){
+    if(expiresAt && Date.now()>=expiresAt){
+      clearLink();
+      el('status').textContent=sbText('expired');
+    }
+  }
+  window.addEventListener('pageshow',expire);
+  document.addEventListener('visibilitychange',expire);
+  el('controls').addEventListener('change',clearLink);
+  async function run(load,install=false) {
     if (busy) return;
+    clearLink();
     busy = true;
     el('controls').disabled = true;
     el('login').hidden = el('retry').hidden = true;
@@ -25,7 +43,7 @@ const API = 'https://api.tolf.is';
     const timer = setInterval(tick, 1000);
     const post = {method:'POST',timeoutMs:45000,cache:'no-store'};
     try {
-      if (!window.forge) throw Error(sbText('module'));
+      if (!load && !install && !window.forge) throw Error(sbText('module'));
       if (load) {
         const data = await apiRequest(base,{cache:'no-store',timeoutMs:20000});
         data.devices.forEach(add);
@@ -41,6 +59,21 @@ const API = 'https://api.tolf.is';
         device = devices.get(data.device.id);
         if (!device) throw Error(sbText('inactive'));
         requestId = null;
+      }
+      if(install){
+        stage=sbText('prepareLink');tick();
+        const data=await apiRequest(base+'/'+encodeURIComponent(device.id)+'/sing-box',{
+          ...post,body:JSON.stringify({bypass:el('bypass').checked})
+        });
+        if(!/^[A-Za-z0-9_-]{43}$/.test(data.token)||data.expiresIn!==1800)throw Error(sbText('mismatch'));
+        const url=API+'/sing-box-install/'+data.token+'/TOLF.json';
+        openAgain.href='sing-box://import-remote-profile?url='+encodeURIComponent(url)+'#TOLF';
+        expiresAt=Date.now()+data.expiresIn*1000;
+        expiry=setTimeout(expire,data.expiresIn*1000);
+        status.textContent='';
+        openAgain.hidden=false;
+        openAgain.click();
+        return;
       }
       stage = sbText('fetching'); tick();
       const grant = await apiRequest(base+'/'+encodeURIComponent(device.id)+'/import',post);
@@ -74,6 +107,7 @@ const API = 'https://api.tolf.is';
       el('controls').disabled = !el('retry').hidden || !el('login').hidden;
     }
   }
+  el('launch').onclick = () => run(false,true);
   el('download').onclick = () => run(false);
   el('retry').onclick = () => run(true);
   run(true);

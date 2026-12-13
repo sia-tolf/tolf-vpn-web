@@ -42,8 +42,9 @@ const sbText = (() => {
     "Vairumam mūsdienu tālruņu der SFA-1.14.9-arm64-v8a.apk."
   ],
   "step": [
-    "2. Download the profile to your phone",
-    "2. Lejupielādējiet profilu tālrunī"
+    "2. Add your profile",
+    "2. Pievienojiet profilu",
+    "2. Добавьте профиль"
   ],
   "access": [
     "AnyConnect access",
@@ -62,8 +63,9 @@ const sbText = (() => {
     "Vietējais tīkls un TOLF domēni vienmēr ir pieejami tieši. Pārējā datplūsma iet caur izvēlēto serveri."
   ],
   "download": [
-    "Download JSON profile",
-    "Lejupielādēt JSON profilu"
+    "Download JSON",
+    "Lejupielādēt JSON",
+    "Скачать JSON"
   ],
   "login": [
     "Sign in to TOLF",
@@ -177,10 +179,45 @@ const sbText = (() => {
     "Unexpected TOLF server address for ",
     "Neparedzēta TOLF servera adrese — ",
     "Проверьте список серверов TOLF. Не удалось подтвердить адрес для "
+  ],
+  "launch": [
+    "Install in sing-box",
+    "Instalēt sing-box lietotnē",
+    "Установить в sing-box"
+  ],
+  "linkNote": [
+    "The private link works once within 30 minutes. Do not forward it. In sing-box, confirm the import, turn off Auto Update and save the profile.",
+    "Personīgā saite der vienai lejupielādei 30 minūšu laikā. Nepārsūtiet to. Lietotnē sing-box apstipriniet importu, izslēdziet automātisko atjaunināšanu un saglabājiet profilu.",
+    "Личная ссылка действует 30 минут и только один раз. Не пересылайте её. В sing-box подтвердите импорт, выключите автообновление (Auto Update) и сохраните профиль."
+  ],
+  "prepareLink": [
+    "Preparing a one-time link",
+    "Sagatavo vienreizēju saiti",
+    "Готовим одноразовую ссылку"
+  ],
+  "openAgain": [
+    "If the app did not open, tap here",
+    "Ja lietotne neatvērās, pieskarieties šeit",
+    "Если приложение не открылось, нажмите здесь"
+  ],
+  "expired": [
+    "Link expired. Tap Install in sing-box again.",
+    "Saite vairs nav derīga. Nospiediet instalēšanas pogu vēlreiz.",
+    "Срок ссылки истёк. Нажмите «Установить в sing-box» ещё раз."
+  ],
+  "manual": [
+    "How to import JSON manually",
+    "Kā manuāli importēt JSON",
+    "Как установить JSON вручную"
+  ],
+  "activate": [
+    "Select the saved TOLF profile, turn on VPN and approve the Android connection request.",
+    "Izvēlieties saglabāto TOLF profilu, ieslēdziet VPN un apstipriniet Android pieprasījumu.",
+    "Выберите сохранённый профиль TOLF, включите VPN и разрешите подключение в Android."
   ]
 };
   const text=key=>words[key][languages.indexOf(lang)];
-  if(lang!=='ru')document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=text(node.dataset.copy));
+  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=text(node.dataset.copy));
   document.querySelectorAll('a[href^="/"]').forEach(node=>node.search='?lang='+lang);
   return text;
 })();

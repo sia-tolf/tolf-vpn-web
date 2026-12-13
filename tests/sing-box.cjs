@@ -11,7 +11,7 @@ const dir=process.argv[2];
   const device={id:'test',platform:'android',label:'sing-box Android',state:'active',username:'test-user'};
   const certificateUrl='https://api.tolf.is/oc/access/import/'+'A'.repeat(43)+'.p12';
   const connections=['moscow','riga','spb','us'].map((id,i)=>({id,host:['oc.tolf.is:4443','oc-riga.tolf.is:443','oc-spb.tolf.is:4443','oc-us.tolf.is:4443'][i]}));
-  let creates=0;
+  let creates=0,bypass;
   await p.route('**/*',r=>{
    const q=r.request(),u=new URL(q.url());
    if(u.host==='vpn.tolf.is'){
@@ -23,6 +23,10 @@ const dir=process.argv[2];
    if(!u.pathname.startsWith('/oc/access/'))return r.fulfill({headers,json:{}});
    if(q.url()===certificateUrl)return r.fulfill({headers,body:fs.readFileSync(dir+'/demo.p12')});
    if(u.pathname.endsWith('/import'))return r.fulfill({headers,json:{deviceId:device.id,username:device.username,password:'demo',certificateUrl,connections}});
+   if(u.pathname.endsWith('/sing-box')){
+    bypass=q.postDataJSON().bypass;
+    return r.fulfill({headers,json:{token:'B'.repeat(43),expiresIn:1800}});
+   }
    if(q.method()==='POST')creates++;
    return r.fulfill({headers,json:{device,devices:[]}});
   });
@@ -35,6 +39,13 @@ const dir=process.argv[2];
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   for(const direct of [false,true]){
    await p.setChecked('#bypass',direct);
+   await p.evaluate(()=>document.querySelector('#openAgain').onclick=e=>{e.preventDefault();window.sfaLink=e.currentTarget.href;});
+   await p.click('#launch');await p.waitForSelector('#openAgain:visible');
+   assert.equal(bypass,direct);
+   const link=new URL(await p.evaluate(()=>window.sfaLink));
+   assert.equal(link.protocol,'sing-box:');assert.equal(link.hostname,'import-remote-profile');
+   assert.equal(link.hash,'#TOLF');
+   assert.equal(link.searchParams.get('url'),'https://api.tolf.is/sing-box-install/'+'B'.repeat(43)+'/TOLF.json');
    const wait=p.waitForEvent('download');
    await p.click('#download');
    const download=await wait.catch(async e=>{console.error(await p.textContent('#status'));throw e});
