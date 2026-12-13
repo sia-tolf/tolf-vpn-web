@@ -3,5 +3,17 @@
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://api.tolf.is; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>TOLF · Telegram</title>
-<style>body{color-scheme:light dark;background:light-dark(#f5f6fa,#101318);color:light-dark(#181b21,#f6f7fb);font:17px/1.5 system-ui}main{max-width:26rem;margin:10vh auto;padding:1.5rem;border-radius:20px;background:light-dark(white,#22262e)}a{display:block;color:white;text-decoration:none;background:#104581;padding:.8rem;text-align:center;border-radius:12px}[hidden]{display:none}</style>
-<script defer src="login.js?v=1"></script></head><body><main><strong>TOLF · Telegram</strong><p id="state" role="status">…</p><a hidden id="back" href="https://t.me/tolfVPNbot?start=login">Telegram</a></main></body></html>
+<style>body{color-scheme:light dark;background:light-dark(#f5f6fa,#101318);color:light-dark(#181b21,#f6f7fb);font:17px/1.5 system-ui}main{max-width:26rem;margin:10vh auto;padding:1.5rem;border-radius:20px;background:light-dark(white,#22262e)}a{display:block;color:white;text-decoration:none;background:#104581;padding:.8rem;text-align:center;border-radius:12px}[hidden]{display:none}
+main{margin:clamp(1rem,6vh,4rem) auto}h1{font-size:1.35rem;line-height:1.25}
+button,input,code{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.75rem;border-radius:12px;border:1px solid #8997aa;margin:.5rem 0 1rem}
+code,input{font:600 1rem/1.6 monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+button{background:#104581;color:white;font-weight:600;cursor:pointer;border:none}
+#copy{color:light-dark(#104581,#afd2ff);background:transparent;border:1px solid currentColor}
+button:disabled{opacity:.55}small{display:block;margin-bottom:1rem}#error{color:light-dark(#a12424,#ffbaba)}
+</style>
+<script defer src="login.js?v=2"></script></head><body><main><strong>TOLF · Telegram</strong><p id="state" role="status">…</p><section hidden id="gate">
+<h1 id="title"></h1><p id="hint"></p><code id="value" dir="ltr"></code>
+<button id="copy" type="button"></button><small id="old"></small>
+<form id="check" autocomplete="off"><label for="entry" id="label"></label>
+<input id="entry" type="text" spellcheck="false" autocorrect="off" autocomplete="off" maxlength="80" required>
+<p role="alert" id="error"></p><button id="submit" type="submit"></button></form></section><a hidden id="back" href="https://t.me/tolfVPNbot?start=login">Telegram</a></main></body></html>
