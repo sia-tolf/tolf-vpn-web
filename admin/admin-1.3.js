@@ -115,13 +115,13 @@ function fail(e){if(e.status===401)gate(t('auth'));else if(e.status===403)gate(t
 function language(){document.documentElement.lang=lang;if($('bankPaymentsAdminLink'))$('bankPaymentsAdminLink').href='bank-payments.html?lang='+lang;if($('visitsAdminLink'))$('visitsAdminLink').href='visits.html?lang='+lang;document.title='TOLF — '+t('title');document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.lang===lang)));}
 function table(headers, target=$('results')){const wrapper=node('div',undefined,'admin-table-wrap'),table=node('table',undefined,'admin-table'),head=node('thead'),row=node('tr');headers.forEach(k=>row.append(node('th',t(k))));head.append(row);const body=node('tbody');table.append(head,body);wrapper.append(table);target.append(wrapper);return body;}
 
-Object.assign(copy.ru,{limitsTab:'Лимиты',limitsNote:'Настройки сохраняются на UK. Применение ограничений пока выключено.',commonPolicy:'Общие настройки',userPolicy:'Настройки пользователя',quotaGB:'Трафик за месяц, ГБ',downloadMbps:'Скачивание, Мбит/с',uploadMbps:'Отправка, Мбит/с',maxConnections:'Одновременные подключения',exceededAction:'При исчерпании пакета',reducedDownloadMbps:'Скачивание после исчерпания, Мбит/с',reducedUploadMbps:'Отправка после исчерпания, Мбит/с',periodTimezone:'Часовой пояс расчётного месяца',warn:'Предупреждение',reduce:'Снижение скорости',block:'Блокировка',unlimited:'Без ограничений',savePolicy:'Сохранить настройки',policySaved:'Настройки сохранены. Ограничения выключены.',policyChanged:'Настройки изменились. Обновите страницу.',inheritPolicy:'Использовать общие настройки',inherited:'Общие настройки',individual:'Индивидуальные настройки',remaining:'Осталось',usedMonth:'Использовано за месяц',monthEnd:'Следующее обновление пакета',editPolicy:'Настроить',extraGB:'Дополнительный пакет, ГБ',addExtra:'Добавить пакет',extraSaved:'Дополнительный пакет сохранён.',invalidNumber:'Проверьте введённые значения.',policyStatus:'Состояние пакета',within:'В пределах пакета',warning80:'Использовано 80%',warning95:'Использовано 95%',exceeded:'Пакет исчерпан'});
-Object.assign(copy.en,{limitsTab:'Limits',limitsNote:'Settings are stored on UK. Enforcement is currently disabled.',commonPolicy:'Default settings',userPolicy:'User settings',quotaGB:'Monthly traffic, GB',downloadMbps:'Download, Mbps',uploadMbps:'Upload, Mbps',maxConnections:'Concurrent connections',exceededAction:'When quota is exhausted',reducedDownloadMbps:'Download after quota, Mbps',reducedUploadMbps:'Upload after quota, Mbps',periodTimezone:'Billing month timezone',warn:'Warning',reduce:'Reduce speed',block:'Block',unlimited:'Unlimited',savePolicy:'Save settings',policySaved:'Settings saved. Limits are disabled.',policyChanged:'Settings have changed. Refresh the page.',inheritPolicy:'Use default settings',inherited:'Default settings',individual:'Individual settings',remaining:'Remaining',usedMonth:'Used this month',monthEnd:'Next quota renewal',editPolicy:'Configure',extraGB:'Additional package, GB',addExtra:'Add package',extraSaved:'Additional package saved.',invalidNumber:'Check the entered values.',policyStatus:'Quota status',within:'Within quota',warning80:'80% used',warning95:'95% used',exceeded:'Quota exhausted'});
-Object.assign(copy.lv,{limitsTab:'Limiti',limitsNote:'Iestatījumi tiek saglabāti UK serverī. Ierobežojumu piemērošana pašlaik ir izslēgta.',commonPolicy:'Kopējie iestatījumi',userPolicy:'Lietotāja iestatījumi',quotaGB:'Datu apjoms mēnesī, GB',downloadMbps:'Lejupielāde, Mbit/s',uploadMbps:'Augšupielāde, Mbit/s',maxConnections:'Vienlaicīgie savienojumi',exceededAction:'Kad datu apjoms ir iztērēts',reducedDownloadMbps:'Lejupielāde pēc limita, Mbit/s',reducedUploadMbps:'Augšupielāde pēc limita, Mbit/s',periodTimezone:'Norēķinu mēneša laika josla',warn:'Brīdinājums',reduce:'Samazināt ātrumu',block:'Bloķēt',unlimited:'Bez ierobežojumiem',savePolicy:'Saglabāt iestatījumus',policySaved:'Iestatījumi saglabāti. Ierobežojumi ir izslēgti.',policyChanged:'Iestatījumi ir mainījušies. Atjauniniet lapu.',inheritPolicy:'Izmantot kopējos iestatījumus',inherited:'Kopējie iestatījumi',individual:'Individuālie iestatījumi',remaining:'Atlikums',usedMonth:'Izmantots šomēnes',monthEnd:'Nākamā datu apjoma atjaunošana',editPolicy:'Iestatīt',extraGB:'Papildu datu apjoms, GB',addExtra:'Pievienot datu apjomu',extraSaved:'Papildu datu apjoms saglabāts.',invalidNumber:'Pārbaudiet ievadītās vērtības.',policyStatus:'Datu apjoma stāvoklis',within:'Limita ietvaros',warning80:'Izmantoti 80%',warning95:'Izmantoti 95%',exceeded:'Datu apjoms iztērēts'});
+Object.assign(copy.ru,{limitsTab:'Лимиты',commonPolicy:'Общие настройки',userPolicy:'Настройки пользователя',quotaGB:'Трафик за месяц, ГБ',downloadMbps:'Скачивание, Мбит/с',uploadMbps:'Отправка, Мбит/с',maxConnections:'Одновременные подключения',exceededAction:'При исчерпании пакета',reducedDownloadMbps:'Скачивание после исчерпания, Мбит/с',reducedUploadMbps:'Отправка после исчерпания, Мбит/с',periodTimezone:'Часовой пояс расчётного месяца',warn:'Предупреждение',reduce:'Снижение скорости',block:'Блокировка',unlimited:'Без ограничений',savePolicy:'Сохранить настройки',policyChanged:'Настройки изменились. Обновите страницу.',inheritPolicy:'Использовать общие настройки',inherited:'Общие настройки',individual:'Индивидуальные настройки',remaining:'Осталось',usedMonth:'Использовано за месяц',monthEnd:'Следующее обновление пакета',editPolicy:'Настроить',extraGB:'Дополнительный пакет, ГБ',addExtra:'Добавить пакет',extraSaved:'Дополнительный пакет сохранён.',invalidNumber:'Проверьте введённые значения.',policyStatus:'Состояние пакета',within:'В пределах пакета',warning80:'Использовано 80%',warning95:'Использовано 95%',exceeded:'Пакет исчерпан'});
+Object.assign(copy.en,{limitsTab:'Limits',commonPolicy:'Default settings',userPolicy:'User settings',quotaGB:'Monthly traffic, GB',downloadMbps:'Download, Mbps',uploadMbps:'Upload, Mbps',maxConnections:'Concurrent connections',exceededAction:'When quota is exhausted',reducedDownloadMbps:'Download after quota, Mbps',reducedUploadMbps:'Upload after quota, Mbps',periodTimezone:'Billing month timezone',warn:'Warning',reduce:'Reduce speed',block:'Block',unlimited:'Unlimited',savePolicy:'Save settings',policyChanged:'Settings have changed. Refresh the page.',inheritPolicy:'Use default settings',inherited:'Default settings',individual:'Individual settings',remaining:'Remaining',usedMonth:'Used this month',monthEnd:'Next quota renewal',editPolicy:'Configure',extraGB:'Additional package, GB',addExtra:'Add package',extraSaved:'Additional package saved.',invalidNumber:'Check the entered values.',policyStatus:'Quota status',within:'Within quota',warning80:'80% used',warning95:'95% used',exceeded:'Quota exhausted'});
+Object.assign(copy.lv,{limitsTab:'Limiti',commonPolicy:'Kopējie iestatījumi',userPolicy:'Lietotāja iestatījumi',quotaGB:'Datu apjoms mēnesī, GB',downloadMbps:'Lejupielāde, Mbit/s',uploadMbps:'Augšupielāde, Mbit/s',maxConnections:'Vienlaicīgie savienojumi',exceededAction:'Kad datu apjoms ir iztērēts',reducedDownloadMbps:'Lejupielāde pēc limita, Mbit/s',reducedUploadMbps:'Augšupielāde pēc limita, Mbit/s',periodTimezone:'Norēķinu mēneša laika josla',warn:'Brīdinājums',reduce:'Samazināt ātrumu',block:'Bloķēt',unlimited:'Bez ierobežojumiem',savePolicy:'Saglabāt iestatījumus',policyChanged:'Iestatījumi ir mainījušies. Atjauniniet lapu.',inheritPolicy:'Izmantot kopējos iestatījumus',inherited:'Kopējie iestatījumi',individual:'Individuālie iestatījumi',remaining:'Atlikums',usedMonth:'Izmantots šomēnes',monthEnd:'Nākamā datu apjoma atjaunošana',editPolicy:'Iestatīt',extraGB:'Papildu datu apjoms, GB',addExtra:'Pievienot datu apjomu',extraSaved:'Papildu datu apjoms saglabāts.',invalidNumber:'Pārbaudiet ievadītās vērtības.',policyStatus:'Datu apjoma stāvoklis',within:'Limita ietvaros',warning80:'Izmantoti 80%',warning95:'Izmantoti 95%',exceeded:'Datu apjoms iztērēts'});
 
-Object.assign(copy.ru,{freeVpn:'Бесплатный VPN — 50 Мбит/с',freeVpnNote:'Без расходования пробного и оплаченного остатка. До 50 Мбит/с в каждом направлении суммарно для подключений аккаунта на одном сервере. Применение — до 30 секунд.',freeVpnOff:'Выключен',freeVpnApplied:'Применён на всех серверах',freeVpnPending:'Ожидает подтверждения серверов',limitsNote:'Бесплатный VPN применяется на серверах. Остальные поля лимитов пока сохраняются без применения.',policySaved:'Настройки сохранены. Проверьте подтверждение применения бесплатного режима.'});
-Object.assign(copy.en,{freeVpn:'Free VPN — 50 Mbps',freeVpnNote:'Does not consume trial or paid balances. Up to 50 Mbps in each direction, shared by this account’s connections on each server. Applies within 30 seconds.',freeVpnOff:'Off',freeVpnApplied:'Applied on all servers',freeVpnPending:'Awaiting server confirmation',limitsNote:'Free VPN is enforced on the servers. Other limit fields are currently stored without enforcement.',policySaved:'Settings saved. Check the free mode application status.'});
-Object.assign(copy.lv,{freeVpn:'Bezmaksas VPN — 50 Mbit/s',freeVpnNote:'Neiztērē izmēģinājuma vai apmaksāto atlikumu. Līdz 50 Mbit/s katrā virzienā, kopā visiem konta savienojumiem vienā serverī. Piemērošana līdz 30 sekundēm.',freeVpnOff:'Izslēgts',freeVpnApplied:'Piemērots visos serveros',freeVpnPending:'Gaida serveru apstiprinājumu',limitsNote:'Bezmaksas VPN tiek piemērots serveros. Pārējie limitu lauki pašlaik tiek tikai saglabāti.',policySaved:'Iestatījumi saglabāti. Pārbaudiet bezmaksas režīma piemērošanas statusu.'});
+Object.assign(copy.ru,{"freeVpnOff":"Выключен","freeVpn": "Бесплатный VPN", "freeVpnNote": "Пробный и оплаченный трафик не расходуются. При включении подставляются 50 Мбит/с в каждом направлении и 10 подключений без месячной квоты. Значения можно изменить.", "limitsNote": "Скорость делится между подключениями аккаунта на каждом сервере. Лимит подключений общий для всех серверов.", "policySaved": "Настройки сохранены.", "freeVpnApplied": "Лимиты применены на всех серверах", "freeVpnPending": "Ожидается подтверждение серверов", "needRate": "Укажите скорость после исчерпания квоты хотя бы в одном направлении.", "quotaReached": "Квота исчерпана", "accessBlocked": "Доступ заблокирован", "rateReduced": "Скорость снижена"});
+Object.assign(copy.en,{"freeVpnOff":"Off","freeVpn": "Free VPN", "freeVpnNote": "Trial and paid balances are preserved. Enabling this sets 50 Mbps each way, 10 connections and no monthly quota. These values are editable.", "limitsNote": "Connections share the account speed on each server. The connection limit applies across all servers.", "policySaved": "Settings saved.", "freeVpnApplied": "Limits applied on all servers", "freeVpnPending": "Awaiting server confirmation", "needRate": "Specify at least one speed after quota exhaustion.", "quotaReached": "Quota exhausted", "accessBlocked": "Access blocked", "rateReduced": "Speed reduced"});
+Object.assign(copy.lv,{"freeVpnOff":"Izslēgts","freeVpn": "Bezmaksas VPN", "freeVpnNote": "Izmēģinājuma un apmaksātais atlikums netiek tērēts. Ieslēdzot tiek iestatīti 50 Mbit/s katrā virzienā un 10 savienojumi bez mēneša kvotas. Vērtības var mainīt.", "limitsNote": "Konta savienojumi katrā serverī dala ātrumu. Savienojumu skaita ierobežojums ir kopīgs visiem serveriem.", "policySaved": "Iestatījumi saglabāti.", "freeVpnApplied": "Ierobežojumi piemēroti visos serveros", "freeVpnPending": "Gaida serveru apstiprinājumu", "needRate": "Norādiet ātrumu pēc kvotas izlietošanas vismaz vienā virzienā.", "quotaReached": "Kvota izlietota", "accessBlocked": "Piekļuve bloķēta", "rateReduced": "Ātrums samazināts"});
 function readPolicyNumber(value,scale=1,integer=false){
  if(value.trim()==='')return null;
  const n=Number(value);if(!Number.isFinite(n)||n<=0||(integer&&!Number.isInteger(n)))throw new Error('invalidNumber');
@@ -137,27 +137,66 @@ function policyForm(view,target,number=null,refresh=load,isOpen=()=>true){
  const title=node('h2',number===null?t('commonPolicy'):t('userPolicy')+' #'+number);
  form.append(title,node('p',t('limitsNote'),'admin-muted'),grid);
  if(number!==null){
-  const label=node('label',t('freeVpn'),'admin-policy-free'),input=node('input');input.type='checkbox';input.checked=view.policy.freeVpn===true;fields.freeVpn=input;label.append(input);grid.append(label);
+  const label=node('label',t('freeVpn'),'admin-policy-free'),input=node('input');input.type='checkbox';input.name='freeVpn';input.checked=view.policy.freeVpn===true;fields.freeVpn=input;label.append(input);grid.append(label);
   form.append(node('p',t('freeVpnNote'),'admin-muted'));
   const state=view.freeVpnApplication;
-  form.append(node('p',t('freeVpn')+': '+t(view.policy.freeVpn?(state?.state==='applied'?'freeVpnApplied':'freeVpnPending'):'freeVpnOff'),'admin-policy-message'));
-  if(view.policy.freeVpn&&state?.nodes){
+  const confirmation=node('p',t(state?.state==='applied'?'freeVpnApplied':'freeVpnPending'),'admin-policy-message');
+  const pendingNote=node('p',undefined,'admin-muted');
+  pendingNote.hidden=true;
+  form.append(confirmation,pendingNote);
+  if(state?.state==='pending'){
+   let tries=0;
+   async function confirm(){
+    if(!isOpen()||!form.isConnected||!allowed)return;
+    try{
+     const result=await api('traffic-policy/confirmation/'+number);
+     if(!isOpen()||!form.isConnected||!allowed)return;
+     if(result.revision!==view.revision){confirmation.textContent=t('policyChanged');return;}
+     if(result.state==='applied'){
+      confirmation.textContent=t('freeVpnApplied');
+      pendingNote.hidden=true;
+      return;
+     }
+    }catch(error){if(error.status===401||error.status===403){fail(error);return;}}
+    if(++tries<12)setTimeout(confirm,5000);
+   }
+   setTimeout(confirm,5000);
+  }
+  if(view.state==='exceeded'){
+   const action=view.desiredAction;
+   const note=node('p',t('quotaReached')+(state?.state==='applied'&&action!=='none'?' · '+t(action==='block'?'accessBlocked':'rateReduced'):''),'admin-policy-message');
+   note.setAttribute('role','alert');form.append(note);
+  }
+  if(state?.nodes){
    const pending=Object.entries(state.nodes).filter(([,status])=>!status.applied);
    if(pending.length){
     const names=pending.map(([name])=>name==='spb'?t('petersburgNode'):t(name));
-    form.append(node('p',t('unconfirmedNodes')+' '+names.join(', ')+'. '+t('syncRetries'),'admin-muted'));
+    pendingNote.textContent=t('unconfirmedNodes')+' '+names.join(', ')+'. '+t('syncRetries');pendingNote.hidden=false;
    }
   }
  }
 
  for(const key of ['quotaGB','downloadMbps','uploadMbps','maxConnections','reducedDownloadMbps','reducedUploadMbps']){
-  const label=node('label',t(key)),input=node('input');input.type='number';input.min=key==='maxConnections'?'1':'0.001';input.step=key==='maxConnections'?'1':'any';input.placeholder=t('unlimited');input.inputMode='decimal';
+  const label=node('label',t(key)),input=node('input');input.type='number';input.min=key==='maxConnections'?'1':'0.001';input.step=key==='maxConnections'?'1':'any';input.placeholder=key==='maxConnections'?'10':t('unlimited');input.name=key;input.inputMode='decimal';
   const v=key==='quotaGB'?view.policy.quotaBytes:view.policy[key];input.value=v==null?'':String(key==='quotaGB'?v/1e9:v);fields[key]=input;label.append(input);grid.append(label);
  }
  for(const key of ['exceededAction','periodTimezone']){
   const label=node('label',t(key)),select=node('select');
   const options=key==='exceededAction'?['warn','reduce','block']:[...new Set(['UTC','Europe/Riga','Asia/Yekaterinburg',view.policy.periodTimezone])];
   for(const value of options){const option=node('option',key==='exceededAction'?t(value):value);option.value=value;select.append(option);}select.value=view.policy[key];fields[key]=select;label.append(select);grid.append(label);
+ }
+ if(fields.freeVpn){
+  let previous=null;
+  fields.freeVpn.addEventListener('change',()=>{
+   const preset={downloadMbps:'50',uploadMbps:'50',maxConnections:'10',quotaGB:'',reducedDownloadMbps:'',reducedUploadMbps:'',exceededAction:'warn'};
+   if(fields.freeVpn.checked){
+    previous=Object.fromEntries(Object.keys(preset).map(k=>[k,fields[k].value]));
+    for(const [k,v] of Object.entries(preset))fields[k].value=v;
+   }else if(previous){
+    for(const [k,v] of Object.entries(previous))fields[k].value=v;
+    previous=null;
+   }
+  });
  }
  const message=node('p',undefined,'admin-policy-message');message.setAttribute('role','status');
  const actions=node('div',undefined,'admin-policy-actions'),save=node('button',t('savePolicy'),'primary');save.type='submit';actions.append(save);form.append(actions,message);target.append(form);
@@ -173,6 +212,9 @@ function policyForm(view,target,number=null,refresh=load,isOpen=()=>true){
   e.preventDefault();let p;
   try{p={quotaBytes:readPolicyNumber(fields.quotaGB.value,1e9),exceededAction:fields.exceededAction.value,periodTimezone:fields.periodTimezone.value};
    for(const k of ['downloadMbps','uploadMbps','maxConnections','reducedDownloadMbps','reducedUploadMbps'])p[k]=readPolicyNumber(fields[k].value,1,k==='maxConnections');
+   if(p.quotaBytes&&p.exceededAction==='reduce'&&!p.reducedDownloadMbps&&!p.reducedUploadMbps){
+    message.textContent=t('needRate');fields.reducedDownloadMbps.focus();return;
+   }
    if(number!==null)p.freeVpn=fields.freeVpn.checked;
   }catch{message.textContent=t('invalidNumber');return;}storePolicy(p);
  });

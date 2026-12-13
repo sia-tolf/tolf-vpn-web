@@ -11,11 +11,14 @@ async function test(lang){
  const visible=()=>Array.from(w.document.querySelectorAll('.traffic-user-row:not([hidden])'),r=>r.trafficUser.number);
  const amount=()=>find('.traffic-list-total strong').textContent;
  let reports=0;
- w.fetch=async url=>{
+ let saved;
+ w.fetch=async (url,options)=>{
   const {pathname,searchParams:p}=new URL(url);
   function payload(){
    if(pathname==='/admin/me')return {isAdmin:true};
-   if(pathname==='/admin/traffic-policy')return {users:[]};
+   if(pathname==='/admin/traffic-policy/users/2'){saved=JSON.parse(options.body);return {status:'ok'};}
+   if(pathname==='/admin/traffic-policy')return {users:[{number:2,revision:1,usedBytes:0,periodEnd:'2027-01-01',
+    freeVpnApplication:{state:'applied'},policy:saved?.policy||{downloadMbps:8,quotaBytes:1e9,periodTimezone:'UTC',exceededAction:'warn'}}]};
    if(pathname==='/admin/vpn-status'){
     reports++;
     return {users:['Alpha','Бета','Beta'].map((nickname,i)=>({userId:'id'+i,number:i+1,nickname,
@@ -50,6 +53,15 @@ async function test(lang){
  const identity=find('#identityFields').textContent;
  for(const value of ['key','2026','vpn-test','3'])assert(identity.includes(value),identity);
  assert(find('.admin-trial-badge'));
+ const field=k=>find('[name='+k+']');
+ field('freeVpn').click();
+ for(const [k,v] of Object.entries({downloadMbps:'50',uploadMbps:'50',maxConnections:'10',quotaGB:''}))assert.equal(field(k).value,v);
+ field('freeVpn').click();assert.equal(field('downloadMbps').value,'8');assert.equal(field('quotaGB').value,'1');
+ field('freeVpn').click();field('downloadMbps').value='100';field('uploadMbps').value='5';field('maxConnections').value='3';
+ find('.admin-policy-form button[type=submit]').click();await settle();
+ assert.equal(saved.policy.downloadMbps,100);assert.equal(saved.policy.uploadMbps,5);
+ assert.equal(saved.policy.maxConnections,3);assert.equal(saved.policy.freeVpn,true);assert.equal(saved.policy.quotaBytes,null);
+ assert.equal(field('downloadMbps').value,'100');
  find('#closeDetail').click();
  await search('');
  assert.equal(reports,1);
