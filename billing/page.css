@@ -78,11 +78,16 @@ body{margin:0;background:var(--background);color:var(--text)}
 @media(min-width:761px){
  .billing-layout{display:block}
  .billing-options,.billing-checkout{display:contents}
- .balance-card{padding:16px 20px}
- .trial-card{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:4px 24px}
- .trial-card .trial-heading{grid-column:1/-1}
- .trial-card>p{grid-column:1;margin:4px 0}
- .trial-card>#selectTrial{grid-column:2;grid-row:2/4;align-self:center;margin:0}
+ .traffic-balances{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--billing-choice-gap);margin-bottom:20px}
+ .traffic-balances>.billing-card{padding:16px 20px;margin:0;min-width:0;overflow-wrap:anywhere}
+ .traffic-balances>.billing-card:only-child{grid-column:1/-1}
+ .traffic-balances .balance-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+ .traffic-balances .balance-card>div{display:contents}
+ .traffic-balances #balanceTitle{font-size:18px;font-weight:600;color:var(--text);margin-bottom:8px}
+ .traffic-balances .balance-value{display:block;margin-top:4px;order:2}
+ .traffic-balances .trial-registration{margin-top:0}
+ .traffic-balances .trial-balance{font-size:28px;line-height:1.25;font-weight:650}
+ .traffic-balances .trial-heading{flex-wrap:wrap}
  .package-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  .package-list legend{grid-column:1/-1}
 
