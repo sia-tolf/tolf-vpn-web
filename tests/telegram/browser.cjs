@@ -1,0 +1,44 @@
+const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({args:['--no-sandbox']});
+ try{
+ for(const lang of ['ru','lv','en']){
+ const p=await browser.newPage({viewport:{width:375,height:844}});
+ p.setDefaultTimeout(2800);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ let linked=false,redemptions=0;
+ await p.route('**/*',r=>{
+  const q=r.request(),u=new URL(q.url());
+  if(u.host==='vpn.tolf.is'){
+   const f=path.resolve('.','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+   return f.startsWith(process.cwd()+'/')&&fs.existsSync(f)?r.fulfill({path:f}):r.fulfill({status:404});
+  }
+  if(u.host!=='api.tolf.is')return r.abort();
+  let json={};const body=q.postDataJSON()||{};
+  if(u.pathname==='/me'&&!p.url().includes('/auth/'))json={userId:'mock',number:25,authenticated:true,vpn:{}};
+  if(u.pathname==='/telegram/manage'){
+   if(body.op==='finish')linked=body.code==='1234567890ABCDEF';
+   json={linked,challenge:'X'.repeat(32)};
+  }
+  if(u.pathname==='/telegram/redeem'){assert.equal(body.grant,'A'.repeat(43));redemptions++;json={ok:true};}
+  if(u.pathname==='/passkeys')json={passkeys:[]};
+  return r.fulfill({status:u.pathname==='/me'&&p.url().includes('/auth/')?401:200,json,headers:{'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'}});
+ });
+ await p.goto('https://vpn.tolf.is/auth/?mode=signin&lang='+lang);
+ await p.waitForSelector('#telegramLogin');
+ assert((await p.textContent('#telegramLogin')).length>8);
+ await p.goto('https://vpn.tolf.is/account/?lang='+lang);
+ await p.click('#tgToggle');await p.waitForSelector('#tgOpen');
+ assert((await p.getAttribute('#tgOpen','href')).endsWith('pair_'+'X'.repeat(32)));
+ await p.fill('#tgCode','1234567890abcdef');await p.click('#tgForm button[type=submit]');await p.waitForSelector('#tgInfo');
+ await p.goto('https://vpn.tolf.is/telegram/?lang='+lang+'#'+'A'.repeat(43));
+ await p.waitForSelector('#tgGuide');
+ assert.equal(redemptions,1);assert(!p.url().includes('#'));
+ await p.click('#tgPass');assert(await p.evaluate(()=>document.activeElement.id==='addPasskeyName'));
+ await p.click('#tgRecovery');assert(await p.evaluate(()=>document.activeElement.id==='generateRecoveryButton'));
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.deepEqual(errors,[]);
+ console.log(lang,'OK');await p.close();
+ }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

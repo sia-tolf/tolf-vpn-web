@@ -308,6 +308,8 @@ function setLanguage(nextLanguage) {
   if (!["en", "ru", "lv"].includes(nextLanguage)) return;
   language = nextLanguage;
   document.documentElement.lang = language;
+  const tg=document.getElementById('telegramLogin');
+  if(tg)tg.textContent=({ru:'Войти через Telegram',en:'Sign in with Telegram',lv:'Pierakstīties ar Telegram'})[language];
   const trialNotice = document.getElementById("trialRegistrationNotice");
   if (trialNotice) { trialNotice.hidden = !trialRegistration; trialNotice.textContent = trialNoticeCopy[language]; }
   try {
