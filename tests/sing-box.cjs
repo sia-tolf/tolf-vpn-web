@@ -1,0 +1,50 @@
+// Use a temporary test directory with a dummy demo.p12 (CN test-user, password demo).
+const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const dir=process.argv[2];
+(async()=>{
+ const b=await chromium.launch({args:['--no-sandbox']});
+ try{
+ for(const lang of ['ru','en','lv']){
+  const p=await b.newPage({viewport:{width:360,height:800}});
+  p.setDefaultTimeout(3000);
+  p.on('pageerror',e=>console.error(e.message));
+  const device={id:'test',platform:'android',label:'sing-box Android',state:'active',username:'test-user'};
+  const certificateUrl='https://api.tolf.is/oc/access/import/'+'A'.repeat(43)+'.p12';
+  const connections=['moscow','riga','spb','us'].map((id,i)=>({id,host:['oc.tolf.is:4443','oc-riga.tolf.is:443','oc-spb.tolf.is:4443','oc-us.tolf.is:4443'][i]}));
+  let creates=0;
+  await p.route('**/*',r=>{
+   const q=r.request(),u=new URL(q.url());
+   if(u.host==='vpn.tolf.is'){
+    const file=path.resolve('.','.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+    return file.startsWith(process.cwd()+'/')&&fs.existsSync(file)?r.fulfill({path:file}):r.abort();
+   }
+   const headers={'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'};
+   if(u.pathname==='/me')return r.fulfill({headers,json:{authenticated:true,userId:'test-only-account',allowedServers:['riga','moscow','us','spb'],vpn:{configured:true,username:'test-vpn',server:'riga'}}});
+   if(!u.pathname.startsWith('/oc/access/'))return r.fulfill({headers,json:{}});
+   if(q.url()===certificateUrl)return r.fulfill({headers,body:fs.readFileSync(dir+'/demo.p12')});
+   if(u.pathname.endsWith('/import'))return r.fulfill({headers,json:{deviceId:device.id,username:device.username,password:'demo',certificateUrl,connections}});
+   if(q.method()==='POST')creates++;
+   return r.fulfill({headers,json:{device,devices:[]}});
+  });
+  await p.goto('https://vpn.tolf.is/?lang='+lang);
+  await p.waitForFunction(()=>window.tolfAccountState?.authenticated);
+  await p.click('#platformAndroid');await p.click('#manualSetupLink');
+  await p.click('#androidManualClients .sing-status');
+  await p.waitForURL('https://vpn.tolf.is/sing-box/?lang='+lang);
+  assert.equal(await p.getAttribute('html','lang'),lang);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const direct of [false,true]){
+   await p.setChecked('#bypass',direct);
+   const wait=p.waitForEvent('download');
+   await p.click('#download');
+   const download=await wait.catch(async e=>{console.error(await p.textContent('#status'));throw e});
+   assert.equal(download.suggestedFilename(),'TOLF-Android.json');
+   const data=JSON.parse(fs.readFileSync(await download.path()));
+   assert.equal(data.endpoints.length,4);
+   assert.equal(data.dns.rules[0].domain_suffix.includes('ru'),direct);
+   fs.writeFileSync(dir+'/test.json',JSON.stringify(data),{mode:0o644});
+  }
+  assert.equal(creates,1);console.log(lang,'OK');await p.close();
+ }
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

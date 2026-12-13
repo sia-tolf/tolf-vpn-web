@@ -16,7 +16,7 @@ const fixture=require('./ios-manual-clients.cjs');
    assert.equal(q('manualSetupLink').getAttribute('aria-selected'),'true');
    assert.equal(q('vpnProtocolDropdown').closest('.vpn-protocol-field').hidden,platform!=='windows');
    assert.equal(q('androidManualClients').hidden,platform!=='android');
-   if(platform==='android')assert.equal(q('androidManualClients').querySelector('button:disabled .sing-status').textContent, {en:'Not yet available',ru:'Пока недоступно',lv:'Pagaidām nav pieejams'}[language]);
+   if(platform==='android')assert.equal(q('androidManualClients').querySelector('button:enabled .sing-status').textContent, {en:'Test phase',ru:'Тестовая эксплуатация',lv:'Testa režīms'}[language]);
    q('quickSetupLink').click();await f.settle();
    assert.equal(w.tolfSetupMode.get(),'quick');assert(!q('quickModePanel').hidden);
    assert(q('myVpnProtocolField').contains(q('vpnProtocolDropdown')));

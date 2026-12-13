@@ -6,35 +6,36 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.tolf.is; base-uri 'none'; form-action 'none'">
-<title>sing-box для Android · TOLF VPN</title>
+<title data-copy="title">sing-box для Android · TOLF VPN</title>
 <link rel="stylesheet" href="page.css">
 <script defer src="/js/api.js"></script>
 <script defer src="vendor/forge-1.4.4.min.js"></script>
-<script defer src="profile.js"></script>
-<script defer src="page.js"></script>
+<script defer src="locale.js?v=1"></script>
+<script defer src="profile.js?v=2"></script>
+<script defer src="page.js?v=2"></script>
 </head>
 <body>
-<nav><a href="/?lang=ru">← Мой VPN</a><span>TOLF VPN · Тестирование</span></nav>
+<nav><a href="/?lang=ru" data-copy="back">← Мой VPN</a><span data-copy="pilot">TOLF VPN · Тестовая эксплуатация</span></nav>
 <main>
-<h1>sing-box для Android</h1>
-<p>Один профиль для Москвы, Риги, Санкт-Петербурга и Нью-Йорка. В режиме Auto приложение выбирает между Москвой и Санкт-Петербургом по задержке. Вручную можно выбрать любой из четырёх серверов.</p>
-<p class="notice">При запуске профиль может занять сразу четыре VPN-сеанса. Для каждого телефона создайте отдельный доступ.</p>
-<h2>1. Установите приложение</h2>
-<a href="https://github.com/SagerNet/sing-box/releases/tag/v1.14.9" target="_blank" rel="noopener noreferrer">sing-box для Android 1.14.9 ↗</a>
-<p>Для большинства современных телефонов подходит файл SFA-1.14.9-arm64-v8a.apk.</p>
-<h2>2. Скачайте профиль на телефон</h2>
+<h1 data-copy="heading">sing-box для Android</h1>
+<p data-copy="intro">Один профиль для Москвы, Риги, Санкт-Петербурга и Нью-Йорка. В режиме Auto приложение выбирает между Москвой и Санкт-Петербургом по задержке. Вручную можно выбрать любой из четырёх серверов.</p>
+<p class="notice" data-copy="sessions">При запуске профиль может занять сразу четыре VPN-сеанса. Для каждого телефона создайте отдельный доступ.</p>
+<h2 data-copy="install">1. Установите приложение</h2>
+<a href="https://github.com/SagerNet/sing-box/releases/tag/v1.14.9" target="_blank" rel="noopener noreferrer" data-copy="release">sing-box для Android 1.14.9 ↗</a>
+<p data-copy="apk">Для большинства современных телефонов подходит файл SFA-1.14.9-arm64-v8a.apk.</p>
+<h2 data-copy="step">2. Скачайте профиль на телефон</h2>
 <fieldset disabled id="controls">
-<label for="devices">Доступ AnyConnect</label>
-<select id="devices"><option value="">Создать доступ «sing-box Android»</option></select>
-<label class="check"><input type="checkbox" id="bypass">Открывать сайты .ru, .рф и .su напрямую</label>
-<p>Локальная сеть и домены TOLF всегда доступны напрямую. Остальной трафик идёт через выбранный сервер.</p>
-<button id="download" type="button">Скачать профиль JSON</button>
+<label for="devices" data-copy="access">Доступ AnyConnect</label>
+<select id="devices"><option value="" data-copy="create">Создать доступ «sing-box Android»</option></select>
+<label class="check"><input type="checkbox" id="bypass"><span data-copy="direct">Открывать сайты .ru, .рф и .su напрямую</span></label>
+<p data-copy="routing">Локальная сеть и домены TOLF всегда доступны напрямую. Остальной трафик идёт через выбранный сервер.</p>
+<button id="download" type="button" data-copy="download">Скачать профиль JSON</button>
 </fieldset>
 <div role="status" id="status"></div>
-<a id="login" hidden href="/?lang=ru">Войти в TOLF</a>
-<button id="retry" hidden type="button">Повторить запрос</button>
-<p><strong>Файл содержит личный ключ VPN.</strong> Никому его не передавайте. После импорта удалите файл из загрузок.</p>
-<h2>3. Подключитесь</h2>
-<p>Откройте в sing-box раздел «Профили», нажмите «+» и импортируйте файл TOLF-Android.json. Выберите профиль, включите VPN и разрешите подключение в Android.</p>
-<a href="/connection/?lang=ru">Проверить соединение →</a>
+<a id="login" hidden href="/?lang=ru" data-copy="login">Войти в TOLF</a>
+<button id="retry" hidden type="button" data-copy="retry">Повторить запрос</button>
+<p><strong data-copy="key">Файл содержит личный ключ VPN.</strong> <span data-copy="privacy">Никому его не передавайте. После импорта удалите файл из загрузок.</span></p>
+<h2 data-copy="connect">3. Подключитесь</h2>
+<p data-copy="import">Откройте в sing-box раздел «Профили», нажмите «+» и импортируйте файл TOLF-Android.json. Выберите профиль, включите VPN и разрешите подключение в Android.</p>
+<a href="/connection/?lang=ru" data-copy="test">Проверить соединение →</a>
 </main></body></html>

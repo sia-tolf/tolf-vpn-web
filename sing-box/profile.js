@@ -8,14 +8,14 @@ function makeProfile(bytes, grant, bypass = false) {
   const cert = bags(pki.oids.certBag).map(b => b.cert).find(c =>
     c?.subject.getField('CN')?.value === grant.username && key &&
     c.publicKey.n.equals(key.n) && c.publicKey.e.equals(key.e));
-  if (!cert || cert.validity.notAfter <= new Date()) throw Error('Сертификат недействителен или не соответствует устройству.');
+  if (!cert || cert.validity.notAfter <= new Date()) throw Error(sbText('cert'));
   const hosts = {
     moscow:['oc.tolf.is:4443'], riga:['oc-riga.tolf.is:443'],
     spb:['oc-spb.tolf.is:4443'], us:['oc-us.tolf.is:4443','oc-us-moscow.tolf.is:4443']
   };
   const endpoints = Object.keys(hosts).map(tag => {
     const host = grant.connections.find(c => c.id === tag)?.host;
-    if (!hosts[tag].includes(host)) throw Error('Проверьте список серверов TOLF. Не удалось подтвердить адрес для ' + tag);
+    if (!hosts[tag].includes(host)) throw Error(sbText('host') + tag);
     return {type:'openconnect',tag,server:'https://' + host,flavor:'anyconnect',username:grant.username,
       tls:{server_name:host.split(':')[0],client_certificate:pki.certificateToPem(cert),
         client_key:pki.privateKeyInfoToPem(pki.wrapRsaPrivateKey(pki.privateKeyToAsn1(key)))}};
