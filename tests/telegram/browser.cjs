@@ -43,6 +43,18 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  assert(await p.isVisible('#tgToggle'));
  assert.equal(await p.locator('#tgPass').count(),0);
  assert.equal(await p.locator('#addPasskeyName').count(),1);
+ for(const width of [375,980]){
+  await p.setViewportSize({width,height:844});
+  const [field,add,login]=await p.evaluate(()=>['addPasskeyName','addPasskeyButton','apOpen'].map(id=>{
+   const el=document.getElementById(id),s=getComputedStyle(el),r=el.getBoundingClientRect();
+   return {width:r.width,height:r.height,top:r.top,style:[s.border,s.borderRadius,s.color,s.backgroundColor]};
+  }));
+  assert(field.width>0 && Math.abs(field.width-add.width)<1);
+  assert.equal(field.top,add.top);
+  assert.equal(field.height,add.height);
+  assert.deepEqual(field.style,login.style);
+  assert.deepEqual(add.style,login.style);
+ }
  const hint=await p.textContent('#tgGuide');
  assert(hint.includes('Passkey')&&hint.includes({ru:'логин и пароль',en:'username and password',lv:'lietotājvārdu un paroli'}[lang]));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
