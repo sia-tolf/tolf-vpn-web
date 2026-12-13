@@ -32,7 +32,7 @@ function render(o){
  if(!admin){
   const summary=o.gb+' '+t[16]+' · '+(o.cents/100).toFixed(2)+' EUR · '+new Date(o.created*1000).toLocaleString(lang);
   add(box,'h2',summary);add(box,'small',o.reference);
-  const pdf=o.version==='2026-12-13'?'https://vpn.tolf.is/legal/'+o.version+'/TOLF-'+lang.toUpperCase()+'.pdf':'';
+  const pdf=o.version==='2026-12-13'?'https://vpn.tolf.is/legal/'+o.version+'/TOLF-Agreement-2026-12-13.pdf':'';
   file(box,t[15],o.reference,['SIA Tolf · 40203551237',summary,o.reference,pdf,'support@tolf.is'].join('\n'));
  }
  if(o.receipt)return receipt(box,o);
