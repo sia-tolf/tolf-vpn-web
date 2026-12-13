@@ -52,6 +52,7 @@ function showAccountRecoveryCode(code){accountRecoveryCode.textContent=code;acco
 function hideAccountRecoveryCode(){accountRecoveryCode.textContent='';accountRecoveryBox.classList.add('hidden');}
 function signIn(){location.replace('../auth/?mode=signin&next=account&lang='+currentLanguage);}
 async function loadSettings(){
+ $('adminPanelCard').classList.add('hidden');
  try{accountIdentity=await apiRequest('/me');renderAccountIdentity();}
  catch(e){if(e.status===401){signIn();return;}$('accountStatus').textContent=e.message;return;}
  $('accountContent').classList.remove('hidden');
