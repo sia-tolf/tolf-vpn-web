@@ -35,7 +35,7 @@ const dir=process.argv[2];
   await p.goto('https://vpn.tolf.is/?lang='+lang);
   await p.waitForFunction(()=>window.tolfAccountState?.authenticated);
   await p.click('#platformAndroid');await p.click('#manualSetupLink');
-  await p.click('#androidManualClients .sing-status');
+  await p.locator('#androidManualClients button').filter({hasText:'Sing-box'}).click();
   await p.waitForURL('https://vpn.tolf.is/sing-box/?lang='+lang);
   assert.equal(await p.getAttribute('html','lang'),lang);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -50,14 +50,17 @@ const dir=process.argv[2];
   }
   assert.equal(await p.textContent('[data-copy="installed"]'),{ru:'sing-box установлен',en:'sing-box is installed',lv:'sing-box ir instalēts'}[lang]);
   const locked=async expected=>{
-   for(const id of ['devices','bypass','download','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
+   for(const id of ['another','bypass','download','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
   };
+  assert.equal(await p.locator('select').count(),0);
+  assert(await p.isHidden('#another'));
   assert(!await p.isChecked('#installed'));await locked(true);
   await p.click('[data-copy="installed"]');await locked(false);
   for(const direct of [false,true]){
    await p.setChecked('#bypass',direct);
    await p.evaluate(()=>document.querySelector('#openAgain').onclick=e=>{e.preventDefault();window.sfaLink=e.currentTarget.href;});
    await p.click('#launch');await p.waitForSelector('#openAgain:visible');
+   assert(await p.isVisible('#another'));
    assert.equal(bypass,direct);
    const link=new URL(await p.evaluate(()=>window.sfaLink));
    assert.equal(link.protocol,'sing-box:');assert.equal(link.hostname,'import-remote-profile');

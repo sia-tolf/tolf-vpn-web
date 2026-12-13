@@ -34,14 +34,17 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
   assert.equal(await p.textContent('[data-copy="installed"]'),{ru:'Throne установлен',en:'Throne is installed',lv:'Throne ir instalēts'}[lang]);
   assert(!await p.locator('body').innerText().then(x=>x.includes('undefined')));
   const locked=async expected=>{
-   for(const id of ['devices','bypass','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
+   for(const id of ['another','bypass','launch','save','revoke'])assert.equal(await p.isDisabled('#'+id),expected);
   };
+  assert.equal(await p.locator('select').count(),0);
+  assert(await p.isHidden('#another'));
   assert(!await p.isChecked('#installed'));await locked(true);
   await p.click('[data-copy="installed"]');await locked(false);
   for(const direct of [false,true]){
    await p.setChecked('#bypass',direct);
    await p.evaluate(()=>document.querySelector('#openAgain').onclick=e=>{e.preventDefault();window.throneLink=e.currentTarget.href;});
    await p.click('#launch');await p.waitForSelector('#openAgain:visible');
+   assert(await p.isVisible('#another'));
    assert.equal(bypass,direct);
    const link=new URL(await p.evaluate(()=>window.throneLink));
    assert.equal(link.protocol,'throne:');assert.equal(link.hostname,'addsub');

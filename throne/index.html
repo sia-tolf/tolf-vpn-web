@@ -7,10 +7,11 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.tolf.is; base-uri 'none'; form-action 'none'">
 <title data-copy="title">Throne для Android · TOLF VPN</title>
-<link rel="stylesheet" href="page.css?v=6">
+<link rel="stylesheet" href="page.css?v=7">
 <script defer src="/js/api.js"></script>
-<script defer src="locale.js?v=6"></script>
-<script defer src="page.js?v=5"></script>
+<script defer src="locale.js?v=7"></script>
+<script defer src="/js/android-access.js?v=1"></script>
+<script defer src="page.js?v=7"></script>
 </head>
 <body>
 <nav><a href="/?lang=ru" data-copy="back">← Мой VPN</a><span data-copy="pilot">TOLF VPN · Тестовая эксплуатация</span></nav>
@@ -27,8 +28,10 @@
 <label class="check"><input type="checkbox" id="installed" autocomplete="off" aria-controls="controls"><span data-copy="installed">Throne установлен</span></label>
 <h2 data-copy="step">2. Добавьте подключения</h2>
 <fieldset disabled id="controls">
-<label for="devices" data-copy="access">Доступ AnyConnect</label>
-<select id="devices"><option value="" data-copy="create">Создать доступ «Throne Android»</option></select>
+<details id="previous" hidden>
+<summary><span data-copy="selected">Выбранный доступ</span> · <span id="current"></span></summary>
+<div id="choices"></div>
+</details>
 <label class="check"><input type="checkbox" id="bypass"><span data-copy="direct">Открывать сайты .ru, .рф и .su напрямую</span></label>
 <p data-copy="routing">Локальная сеть и домены TOLF всегда доступны напрямую. Остальной трафик идёт через выбранный сервер.</p>
 <p data-copy="linkNote" class="notice">В Throne подтвердите добавление подписки TOLF и оставьте автообновление включённым. По личной ссылке можно получить ключ VPN. Никому её не передавайте.</p>
@@ -36,6 +39,7 @@
 <button id="launch" type="button" data-copy="launch">Установить в Throne</button>
 
 </div>
+<button type="button" id="another" hidden data-copy="another">Создать доступ для другого устройства</button>
 <div id="subscription" hidden>
 <strong data-copy="active">Ссылка для обновлений активна</strong>
 <button id="save" type="button" data-copy="save" hidden>Сохранить изменения</button>

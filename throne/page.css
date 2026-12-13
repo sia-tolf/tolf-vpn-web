@@ -25,3 +25,7 @@ details{margin-top:14px}summary{color:var(--link);font-weight:600;cursor:pointer
 .app-links+p{font-size:14px}
 
 nav{gap:12px}nav span{text-align:right}#launch{margin-top:0}
+
+#another,#choices button{color:var(--link);background:var(--card);border-color:currentColor;overflow-wrap:anywhere}
+#previous{margin:0 0 12px;overflow-wrap:anywhere}
+#current{font-variant-numeric:tabular-nums}

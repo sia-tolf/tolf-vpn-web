@@ -46,14 +46,8 @@ const sbText = (() => {
     "2. Pievienojiet profilu",
     "2. Добавьте профиль"
   ],
-  "access": [
-    "AnyConnect access",
-    "AnyConnect piekļuve"
-  ],
-  "create": [
-    "Create “sing-box Android” access",
-    "Izveidot “sing-box Android” piekļuvi"
-  ],
+  "selected": ["Selected access", "Izvēlētā piekļuve", "Выбранный доступ"],
+  "another": ["Create access for another device", "Izveidot piekļuvi citai ierīcei", "Создать доступ для другого устройства"],
   "direct": [
     "Open .ru, .рф and .su sites directly",
     "Atvērt .ru, .рф un .su vietnes tieši"

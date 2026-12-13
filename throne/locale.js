@@ -55,16 +55,8 @@ const throneText = (() => {
     "2. Pievienojiet savienojumus",
     "2. Добавьте подключения"
   ],
-  "access": [
-    "AnyConnect access",
-    "AnyConnect piekļuve",
-    "Доступ AnyConnect"
-  ],
-  "create": [
-    "Create “Throne Android” access",
-    "Izveidot “Throne Android” piekļuvi",
-    "Создать доступ «Throne Android»"
-  ],
+  "selected": ["Selected access", "Izvēlētā piekļuve", "Выбранный доступ"],
+  "another": ["Create access for another device", "Izveidot piekļuvi citai ierīcei", "Создать доступ для другого устройства"],
   "direct": [
     "Open .ru, .рф and .su sites directly",
     "Atvērt .ru, .рф un .su vietnes tieši",

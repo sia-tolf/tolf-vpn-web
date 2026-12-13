@@ -4,14 +4,12 @@ const API = 'https://api.tolf.is';
   const el = id => document.getElementById(id);
   const label = 'Throne Android';
   const base = '/oc/access/devices';
-  const devices = new Map();
   let requestId, busy = false;
-  function add(device) {
-    if (device.platform !== 'android' || device.state !== 'active' || device.label !== label) return;
-    if (!devices.has(device.id)) el('devices').add(new Option(label + ' · ' + device.username.slice(-8), device.id));
-    devices.set(device.id, device);
-    el('devices').value = device.id;
-  }
+  const access = androidAccess(label, () => {
+    clearLink();
+    el('status').textContent = '';
+    render(true);
+  });
   const subscriptions=new Map();
   const openAgain=el('openAgain');
   function clearLink(){
@@ -19,16 +17,16 @@ const API = 'https://api.tolf.is';
     openAgain.removeAttribute('href');
   }
   function render(reset=false){
-    const id=el('devices').value, active=subscriptions.has(id);
+    const id=access.current?.id, active=subscriptions.has(id);
     if(reset)el('bypass').checked=subscriptions.get(id)===true;
     el('subscription').hidden=!active;
     el('save').hidden=!active||el('bypass').checked===subscriptions.get(id);
   }
   window.addEventListener('pagehide',clearLink);
-  el('controls').addEventListener('change',event=>{
+  el('controls').addEventListener('change',()=>{
     clearLink();
     el('status').textContent='';
-    render(event.target===el('devices'));
+    render();
   });
   const installed=el('installed');
   function syncControls(){
@@ -38,9 +36,9 @@ const API = 'https://api.tolf.is';
     if(!installed.checked)clearLink();
     syncControls();
   });
-  async function run(load,action='install') {
+  async function run(load,action='install',another=false) {
     if (busy || (!load && !installed.checked)) return;
-    if(['save','revoke'].includes(action)&&!subscriptions.has(el('devices').value))return;
+    if(['save','revoke'].includes(action)&&!subscriptions.has(access.current?.id))return;
     clearLink();
     busy = true;
     installed.disabled = !load;
@@ -59,20 +57,20 @@ const API = 'https://api.tolf.is';
         const links=await apiRequest('/throne/subscriptions',{cache:'no-store',timeoutMs:20000});
         subscriptions.clear();
         for(const [id,bypass] of Object.entries(links.subscriptions))subscriptions.set(id,bypass);
-        data.devices.forEach(add);
+        access.load(data.devices);
         render(true);
         status.textContent = '';
         return;
       }
-      let device = devices.get(el('devices').value);
+      let device = another ? null : access.current;
       if (!device) {
         stage = throneText('creating'); tick();
         requestId ||= crypto.randomUUID();
         const data = await apiRequest(base,{...post,body:JSON.stringify({platform:'android',label,requestId})});
-        add(data.device);
-        device = devices.get(data.device.id);
-        if (!device) throw Error(throneText('inactive'));
+        if (!access.created(data.device)) throw Error(throneText('inactive'));
+        device = access.current;
         requestId = null;
+        render();
       }
       {
         stage=throneText(action==='install'?'prepareLink':action);tick();
@@ -112,6 +110,7 @@ const API = 'https://api.tolf.is';
       syncControls();
     }
   }
+  el('another').onclick = () => run(false,'install',true);
   el('launch').onclick = () => run(false,'install');
   el('save').onclick = () => run(false,'save');
   el('revoke').onclick = () => {if(confirm(throneText('confirm')))run(false,'revoke');};
