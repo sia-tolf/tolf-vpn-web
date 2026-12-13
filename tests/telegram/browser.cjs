@@ -20,7 +20,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
    if(body.op==='finish')linked=body.code==='1234567890ABCDEF';
    json={linked,challenge:'X'.repeat(32)};
   }
-  if(u.pathname==='/telegram/redeem'){assert.equal(body.grant,'A'.repeat(43));redemptions++;json={recoveryRequired:true,code:'TOLF-ABCD-EFGH-JKLM-NPQR-STUV-WXYZ'};}
+  if(u.pathname==='/telegram/redeem'){assert.equal(body.grant,'A'.repeat(43));redemptions++;json=redemptions===2?{ok:true}:{recoveryRequired:true,code:'TOLF-ABCD-EFGH-JKLM-NPQR-STUV-WXYZ'};}
   if(u.pathname==='/telegram/recovery')json=body.code==='TOLF-ABCD-EFGH-JKLM-NPQR-STUV-WXYZ'?{ok:true}:{error:'code'};
   if(u.pathname==='/passkeys')json={passkeys:[]};
   return r.fulfill({status:u.pathname==='/me'&&p.url().includes('/auth/')?401:200,json,headers:{'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'}});
@@ -58,6 +58,14 @@ const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'
  const hint=await p.textContent('#tgGuide');
  assert(hint.includes('Passkey')&&hint.includes({ru:'логин и пароль',en:'username and password',lv:'lietotājvārdu un paroli'}[lang]));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ for(const first of [false,true]){
+  await p.goto('https://vpn.tolf.is/telegram/?next=billing&lang='+lang+'#'+'A'.repeat(43));
+  if(first){
+   await p.waitForSelector('#gate');
+   await p.fill('#entry',await p.textContent('#value'));await p.click('#submit');
+  }
+  await p.waitForURL('https://vpn.tolf.is/billing/?lang='+lang,{waitUntil:'commit'});
+ }
  assert.deepEqual(errors,[]);
  console.log(lang,'OK');await p.close();
  }
