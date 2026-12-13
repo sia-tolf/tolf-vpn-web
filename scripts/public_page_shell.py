@@ -2,9 +2,9 @@ from html import escape
 
 LANGS = ('en', 'ru', 'lv')
 LABELS = {
- 'en': ('Back', 'Language', 'About TOLF VPN', 'Privacy', 'Terms of service', 'Company and contacts', 'Sitemap'),
- 'ru': ('Возврат', 'Язык', 'О TOLF VPN', 'Конфиденциальность', 'Условия сервиса', 'Компания и контакты', 'Карта сайта'),
- 'lv': ('Atpakaļ', 'Valoda', 'Par TOLF VPN', 'Privātums', 'Pakalpojuma noteikumi', 'Uzņēmums un kontakti', 'Vietnes karte'),
+ 'en': ('Back', 'Language', 'About TOLF VPN', 'Privacy', 'User agreement', 'Company and contacts', 'Sitemap'),
+ 'ru': ('Возврат', 'Язык', 'О TOLF VPN', 'Конфиденциальность', 'Пользовательское соглашение', 'Компания и контакты', 'Карта сайта'),
+ 'lv': ('Atpakaļ', 'Valoda', 'Par TOLF VPN', 'Privātums', 'Lietotāja līgums', 'Uzņēmums un kontakti', 'Vietnes karte'),
 }
 
 def header(lang, urls):

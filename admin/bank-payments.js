@@ -11,3 +11,14 @@ $('bankSettingsForm').addEventListener('submit',async e=>{e.preventDefault();if(
 $('bankSetting-vatStatus').addEventListener('change',vatFields);$('bankSetting-enabled').addEventListener('change',vatFields);$('bankRefresh').addEventListener('click',()=>loadInvoices());$('bankInvoiceFilter').addEventListener('change',()=>loadInvoices());$('bankMore').addEventListener('click',()=>loadInvoices(true));for(const b of document.querySelectorAll('[data-bank-language]'))b.addEventListener('click',()=>{language=b.dataset.bankLanguage;try{localStorage.setItem('tolfLanguage',language);}catch{}render();});
 render();(async()=>{try{config=await B.request('/billing/bank/admin/settings');allowed=true;$('bankAdminGate').hidden=true;$('bankAdminWorkspace').hidden=false;settingsFields();await loadInvoices();}catch(e){$('bankAdminGate').textContent=B.t(e.message);}})();
 })();
+
+(()=>{
+ const link=document.getElementById('withdrawAdmin');
+ if(!link)return;
+ function localize(){
+  const lang=document.documentElement.lang;
+  link.href='/billing/withdraw.html?admin=1&lang='+lang;
+  link.textContent=({ru:'Заявления об отказе',en:'Withdrawal notices',lv:'Atteikuma paziņojumi'})[lang]||'Withdrawal notices';
+ }
+ localize();new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();

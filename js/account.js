@@ -136,6 +136,7 @@ signOutButton.addEventListener("click", async () => {
 signInButton.addEventListener("click", () => openAccountAuth('signin'));
 
 submitRegisterButton.addEventListener("click", async () => {
+  if (!document.getElementById("acceptAgreement").reportValidity()) return;
   if (submitRegisterButton.disabled) return;
   submitRegisterButton.disabled = true;
   cancelRegisterButton.disabled = true;
@@ -164,6 +165,7 @@ submitRegisterButton.addEventListener("click", async () => {
     const finish = await apiRequest("/passkey/register/finish", {
       method: "POST",
       body: JSON.stringify({
+        agreementVersion:"2026-12-13", agreementLanguage:document.documentElement.lang,
         challengeId: begin.challengeId,
         credential: serializeCredential(credential)
       })

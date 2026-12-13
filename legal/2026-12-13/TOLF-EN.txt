@@ -1,0 +1,50 @@
+Services and purchases
+1. Service provider
+SIA “Tolf” (TOLF), registration number 40203551237, provides VPN and SmartDNS services. Registered office and postal address: Brīvības iela 101–6, Rīga, LV-1001, Latvia. For support and complaints, contact support@tolf.is or call +372 698 0470.
+This agreement covers vpn.tolf.is and the official TOLF Telegram bot. You accept the version presented to you at registration. The free configurator is available without registration. Each package purchase is a separate contract. The account agreement runs from registration until account closure.
+2. What the service does
+The VPN routes traffic through the selected entry point according to the routing rules. Excluded traffic travels outside the VPN. SmartDNS processes DNS queries. By itself, it does not encrypt all device traffic. SmartDNS is included while you have a trial or paid balance. DNS queries do not use your allowance.
+You need internet access, a compatible device and a suitable client or system profile. Check the requirements for your platform before buying. Speed depends on the network, route, load and device. TOLF cannot guarantee access to every third-party resource or complete anonymity.
+3. Packages and payment
+Each registered account is eligible for one 1 GB trial with no payment card or expiry date. If purchases are enabled, you may buy 50 to 1,000 GB in whole gigabytes. Paid traffic does not expire and is added to your balance. There is no subscription or automatic charge.
+Before payment, TOLF displays the volume, total price in euros including applicable taxes, available payment methods and service limits. Check the account and order, correct any errors, accept the terms and confirm the order with an obligation to pay. Montonio processes online payments. For bank transfers, use the bank details and payment reference on the invoice.
+The package contract is concluded when TOLF confirms your order after payment is confirmed. TOLF credits the designated account and provides the order confirmation and terms in a form you can retain before service begins. There is no physical delivery or delivery fee. If you have been charged but the package is missing, contact support with the order number before paying again.
+Access and limits
+4. Measuring traffic
+1 GB equals 1,000,000,000 bytes. Usage includes all data sent and received via the VPN across the account’s devices. Transfers between TOLF servers are not counted twice. Once the paid balance runs out, users who have made a first purchase have backup VPN access at up to 256 kbit/s, subject to applicable limits.
+5. Free VPN and individual limits
+An administrator may grant free VPN access. In this mode, your trial and paid balances are preserved and package purchases are disabled. Normal metering resumes when free access ends. TOLF gives advance notice before ending free access, except for urgent measures under section 7.
+The initial free VPN settings are up to 50 Mbps in each direction, 10 simultaneous connections and no monthly quota. Individual terms may differ. TOLF communicates them when granting access and before purchase. Connections share the account’s speed allowance separately on each server. The connection count covers all servers and protocols combined.
+A monthly quota limits usage in a calendar month in the stated time zone. When the quota is reached, the specified action applies. This may be a warning, a speed reduction or a block on data transfer until the next period or a sufficient quota increase. Unused paid traffic is retained. Usage counters and enforcement may update with a delay.
+6. Devices and Telegram
+Use your access on your own devices. You may not sell, publish or transfer access to others without TOLF’s permission. Keep passwords, certificates, configuration files and installation links private. If you lose a device, revoke its access or contact support.
+Commands in the official bot are limited to the features it offers. Secure your Telegram account and do not forward access files to others. Telegram processes messages under its own terms. Never send passwords, recovery codes or card details in chat or to support.
+7. Acceptable use
+Illegal activity, fraud, spam, attacks, unauthorised access and disruption of the network are prohibited. You are responsible for your actions to the extent provided by law. If there is a substantiated threat, TOLF may immediately restrict affected access for as long as necessary. TOLF will explain the reason where permitted and review objections through support. Serious or repeated breaches may lead to termination, subject to mandatory consumer rights.
+Withdrawal and consumer rights
+8. Withdrawing from a purchase
+Consumers may withdraw without giving a reason within 14 days of concluding the contract. Any statutory extension applies. Send a clear statement before the deadline by email or post to the address in section 1. The form in the appendix is optional.
+For online purchases, TOLF provides a “Withdraw from contract” function throughout the withdrawal period. Enter or confirm your full name, order details and electronic contact for the receipt. Select “Confirm withdrawal”. Without undue delay, TOLF will send confirmation on a durable medium showing the content, date and time of your notice.
+At your separate express request, service may begin before the withdrawal period ends. If you received the required information in advance, a proportionate part of the agreed price for services actually supplied may be deducted on withdrawal. You lose the right to withdraw following full performance only if you gave the prior consent and acknowledgment of this consequence required by law. Crediting a package alone does not end this right.
+TOLF refunds the amount due without undue delay and within 14 days of receiving your notice. It uses the original payment method unless you agree to another method at no additional cost. The unused part of the refunded package is removed from your balance. Report duplicate charges or payment errors to support.
+9. Complaints and disputes
+If the service does not conform to the contract, you may require TOLF to bring it into conformity. Where the law provides, you may also seek a price reduction or terminate the contract and receive a refund. These rights apply independently of the withdrawal period.
+If the issue remains unresolved, send a written complaint using the contact details in section 1. Include the information listed in the appendix. TOLF will respond within 15 working days of receipt. If objectively necessary, TOLF will give written reasons for an extension and specify a reasonable response period.
+Latvian law applies, without depriving consumers of mandatory protections in their country of habitual residence. You may contact Latvia’s Consumer Rights Protection Centre (PTAC, www.ptac.gov.lv), a competent out-of-court dispute resolution body or a court. This agreement does not limit mandatory rights or TOLF’s liability under mandatory law.
+Changes and requests
+10. Changes to terms and prices
+New prices apply to future purchases. A price change does not reduce traffic already purchased. TOLF gives advance notice of material changes on a durable medium, specifying the reason, date and available options to decline. Changes to ongoing services are permitted within the law for security, compatibility or legal compliance. TOLF will request separate consent where required.
+11. Account closure and data
+To end service and delete your account, contact support@tolf.is. TOLF will verify that the account is yours and explain the remaining balance and effects of closure. Once closure is confirmed, access and profiles are revoked. Remove profiles and files from your devices. A deletion request alone does not constitute withdrawal from a specific purchase. To request a refund, identify the order and state your request. Statutory refund rights remain intact.
+Before closure, you may use your balance or request a calculation of any refund due. Closure alone does not entitle you to a full refund for services already used.
+The privacy policy at vpn.tolf.is/en/privacy.html describes how account, connection and billing data are processed. After closure, TOLF retains only data for which a legal basis remains, including mandatory accounting records.
+Appendix  ·  Model withdrawal form
+To SIA “Tolf”, Brīvības iela 101–6, Rīga, LV-1001, Latvia, support@tolf.is.
+I hereby withdraw from the contract for the following TOLF service package.
+Order number or package description
+Date of contract
+Consumer’s full name and address
+Email for the reply
+Date and signature (signature only on paper)
+For a service quality complaint
+Provide your full name, residential address, contact details, date, description of the problem, requested remedy and reasons. Attach proof of purchase and other evidence if available. Electronic complaints do not require a signature.

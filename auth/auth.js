@@ -468,6 +468,7 @@ recoverBackButton.addEventListener("click", () => {
 });
 
 signupButton.addEventListener("click", async () => {
+  if (!document.getElementById("acceptAgreement").reportValidity()) return;
   const name = passkeyName.value.trim();
   if (!name || name.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(name)) {
     setMessage("signupMessage", text("passkeyNameRequired"), "error");
@@ -498,6 +499,7 @@ signupButton.addEventListener("click", async () => {
     const finish = await apiRequest("/passkey/register/finish", {
       method: "POST",
       body: JSON.stringify({
+        agreementVersion:"2026-12-13", agreementLanguage:document.documentElement.lang,
         challengeId: begin.challengeId,
         credential: serializeCredential(credential),
         ...(trialRegistration ? {registrationPurpose:"trial"} : {})
@@ -665,6 +667,10 @@ for (const [formId, prefix, action, message] of [
     const name = nameInput.value.toLowerCase();
     const value = input.value;
     const payload = {username:name, password:value};
+    if(action==='register'){
+      if(!document.getElementById('acceptAgreement').reportValidity())return;
+      payload.agreementVersion='2026-12-13';payload.agreementLanguage=language;
+    }
     if (action === "register" && trialRegistration) payload.registrationPurpose = "trial";
     if (action === 'recover') {
       payload.recoveryCode = recoveryCode.value.trim().toUpperCase();

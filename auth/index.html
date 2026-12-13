@@ -10,11 +10,11 @@
   <link rel="stylesheet" href="styles.css?v=auth-spacing-20261119">
   <script defer src="../passkey-session-label.20260917-1.js"></script>
   <script defer src="../js/webauthn.js?v=auth-20260917-1"></script>
-  <script defer src="auth.js?v=20261202-existing-account"></script>
+  <script defer src="auth.js?v=agreement-1213"></script>
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <script defer src="../tolf-wordmark.20260917-3.js"></script>
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
-<link rel="stylesheet" href="/css/return-control.css?v=20261005-header-match"><script defer src="/js/return-control.js?v=20261005"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261026-2"></script><link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"></head>
+<link rel="stylesheet" href="/css/return-control.css?v=20261005-header-match"><script defer src="/js/return-control.js?v=20261005"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261026-2"></script><link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"><script defer src="/js/agreement.js?v=20261213"></script></head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -65,6 +65,8 @@
         <p id="trialRegistrationNotice" class="field-help" hidden></p>
         <h1 data-i18n="signupTitle">Create your TOLF account</h1>
         <p class="description" data-i18n="signupDescription">Create a Passkey for this device. You will receive a recovery code after registration.</p>
+ <label style="display:flex;align-items:center;gap:10px;margin:14px 0;font-size:15px"><input id="acceptAgreement" type="checkbox" required style="width:20px;height:20px;min-height:20px;flex:none;margin:0"><span id="agreementWords"></span></label>
+
         <div class="auth-methods hidden" data-method-selector role="group" aria-label="Sign-in method">
           <button type="button" data-auth-method="passkey" aria-pressed="true">Passkey</button>
           <button type="button" data-auth-method="password" aria-pressed="false" data-i18n="passwordMethod">Username and password</button>
