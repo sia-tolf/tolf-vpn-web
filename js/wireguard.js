@@ -8,33 +8,116 @@
   panel.innerHTML = `<summary>WireGuard <small>· Riga</small></summary>
     <p data-w="intro"></p>
     <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
-    <p data-w="help"></p><button type="button" class="primary" data-w="create"></button>
+    <p data-w="help"></p>
+    <div class="wg-actions">
+      <button type="button" class="primary" data-w="install" disabled hidden></button>
+      <button type="button" class="secondary" data-w="create" disabled></button>
+    </div>
+    <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p><div class="wg-list"></div>`;
   parent.append(panel);
   const words = {
     ru: {
-      intro:'Рига · IPv4. В режиме «Правила» весь трафик, который обрабатывает клиент, идёт через Ригу. Нужна поддержка AmneziaWG 3.1.',
-      help:'Создайте отдельный профиль для каждого устройства. Сохраните YAML в «Файлы», импортируйте его в приложение и включите VPN. Файл содержит личный ключ и доступен только при создании. Не пересылайте его.',
-      create:'Создать и скачать YAML', revoke:'Отозвать', ask:'Отключить этот профиль в Риге?',
+      intro:'Рига · IPv4. В режиме Rule интернет-трафик идёт через Ригу. Нужна поддержка AmneziaWG 3.1.',
+      help:'Для каждого устройства создайте отдельный профиль. Не пересылайте файл или ссылку.',
+      ios:'Подтвердите добавление в Clash. Правила TOLF уже включены в профиль. Если профилей несколько, выберите новый TOLF-Riga.',
+      install:'Установить в Clash', opening:'Подтвердите добавление в Clash. Ссылка одноразовая.',
+      retry:'Повторить подготовку ссылки', fallback:'Прямую установку подготовить не удалось. Можно скачать YAML.',
+      create:'Скачать YAML', revoke:'Отозвать', ask:'Отключить этот профиль в Риге?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Достигнут лимит в 10 профилей.',
       offline:'Рига временно недоступна', error:'Проверьте список профилей и повторите попытку.', revoked:'Запрос принят. Отключение займёт до минуты.'
     },
     en: {
-      intro:'Riga · IPv4. Rule mode sends all traffic handled by the client through Riga. Requires AmneziaWG 3.1 support.',
-      help:'Create one profile per device. Save the YAML to Files, import it in the app and enable VPN. It contains a private key and can only be downloaded once. Keep it private.',
-      create:'Create and download YAML', revoke:'Revoke', ask:'Disconnect this Riga profile?',
+      intro:'Riga · IPv4. Rule mode routes internet traffic through Riga. Requires AmneziaWG 3.1 support.',
+      help:'Create a separate profile for each device. Keep files and links private.',
+      ios:'Confirm the import in Clash. TOLF rules are included. If you have multiple profiles, select the new TOLF-Riga profile.',
+      install:'Install in Clash', opening:'Confirm the import in Clash. This link is single-use.',
+      retry:'Retry install link', fallback:'Direct installation is unavailable. You can download the YAML file.',
+      create:'Download YAML', revoke:'Revoke', ask:'Disconnect this Riga profile?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'The 10 profile limit has been reached.',
       offline:'Riga temporarily unavailable', error:'Check your profiles and try again.', revoked:'Request received. Disconnection may take up to one minute.'
     }
   };
   const lang = () => document.documentElement.lang.startsWith('ru') ? 'ru' : 'en';
   const t = k => words[lang()][k];
-  const issue = panel.querySelector('button');
+  const issue = panel.querySelector('[data-w=create]');
+  const install = panel.querySelector('[data-w=install]');
+  const hint = panel.querySelector('.wg-hint');
+  const ios = () => typeof currentPlatform !== 'undefined' && currentPlatform === 'ios';
+  let pending = null, loading = false, failed = false, generation = 0, launching = false;
+  function resetLink() {
+    generation++;
+    pending=null; loading=false; failed=false; launching=false;
+    hint.textContent='';
+    install.disabled=true;
+  }
+  function platform() {
+    install.hidden=!ios();
+    issue.className=ios() ? 'secondary' : 'primary';
+    panel.querySelector('[data-w=help]').textContent=(ios()?t('ios')+' ':'')+t('help');
+    install.textContent=t(failed ? 'retry' : 'install');
+  }
+  async function prepare() {
+    platform();
+    if (!ios() || !signed || busy || issue.disabled || !panel.open || document.hidden || launching) {
+      install.disabled=true;
+      return;
+    }
+    if (failed || (pending && pending.until>Date.now()+15000)) {
+      install.disabled=false;
+      return;
+    }
+    if (loading) return;
+    pending=null; loading=true; install.disabled=true;
+    const run=++generation;
+    const start=Date.now();
+    try {
+      const data=await (await request('clash-link','POST')).json();
+      if (run!==generation) return;
+      if (!/^[A-Za-z0-9_-]{43}$/.test(data.ticket) || data.ttl!==300) throw Error();
+      const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+data.ticket;
+      pending={uri:'clash://install-config?rules=original&url='+encodeURIComponent(url),until:start+300000};
+      hint.textContent='';
+    } catch (error) {
+      if (run!==generation) return;
+      failed=true;
+      hint.textContent=t('fallback');
+    } finally {
+      if (run===generation) {
+        loading=false;
+        install.disabled=issue.disabled || busy || !signed;
+        platform();
+      }
+    }
+  }
+  // Prepare an expiring grant while the panel is open. Safari needs a direct
+  // user gesture for the custom scheme. No private key or URL is put in the DOM.
+  install.onclick=()=>{
+    if (!signed || busy || issue.disabled || !ios() || launching) return;
+    if (!pending || pending.until<=Date.now()) {
+      resetLink();
+      prepare();
+      return;
+    }
+    const uri=pending.uri;
+    pending=null; launching=true;
+    issue.disabled=install.disabled=true;
+    hint.textContent=t('opening');
+    const run=++generation;
+    setTimeout(()=>{
+      if (run===generation && launching && !document.hidden) {
+        launching=false;
+        refresh();
+      }
+    },8000);
+    window.location.assign(uri);
+  };
   const status = panel.querySelector('[role=status]');
   const list = panel.querySelector('.wg-list');
   let epoch = 0, busy = false, timer, signed = false;
   function translate() {
     panel.querySelectorAll('[data-w]').forEach(el => el.textContent = t(el.dataset.w));
+    platform();
   }
   async function request(path, method='GET') {
     const response = await fetch(API + '/wireguard/' + path, {credentials:'include', cache:'no-store', method, signal:AbortSignal.timeout(15000)});
@@ -43,7 +126,7 @@
   }
   async function refresh() {
     clearTimeout(timer);
-    if (!signed || busy) return;
+    if (!signed || busy || launching) return;
     const token = ++epoch;
     try {
       const data = await (await request('devices')).json();
@@ -51,6 +134,8 @@
       list.replaceChildren();
       panel.hidden = false;
       issue.disabled = !data.ready || data.devices.length >= 10;
+      if (issue.disabled) resetLink();
+      else prepare();
       status.textContent = !data.ready ? t('offline') : issue.disabled ? t('limit') : '';
       for (const device of data.devices) {
         const row = document.createElement('div');
@@ -67,16 +152,16 @@
       }
     } catch (error) {
       if (token !== epoch) return;
-      if ([401,403].includes(error)) { panel.hidden=true; list.replaceChildren(); return; }
-      issue.disabled=true; status.textContent=t('error');
+      if ([401,403].includes(error)) { resetLink(); panel.hidden=true; list.replaceChildren(); return; }
+      issue.disabled=install.disabled=true; status.textContent=t('error');
     }
     if (panel.open && !document.hidden) timer=setTimeout(refresh,10000);
   }
   async function change(id) {
-    if (busy || !signed) return;
+    if (busy || !signed || launching) return;
     busy=true;
     const token=++epoch;
-    issue.disabled=true;
+    issue.disabled=install.disabled=true;
     let message='';
     try {
       const response=await request(id ? 'revoke/'+id : 'issue','POST');
@@ -101,7 +186,7 @@
     }
   }
   function account(data) {
-    ++epoch; clearTimeout(timer); busy=false;
+    ++epoch; clearTimeout(timer); busy=false; resetLink();
     signed=!!data?.authenticated;
     panel.hidden=true; panel.open=false; list.replaceChildren(); status.textContent='';
     if (signed) refresh();
@@ -110,7 +195,15 @@
   issue.onclick=()=>change();
   panel.ontoggle=()=>{ if (panel.open) refresh(); else clearTimeout(timer); };
   window.addEventListener('tolf:account-state',e=>account(e.detail));
-  document.addEventListener('visibilitychange',()=>{if (panel.open && !document.hidden) refresh();});
+  function resume() {
+    if (document.hidden || !signed) return;
+    if (launching) resetLink();
+    if (panel.open) refresh();
+  }
+  window.addEventListener('vpnplatformchange',()=>{resetLink(); platform(); if (panel.open) refresh();});
+  document.addEventListener('visibilitychange', resume);
+  window.addEventListener('pagehide',()=>{resetLink(); clearTimeout(timer);});
+  window.addEventListener('pageshow',resume);
   new MutationObserver(()=>{translate(); if (panel.open) refresh();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   account(window.tolfAccountState);
 })();
