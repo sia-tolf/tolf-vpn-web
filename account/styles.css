@@ -172,3 +172,12 @@
 @media(max-width:440px){
   .account-settings #addPasskeyButton { padding-inline:5px; }
 }
+
+#inviteCard [hidden],#inviteCard[hidden],#inviteStatus:empty{display:none}
+#inviteUrl{box-sizing:border-box;width:100%;margin:12px 0}
+.inviteActions,#inviteStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.inviteActions button{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#inviteStats{margin:16px 0 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#inviteStats dt{font-size:.875rem;overflow-wrap:anywhere}
+#inviteStats dd{margin:4px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#inviteStats{grid-template-columns:repeat(2,minmax(0,1fr))}}

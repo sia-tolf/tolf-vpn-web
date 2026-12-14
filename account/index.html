@@ -6,13 +6,13 @@
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
 <link rel="stylesheet" href="../css/account-password.css?v=login-actions-row-20261016">
-<link rel="stylesheet" href="styles.css?v=passkey-equal-1213">
+<link rel="stylesheet" href="styles.css?v=invite-1214">
 <script defer src="config.js?v=1"></script>
 <script defer src="../js/locales/en.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/ru.js?v=20261127-spb1"></script>
 <script defer src="../js/locales/lv.js?v=20261127-spb1"></script>
 <script defer src="../js/webauthn.js?v=auth-20260917-1"></script>
-<script defer src="page.js?v=admin-first-1213"></script>
+<script defer src="page.js?v=invite-1214"></script>
 <script defer src="../js/chatwoot-support.js?v=persistent-notice-20261109"></script>
 <script defer src="../js/account-password.js?v=20261130-controls-credentials"></script>
 <script defer src="../js/passkeys.js?v=account-page-20260921"></script>
@@ -39,7 +39,22 @@
 <div><dt data-i18n="accountUserNumber">User number</dt><dd id="accountUserNumber">—</dd></div>
 <div><dt id="accountUsernameLabel" data-i18n="accountUsername">Username</dt><dd id="accountUsername">—</dd></div>
 <div id="accountVpnIdentity" class="hidden"><dt data-i18n="accountVpnUsername">VPN username</dt><dd id="accountVpnUsername">—</dd></div>
-</dl></div></section><section id="tgCard" class="card" hidden><div class="card-content">
+</dl></div></section>
+<section id="inviteCard" class="card" hidden><div class="card-content">
+<h3 id="inviteTitle"></h3>
+<p id="inviteTerms"></p>
+<div id="inviteDetails" hidden>
+<input id="inviteUrl" class="settings-input" type="text" readonly aria-labelledby="inviteTitle" dir="ltr">
+<div class="inviteActions">
+<button type="button" class="secondary" id="inviteCopy"></button>
+<button type="button" class="secondary" id="inviteShare"></button>
+</div>
+<dl id="inviteStats"></dl>
+</div>
+<p role="status" id="inviteStatus"></p>
+<button type="button" class="secondary" id="inviteRetry" hidden></button>
+</div></section>
+<section id="tgCard" class="card" hidden><div class="card-content">
 <h3>Telegram</h3><p id="tgInfo" data-tg="2" hidden></p>
 <p id="tgGuide" data-tg="10" hidden></p>
 <button id="tgToggle" type="button" class="secondary" style="width:100%;margin-top:10px"></button>

@@ -24,7 +24,7 @@ function confirmLocalized(title,body,replacements={}){return confirm(t(title)+'\
 function setAdminLabel(lang){const el=document.querySelector('[data-admin-label]');if(el)el.textContent=({en:'Admin panel',ru:'Панель администратора',lv:'Administratora panelis'}[lang]||'Admin panel');}
 function setLanguage(lang){
  if(!['en','ru','lv'].includes(lang))return;
- currentLanguage=lang;document.documentElement.lang=lang;
+ currentLanguage=lang;document.documentElement.lang=lang;renderInvites();
  try{localStorage.setItem('tolfLanguage',lang);localStorage.setItem('tolf-language',lang);}catch{}
  document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
  for(const key of ['en','ru','lv']){$('lang'+key[0].toUpperCase()+key.slice(1)).setAttribute('aria-pressed',String(key===lang));}
@@ -56,6 +56,7 @@ async function loadSettings(){
  try{accountIdentity=await apiRequest('/me');renderAccountIdentity();}
  catch(e){if(e.status===401){signIn();return;}$('accountStatus').textContent=e.message;return;}
  $('accountContent').classList.remove('hidden');
+ loadInvites();
  try{const admin=await apiRequest('/admin/me');if(admin && (admin.isAdmin===true || admin.is_admin===true || admin.admin===true))$('adminPanelCard')?.classList.remove('hidden');}catch{}
  await Promise.all([loadAccountPassword(),loadPasskeys(),apiRequest('/vpn/invitations/status').then(d=>{invitationProtected=d.protected===true;}).catch(()=>{})]);
 }
@@ -72,6 +73,60 @@ deleteAccountButton.onclick=async()=>{
  catch(e){$('accountStatus').textContent=e.message;}finally{deleteAccountButton.disabled=false;}
 };
 for(const lang of ['en','ru','lv'])$('lang'+lang[0].toUpperCase()+lang.slice(1)).onclick=()=>setLanguage(lang);
+const inviteLabels={
+ ru:['Пригласить друга','Друг получит 1 ГБ пробного трафика при регистрации на сайте или в Telegram. После его первой оплаты вы получите 5 ГБ.','Скопировать','Поделиться','Зарегистрировались','Оплатили','Начислено','Осталось','ГБ','Ссылка скопирована','Скопируйте ссылку вручную','Не удалось загрузить приглашение','Повторить'],
+ en:['Invite a friend','Your friend gets 1 GB of trial traffic when signing up on the website or via Telegram. You get 5 GB after their first payment.','Copy link','Share','Signed up','Paid','Awarded','Remaining','GB','Link copied','Copy the link manually','Could not load invitation','Retry'],
+ lv:['Uzaicināt draugu','Reģistrējoties vietnē vai Telegram, draugs saņems 1 GB izmēģinājuma datplūsmas. Pēc drauga pirmā maksājuma jūs saņemsiet 5 GB.','Kopēt saiti','Kopīgot','Reģistrējušies','Samaksājuši','Piešķirts','Atlikums','GB','Saite nokopēta','Kopējiet saiti manuāli','Neizdevās ielādēt ielūgumu','Mēģināt vēlreiz']
+};
+let inviteInfo=null,inviteMessage=0,inviteRequest=0;
+function renderInvites(){
+ const l=inviteLabels[currentLanguage]||inviteLabels.en;
+ ['Title','Terms','Copy','Share'].forEach((key,i)=>$('invite'+key).textContent=l[i]);
+ $('inviteStatus').textContent=inviteMessage?l[inviteMessage]:'';
+ $('inviteRetry').textContent=l[12];
+ $('inviteRetry').hidden=inviteMessage!==11;
+ $('inviteDetails').hidden=!inviteInfo;
+ $('inviteCard').hidden=!inviteInfo && !inviteMessage;
+ $('inviteStats').replaceChildren();
+ $('inviteUrl').value=inviteInfo?'https://tolf.is/ref/?code='+inviteInfo.code:'';
+ if(!inviteInfo)return;
+ const gb=n=>(n/1e9).toLocaleString(currentLanguage,{minimumFractionDigits:3,maximumFractionDigits:3})+' '+l[8];
+ [inviteInfo.registered,inviteInfo.paid,gb(inviteInfo.bonusBytes),gb(inviteInfo.remaining)].forEach((value,i)=>{
+  const group=document.createElement('div'),label=document.createElement('dt'),amount=document.createElement('dd');
+  label.textContent=l[4+i];amount.textContent=value;group.append(label,amount);$('inviteStats').append(group);
+ });
+}
+async function loadInvites(){
+ const request=++inviteRequest;
+ $('inviteRetry').disabled=true;
+ try{
+  const result=await apiRequest('/account/referrals',{method:'POST',body:'{}'});
+  if(request!==inviteRequest)return;
+  if(!/^[A-Za-z0-9_-]{24}$/.test(result.code))throw Error('invalid_invite');
+  inviteInfo=result;inviteMessage=0;
+ }catch{if(request!==inviteRequest)return;inviteInfo=null;inviteMessage=11;}
+ $('inviteRetry').disabled=false;
+ renderInvites();
+}
+$('inviteRetry').onclick=loadInvites;
+$('inviteUrl').onclick=e=>e.target.select();
+async function copyInvite(){
+ try{await copyText($('inviteUrl').value);inviteMessage=9;}
+ catch{inviteMessage=10;}
+ renderInvites();
+ if(inviteMessage===10){$('inviteUrl').focus();$('inviteUrl').select();}
+}
+$('inviteCopy').onclick=copyInvite;
+$('inviteShare').onclick=async()=>{
+ $('inviteStatus').textContent='';inviteMessage=0;
+ if(navigator.share){
+  try{await navigator.share({title:'TOLF VPN',url:$('inviteUrl').value});return;}
+  catch(e){if(e.name==='AbortError')return;}
+ }
+ await copyInvite();
+};
+window.addEventListener('pagehide',()=>{inviteRequest++;inviteInfo=null;inviteMessage=0;renderInvites();});
+
 setLanguage(currentLanguage);
 window.addEventListener('DOMContentLoaded',loadSettings,{once:true});
 window.addEventListener('pagehide',hideAccountRecoveryCode);

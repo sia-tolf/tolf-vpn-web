@@ -269,7 +269,9 @@ const backHome = document.getElementById("backHome");
 const url = new URL(window.location.href);
 const requestedLang = url.searchParams.get("lang");
 const requestedMode = url.searchParams.get("mode");
-const trialRegistration = url.searchParams.get("purpose") === "trial";
+const inviteCode = url.searchParams.get("ref") || "";
+const referralData = /^[a-zA-Z0-9_-]{24}$/.test(inviteCode) ? {inviteCode} : {};
+const trialRegistration = Boolean(referralData.inviteCode) || url.searchParams.get("purpose") === "trial";
 const next = ["vpn", "quick", "account", "billing"].includes(url.searchParams.get("next")) ? url.searchParams.get("next") : "home";
 
 function storedLanguage() {
@@ -504,6 +506,7 @@ signupButton.addEventListener("click", async () => {
         agreementVersion:"2026-12-13", agreementLanguage:document.documentElement.lang,
         challengeId: begin.challengeId,
         credential: serializeCredential(credential),
+        ...referralData,
         ...(trialRegistration ? {registrationPurpose:"trial"} : {})
       })
     });
@@ -673,6 +676,7 @@ for (const [formId, prefix, action, message] of [
       if(!document.getElementById('acceptAgreement').reportValidity())return;
       payload.agreementVersion='2026-12-13';payload.agreementLanguage=language;
     }
+    if (action === "register") Object.assign(payload, referralData);
     if (action === "register" && trialRegistration) payload.registrationPurpose = "trial";
     if (action === 'recover') {
       payload.recoveryCode = recoveryCode.value.trim().toUpperCase();

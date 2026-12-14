@@ -795,9 +795,9 @@ function showTelegramStats(data){
  if(data.referrals){
   const {registered,paid,gb}=data.referrals;
   const labels={
-   ru:['Личные приглашения','Начислено','ГБ','Общая ссылка «Рекомендации» учитывает источник. Бонус 5 ГБ даёт только личная ссылка из команды /invite.'],
-   en:['Personal invitations','Awarded','GB','The general referral link tracks the source. Only a personal /invite link earns a 5 GB reward.'],
-   lv:['Personīgie ielūgumi','Piešķirts','GB','Kopīgā ieteikumu saite uzskaita avotu. 5 GB bonusu piešķir tikai par personīgo saiti no /invite.']
+   ru:['Личные приглашения','Начислено','ГБ','Общая ссылка «Рекомендации» учитывает источник. Бонус 5 ГБ даёт личная ссылка из кабинета или команды /invite.'],
+   en:['Personal invitations','Awarded','GB','The general referral link tracks the source. Personal links from My Account or /invite earn a 5 GB reward.'],
+   lv:['Personīgie ielūgumi','Piešķirts','GB','Kopīgā ieteikumu saite uzskaita avotu. 5 GB bonusu piešķir par personīgo saiti no konta vai komandas /invite.']
   }[lang];
   target.append(node('h3',labels[0]),node('p',[t('tgRegs')+' '+registered,t('tgPaid')+' '+paid,labels[1]+' '+gb+' '+labels[2]].join(' · ')),node('p',labels[3],'admin-muted'));
  }
