@@ -727,10 +727,77 @@ function startSessionRefresh(own){
   }finally{pending=false;}
  },30000);
 }
+Object.assign(copy.ru,{
+ tgTitle:'Источники запусков TOLF VPN Bot',tgSince:'Учёт с',tgSource:'Источник',tgStarts:'Запуски',tgRegs:'Регистрации',tgPaid:'Оплатили',tgTotal:'Всего',
+ tg_site:'Сайт TOLF',tg_ads:'Telegram Ads',tg_ref:'Рекомендации',tg_channel:'Тематические каналы',tg_direct:'Без метки',
+ tgCopy:'Скопировать ссылку',tgCopied:'Скопировано',
+ tgNote:'Каждый пользователь учитывается один раз по первому запуску за время наблюдения. Регистрации и оплаты относятся только к новым аккаунтам, созданным через бота. Повторные покупки считаются один раз. Возвраты исключены.',
+ tgLinks:'Для каждого размещения используйте ссылку с меткой нужного источника. Запуски по обычной ссылке и с неизвестной меткой попадают в строку «Без метки».'
+});
+Object.assign(copy.en,{
+ tgTitle:'TOLF VPN Bot acquisition sources',tgSince:'Tracking since',tgSource:'Source',tgStarts:'Starts',tgRegs:'Registrations',tgPaid:'Paying users',tgTotal:'Total',
+ tg_site:'TOLF website',tg_ads:'Telegram Ads',tg_ref:'Referrals',tg_channel:'Thematic channels',tg_direct:'Untagged',
+ tgCopy:'Copy link',tgCopied:'Copied',
+ tgNote:'Each user counts once under their first recorded start. Registrations and paying users include only new accounts created in the bot. Repeat purchases count once. Refunds are excluded.',
+ tgLinks:'Use the tagged link for each source. Starts with missing or unknown tags appear under Untagged.'
+});
+Object.assign(copy.lv,{
+ tgTitle:'TOLF VPN Bot lietotāju piesaistes avoti',tgSince:'Uzskaite no',tgSource:'Avots',tgStarts:'Palaišanas',tgRegs:'Reģistrācijas',tgPaid:'Maksātāji',tgTotal:'Kopā',
+ tg_site:'TOLF vietne',tg_ads:'Telegram Ads',tg_ref:'Ieteikumi',tg_channel:'Tematiskie kanāli',tg_direct:'Bez atzīmes',
+ tgCopy:'Kopēt saiti',tgCopied:'Nokopēts',
+ tgNote:'Katru lietotāju uzskaita vienreiz pēc pirmās reģistrētās palaišanas. Reģistrācijas un maksātājus skaita tikai jaunajiem botā izveidotajiem kontiem. Atkārtotus pirkumus skaita vienreiz. Atmaksātos pirkumus neieskaita.',
+ tgLinks:'Katram avotam izmantojiet atbilstošo saiti. Palaišanas bez atzīmes vai ar nezināmu atzīmi tiek rādītas rindā “Bez atzīmes”.'
+});
+function showTelegramStats(data){
+ const target=$('results');
+ target.append(node('h2',t('tgTitle'),'server-summary-title'),node('p',t('tgSince')+' '+date(data.since*1000),'admin-muted'));
+ const body=table(['tgSource','tgStarts','tgRegs','tgPaid']);
+ body.closest('table').classList.add('tg-stats');
+ const keys=['starts','registrations','payers'];
+ const totals=[0,0,0];
+ for(const item of data.rows){
+  const row=node('tr'),cell=node('td'),source=node('div',undefined,'tg-source');
+  const label=t('tg_'+item.source);
+  source.append(node('span',label));
+  if(item.source!=='direct'){
+   const url='https://t.me/tolfVPNbot?start='+encodeURIComponent(item.source);
+   const button=node('button',t('tgCopy'));
+   button.type='button';
+   button.title=url;
+   button.setAttribute('aria-label',t('tgCopy')+' · '+label);
+   button.onclick=async()=>{
+    try{
+     await navigator.clipboard.writeText(url);
+     button.textContent=t('tgCopied');
+     setTimeout(()=>button.textContent=t('tgCopy'),1800);
+    }catch{
+     const input=node('input');
+     input.readOnly=true;
+     input.value=url;
+     input.setAttribute('aria-label',label);
+     button.replaceWith(input);
+     input.select();
+    }
+   };
+   source.append(button);
+  }
+  cell.append(source);
+  row.append(cell);
+  keys.forEach((key,i)=>{
+   totals[i]+=item[key];
+   row.append(node('td',item[key].toLocaleString(lang)));
+  });
+  body.append(row);
+ }
+ const total=node('tr');
+ total.append(node('td',t('tgTotal')),...totals.map(n=>node('td',n.toLocaleString(lang))));
+ body.append(total);
+ target.append(node('p',t('tgNote'),'admin-muted'),node('p',t('tgLinks'),'admin-muted'));
+}
 async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;
  if(tab==='sessions')startSessionRefresh(own);
- detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();clearResults();$('status').textContent=t('loading');$('pagination').hidden=true;$('inventoryNote').hidden=tab==='traffic'||tab==='sessions';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
- try{const query=new URLSearchParams({offset:String(offset),limit:'50'});const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
+ detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();clearResults();$('status').textContent=t('loading');$('pagination').hidden=true;$('inventoryNote').hidden=tab==='traffic'||tab==='sessions'||tab==='telegram-stats';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+ try{const query=new URLSearchParams({offset:String(offset),limit:'50'});const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions','telegram-stats'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='telegram-stats'){showTelegramStats(data);return;}if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
  }catch(e){if(own===epoch)fail(e);}}
 
 function accountActions(u,content,own){
