@@ -5,7 +5,8 @@
   const panel = document.createElement('details');
   panel.id = 'wgRiga';
   panel.hidden = true;
-  panel.innerHTML = `<summary>WireGuard <small>· Riga</small></summary>
+  panel.innerHTML = `<summary>WireGuard <small></small></summary>
+    <p class="wg-servers"></p>
     <p data-w="intro"></p>
     <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
     <p data-w="help"></p>
@@ -22,8 +23,12 @@
 
   const words={
     ru:{
-      intro:'В режиме Rule сайты в зонах .lv, .ru, .рф и .su открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
-      help:'Установите подписку один раз. Для обновления правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
+      cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
+      servers:n=>n+' сервера',
+      summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
+      single:city=>'Профиль подключается к серверу «'+city+'».',
+      intro:'В режиме Rule сайты в зонах .lv, .ru, .рф и .su открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через выбранный сервер (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
       device:'Подписка устройства', choose:'Выберите подписку', add:'＋ Новое устройство',
       start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML', copy:'Скопировать ссылку для Clash',
@@ -32,15 +37,19 @@
       copyError:'Копирование недоступно. Попробуйте открыть Clash или скачать YAML.',
       static:'Файл YAML обновляется только вручную. Для Update All установите подписку по ссылке.',
       opening:'Нажмите «Открыть», только если Safari показывает Clash. Подтвердите импорт в течение пяти минут.',
-      existing:'Используется прежняя ссылка. В Clash можно обновить правила через Profiles → Update All.',
+      existing:'Используется прежняя ссылка. Чтобы обновить серверы и правила в Clash, нажмите Profiles → Update All.',
       active:'Подписка', old:'Без подписки', revoke:'Отозвать', ask:'Отключить VPN для выбранного профиля и отозвать его ссылку?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Лимит в 10 профилей. Для нового устройства отзовите ненужный профиль.',
-      offline:'Рига временно недоступна', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Отключение займёт до минуты.',
+      offline:'Выдача профиля временно недоступна. Повторите попытку позже.', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Отключение займёт до минуты.',
       newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
-      intro:'In Rule mode, .lv, .ru, .рф and .su sites connect directly and see your usual IP address. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
-      help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the rules. Keep the link and file private. Either grants VPN access.',
+      cities:{},
+      servers:n=>n+' servers',
+      summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
+      single:city=>'This WireGuard profile connects to '+city+'.',
+      intro:'In Rule mode, .lv, .ru, .рф and .su sites connect directly and see your usual IP address. Other sites go through the selected server (IPv4). Requires AmneziaWG 3.1 support.',
+      help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
       device:'Device subscription', choose:'Choose a subscription', add:'＋ New device',
       start:'Install in Clash', again:'Open in Clash', create:'Download YAML', copy:'Copy link for Clash',
@@ -49,14 +58,17 @@
       copyError:'Copy unavailable. Try opening Clash or downloading YAML.',
       static:'A YAML file needs manual updates. For Update All, install the subscription using its link.',
       opening:'Tap Open only if Safari shows Clash. Confirm the import within five minutes.',
-      existing:'Using the same link. Refresh your rules in Clash with Profiles → Update All.',
+      existing:'Using the same link. Refresh the servers and rules in Clash with Profiles → Update All.',
       active:'Subscription', old:'No subscription', revoke:'Revoke', ask:'Disconnect this profile and revoke its link?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'10 profiles in use. Revoke an unused profile before adding a device.',
-      offline:'Riga temporarily unavailable', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Disconnection may take up to a minute.',
+      offline:'Profiles are temporarily unavailable. Please try again later.', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Disconnection may take up to a minute.',
       newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
-  const t=k=>words[document.documentElement.lang.startsWith('ru')?'ru':'en'][k];
+  const language=()=>document.documentElement.lang.startsWith('ru')?'ru':'en';
+  const t=k=>words[language()][k];
+  // Existing subscriptions keep the original label even after adding more cities.
+  const profileName=d=>d.label==='TOLF-'+d.id?d.label:'TOLF-Riga-'+d.id;
   const $=q=>panel.querySelector(q);
   const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=copy]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
@@ -102,6 +114,11 @@
     controls();
   }
   function showDevices(){
+    const cities=Array.isArray(data.cities)&&data.cities.length?data.cities:['Riga'];
+    const names=cities.map(city=>t('cities')[city]||city);
+    $('summary small').textContent='· '+(names.length===1?names[0]:t('servers')(names.length));
+    $('.wg-servers').textContent=names.length===1?t('single')(names[0]):
+      t('summary')(new Intl.ListFormat(language()).format(names),names[0]);
     const subs=subscriptions();
     // An unrecognized browser must not silently reuse a different device's VPN key.
     if (!active() && !explicit) {
@@ -111,7 +128,7 @@
     if (active()) explicit=false;
     const choices=[];
     if (!slot) choices.push(new Option(t('choose'),''));
-    for (const d of subs) choices.push(new Option('TOLF-Riga-'+d.id,d.slot));
+    for (const d of subs) choices.push(new Option(profileName(d),d.slot));
     if(data.devices.length<10) choices.push(new Option(t('add'),'new'));
     const next=active()?slot:slot?'new':'';
     const signature=JSON.stringify(choices.map(o=>[o.value,o.text]));
@@ -127,13 +144,13 @@
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');
-      label.textContent='TOLF-Riga-'+d.id;
+      label.textContent=profileName(d);
       const state=document.createElement('small');
       state.textContent=t(d.slot?'active':'old')+' · '+(d.handshake?t('seen')+' '+new Date(d.handshake*1000).toLocaleString():t(d.synced?'ready':'wait'));
       label.append(state);
       const revoke=document.createElement('button');
       revoke.type='button'; revoke.className='secondary'; revoke.textContent=t('revoke');
-      revoke.onclick=()=>{if(confirm('TOLF-Riga-'+d.id+'\n'+t('ask'))) revokeDevice(d);};
+      revoke.onclick=()=>{if(confirm(profileName(d)+'\n'+t('ask'))) revokeDevice(d);};
       row.append(label,revoke); list.append(row);
     }
     controls();
@@ -168,7 +185,7 @@
       if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
-      link={slot,id:grant.id,active:grant.subscription,url,until:start+grant.ttl*1000,
+      link={slot,label:profileName(grant),active:grant.subscription,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       controls();
     } catch(e){
@@ -225,7 +242,7 @@
       if(run!==seq || !blob.size) return;
       const a=document.createElement('a');
       const url=URL.createObjectURL(blob);
-      a.href=url; a.download='TOLF-Riga-'+target.id+'.yaml';
+      a.href=url; a.download=target.label+'.yaml';
       document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
       hint.textContent=t('static');
