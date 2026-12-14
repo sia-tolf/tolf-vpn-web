@@ -5,29 +5,42 @@
   const panel = document.createElement('details');
   panel.id = 'wgRiga';
   panel.hidden = true;
-  panel.innerHTML = `<summary>WireGuard <small></small></summary>
-    <p class="wg-servers"></p>
-    <p data-w="intro"></p>
+  panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg>WireGuard <small></small></summary>
     <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
-    <p data-w="help"></p>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
+    <fieldset hidden><legend data-w="domains"></legend>
+      <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
+      <label><input type="checkbox" value="LV"><span><span data-w="lv"></span> <small data-w="recommended" hidden></small><small>.lv</small></span></label>
+    </fieldset>
+    <p class="wg-route" aria-live="polite"></p>
+    <details><summary data-w="info"></summary>
+      <p data-w="geo" hidden></p><p data-w="intro"></p><p class="wg-servers"></p>
+      <p data-w="help"></p><p data-w="static"></p>
+    </details>
     <div class="wg-actions">
       <button type="button" class="primary" data-w="install" disabled hidden></button>
       <button type="button" class="secondary" data-w="create" disabled></button>
     </div>
     <button class="wg-copy" type="button" data-w="copy" disabled hidden></button>
     <p class="wg-hint" aria-live="polite"></p>
-    <p role="status"></p><div class="wg-list"></div>`;
+    <p role="status"></p>
+    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div>`;
   parent.append(panel);
 
   const words={
     ru:{
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       servers:n=>n+' сервера',
-      summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». В Clash → Proxies → TOLF выберите город вручную или нажмите Auto для автоматического выбора по задержке.',
+      summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
       single:city=>'Профиль подключается к серверу «'+city+'».',
-      intro:'В режиме Rule сайты в зонах .lv, .ru, .рф и .su открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через выбранный сервер (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      domains:'Домены без VPN', ru:'Российские домены', lv:'Латвийские домены', recommended:'Рекомендуется',
+      info:'Дополнительная информация', manual:'Ручная установка файла',
+      steps:'В Clash откройте Profiles → Add Profile → Import File и выберите скачанный YAML. Выберите профиль TOLF, затем Home → Rule → START. В FlClash импортируйте YAML из файла и включите режим Rule.',
+      geo:'Рекомендация основана на IP. При включённом VPN может определиться страна сервера. В поездках ваш выбор сохраняется.',
+      intro:'В режиме Rule действует выбор по окончанию домена, включая поддомены. Остальные сайты открываются через выбранный сервер (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      via:'В режиме Rule все сайты открываются через выбранный сервер.', bypass:'Ваш обычный IP видят сайты в зонах ',
+      saved:'Сохранено. В Clash нажмите Profiles → Update All.', saving:'Сохраняем правила…', failed:'Не удалось подтвердить сохранение. Проверьте галочки и повторите выбор.',
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
       device:'Подписка устройства', choose:'Выберите подписку', add:'＋ Новое устройство',
@@ -46,9 +59,15 @@
     en:{
       cities:{},
       servers:n=>n+' servers',
-      summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. In Clash → Proxies → TOLF, select a city or choose Auto to switch by latency.',
+      summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
       single:city=>'This WireGuard profile connects to '+city+'.',
-      intro:'In Rule mode, .lv, .ru, .рф and .su sites connect directly and see your usual IP address. Other sites go through the selected server (IPv4). Requires AmneziaWG 3.1 support.',
+      domains:'Domains without VPN', ru:'Russian domains', lv:'Latvian domains', recommended:'Recommended',
+      info:'Additional information', manual:'Manual file installation',
+      steps:'In Clash, use Profiles → Add Profile → Import File and select the downloaded YAML. Choose the TOLF profile, then Home → Rule → START. In FlClash import the YAML file and enable Rule mode.',
+      geo:'The suggestion uses your IP, which may reflect your VPN server. Your choices stay the same when you travel.',
+      intro:'Rule mode matches domain suffixes and subdomains. Other sites use the selected server (IPv4). Requires AmneziaWG 3.1 support.',
+      via:'In Rule mode all sites use the selected server.', bypass:'Sites that see your regular IP include ',
+      saved:'Saved. In Clash tap Profiles → Update All.', saving:'Saving rules…', failed:'Could not confirm the changes. Check the boxes and try again.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
       device:'Device subscription', choose:'Choose a subscription', add:'＋ New device',
@@ -65,7 +84,26 @@
       newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
-  const language=()=>document.documentElement.lang.startsWith('ru')?'ru':'en';
+  words.lv={
+    cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
+    servers:n=>n+' serveri',summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
+    single:city=>'Izvēlētais serveris ir '+city+'.', domains:'Domēni bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',recommended:'Ieteicams',
+    info:'Papildu informācija',manual:'Manuāla faila instalēšana',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START. FlClash importējiet YAML failu un ieslēdziet Rule režīmu.',
+    geo:'Ieteikums balstās uz IP adresi. VPN var uzrādīt servera valsti. Ceļojot izvēle nemainās.',
+    intro:'Rule režīmā izvēle attiecas arī uz apakšdomēniem. Pārējās vietnes izmanto izvēlēto serveri (IPv4). Nepieciešams AmneziaWG 3.1 atbalsts.',
+    via:'Rule režīmā visas vietnes izmanto izvēlēto serveri.',bypass:'Jūsu parasto IP adresi redzēs ',
+    saved:'Saglabāts. Clash nospiediet Profiles → Update All.',saving:'Saglabā noteikumus…',failed:'Neizdevās apstiprināt izmaiņas. Pārbaudiet izvēli un mēģiniet vēlreiz.',
+    help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
+    legacyHelp:'Iepriekšējiem profiliem nav abonementa. Instalējiet abonementu un pēc pārbaudes atsauciet vecos profilus.',
+    device:'Ierīces abonements',choose:'Izvēlieties abonementu',add:'＋ Jauna ierīce',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
+    copy:'Kopēt saiti Clash lietotnei',plain:'Kopēt abonementa URL',copied:'Ielīmējiet saiti Clash sadaļā Profiles → Add Profile.',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
+    copyError:'Neizdevās nokopēt. Atveriet Clash vai lejupielādējiet YAML.',static:'YAML fails jāatjaunina manuāli. Update All darbojas ar abonementa saiti.',
+    opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
+    active:'Abonements',old:'Bez abonementa',revoke:'Atsaukt',ask:'Atvienot profilu un atsaukt saiti?',wait:'Aktivizē…',ready:'Gatavs',seen:'Pēdējais savienojums',
+    limit:'Sasniegts 10 profilu limits. Atsauciet nevajadzīgu profilu.',offline:'Profili īslaicīgi nav pieejami.',error:'Neizdevās ielādēt datus. Mēģiniet vēlreiz.',
+    revoked:'Profils atsaukts. Atvienošana var ilgt minūti.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
+  };
+  const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const t=k=>words[language()][k];
   // Existing subscriptions keep the original label even after adding more cities.
   const profileName=d=>d.label==='TOLF-'+d.id?d.label:'TOLF-Riga-'+d.id;
@@ -91,7 +129,59 @@
   function locked(){
     return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now();
   }
+  const boxes=Array.from(panel.querySelectorAll('fieldset input'));
+  let recommendation='', countryRun=0, pending=null;
+  async function suggest(){
+    if(recommendation || typeof apiRequest!=='function') return;
+    const run=++countryRun;
+    try{
+      const info=await apiRequest('/client-country',{cache:'no-store'});
+      if(run!==countryRun || !signed) return;
+      recommendation=['RU','LV'].includes(info?.countryCode)?info.countryCode:'none';
+      controls();
+    }catch{}
+  }
+  function directView(){
+    const codes=active()?.directCountries ?? link?.directCountries;
+    const visible=!!slot && Array.isArray(codes);
+    $('fieldset').hidden=!visible;
+    $('fieldset').disabled=locked();
+    $('[data-w=geo]').hidden=!visible || !boxes.some(b=>b.value===recommendation);
+    for(const box of boxes){
+      box.checked=visible && codes.includes(box.value);
+      box.parentElement.querySelector('small').hidden=box.value!==recommendation;
+    }
+    const zones=boxes.filter(b=>b.checked).map(b=>b.parentElement.querySelector('small:last-child').textContent);
+    $('.wg-route').textContent=!visible?'':zones.length?t('bypass')+zones.join(', ')+'.':t('via');
+  }
+  async function saveRules(countries){
+    const run=++seq, target=link;
+    clearTimeout(timer);
+    busy=true;
+    hint.textContent=t('saving');
+    $('fieldset').disabled=selector.disabled=install.disabled=copy.disabled=issue.disabled=true;
+    try{
+      const res=await request('direct/'+target.id,'POST',{countries});
+      if(run!==seq) return;
+      target.directCountries=res.directCountries;
+      if(active()) active().directCountries=res.directCountries;
+      pending=target.active?null:{slot,id:target.id,countries};
+      hint.textContent=target.active?t('saved'):'';
+    }catch(e){
+      if(run!==seq) return;
+      if(e===401 || e===403){account(null);return;}
+      pending=null;link=null;
+      hint.textContent=t('failed');
+    }finally{
+      if(run===seq){busy=false;controls();refresh();}
+    }
+  }
+  for(const box of boxes) box.onchange=()=>{
+    if(locked()){controls();refresh();return;}
+    saveRules(boxes.filter(b=>b.checked).map(b=>b.value));
+  };
   function controls(){
+    directView();
     install.hidden=!ios();
     copy.hidden=typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios()?'secondary':'primary';
@@ -139,7 +229,7 @@
     selector.value=next;
     $('.wg-select').hidden=!subs.length;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
-    status.textContent=!data.ready?t('offline'):!active()&&data.devices.length>=10?t('limit'):
+    status.textContent=hint.textContent===t('saved')?'':!data.ready?t('offline'):!active()&&data.devices.length>=10?t('limit'):
       !slot?t('choose'):active()?t('existing'):subs.length?t('newHelp'):'';
     list.replaceChildren();
     for(const d of data.devices){
@@ -155,8 +245,8 @@
     }
     controls();
   }
-  async function request(path,method='GET'){
-    const response=await fetch(API+'/wireguard/'+path,{method,credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000)});
+  async function request(path,method='GET',body){
+    const response=await fetch(API+'/wireguard/'+path,{method,...(body?{body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000)});
     if (!response.ok) throw response.status;
     return response.json();
   }
@@ -185,8 +275,10 @@
       if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
-      link={slot,label:profileName(grant),active:grant.subscription,url,until:start+grant.ttl*1000,
+      link={slot,id:grant.id,directCountries:grant.directCountries,label:profileName(grant),active:grant.subscription,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
+      if(grant.subscription) pending=null;
+      else if(pending?.slot===slot && pending.id!==grant.id) return saveRules(pending.countries);
       controls();
     } catch(e){
       if(run!==seq) return;
@@ -199,6 +291,7 @@
   }
   selector.onchange=()=>{
     cancel();
+    pending=null;
     explicit=selector.value==='new';
     slot=explicit?randomSlot():selector.value;
     if(slot && !explicit) remember(slot);
@@ -263,6 +356,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
+    pending=null;recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
@@ -272,7 +366,7 @@
     cancel();busy=false;
   }
   function resume(){ if(signed && !document.hidden) refresh(); }
-  panel.ontoggle=()=>{if(panel.open) refresh();else if(!busy) cancel();};
+  panel.ontoggle=()=>{if(panel.open){suggest();refresh();}else if(!busy) cancel();};
   window.addEventListener('tolf:account-state',e=>account(e.detail));
   window.addEventListener('vpnplatformchange',()=>{translate();if(open()) refresh();});
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
