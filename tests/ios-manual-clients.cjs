@@ -74,14 +74,13 @@ if(require.main===module)(async()=>{
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  const cards=q('androidManualClients').querySelectorAll('button.ios-manual-client-head');
- assert.deepEqual([...cards].map(b=>b.querySelector('strong').textContent),['strongSwan VPN Client','Cisco Secure Client','Sing-box','Throne']);
- assert(!cards[2].disabled); assert(cards[2].querySelector('.sing-status').textContent); assert.equal(w.tolfIosManual.client(),null);
+ assert.deepEqual([...cards].map(b=>b.querySelector('strong').textContent),['strongSwan VPN Client','Cisco Secure Client']);
+ assert([...cards].every(b=>!b.disabled)); assert.equal(w.tolfIosManual.client(),null);
  cards[1].click();await f.settle();
  assert.equal(w.getVpnTransport(),'anyconnect');assert(q('androidManualClients').contains(q('iosManualShared')));
  cards[0].click();await f.settle();
  assert.equal(w.getVpnTransport(),'ikev2');assert(!q('iosManualShared').hidden);assert(q('iosManualBody-native').contains(q('iosManualShared')));
  assert.equal(cards[0].querySelector('small').textContent,'IKEv2');
- assert.equal(cards[2].querySelector('small').textContent,'AnyConnect · Гибкая маршрутизация');
  assert.equal(cards[1].getAttribute('aria-expanded'),'false');
  cards[0].click();await f.settle();assert(q('iosManualShared').hidden);
  w.currentPlatform='windows';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();assert(q('iosManualClients').hidden);
