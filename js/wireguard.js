@@ -25,7 +25,7 @@
     ru:{
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       servers:n=>n+' сервера',
-      summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
+      summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». В Clash → Proxies → TOLF выберите город вручную или нажмите Auto для автоматического выбора по задержке.',
       single:city=>'Профиль подключается к серверу «'+city+'».',
       intro:'В режиме Rule сайты в зонах .lv, .ru, .рф и .su открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через выбранный сервер (IPv4). Нужна поддержка AmneziaWG 3.1.',
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
@@ -46,7 +46,7 @@
     en:{
       cities:{},
       servers:n=>n+' servers',
-      summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
+      summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. In Clash → Proxies → TOLF, select a city or choose Auto to switch by latency.',
       single:city=>'This WireGuard profile connects to '+city+'.',
       intro:'In Rule mode, .lv, .ru, .рф and .su sites connect directly and see your usual IP address. Other sites go through the selected server (IPv4). Requires AmneziaWG 3.1 support.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
