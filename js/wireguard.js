@@ -8,6 +8,14 @@
   panel.innerHTML = `<summary>WireGuard <small>· Riga</small></summary>
     <p data-w="intro"></p>
     <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
+    <details class="wg-existing" hidden>
+      <summary data-w="oldTitle"></summary>
+      <p data-w="oldScope"></p>
+      <button type="button" class="secondary" data-w="oldCopy"></button>
+      <p class="wg-result" aria-live="polite"></p>
+      <pre class="wg-source" hidden></pre>
+      <p data-w="oldSteps"></p>
+    </details>
     <p data-w="help"></p>
     <div class="wg-actions">
       <button type="button" class="primary" data-w="install" disabled hidden></button>
@@ -19,7 +27,13 @@
   parent.append(panel);
   const words = {
     ru: {
-      intro:'Рига · IPv4. В режиме Rule интернет-трафик идёт через Ригу. Нужна поддержка AmneziaWG 3.1.',
+      intro:'Новые профили · В режиме Rule сайты .lv и их поддомены открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      oldTitle:'Добавить .lv без нового ключа',
+      oldScope:'Для старого профиля можно добавить модуль. Пока он включён, правило .lv действует во всех профилях Clash на устройстве. Новый профиль создавать не нужно.',
+      oldCopy:'Скопировать модуль .lv',
+      oldDone:'Модуль скопирован.',
+      oldManual:'Выделите и скопируйте весь текст ниже.',
+      oldSteps:'В Clash откройте Profiles → Modules. В разделе Add Module нажмите кнопку вставки рядом с Module Link. Отключить модуль можно в Modules.',
       help:'Для каждого устройства создайте отдельный профиль. Не пересылайте файл или ссылку.',
       ios:'Нажмите «Открыть», только если Safari показывает Clash. Если предложено другое приложение, нажмите «Отмена» и воспользуйтесь копированием ссылки или файлом YAML. Правила TOLF включены.',
       copy:'Скопировать ссылку для Clash',
@@ -32,7 +46,13 @@
       offline:'Рига временно недоступна', error:'Проверьте список профилей и повторите попытку.', revoked:'Запрос принят. Отключение займёт до минуты.'
     },
     en: {
-      intro:'Riga · IPv4. Rule mode routes internet traffic through Riga. Requires AmneziaWG 3.1 support.',
+      intro:'New profiles · In Rule mode, .lv sites and their subdomains connect directly and see your usual IP. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
+      oldTitle:'Add .lv without a new key',
+      oldScope:'For an older profile, you can add a module. While enabled, it sends .lv traffic directly for all Clash profiles on this device. You can keep your existing profile.',
+      oldCopy:'Copy .lv module',
+      oldDone:'Module copied.',
+      oldManual:'Select and copy all the text below.',
+      oldSteps:'Open Profiles → Modules in Clash. Under Add Module, tap the paste button next to Module Link. You can turn the module off in Modules.',
       help:'Create a separate profile for each device. Keep files and links private.',
       ios:'Tap Open only if Safari shows Clash. If another app appears, tap Cancel and copy the link or download the YAML file. TOLF rules are included.',
       copy:'Copy link for Clash',
@@ -47,6 +67,26 @@
   };
   const lang = () => document.documentElement.lang.startsWith('ru') ? 'ru' : 'en';
   const t = k => words[lang()][k];
+  // Older one-time installs have no server copy of the private key.
+  // This optional, public rules-only module needs no profile download.
+  const lvModule="#!name=TOLF · .lv DIRECT\n#!desc=Connect directly to .lv domains and their subdomains in all Clash profiles.\n\n[Rule]\nDOMAIN-SUFFIX,lv,DIRECT\n";
+  const existing=panel.querySelector('.wg-existing');
+  const result=existing.querySelector('.wg-result');
+  const source=existing.querySelector('.wg-source');
+  const lvSince=1797269264; // First server rollout of the built-in .lv rule (UTC).
+  let older=false;
+  existing.querySelector('button').onclick=async()=>{
+    if (!signed || existing.hidden) return;
+    try {
+      await navigator.clipboard.writeText(lvModule);
+      source.hidden=true;
+      result.textContent=t('oldDone');
+    } catch {
+      source.textContent=lvModule;
+      source.hidden=false;
+      result.textContent=t('oldManual');
+    }
+  };
   const issue = panel.querySelector('[data-w=create]');
   const install = panel.querySelector('[data-w=install]');
   const copy = panel.querySelector('[data-w=copy]');
@@ -60,6 +100,7 @@
     copy.disabled=install.disabled=true;
   }
   function platform() {
+    existing.hidden=!ios() || !older;
     install.hidden=!ios();
     copy.hidden=!ios() || failed || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios() ? 'secondary' : 'primary';
@@ -162,6 +203,8 @@
       if (token !== epoch) return;
       if (pending && data.devices.some(d=>!pending.ids.has(d.id))) resetLink();
       knownIDs = new Set(data.devices.map(d=>d.id));
+      older = data.devices.some(d=>d.created<lvSince);
+      existing.hidden=!ios() || !older;
       list.replaceChildren();
       panel.hidden = false;
       issue.disabled = !data.ready || data.devices.length >= 10;
@@ -218,6 +261,8 @@
   }
   function account(data) {
     ++epoch; clearTimeout(timer); busy=false; resetLink();
+    older=false; existing.hidden=true; existing.open=false;
+    source.hidden=true; result.textContent='';
     signed=!!data?.authenticated;
     panel.hidden=true; panel.open=false; list.replaceChildren(); status.textContent='';
     if (signed) refresh();
