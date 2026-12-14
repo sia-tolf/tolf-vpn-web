@@ -1,0 +1,10 @@
+#wgRiga[hidden]{display:none!important}
+#wgRiga{margin-top:14px;border:1px solid rgba(125,140,155,.42);border-radius:16px;padding:0 16px;line-height:1.48}
+#wgRiga summary{cursor:pointer;padding:16px 0;font-size:17px;font-weight:650}
+#wgRiga small{opacity:.8;font-weight:400}
+#wgRiga p{margin:0 0 14px;font-size:14px}
+#wgRiga a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#wgRiga .wg-list>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid rgba(125,140,155,.32);padding:12px 0;font-size:14px}
+#wgRiga .wg-list small{display:block}
+#wgRiga .wg-list button{width:auto;margin:0;padding:8px 14px}
+#wgRiga [role=status]{margin:10px 0}
