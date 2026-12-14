@@ -3,6 +3,7 @@ const source=fs.readFileSync(path.resolve(__dirname,'../../billing/trial-registr
 class Element{
  constructor(tag='div'){this.tagName=tag;this.children=[];this.handlers={};this.hidden=false;this._text='';}
  set textContent(v){this._text=v;this.children=[];}get textContent(){return this._text+this.children.map(x=>x.textContent).join('');}
+ after(node){this.nextElementSibling=node;}
  append(...v){this.children.push(...v);}appendChild(v){this.children.push(v);}replaceChildren(...v){this._text='';this.children=v;}
  setAttribute(){}addEventListener(k,v){this.handlers[k]=v;}click(){return this.handlers.click?.();}
  querySelectorAll(){return this.promotions||[];}
@@ -30,7 +31,11 @@ async function scenario(guest=false){
  const count=calls.length;document.hidden=true;await poll();assert.equal(calls.length,count);document.hidden=false;
  answer={trialPackage:{balanceBytes:0,paidBalanceBytes:0}};await poll();assert.match(status.textContent,/закончился/);assert.equal(balance.textContent,'0,000 ГБ');assert.equal(note.hidden,true);assert.equal(select.hidden,true);assert.equal(button.hidden,true);
  answer={trialPackage:{balanceBytes:0,paidBalanceBytes:50000000000}};await poll();assert.match(status.textContent,/оплаченный/);assert.equal(paidBalance.textContent,'50,000 ГБ');
- answer=401;await poll();assert.equal(panel.hidden,true);assert.equal(balance.textContent,'');
+ answer={trialPackage:{balanceBytes:0,paidBalanceBytes:0},bonusBalanceBytes:5000000000};await poll();
+ const bonus=paidBalance.nextElementSibling;
+ assert.equal(bonus.hidden,false);assert.equal(bonus.children[1].textContent,'5,000 ГБ');
+ assert.equal(paidBalance.textContent,'0,000 ГБ');assert.match(status.textContent,/бонусный/);
+ answer=401;await poll();assert.equal(bonus.hidden,true);assert.equal(panel.hidden,true);assert.equal(balance.textContent,'');
  selected=true;events['tolf:billing-render']();assert.equal(button.hidden,false);await button.click();assert.equal(nav.length,1);
  assert(calls.every(c=>c.url==='https://api.tolf.is/account/trial-package'));
 }
