@@ -792,6 +792,15 @@ function showTelegramStats(data){
  const total=node('tr');
  total.append(node('td',t('tgTotal')),...totals.map(n=>node('td',n.toLocaleString(lang))));
  body.append(total);
+ if(data.referrals){
+  const {registered,paid,gb}=data.referrals;
+  const labels={
+   ru:['Личные приглашения','Начислено','ГБ','Общая ссылка «Рекомендации» учитывает источник. Бонус 5 ГБ даёт только личная ссылка из команды /invite.'],
+   en:['Personal invitations','Awarded','GB','The general referral link tracks the source. Only a personal /invite link earns a 5 GB reward.'],
+   lv:['Personīgie ielūgumi','Piešķirts','GB','Kopīgā ieteikumu saite uzskaita avotu. 5 GB bonusu piešķir tikai par personīgo saiti no /invite.']
+  }[lang];
+  target.append(node('h3',labels[0]),node('p',[t('tgRegs')+' '+registered,t('tgPaid')+' '+paid,labels[1]+' '+gb+' '+labels[2]].join(' · ')),node('p',labels[3],'admin-muted'));
+ }
  target.append(node('p',t('tgNote'),'admin-muted'),node('p',t('tgLinks'),'admin-muted'));
 }
 async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;

@@ -11,6 +11,15 @@
   const panel=document.createElement('div'),label=document.createElement('p'),balance=document.createElement('strong'),status=document.createElement('p'),button=document.createElement('button');
   panel.className='trial-registration';label.className='muted';balance.className='trial-balance';status.className='muted';status.setAttribute('role','status');button.type='button';button.className='billing-secondary secondary';
   panel.append(label,balance,status,button);card.appendChild(panel);
+  const bonus=document.createElement('p'),bonusValue=document.createElement('strong');
+  bonus.className='referral-balance';
+  bonus.hidden=true;
+  document.querySelector('.balance-value').after(bonus);
+  const bonusCopy={
+    ru:['Бонус за приглашения','Доступен бонусный трафик.'],
+    en:['Referral bonus','Referral traffic is available.'],
+    lv:['Bonuss par ielūgumiem','Pieejama bonusa datplūsma.']
+  };
   let authenticated=false,data=null,busy=false,error=false,loading=true,inflight=false;
   async function api(method,body){
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
@@ -27,6 +36,11 @@
   }
   function render(){
     const t=words[lang()],p=data?.trialPackage;
+    bonus.hidden=!(data?.bonusBalanceBytes>0);
+    if(!bonus.hidden){
+      renderTrafficBalance(bonusValue,data.bonusBalanceBytes);
+      bonus.replaceChildren(bonusCopy[lang()][0]+' ',bonusValue);
+    }
     if(p&&window.TolfBillingVolume.isTrial()){window.TolfBillingVolume.setVolume(200);return;}
     const trial=window.TolfBillingVolume.isTrial();
     panel.hidden=!trial&&!p;label.hidden=balance.hidden=!p;
@@ -39,7 +53,7 @@
     for(const element of card.querySelectorAll('.trial-heading .eyebrow,.trial-volume,.trial-card > p'))element.hidden=!!p;
     button.hidden=!!p||(!trial)||!!(authenticated&&data&&!data.canClaim);button.disabled=busy||loading;
     button.textContent=busy?t.working:t.claim;
-    status.textContent=(error?t.error+' ':'')+(loading?t.loading:p?(p.balanceBytes>0?t.active:p.paidBalanceBytes>0?t.paid:t.exhausted):authenticated&&data&&!data.canClaim?t.unavailable:t.notice);
+    status.textContent=(error?t.error+' ':'')+(loading?t.loading:p?(p.balanceBytes>0?t.active:!bonus.hidden?bonusCopy[lang()][1]:p.paidBalanceBytes>0?t.paid:t.exhausted):authenticated&&data&&!data.canClaim?t.unavailable:t.notice);
     document.querySelector('.billing-layout').hidden=trial;
     const note=document.querySelector('.preview-note');if(note)note.hidden=trial||!!p;
     const select=document.getElementById('selectTrial');if(select)select.hidden=trial||!!p;
