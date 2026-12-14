@@ -22,7 +22,7 @@
 
   const words={
     ru:{
-      intro:'В режиме Rule сайты .lv и их поддомены видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      intro:'В режиме Rule сайты в зонах .lv, .ru, .рф и .su открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
       help:'Установите подписку один раз. Для обновления правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
       device:'Подписка устройства', choose:'Выберите подписку', add:'＋ Новое устройство',
@@ -39,7 +39,7 @@
       newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
-      intro:'In Rule mode, .lv sites and their subdomains see your usual IP. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
+      intro:'In Rule mode, .lv, .ru, .рф and .su sites connect directly and see your usual IP address. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
       device:'Device subscription', choose:'Choose a subscription', add:'＋ New device',
