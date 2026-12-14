@@ -246,10 +246,10 @@
   height: 24px;
   min-height: 0;
   padding: 0;
-  border: 1px solid #0000ff;
+  border: 1px solid #1f93ff;
   border-radius: 4px;
   background: white;
-  color: #0000ff;
+  color: #0c3f85;
   font: 700 14px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   cursor: help;
@@ -262,8 +262,8 @@
   border-radius: 3px;
 }
 .server-capacity .capacity-fill {
-  background: #0000ff;
-  color: white;
+  background: #1f93ff;
+  color: #061b33;
   clip-path: inset(0 calc(100% - var(--used)) 0 0);
 }
 .server-capacity .capacity-details {
