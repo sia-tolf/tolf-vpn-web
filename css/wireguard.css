@@ -12,3 +12,6 @@
 #wgRiga .wg-actions button{margin:0;flex:1 1 155px;min-width:0;width:auto;white-space:normal;line-height:1.3;padding:11px 12px}
 #wgRiga .wg-actions button[hidden],#wgRiga .wg-hint:empty{display:none!important}
 #wgRiga .wg-hint{margin:10px 0;font-size:13px}
+#wgRiga button.wg-copy{display:block;width:auto;max-width:100%;margin:6px auto 0;padding:9px 5px;background:none;border:0;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:normal;cursor:pointer;font:inherit;font-size:14px}
+#wgRiga button.wg-copy[hidden]{display:none!important}
+#wgRiga button.wg-copy:disabled{opacity:.55;cursor:default}

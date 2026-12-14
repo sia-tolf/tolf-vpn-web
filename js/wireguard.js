@@ -13,6 +13,7 @@
       <button type="button" class="primary" data-w="install" disabled hidden></button>
       <button type="button" class="secondary" data-w="create" disabled></button>
     </div>
+    <button class="wg-copy" type="button" data-w="copy" disabled hidden></button>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p><div class="wg-list"></div>`;
   parent.append(panel);
@@ -20,8 +21,11 @@
     ru: {
       intro:'Рига · IPv4. В режиме Rule интернет-трафик идёт через Ригу. Нужна поддержка AmneziaWG 3.1.',
       help:'Для каждого устройства создайте отдельный профиль. Не пересылайте файл или ссылку.',
-      ios:'Подтвердите добавление в Clash. Правила TOLF уже включены в профиль. Если профилей несколько, выберите новый TOLF-Riga.',
-      install:'Установить в Clash', opening:'Подтвердите добавление в Clash. Ссылка одноразовая.',
+      ios:'Нажмите «Открыть», только если Safari показывает Clash. Если предложено другое приложение, нажмите «Отмена» и воспользуйтесь копированием ссылки или файлом YAML. Правила TOLF включены.',
+      copy:'Скопировать ссылку для Clash',
+      copied:'Ссылка скопирована. Откройте Clash → Profiles → Add Profile и вставьте её в поле ссылки. Нажмите Add.',
+      copyError:'Копирование недоступно. Скачайте YAML и откройте его в Clash через Profiles → Import File.',
+      install:'Установить в Clash', opening:'Открывайте ссылку только в Clash.',
       retry:'Повторить подготовку ссылки', fallback:'Прямую установку подготовить не удалось. Можно скачать YAML.',
       create:'Скачать YAML', revoke:'Отозвать', ask:'Отключить этот профиль в Риге?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Достигнут лимит в 10 профилей.',
@@ -30,8 +34,11 @@
     en: {
       intro:'Riga · IPv4. Rule mode routes internet traffic through Riga. Requires AmneziaWG 3.1 support.',
       help:'Create a separate profile for each device. Keep files and links private.',
-      ios:'Confirm the import in Clash. TOLF rules are included. If you have multiple profiles, select the new TOLF-Riga profile.',
-      install:'Install in Clash', opening:'Confirm the import in Clash. This link is single-use.',
+      ios:'Tap Open only if Safari shows Clash. If another app appears, tap Cancel and copy the link or download the YAML file. TOLF rules are included.',
+      copy:'Copy link for Clash',
+      copied:'Link copied. Open Clash → Profiles → Add Profile, paste the link in the URL field and tap Add.',
+      copyError:'Copy unavailable. Download the YAML file and open it in Clash via Profiles → Import File.',
+      install:'Install in Clash', opening:'Open this link only in Clash.',
       retry:'Retry install link', fallback:'Direct installation is unavailable. You can download the YAML file.',
       create:'Download YAML', revoke:'Revoke', ask:'Disconnect this Riga profile?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'The 10 profile limit has been reached.',
@@ -42,6 +49,7 @@
   const t = k => words[lang()][k];
   const issue = panel.querySelector('[data-w=create]');
   const install = panel.querySelector('[data-w=install]');
+  const copy = panel.querySelector('[data-w=copy]');
   const hint = panel.querySelector('.wg-hint');
   const ios = () => typeof currentPlatform !== 'undefined' && currentPlatform === 'ios';
   let pending = null, loading = false, failed = false, generation = 0, launching = false;
@@ -49,26 +57,28 @@
     generation++;
     pending=null; loading=false; failed=false; launching=false;
     hint.textContent='';
-    install.disabled=true;
+    copy.disabled=install.disabled=true;
   }
   function platform() {
     install.hidden=!ios();
+    copy.hidden=!ios() || failed || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios() ? 'secondary' : 'primary';
     panel.querySelector('[data-w=help]').textContent=(ios()?t('ios')+' ':'')+t('help');
     install.textContent=t(failed ? 'retry' : 'install');
   }
+  let knownIDs = new Set();
   async function prepare() {
     platform();
     if (!ios() || !signed || busy || issue.disabled || !panel.open || document.hidden || launching) {
-      install.disabled=true;
+      copy.disabled=install.disabled=true;
       return;
     }
     if (failed || (pending && pending.until>Date.now()+15000)) {
-      install.disabled=false;
+      copy.disabled=install.disabled=false;
       return;
     }
     if (loading) return;
-    pending=null; loading=true; install.disabled=true;
+    pending=null; loading=true; copy.disabled=install.disabled=true;
     const run=++generation;
     const start=Date.now();
     try {
@@ -76,7 +86,7 @@
       if (run!==generation) return;
       if (!/^[A-Za-z0-9_-]{43}$/.test(data.ticket) || data.ttl!==300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+data.ticket;
-      pending={uri:'clash://install-config?rules=original&url='+encodeURIComponent(url),until:start+300000};
+      pending={ids:knownIDs,uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url),until:start+300000};
       hint.textContent='';
     } catch (error) {
       if (run!==generation) return;
@@ -85,11 +95,28 @@
     } finally {
       if (run===generation) {
         loading=false;
-        install.disabled=issue.disabled || busy || !signed;
+        copy.disabled=install.disabled=issue.disabled || busy || !signed;
         platform();
       }
     }
   }
+  // Use the entire import URI so that Clash retains rules=original on paste.
+  // Never send the install URL to the system to resolve when copying.
+  copy.onclick=async()=>{
+    if (!signed || busy || issue.disabled || !ios() || launching || copy.disabled) return;
+    if (!pending || pending.until<=Date.now()) {
+      resetLink();
+      prepare();
+      return;
+    }
+    const run=generation;
+    try {
+      await navigator.clipboard.writeText(pending.uri);
+      if (run===generation) hint.textContent=t('copied');
+    } catch {
+      if (run===generation) hint.textContent=t('copyError');
+    }
+  };
   // Prepare an expiring grant while the panel is open. Safari needs a direct
   // user gesture for the custom scheme. No private key or URL is put in the DOM.
   install.onclick=()=>{
@@ -100,8 +127,10 @@
       return;
     }
     const uri=pending.uri;
-    pending=null; launching=true;
-    issue.disabled=install.disabled=true;
+    // If the user cancels Safari's app prompt, the same unredeemed
+    // grant remains available for an explicit paste into Clash.
+    launching=true;
+    issue.disabled=copy.disabled=install.disabled=true;
     hint.textContent=t('opening');
     const run=++generation;
     setTimeout(()=>{
@@ -109,7 +138,7 @@
         launching=false;
         refresh();
       }
-    },8000);
+    },1600);
     window.location.assign(uri);
   };
   const status = panel.querySelector('[role=status]');
@@ -131,6 +160,8 @@
     try {
       const data = await (await request('devices')).json();
       if (token !== epoch) return;
+      if (pending && data.devices.some(d=>!pending.ids.has(d.id))) resetLink();
+      knownIDs = new Set(data.devices.map(d=>d.id));
       list.replaceChildren();
       panel.hidden = false;
       issue.disabled = !data.ready || data.devices.length >= 10;
@@ -153,7 +184,7 @@
     } catch (error) {
       if (token !== epoch) return;
       if ([401,403].includes(error)) { resetLink(); panel.hidden=true; list.replaceChildren(); return; }
-      issue.disabled=install.disabled=true; status.textContent=t('error');
+      issue.disabled=copy.disabled=install.disabled=true; status.textContent=t('error');
     }
     if (panel.open && !document.hidden) timer=setTimeout(refresh,10000);
   }
@@ -161,7 +192,7 @@
     if (busy || !signed || launching) return;
     busy=true;
     const token=++epoch;
-    issue.disabled=install.disabled=true;
+    issue.disabled=copy.disabled=install.disabled=true;
     let message='';
     try {
       const response=await request(id ? 'revoke/'+id : 'issue','POST');
