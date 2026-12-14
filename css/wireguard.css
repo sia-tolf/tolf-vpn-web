@@ -15,8 +15,10 @@
 #wgRiga button.wg-copy{display:block;width:auto;max-width:100%;margin:6px auto 0;padding:9px 5px;background:none;border:0;box-shadow:none;color:inherit;text-decoration:underline;text-underline-offset:3px;white-space:normal;cursor:pointer;font:inherit;font-size:14px}
 #wgRiga button.wg-copy[hidden]{display:none!important}
 #wgRiga button.wg-copy:disabled{opacity:.55;cursor:default}
-#wgRiga .wg-existing{margin:0 0 16px;padding:0 13px;border:1px solid rgba(125,140,155,.4);border-radius:12px}
-#wgRiga .wg-existing summary{font-size:15px;padding:12px 0}
-#wgRiga .wg-existing button{max-width:100%;margin:0 0 12px;white-space:normal}
-#wgRiga .wg-source{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
-#wgRiga .wg-result:empty,#wgRiga .wg-existing[hidden],#wgRiga .wg-source[hidden]{display:none!important}
+#wgRiga [hidden]{display:none!important}
+#wgRiga .wg-select{display:block;margin-bottom:12px}
+#wgRiga .wg-select span{display:block;margin-bottom:5px;font-size:14px;font-weight:600}
+#wgRiga .wg-select select{display:block;width:100%;max-width:100%;font-size:16px;box-sizing:border-box;min-height:44px;border-radius:10px;padding:8px 10px}
+#wgRiga .wg-list span{overflow-wrap:anywhere;min-width:0}
+#wgRiga .wg-old{border-inline-start:3px solid #bc8927;padding-inline-start:10px}
+#wgRiga [role=status]{font-size:13px}

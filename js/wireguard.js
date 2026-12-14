@@ -8,15 +8,9 @@
   panel.innerHTML = `<summary>WireGuard <small>· Riga</small></summary>
     <p data-w="intro"></p>
     <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
-    <details class="wg-existing" hidden>
-      <summary data-w="oldTitle"></summary>
-      <p data-w="oldScope"></p>
-      <button type="button" class="secondary" data-w="oldCopy"></button>
-      <p class="wg-result" aria-live="polite"></p>
-      <pre class="wg-source" hidden></pre>
-      <p data-w="oldSteps"></p>
-    </details>
     <p data-w="help"></p>
+    <p class="wg-old" data-w="legacyHelp" hidden></p>
+    <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
     <div class="wg-actions">
       <button type="button" class="primary" data-w="install" disabled hidden></button>
       <button type="button" class="secondary" data-w="create" disabled></button>
@@ -25,261 +19,249 @@
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p><div class="wg-list"></div>`;
   parent.append(panel);
-  const words = {
-    ru: {
-      intro:'Новые профили · В режиме Rule сайты .lv и их поддомены открываются напрямую и видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
-      oldTitle:'Добавить .lv без нового ключа',
-      oldScope:'Для старого профиля можно добавить модуль. Пока он включён, правило .lv действует во всех профилях Clash на устройстве. Новый профиль создавать не нужно.',
-      oldCopy:'Скопировать модуль .lv',
-      oldDone:'Модуль скопирован.',
-      oldManual:'Выделите и скопируйте весь текст ниже.',
-      oldSteps:'В Clash откройте Profiles → Modules. В разделе Add Module нажмите кнопку вставки рядом с Module Link. Отключить модуль можно в Modules.',
-      help:'Для каждого устройства создайте отдельный профиль. Не пересылайте файл или ссылку.',
-      ios:'Нажмите «Открыть», только если Safari показывает Clash. Если предложено другое приложение, нажмите «Отмена» и воспользуйтесь копированием ссылки или файлом YAML. Правила TOLF включены.',
-      copy:'Скопировать ссылку для Clash',
-      copied:'Ссылка скопирована. Откройте Clash → Profiles → Add Profile и вставьте её в поле ссылки. Нажмите Add.',
-      copyError:'Копирование недоступно. Скачайте YAML и откройте его в Clash через Profiles → Import File.',
-      install:'Установить в Clash', opening:'Открывайте ссылку только в Clash.',
-      retry:'Повторить подготовку ссылки', fallback:'Прямую установку подготовить не удалось. Можно скачать YAML.',
-      create:'Скачать YAML', revoke:'Отозвать', ask:'Отключить этот профиль в Риге?',
-      wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Достигнут лимит в 10 профилей.',
-      offline:'Рига временно недоступна', error:'Проверьте список профилей и повторите попытку.', revoked:'Запрос принят. Отключение займёт до минуты.'
+
+  const words={
+    ru:{
+      intro:'В режиме Rule сайты .lv и их поддомены видят ваш обычный IP. Остальные сайты открываются через Ригу (IPv4). Нужна поддержка AmneziaWG 3.1.',
+      help:'Установите подписку один раз. Для обновления правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
+      legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
+      device:'Подписка устройства', choose:'Выберите подписку', add:'＋ Новое устройство',
+      start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML', copy:'Скопировать ссылку для Clash',
+      plain:'Скопировать URL подписки', copied:'Вставьте ссылку в Profiles → Add Profile в Clash. Открывайте её только в Clash.',
+      plainCopied:'Ссылка скопирована. Добавьте её в приложение как подписку.',
+      copyError:'Копирование недоступно. Попробуйте открыть Clash или скачать YAML.',
+      static:'Файл YAML обновляется только вручную. Для Update All установите подписку по ссылке.',
+      opening:'Нажмите «Открыть», только если Safari показывает Clash. Подтвердите импорт в течение пяти минут.',
+      existing:'Используется прежняя ссылка. В Clash можно обновить правила через Profiles → Update All.',
+      active:'Подписка', old:'Без подписки', revoke:'Отозвать', ask:'Отключить VPN для выбранного профиля и отозвать его ссылку?',
+      wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Лимит в 10 профилей. Для нового устройства отзовите ненужный профиль.',
+      offline:'Рига временно недоступна', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Отключение займёт до минуты.',
+      newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
-    en: {
-      intro:'New profiles · In Rule mode, .lv sites and their subdomains connect directly and see your usual IP. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
-      oldTitle:'Add .lv without a new key',
-      oldScope:'For an older profile, you can add a module. While enabled, it sends .lv traffic directly for all Clash profiles on this device. You can keep your existing profile.',
-      oldCopy:'Copy .lv module',
-      oldDone:'Module copied.',
-      oldManual:'Select and copy all the text below.',
-      oldSteps:'Open Profiles → Modules in Clash. Under Add Module, tap the paste button next to Module Link. You can turn the module off in Modules.',
-      help:'Create a separate profile for each device. Keep files and links private.',
-      ios:'Tap Open only if Safari shows Clash. If another app appears, tap Cancel and copy the link or download the YAML file. TOLF rules are included.',
-      copy:'Copy link for Clash',
-      copied:'Link copied. Open Clash → Profiles → Add Profile, paste the link in the URL field and tap Add.',
-      copyError:'Copy unavailable. Download the YAML file and open it in Clash via Profiles → Import File.',
-      install:'Install in Clash', opening:'Open this link only in Clash.',
-      retry:'Retry install link', fallback:'Direct installation is unavailable. You can download the YAML file.',
-      create:'Download YAML', revoke:'Revoke', ask:'Disconnect this Riga profile?',
-      wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'The 10 profile limit has been reached.',
-      offline:'Riga temporarily unavailable', error:'Check your profiles and try again.', revoked:'Request received. Disconnection may take up to one minute.'
+    en:{
+      intro:'In Rule mode, .lv sites and their subdomains see your usual IP. Other sites go through Riga (IPv4). Requires AmneziaWG 3.1 support.',
+      help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the rules. Keep the link and file private. Either grants VPN access.',
+      legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
+      device:'Device subscription', choose:'Choose a subscription', add:'＋ New device',
+      start:'Install in Clash', again:'Open in Clash', create:'Download YAML', copy:'Copy link for Clash',
+      plain:'Copy subscription URL', copied:'Paste in Profiles → Add Profile. Open the link only in Clash.',
+      plainCopied:'Link copied. Add it as a subscription in your app.',
+      copyError:'Copy unavailable. Try opening Clash or downloading YAML.',
+      static:'A YAML file needs manual updates. For Update All, install the subscription using its link.',
+      opening:'Tap Open only if Safari shows Clash. Confirm the import within five minutes.',
+      existing:'Using the same link. Refresh your rules in Clash with Profiles → Update All.',
+      active:'Subscription', old:'No subscription', revoke:'Revoke', ask:'Disconnect this profile and revoke its link?',
+      wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'10 profiles in use. Revoke an unused profile before adding a device.',
+      offline:'Riga temporarily unavailable', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Disconnection may take up to a minute.',
+      newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
-  const lang = () => document.documentElement.lang.startsWith('ru') ? 'ru' : 'en';
-  const t = k => words[lang()][k];
-  // Older one-time installs have no server copy of the private key.
-  // This optional, public rules-only module needs no profile download.
-  const lvModule="#!name=TOLF · .lv DIRECT\n#!desc=Connect directly to .lv domains and their subdomains in all Clash profiles.\n\n[Rule]\nDOMAIN-SUFFIX,lv,DIRECT\n";
-  const existing=panel.querySelector('.wg-existing');
-  const result=existing.querySelector('.wg-result');
-  const source=existing.querySelector('.wg-source');
-  const lvSince=1797269264; // First server rollout of the built-in .lv rule (UTC).
-  let older=false;
-  existing.querySelector('button').onclick=async()=>{
-    if (!signed || existing.hidden) return;
-    try {
-      await navigator.clipboard.writeText(lvModule);
-      source.hidden=true;
-      result.textContent=t('oldDone');
-    } catch {
-      source.textContent=lvModule;
-      source.hidden=false;
-      result.textContent=t('oldManual');
-    }
-  };
-  const issue = panel.querySelector('[data-w=create]');
-  const install = panel.querySelector('[data-w=install]');
-  const copy = panel.querySelector('[data-w=copy]');
-  const hint = panel.querySelector('.wg-hint');
-  const ios = () => typeof currentPlatform !== 'undefined' && currentPlatform === 'ios';
-  let pending = null, loading = false, failed = false, generation = 0, launching = false;
-  function resetLink() {
-    generation++;
-    pending=null; loading=false; failed=false; launching=false;
-    hint.textContent='';
-    copy.disabled=install.disabled=true;
+  const t=k=>words[document.documentElement.lang.startsWith('ru')?'ru':'en'][k];
+  const $=q=>panel.querySelector(q);
+  const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
+  const copy=$('[data-w=copy]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
+  const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
+  const storage='tolf.wg.device.v1';
+  const valid=s=>typeof s==='string' && /^[a-f0-9]{32}$/.test(s);
+  function remembered(){
+    try {const key=localStorage.getItem(storage); return valid(key)?key:'';} catch {return '';}
   }
-  function platform() {
-    existing.hidden=!ios() || !older;
+  function remember(key){
+    // Public, non-authorizing preference only. Never persist URLs or private keys.
+    try {if(key) localStorage.setItem(storage,key); else localStorage.removeItem(storage);} catch {}
+  }
+  const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+  let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
+  const active=()=>data?.devices.find(d=>slot && d.slot===slot);
+  const subscriptions=()=>data?.devices.filter(d=>valid(d.slot))||[];
+  const eligible=()=>!!(signed && slot && data?.ready && (active() || data.devices.length<10));
+  const open=()=>signed && panel.open && !document.hidden;
+  function locked(){
+    return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now();
+  }
+  function controls(){
     install.hidden=!ios();
-    copy.hidden=!ios() || failed || typeof navigator.clipboard?.writeText!=='function';
-    issue.className=ios() ? 'secondary' : 'primary';
-    panel.querySelector('[data-w=help]').textContent=(ios()?t('ios')+' ':'')+t('help');
-    install.textContent=t(failed ? 'retry' : 'install');
+    copy.hidden=typeof navigator.clipboard?.writeText!=='function';
+    issue.className=ios()?'secondary':'primary';
+    copy.textContent=t(ios()?'copy':'plain');
+    install.textContent=t(active()?'again':'start');
+    install.disabled=issue.disabled=copy.disabled=locked();
+    selector.disabled=busy;
   }
-  let knownIDs = new Set();
-  async function prepare() {
-    platform();
-    if (!ios() || !signed || busy || issue.disabled || !panel.open || document.hidden || launching) {
-      copy.disabled=install.disabled=true;
-      return;
-    }
-    if (failed || (pending && pending.until>Date.now()+15000)) {
-      copy.disabled=install.disabled=false;
-      return;
-    }
-    if (loading) return;
-    pending=null; loading=true; copy.disabled=install.disabled=true;
-    const run=++generation;
-    const start=Date.now();
-    try {
-      const data=await (await request('clash-link','POST')).json();
-      if (run!==generation) return;
-      if (!/^[A-Za-z0-9_-]{43}$/.test(data.ticket) || data.ttl!==300) throw Error();
-      const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+data.ticket;
-      pending={ids:knownIDs,uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url),until:start+300000};
-      hint.textContent='';
-    } catch (error) {
-      if (run!==generation) return;
-      failed=true;
-      hint.textContent=t('fallback');
-    } finally {
-      if (run===generation) {
-        loading=false;
-        copy.disabled=install.disabled=issue.disabled || busy || !signed;
-        platform();
-      }
-    }
+  function translate(){
+    panel.querySelectorAll('[data-w]').forEach(el=>{
+      if(el!==install) el.textContent=t(el.dataset.w);
+    });
+    controls();
   }
-  // Use the entire import URI so that Clash retains rules=original on paste.
-  // Never send the install URL to the system to resolve when copying.
-  copy.onclick=async()=>{
-    if (!signed || busy || issue.disabled || !ios() || launching || copy.disabled) return;
-    if (!pending || pending.until<=Date.now()) {
-      resetLink();
-      prepare();
-      return;
-    }
-    const run=generation;
-    try {
-      await navigator.clipboard.writeText(pending.uri);
-      if (run===generation) hint.textContent=t('copied');
-    } catch {
-      if (run===generation) hint.textContent=t('copyError');
-    }
-  };
-  // Prepare an expiring grant while the panel is open. Safari needs a direct
-  // user gesture for the custom scheme. No private key or URL is put in the DOM.
-  install.onclick=()=>{
-    if (!signed || busy || issue.disabled || !ios() || launching) return;
-    if (!pending || pending.until<=Date.now()) {
-      resetLink();
-      prepare();
-      return;
-    }
-    const uri=pending.uri;
-    // If the user cancels Safari's app prompt, the same unredeemed
-    // grant remains available for an explicit paste into Clash.
-    launching=true;
-    issue.disabled=copy.disabled=install.disabled=true;
-    hint.textContent=t('opening');
-    const run=++generation;
-    setTimeout(()=>{
-      if (run===generation && launching && !document.hidden) {
-        launching=false;
-        refresh();
-      }
-    },1600);
-    window.location.assign(uri);
-  };
-  const status = panel.querySelector('[role=status]');
-  const list = panel.querySelector('.wg-list');
-  let epoch = 0, busy = false, timer, signed = false;
-  function translate() {
-    panel.querySelectorAll('[data-w]').forEach(el => el.textContent = t(el.dataset.w));
-    platform();
-  }
-  async function request(path, method='GET') {
-    const response = await fetch(API + '/wireguard/' + path, {credentials:'include', cache:'no-store', method, signal:AbortSignal.timeout(15000)});
-    if (!response.ok) throw response.status;
-    return response;
-  }
-  async function refresh() {
+  function cancel(){
+    ++seq;
     clearTimeout(timer);
-    if (!signed || busy || launching) return;
-    const token = ++epoch;
-    try {
-      const data = await (await request('devices')).json();
-      if (token !== epoch) return;
-      if (pending && data.devices.some(d=>!pending.ids.has(d.id))) resetLink();
-      knownIDs = new Set(data.devices.map(d=>d.id));
-      older = data.devices.some(d=>d.created<lvSince);
-      existing.hidden=!ios() || !older;
-      list.replaceChildren();
-      panel.hidden = false;
-      issue.disabled = !data.ready || data.devices.length >= 10;
-      if (issue.disabled) resetLink();
-      else prepare();
-      status.textContent = !data.ready ? t('offline') : issue.disabled ? t('limit') : '';
-      for (const device of data.devices) {
-        const row = document.createElement('div');
-        const label = document.createElement('span');
-        const date = n => new Date(n*1000).toLocaleString(lang());
-        label.textContent = 'Riga · ' + date(device.created) + ' · ' + device.id.slice(-4);
-        const state = document.createElement('small');
-        state.textContent = device.handshake ? t('seen') + ' · ' + date(device.handshake) : t(device.synced ? 'ready' : 'wait');
-        label.append(state);
-        const remove = document.createElement('button');
-        remove.type='button'; remove.className='secondary'; remove.textContent=t('revoke');
-        remove.onclick=()=>{ if (confirm(t('ask'))) change(device.id); };
-        row.append(label,remove); list.append(row);
-      }
-    } catch (error) {
-      if (token !== epoch) return;
-      if ([401,403].includes(error)) { resetLink(); panel.hidden=true; list.replaceChildren(); return; }
-      issue.disabled=copy.disabled=install.disabled=true; status.textContent=t('error');
+    link=null;
+    hint.textContent='';
+    controls();
+  }
+  function showDevices(){
+    const subs=subscriptions();
+    // An unrecognized browser must not silently reuse a different device's VPN key.
+    if (!active() && !explicit) {
+      if (subs.length) slot='';
+      else if (!slot) { slot=remembered()||randomSlot(); remember(slot); }
     }
-    if (panel.open && !document.hidden) timer=setTimeout(refresh,10000);
+    if (active()) explicit=false;
+    const choices=[];
+    if (!slot) choices.push(new Option(t('choose'),''));
+    for (const d of subs) choices.push(new Option('TOLF-Riga-'+d.id,d.slot));
+    if(data.devices.length<10) choices.push(new Option(t('add'),'new'));
+    const next=active()?slot:slot?'new':'';
+    const signature=JSON.stringify(choices.map(o=>[o.value,o.text]));
+    if (selector.dataset.options!==signature) {
+      selector.replaceChildren(...choices);
+      selector.dataset.options=signature;
+    }
+    selector.value=next;
+    $('.wg-select').hidden=!subs.length;
+    $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
+    status.textContent=!data.ready?t('offline'):!active()&&data.devices.length>=10?t('limit'):
+      !slot?t('choose'):active()?t('existing'):subs.length?t('newHelp'):'';
+    list.replaceChildren();
+    for(const d of data.devices){
+      const row=document.createElement('div'), label=document.createElement('span');
+      label.textContent='TOLF-Riga-'+d.id;
+      const state=document.createElement('small');
+      state.textContent=t(d.slot?'active':'old')+' · '+(d.handshake?t('seen')+' '+new Date(d.handshake*1000).toLocaleString():t(d.synced?'ready':'wait'));
+      label.append(state);
+      const revoke=document.createElement('button');
+      revoke.type='button'; revoke.className='secondary'; revoke.textContent=t('revoke');
+      revoke.onclick=()=>{if(confirm('TOLF-Riga-'+d.id+'\n'+t('ask'))) revokeDevice(d);};
+      row.append(label,revoke); list.append(row);
+    }
+    controls();
   }
-  async function change(id) {
-    if (busy || !signed || launching) return;
-    busy=true;
-    const token=++epoch;
-    issue.disabled=copy.disabled=install.disabled=true;
-    let message='';
+  async function request(path,method='GET'){
+    const response=await fetch(API+'/wireguard/'+path,{method,credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if (!response.ok) throw response.status;
+    return response.json();
+  }
+  async function refresh(){
+    clearTimeout(timer);
+    if(!signed || busy) return;
+    const run=++seq;
     try {
-      const response=await request(id ? 'revoke/'+id : 'issue','POST');
-      if (id) message=t('revoked');
-      else {
-        const blob=await response.blob();
-        if (token!==epoch || !blob.size) return;
-        const link=document.createElement('a');
-        const url=URL.createObjectURL(blob);
-        link.href=url;
-        link.download='TOLF-Riga-'+new Date().toISOString().slice(0,19).replace(/:/g,'-')+'.yaml';
-        document.body.append(link); link.click(); link.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),60000);
+      const result=await request('devices');
+      if(run!==seq) return;
+      const wasActive=active();
+      data=result;
+      if(wasActive && !active()){
+        link=null; explicit=false; slot=''; remember('');
       }
-    } catch (error) { message=t(error===409?'limit':'error'); }
-    finally {
-      if (token===epoch) {
-        busy=false;
-        await refresh();
-        if (message && signed) status.textContent=message;
+      panel.hidden=false;
+      showDevices();
+      if(!open() || !eligible()){
+        link=null;controls();return;
       }
+      if(link && link.slot===slot && link.until>Date.now()+20000 && link.active===!!active()) return;
+      link=null; controls();
+      const start=Date.now();
+      const grant=await request('clash-link?slot='+slot+(explicit?'&new=1':''),'POST');
+      if(run!==seq || !open()) return;
+      if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
+         !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
+      const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
+      link={slot,id:grant.id,active:grant.subscription,url,until:start+grant.ttl*1000,
+        uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
+      controls();
+    } catch(e){
+      if(run!==seq) return;
+      link=null;controls();
+      if(e===401 || e===403){account(null);return;}
+      status.textContent=t(e===409?'limit':'error');
+    } finally {
+      if(run===seq && open()) timer=setTimeout(refresh,10000);
     }
   }
-  function account(data) {
-    ++epoch; clearTimeout(timer); busy=false; resetLink();
-    older=false; existing.hidden=true; existing.open=false;
-    source.hidden=true; result.textContent='';
-    signed=!!data?.authenticated;
-    panel.hidden=true; panel.open=false; list.replaceChildren(); status.textContent='';
-    if (signed) refresh();
+  selector.onchange=()=>{
+    cancel();
+    explicit=selector.value==='new';
+    slot=explicit?randomSlot():selector.value;
+    if(slot && !explicit) remember(slot);
+    showDevices();refresh();
+  };
+  function action(){
+    if(!open() || busy) return null;
+    if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
+    remember(slot);
+    return link;
   }
-  translate();
-  issue.onclick=()=>change();
-  panel.ontoggle=()=>{ if (panel.open) refresh(); else clearTimeout(timer); };
+  install.onclick=()=>{
+    const target=action();
+    if(!ios() || !target) return;
+    hint.textContent=t(target.active?'existing':'opening');
+    // Keep the navigation inside the Safari gesture. Repeated taps reuse the URL.
+    install.disabled=true;
+    const now=++seq;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{if(now===seq) refresh();},1700);
+    window.location.assign(target.uri);
+  };
+  copy.onclick=async()=>{
+    const target=action();
+    if(!target) return;
+    const useClash=ios();
+    try {
+      await navigator.clipboard.writeText(useClash?target.uri:target.url);
+      if(link===target) hint.textContent=t(useClash?'copied':'plainCopied');
+    } catch { if(link===target) hint.textContent=t('copyError'); }
+  };
+  issue.onclick=async()=>{
+    const target=action();
+    if(!target) return;
+    const run=++seq;
+    clearTimeout(timer);busy=true;controls();
+    try {
+      const res=await fetch(target.url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
+      if(!res.ok) throw Error();
+      const blob=await res.blob();
+      if(run!==seq || !blob.size) return;
+      const a=document.createElement('a');
+      const url=URL.createObjectURL(blob);
+      a.href=url; a.download='TOLF-Riga-'+target.id+'.yaml';
+      document.body.append(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      hint.textContent=t('static');
+    } catch { if(run===seq) hint.textContent=t('error'); }
+    finally {if(run===seq){busy=false;refresh();}}
+  };
+  async function revokeDevice(d){
+    if(!signed || busy) return;
+    cancel(); busy=true; controls();
+    const run=seq;
+    try {
+      const res=await fetch(API+'/wireguard/revoke/'+d.id,{method:'POST',credentials:'include',cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(!res.ok) throw Error();
+      if(run!==seq) return;
+      if(d.slot && d.slot===slot){remember('');slot='';explicit=false;}
+      hint.textContent=t('revoked');
+    } catch { if(run===seq) hint.textContent=t('error'); }
+    finally { if(run===seq){busy=false;refresh();} }
+  }
+  function account(value){
+    busy=false;cancel();signed=!!value?.authenticated;data=null;
+    explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
+    list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
+    status.textContent='';controls();if(signed) refresh();
+  }
+  function suspend(){
+    cancel();busy=false;
+  }
+  function resume(){ if(signed && !document.hidden) refresh(); }
+  panel.ontoggle=()=>{if(panel.open) refresh();else if(!busy) cancel();};
   window.addEventListener('tolf:account-state',e=>account(e.detail));
-  function resume() {
-    if (document.hidden || !signed) return;
-    if (launching) resetLink();
-    if (panel.open) refresh();
-  }
-  window.addEventListener('vpnplatformchange',()=>{resetLink(); platform(); if (panel.open) refresh();});
-  document.addEventListener('visibilitychange', resume);
-  window.addEventListener('pagehide',()=>{resetLink(); clearTimeout(timer);});
+  window.addEventListener('vpnplatformchange',()=>{translate();if(open()) refresh();});
+  document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
+  window.addEventListener('pagehide',suspend);
   window.addEventListener('pageshow',resume);
-  new MutationObserver(()=>{translate(); if (panel.open) refresh();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(()=>{translate();if(data) showDevices();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  translate();
   account(window.tolfAccountState);
 })();
