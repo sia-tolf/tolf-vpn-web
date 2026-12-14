@@ -5,8 +5,8 @@
   const panel = document.createElement('details');
   panel.id = 'wgRiga';
   panel.hidden = true;
-  panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg>WireGuard <small></small></summary>
-    <p><a href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener">Clash · iOS</a> &nbsp; <a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash · Android</a></p>
+  panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small>WireGuard</small></span></summary>
+    <p class="wg-android" hidden><a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash</a></p>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
     <fieldset hidden><legend data-w="domains"></legend>
@@ -31,12 +31,11 @@
   const words={
     ru:{
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
-      servers:n=>n+' сервера',
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
       single:city=>'Профиль подключается к серверу «'+city+'».',
       domains:'Домены без VPN', ru:'Российские домены', lv:'Латвийские домены', recommended:'Рекомендуется',
       info:'Дополнительная информация', manual:'Ручная установка файла',
-      steps:'В Clash откройте Profiles → Add Profile → Import File и выберите скачанный YAML. Выберите профиль TOLF, затем Home → Rule → START. В FlClash импортируйте YAML из файла и включите режим Rule.',
+      steps:'В Clash откройте Profiles → Add Profile → Import File и выберите скачанный YAML. Выберите профиль TOLF, затем Home → Rule → START.', androidSteps:'В FlClash импортируйте YAML из файла и включите режим Rule.',
       geo:'Рекомендация основана на IP. При включённом VPN может определиться страна сервера. В поездках ваш выбор сохраняется.',
       intro:'В режиме Rule действует выбор по окончанию домена, включая поддомены. Остальные сайты открываются через выбранный сервер (IPv4). Нужна поддержка AmneziaWG 3.1.',
       via:'В режиме Rule все сайты открываются через выбранный сервер.', bypass:'Ваш обычный IP видят сайты в зонах ',
@@ -58,12 +57,11 @@
     },
     en:{
       cities:{},
-      servers:n=>n+' servers',
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
       single:city=>'This WireGuard profile connects to '+city+'.',
       domains:'Domains without VPN', ru:'Russian domains', lv:'Latvian domains', recommended:'Recommended',
       info:'Additional information', manual:'Manual file installation',
-      steps:'In Clash, use Profiles → Add Profile → Import File and select the downloaded YAML. Choose the TOLF profile, then Home → Rule → START. In FlClash import the YAML file and enable Rule mode.',
+      steps:'In Clash, use Profiles → Add Profile → Import File and select the downloaded YAML. Choose the TOLF profile, then Home → Rule → START.', androidSteps:'In FlClash import the YAML file and enable Rule mode.',
       geo:'The suggestion uses your IP, which may reflect your VPN server. Your choices stay the same when you travel.',
       intro:'Rule mode matches domain suffixes and subdomains. Other sites use the selected server (IPv4). Requires AmneziaWG 3.1 support.',
       via:'In Rule mode all sites use the selected server.', bypass:'Sites that see your regular IP include ',
@@ -86,9 +84,9 @@
   };
   words.lv={
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
-    servers:n=>n+' serveri',summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
+    summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
     single:city=>'Izvēlētais serveris ir '+city+'.', domains:'Domēni bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',recommended:'Ieteicams',
-    info:'Papildu informācija',manual:'Manuāla faila instalēšana',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START. FlClash importējiet YAML failu un ieslēdziet Rule režīmu.',
+    info:'Papildu informācija',manual:'Manuāla faila instalēšana',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START.', androidSteps:'FlClash importējiet YAML failu un ieslēdziet Rule režīmu.',
     geo:'Ieteikums balstās uz IP adresi. VPN var uzrādīt servera valsti. Ceļojot izvēle nemainās.',
     intro:'Rule režīmā izvēle attiecas arī uz apakšdomēniem. Pārējās vietnes izmanto izvēlēto serveri (IPv4). Nepieciešams AmneziaWG 3.1 atbalsts.',
     via:'Rule režīmā visas vietnes izmanto izvēlēto serveri.',bypass:'Jūsu parasto IP adresi redzēs ',
@@ -194,6 +192,9 @@
     panel.querySelectorAll('[data-w]').forEach(el=>{
       if(el!==install) el.textContent=t(el.dataset.w);
     });
+    const android=typeof currentPlatform!=='undefined' && currentPlatform==='android';
+    $('.wg-android').hidden=!android;
+    $('[data-w=steps]').textContent=t(android?'androidSteps':'steps');
     controls();
   }
   function cancel(){
@@ -206,7 +207,6 @@
   function showDevices(){
     const cities=Array.isArray(data.cities)&&data.cities.length?data.cities:['Riga'];
     const names=cities.map(city=>t('cities')[city]||city);
-    $('summary small').textContent='· '+(names.length===1?names[0]:t('servers')(names.length));
     $('.wg-servers').textContent=names.length===1?t('single')(names[0]):
       t('summary')(new Intl.ListFormat(language()).format(names),names[0]);
     const subs=subscriptions();

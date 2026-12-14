@@ -1,5 +1,5 @@
 #wgRiga[hidden]{display:none!important}
-#wgRiga{margin-top:14px;border:1px solid rgba(125,140,155,.42);border-radius:16px;padding:0 16px;line-height:1.48}
+#wgRiga{margin-top:12px;border:1px solid var(--tolf-blue,#285885);border-radius:12px;min-width:0;padding:0 16px;line-height:1.48}
 #wgRiga summary{cursor:pointer;padding:16px 0;font-size:17px;font-weight:650}
 #wgRiga small{opacity:.8;font-weight:400}
 #wgRiga p{margin:0 0 14px;font-size:14px}
@@ -22,11 +22,11 @@
 #wgRiga .wg-list span{overflow-wrap:anywhere;min-width:0}
 #wgRiga .wg-old{border-inline-start:3px solid #bc8927;padding-inline-start:10px}
 #wgRiga [role=status]{font-size:13px}
-#wgRiga{border-color:var(--tolf-blue,#285885);border-radius:14px;min-width:0}
-#wgRiga>summary{display:flex;align-items:center;gap:8px;min-height:68px;box-sizing:border-box;list-style:none;color:var(--tolf-blue,#285885)}
+#wgRiga>summary{display:flex;align-items:center;gap:12px;padding:14px 0;line-height:1.25;min-height:68px;box-sizing:border-box;list-style:none;color:var(--tolf-blue,#285885)}
 #wgRiga>summary::-webkit-details-marker{display:none}
-#wgRiga>summary svg{width:22px;height:22px;flex:none;margin-right:4px}
-#wgRiga>summary small{color:var(--secondary);font-size:14px}
+#wgRiga>summary svg{width:22px;height:22px;flex:none}
+#wgRiga>summary strong{display:block;font-weight:600;font-size:16px}
+#wgRiga>summary small{display:block;margin-top:3px;color:var(--secondary);font-size:13px;opacity:1}
 #wgRiga>summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px auto}
 #wgRiga[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
 #wgRiga fieldset{border:0;border-top:1px solid var(--border,#9996);padding:10px 0 0;min-width:0;margin:6px 0}
