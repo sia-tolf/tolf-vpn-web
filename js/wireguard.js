@@ -5,8 +5,13 @@
   const panel = document.createElement('details');
   panel.id = 'wgRiga';
   panel.hidden = true;
-  panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small>WireGuard</small></span></summary>
+  panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small data-w="subtitle"></small></span></summary>
+    <div class="vpn-client-install-row" hidden>
+      <a class="button-link secondary" href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener noreferrer" data-w="getApp"></a>
+      <label class="sr-check"><input id="wgInstalled" type="checkbox" aria-controls="wgSubscription"><span data-w="installed"></span></label>
+    </div>
     <p class="wg-android" hidden><a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener">FlClash</a></p>
+    <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
     <fieldset hidden><legend data-w="domains"></legend>
@@ -25,11 +30,12 @@
     <button class="wg-copy" type="button" data-w="copy" disabled hidden></button>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
-    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div>`;
+    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>`;
   parent.append(panel);
 
   const words={
     ru:{
+      subtitle:'WireGuard · Гибкая маршрутизация', getApp:'Установить Clash', installed:'Clash установлен',
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
       single:city=>'Профиль подключается к серверу «'+city+'».',
@@ -56,6 +62,7 @@
       newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
+      subtitle:'WireGuard · Flexible routing', getApp:'Install Clash', installed:'Clash installed',
       cities:{},
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
       single:city=>'This WireGuard profile connects to '+city+'.',
@@ -83,6 +90,7 @@
     }
   };
   words.lv={
+      subtitle:'WireGuard · Elastīga maršrutēšana', getApp:'Instalēt Clash', installed:'Clash ir instalēts',
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
     summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
     single:city=>'Izvēlētais serveris ir '+city+'.', domains:'Domēni bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',recommended:'Ieteicams',
@@ -109,6 +117,19 @@
   const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=copy]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
+  const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
+  let confirmed=null;
+  function showSetup(){
+    setup.hidden=!ios();
+    installed.checked=confirmed ?? subscriptions().length>0;
+    installed.disabled=busy;
+    subscription.hidden=ios() && !installed.checked;
+  }
+  installed.onchange=()=>{
+    confirmed=installed.checked;
+    cancel();
+    if(confirmed && open()) refresh();
+  };
   const storage='tolf.wg.device.v1';
   const valid=s=>typeof s==='string' && /^[a-f0-9]{32}$/.test(s);
   function remembered(){
@@ -122,7 +143,7 @@
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
   const subscriptions=()=>data?.devices.filter(d=>valid(d.slot))||[];
-  const eligible=()=>!!(signed && slot && data?.ready && (active() || data.devices.length<10));
+  const eligible=()=>!!(signed && !subscription.hidden && slot && data?.ready && (active() || data.devices.length<10));
   const open=()=>signed && panel.open && !document.hidden;
   function locked(){
     return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now();
@@ -155,7 +176,7 @@
   async function saveRules(countries){
     const run=++seq, target=link;
     clearTimeout(timer);
-    busy=true;
+    busy=true;installed.disabled=true;
     hint.textContent=t('saving');
     $('fieldset').disabled=selector.disabled=install.disabled=copy.disabled=issue.disabled=true;
     try{
@@ -179,6 +200,7 @@
     saveRules(boxes.filter(b=>b.checked).map(b=>b.value));
   };
   function controls(){
+    showSetup();
     directView();
     install.hidden=!ios();
     copy.hidden=typeof navigator.clipboard?.writeText!=='function';
@@ -286,7 +308,7 @@
       if(e===401 || e===403){account(null);return;}
       status.textContent=t(e===409?'limit':'error');
     } finally {
-      if(run===seq && open()) timer=setTimeout(refresh,10000);
+      if(run===seq && open() && !subscription.hidden) timer=setTimeout(refresh,10000);
     }
   }
   selector.onchange=()=>{
@@ -356,7 +378,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    pending=null;recommendation="";++countryRun;
+    confirmed=null;pending=null;recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
