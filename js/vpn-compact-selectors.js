@@ -238,7 +238,7 @@
       card.className="ike-device-card";
       const info=make("p",new Date(item.created*1000).toLocaleDateString(lang()));
       const remove=make("button",item.state==="active"?w[4]:w[7]);
-      remove.className="secondary";remove.type="button";
+      remove.className="danger";remove.type="button";
       const result=make("p","");result.setAttribute("role","status");
       const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
       card.append(summary,info);list.append(card);

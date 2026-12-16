@@ -114,5 +114,4 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikePendingInstall>div+div{border-top:1px solid var(--border)}
 #ikePendingInstall>div>span{font-size:15px}
 #ikePendingInstall>div>button,#ikePendingInstall #installProfileButton{width:100%;margin:0;grid-column:1/-1}
-#ikePendingInstall>div>button.danger{background:transparent;color:var(--danger,#ba3131);border:0}
 #ikePendingInstall #profileDeliveryActions{min-width:0;width:100%}
