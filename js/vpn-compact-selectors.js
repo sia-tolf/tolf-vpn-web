@@ -199,6 +199,7 @@
     save.onclick=async()=>{
       if(!current()||save.disabled)return;
       save.disabled=select.disabled=true;status.textContent=t[8];
+      const finish=window.tolfProgress?.("route");
       try{
         state=await apiRequest(routePath,{method:"POST",timeoutMs:9000,body:JSON.stringify({mode:select.value,revision:state.revision})});
         const revision=state.revision;
@@ -212,6 +213,7 @@
         if(!state.confirmed)throw Error("pending");
         status.textContent=t[9];select.disabled=false;update();
       }catch{if(current()){status.textContent=t[10];routeRetry=Date.now()+12000;}}
+      finally{finish?.();}
     };
   }
   let panelLanguage="";
