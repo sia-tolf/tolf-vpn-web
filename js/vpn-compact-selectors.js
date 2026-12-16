@@ -227,7 +227,7 @@
     sync();
     return {select,reset,update,sync,bind};
   }
-  function deviceRoutes(item,make,t,card,result,remove,endpoint,issued,actions){
+  function deviceRoutes(item,make,t,card,result,remove,endpoint,actions){
     const words=({
       ru:["Рига","Москва","Санкт-Петербург","Нью-Йорк","Авто","Через Ригу","Через Москву","Через Петербург","Через Нью-Йорк","Вернуть первоначальные настройки","Восстановить исходные маршруты всех четырёх серверов для этого устройства?","Ждём подтверждения","Изменения применены на всех четырёх серверах.","Нет подтверждения","Москва с исключениями","Россия","остальное"],
       en:["Riga","Moscow","Saint Petersburg","New York","Auto","Via Riga","Via Moscow","Via Saint Petersburg","Via New York","Restore original settings","Restore the original routes for all four servers on this device?","Waiting for confirmation","Changes applied on all four servers.","No confirmation","Moscow with exceptions","Russia","Other traffic"],
@@ -251,7 +251,6 @@
       if(item.originalRoutes[key]==="sr")choices[i].sr=14;
       for(const [value,index] of Object.entries(choices[i]))select.add(new Option(typeof index==="number"?words[index]:index,value));
       select.value=current(key);
-      if(i===0)caption.append(issued);
       row.append(caption,select,hint);card.append(row);
       select.onchange=()=>{result.textContent="";update();};
       return {key,select,hint};
@@ -337,13 +336,14 @@
       remove.className="danger";remove.type="button";
       const result=make("p","");result.setAttribute("role","status");
       const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
+      summary.append(" ",issued);
       card.append(summary);list.append(card);
       let select,apply,reset,lockRoutes;
       if(item.state==="active"&&item.routes&&item.originalRoutes){
-        lockRoutes=deviceRoutes(item,make,t,card,result,remove,endpoint,issued,actions);
+        lockRoutes=deviceRoutes(item,make,t,card,result,remove,endpoint,actions);
       }else if(item.state==="active"){
         const row=make("label",""),city=make("span","🇷🇺 "+t[11]);
-        city.append(issued);row.append(city);
+        row.append(city);
         const editor=routeEditor(item,make,t,true);
         ({select,reset}=editor);row.append(select);
         const hint=make("p","");
