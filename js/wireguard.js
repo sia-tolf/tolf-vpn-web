@@ -29,7 +29,8 @@
     <button class="wg-copy" type="button" data-w="copy" disabled hidden></button>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
-    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>`;
+    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>
+    <p class="wg-revoked" data-w="revoked" aria-live="polite" hidden></p>`;
   parent.append(panel);
 
   const words={
@@ -57,7 +58,7 @@
       existing:'Используется прежняя ссылка. Чтобы обновить серверы и правила в Clash, нажмите Profiles → Update All.',
       active:'Подписка', old:'Без подписки', revoke:'Отозвать', ask:'Отключить VPN для выбранного профиля и отозвать его ссылку?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Лимит в 10 профилей. Для нового устройства отзовите ненужный профиль.',
-      offline:'Выдача профиля временно недоступна. Повторите попытку позже.', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Отключение займёт до минуты.',
+      offline:'Выдача профиля временно недоступна. Повторите попытку позже.', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Доступ к серверам отключится в течение минуты. Удалите отозванный профиль из приложения Clash вручную.',
       newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
@@ -84,7 +85,7 @@
       existing:'Using the same link. Refresh the servers and rules in Clash with Profiles → Update All.',
       active:'Subscription', old:'No subscription', revoke:'Revoke', ask:'Disconnect this profile and revoke its link?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'10 profiles in use. Revoke an unused profile before adding a device.',
-      offline:'Profiles are temporarily unavailable. Please try again later.', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Disconnection may take up to a minute.',
+      offline:'Profiles are temporarily unavailable. Please try again later.', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Server access will end within a minute. Manually delete the revoked profile from Clash.',
       newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
@@ -106,7 +107,7 @@
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
     active:'Abonements',old:'Bez abonementa',revoke:'Atsaukt',ask:'Atvienot profilu un atsaukt saiti?',wait:'Aktivizē…',ready:'Gatavs',seen:'Pēdējais savienojums',
     limit:'Sasniegts 10 profilu limits. Atsauciet nevajadzīgu profilu.',offline:'Profili īslaicīgi nav pieejami.',error:'Neizdevās ielādēt datus. Mēģiniet vēlreiz.',
-    revoked:'Profils atsaukts. Atvienošana var ilgt minūti.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
+    revoked:'Profils atsaukts. Piekļuve serveriem tiks pārtraukta minūtes laikā. Manuāli izdzēsiet atsaukto profilu lietotnē Clash.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
   };
   const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const android=()=>typeof currentPlatform!=='undefined' && currentPlatform==='android';
@@ -221,7 +222,9 @@
     });
     controls();
   }
+  const revokedNotice=$('.wg-revoked');
   function cancel(){
+    revokedNotice.hidden=true;
     ++seq;
     clearTimeout(timer);
     link=null;
@@ -324,6 +327,7 @@
   function action(){
     if(!open() || busy) return null;
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
+    revokedNotice.hidden=true;
     remember(slot);
     return link;
   }
@@ -375,7 +379,7 @@
       if(!res.ok) throw Error();
       if(run!==seq) return;
       if(d.slot && d.slot===slot){remember('');slot='';explicit=false;}
-      hint.textContent=t('revoked');
+      revokedNotice.hidden=false;
     } catch { if(run===seq) hint.textContent=t('error'); }
     finally { if(run===seq){busy=false;refresh();} }
   }
