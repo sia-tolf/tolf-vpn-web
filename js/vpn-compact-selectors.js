@@ -227,6 +227,98 @@
     sync();
     return {select,reset,update,sync,bind};
   }
+  function deviceRoutes(item,make,t,card,result,remove,endpoint){
+    const words=({
+      ru:["Рига","Москва","Санкт-Петербург","Нью-Йорк","Авто","Через Ригу","Через Москву","Через Петербург","Через Нью-Йорк","Вернуть первоначальные настройки","Восстановить исходные маршруты всех четырёх серверов для этого устройства?","Ждём подтверждения","Изменения применены на всех четырёх серверах.","Нет подтверждения","Москва с исключениями","Россия","остальное"],
+      en:["Riga","Moscow","Saint Petersburg","New York","Auto","Via Riga","Via Moscow","Via Saint Petersburg","Via New York","Restore original settings","Restore the original routes for all four servers on this device?","Waiting for confirmation","Changes applied on all four servers.","No confirmation","Moscow with exceptions","Russia","Other traffic"],
+      lv:["Rīga","Maskava","Sanktpēterburga","Ņujorka","Auto","Caur Rīgu","Caur Maskavu","Caur Sanktpēterburgu","Caur Ņujorku","Atjaunot sākotnējos iestatījumus","Atjaunot visu četru serveru sākotnējos maršrutus šai ierīcei?","Gaida apstiprinājumu","Izmaiņas piemērotas visos četros serveros.","Nav apstiprinājuma","Maskava ar izņēmumiem","Krievija","Pārējā datplūsma"]
+    })[["ru","lv"].includes(lang())?lang():"en"];
+    const cities=["riga","moscow","spb","us"];
+    const choices=[
+      {auto:4,lv:5,ru:6,yt:"YouTube"},
+      {auto:4,moscow:6,riga:5,youtube:"YouTube"},
+      {auto:4,ru:7,lv:5,yt:"YouTube"},
+      {auto:4,us:8,ru:6,lv:5,yt:"YouTube"}
+    ];
+    const apply=make("button",t[7]),reset=make("button",words[9]);
+    apply.type=reset.type="button";apply.className="primary";reset.className="secondary";
+    const current=k=>item.routes[k]==="profile"?item.originalRoutes[k]:item.routes[k];
+    const fields=cities.map((key,i)=>{
+      const row=make("label",""),caption=make("span",["🇱🇻 ","🇷🇺 ","🇷🇺 ","🇺🇸 "][i]+words[i]);
+      const select=document.createElement("select"),hint=make("small","");
+      select.className="settings-input";select.dataset.routeCity=key;
+      row.className="ike-city";select.setAttribute("aria-label",words[i]);
+      if(item.originalRoutes[key]==="sr")choices[i].sr=14;
+      for(const [value,index] of Object.entries(choices[i]))select.add(new Option(typeof index==="number"?words[index]:index,value));
+      select.value=current(key);
+      row.append(caption,select,hint);card.append(row);
+      select.onchange=()=>{result.textContent="";update();};
+      return {key,select,hint};
+    });
+    function update(){
+      for(const {key,select,hint} of fields){
+        const yt=["yt","youtube"].includes(select.value),sp=key==="spb",us=key==="us";
+        hint.textContent=yt&&sp?"YouTube → "+words[0]+" · "+words[16]+" → "+words[2]:
+          yt||select.value==="auto"?words[15]+(yt?" + YouTube":"")+" → "+words[sp?2:1]+" · "+words[16]+" → "+words[us?3:0]:
+          key==="moscow"&&select.value==="moscow"?t[12]:"";
+        hint.hidden=!hint.textContent;
+      }
+      apply.disabled=item.confirmed&&fields.every(f=>f.select.value===current(f.key));
+      reset.hidden=cities.every(k=>item.routes[k]==="profile");
+    }
+    function disable(value){
+      fields.forEach(f=>f.select.disabled=value);
+      apply.disabled=reset.disabled=remove.disabled=value;
+    }
+    function pending(row){
+      return cities.map((k,i)=>row.confirmedRoutes?.[k]?"":words[i]).filter(Boolean).join(", ");
+    }
+    async function submit(restore){
+      if(remove.disabled||(!restore&&apply.disabled))return;
+      if(restore&&!window.confirm(item.name+"\n\n"+words[10]))return;
+      const routes={};
+      for(const {key,select} of fields)routes[key]=restore?"profile":select.value===current(key)?item.routes[key]:
+        select.value===item.originalRoutes[key]?"profile":select.value;
+      disable(true);result.textContent=words[11]+"…";
+      const finish=window.tolfProgress?.("route");
+      try{
+        const next=await apiRequest(endpoint+"route",{method:"POST",timeoutMs:10000,body:JSON.stringify({revision:item.revision,routes})});
+        Object.assign(item,next);
+        fields.forEach(f=>f.select.value=current(f.key));
+        const deadline=Date.now()+32000;
+        while(!item.confirmed&&Date.now()<deadline){
+          result.textContent=words[11]+": "+pending(item);
+          await new Promise(r=>setTimeout(r,1100));
+          if(!card.isConnected)return;
+          const found=(await readRoutes()).devices.find(x=>x.id===item.id);
+          if(!found||found.revision!==next.revision)throw Error();
+          Object.assign(item,found);
+        }
+        result.textContent=item.confirmed?words[12]:words[13]+": "+pending(item);
+      }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
+      finally{finish?.();disable(false);update();}
+    }
+    card.append(apply,reset);
+    apply.onclick=()=>submit(false);reset.onclick=()=>submit(true);
+    update();
+    if(!item.confirmed){
+      const initial=item.revision;
+      const check=async remaining=>{
+        if(!card.isConnected||item.revision!==initial||remove.disabled||item.confirmed)return;
+        try{
+          const found=(await readRoutes()).devices.find(x=>x.id===item.id);
+          if(!found||found.revision!==initial||item.revision!==initial||remove.disabled)return;
+          Object.assign(item,found);
+          result.textContent=item.confirmed?"":(remaining?words[11]:words[13])+": "+pending(item);
+          update();
+        }catch{if(!remaining)result.textContent=t[10];}
+        if(remaining&&!item.confirmed)setTimeout(()=>check(remaining-1),2500);
+      };
+      result.textContent=words[11]+": "+pending(item);
+      setTimeout(()=>check(12),2000);
+    }
+    return disable;
+  }
   function renderDevices(root,state,make,t,onEmpty){
     const w=wordsForDevice(), list=document.createElement("div"),notice=make("p","");
     notice.setAttribute("role","status");
@@ -242,8 +334,10 @@
       const result=make("p","");result.setAttribute("role","status");
       const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
       card.append(summary,info);list.append(card);
-      let select,apply,reset;
-      if(item.state==="active"){
+      let select,apply,reset,lockRoutes;
+      if(item.state==="active"&&item.routes&&item.originalRoutes){
+        lockRoutes=deviceRoutes(item,make,t,card,result,remove,endpoint);
+      }else if(item.state==="active"){
         const row=make("label","🇷🇺 "+t[11]);
         const editor=routeEditor(item,make,t,true);
         ({select,reset}=editor);row.append(select);
@@ -271,7 +365,7 @@
       card.append(remove,result);
       remove.onclick=async()=>{
         if(remove.disabled||!window.confirm(item.name+"\n\n"+w[5]))return;
-        remove.disabled=true;if(select)reset.disabled=select.disabled=apply.disabled=true;
+        remove.disabled=true;lockRoutes?.(true);if(select)reset.disabled=select.disabled=apply.disabled=true;
         const finish=window.tolfProgress?.("revoke");
         try{
           const reply=await apiRequest(endpoint+"revoke",{method:"POST",body:JSON.stringify({revision:item.revision}),timeoutMs:120000});
