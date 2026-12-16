@@ -287,7 +287,9 @@
         fields.forEach(f=>f.select.value=current(f.key));
         const deadline=Date.now()+32000;
         while(!item.confirmed&&Date.now()<deadline){
-          result.textContent=words[11]+": "+pending(item);
+          const count=cities.filter(k=>item.confirmedRoutes?.[k]).length;
+          result.textContent=count+"/"+cities.length+" · "+words[11]+": "+pending(item);
+          finish?.detail?.(result.textContent);
           await new Promise(r=>setTimeout(r,1100));
           if(!card.isConnected)return;
           const found=(await readRoutes()).devices.find(x=>x.id===item.id);
