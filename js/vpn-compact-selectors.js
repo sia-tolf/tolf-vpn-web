@@ -156,14 +156,15 @@
   entryDD.field.append(bundlePanel);
   // Account-wide IKEv2 policy. Profile generation stays independent.
   const routePanel=document.createElement("details");
+  routePanel.id="ikeCurrentRoute";
   routePanel.className="ike-bundle-options";
   routePanel.hidden=true;
   entryDD.field.append(routePanel);
   const routePath="/vpn/ikev2-all/moscow-route";
   const routeLabels={
-    ru:["Москва · Маршрут без переустановки","Для всех устройств этого аккаунта с IKEv2 в Москве. Выбор на сервере имеет приоритет над Local ID. Для возврата выберите «Как в профиле».","Как в профиле","Авто · Россия через Москву, остальное через Ригу","Всё через Москву","Всё через Ригу","YouTube и Россия через Москву, остальное через Ригу","Сохранить маршрут","Ожидаем подтверждения Москвы…","Сервер подтвердил выбор. Переподключите VPN для проверки.","Нет подтверждения. Обновите страницу и проверьте выбор.","Маршрут","Через Москву Telegram может быть недоступен."],
-    en:["Moscow · Change route without reinstalling","Applies to all devices on this account using IKEv2 in Moscow. The server setting takes priority over Local ID. Select Use profile to reset.","Use profile","Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Save route","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Route","Telegram may be unavailable via Moscow."],
-    lv:["Maskava · Mainīt maršrutu bez pārinstalēšanas","Attiecas uz visām šī konta ierīcēm ar IKEv2 Maskavā. Servera iestatījumam ir prioritāte pār Local ID. Lai atjaunotu, izvēlieties profila iestatījumus.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Saglabāt maršrutu","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maršruts","Caur Maskavu Telegram var nebūt pieejams."]
+    ru:["Изменить маршрутизацию действующего VPN","Изменения применяются на сервере для всех устройств этого аккаунта с IKEv2. Переустанавливать профиль VPN не нужно. Чтобы вернуть исходные настройки, выберите «Как в профиле».","Как в профиле","Авто · Россия через Москву, остальное через Ригу","Всё через Москву","Всё через Ригу","YouTube и Россия через Москву, остальное через Ригу","Применить изменения","Ожидаем подтверждения Москвы…","Сервер подтвердил выбор. Переподключите VPN для проверки.","Нет подтверждения. Обновите страницу и проверьте выбор.","Москва","Через Москву Telegram может быть недоступен."],
+    en:["Change routing for your existing VPN","Changes apply on the server to all devices using IKEv2 on this account. No need to reinstall your VPN profile. Select “Use profile” to restore the original settings.","Use profile","Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Apply changes","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Moscow","Telegram may be unavailable via Moscow."],
+    lv:["Mainīt esošā VPN maršrutēšanu","Izmaiņas tiek piemērotas serverī visām šī konta ierīcēm, kas izmanto IKEv2. VPN profils nav jāinstalē atkārtoti. Lai atjaunotu sākotnējos iestatījumus, izvēlieties “Profila iestatījumi”.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Lietot izmaiņas","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maskava","Caur Maskavu Telegram var nebūt pieejams."]
   };
   let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
   async function showRoute(show) {
@@ -180,16 +181,19 @@
     if(!current()||!state.enabled)return;
     const t=routeLabels[lang()]||routeLabels.en;
     const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el;};
-    const label=make("label",t[11]), select=document.createElement("select");
+    const label=make("label","🇷🇺 "+t[11]), select=document.createElement("select");
     select.className="settings-input";
     const modes=["profile","auto","moscow","riga","youtube"];
     modes.forEach((v,i)=>select.add(new Option(t[2+i],v)));
+    const shortNames=({ru:["Как в профиле","Авто","Через Москву","Через Ригу","YouTube"],en:["Use profile","Auto","Via Moscow","Via Riga","YouTube"],lv:["Profila iestatījumi","Auto","Caur Maskavu","Caur Rīgu","YouTube"]})[lang()];
+    if(shortNames)shortNames.forEach((name,i)=>{select.options[i].textContent=name;});
     select.value=state.mode;label.append(select);
     const save=make("button",t[7]), status=make("p",""), note=make("p","");
     save.type="button";save.className="secondary";status.setAttribute("role","status");
     const update=()=>{
       save.disabled=select.value===state.mode && state.confirmed;
-      note.textContent=select.value==="moscow"?t[12]:t[2+modes.indexOf(select.value)];
+      note.hidden=select.value==="profile";
+      note.textContent=t[2+modes.indexOf(select.value)]+(select.value==="moscow"?". "+t[12]:"");
     };
     select.onchange=()=>{update();status.textContent="";};
     update();
