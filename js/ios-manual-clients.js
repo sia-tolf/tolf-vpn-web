@@ -48,6 +48,25 @@
   androidMenu.id='androidManualClients';
   const ciscoCard=panels.cisco.button.parentElement;
   const ikeCard=panels.native.button.parentElement;
+  const route=shared.querySelector('#ikeCurrentRoute');
+  const install=document.createElement('details');
+  install.id='ikeInstallProfile';
+  const installTitle=document.createElement('summary');
+  install.append(installTitle);
+  install.hidden=true;
+  panels.native.body.append(install);
+  if(route){
+    install.before(route);
+    new MutationObserver(placeShared).observe(route,{attributes:true,attributeFilter:['hidden']});
+  }
+  function placeShared(){
+    const split=active()&&currentPlatform==='ios'&&client==='native'&&route&&!route.hidden;
+    const target=split?install:active()&&client&&client!=='shadowrocket'?panels[client].body:parent;
+    if(split&&install.hidden&&shared.contains(document.activeElement))install.open=true;
+    if(shared.parentElement!==target)target.append(shared);
+    install.hidden=!split;
+    installTitle.textContent=({ru:'Установить профиль VPN',lv:'Instalēt VPN profilu'})[document.documentElement.lang]||'Install VPN profile';
+  }
   parent.append(choiceHelp,menu,androidMenu,shared);
   const sr=document.createElement('section');sr.id='shadowrocketSetup';
   const eyeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="sr-eye-slash" d="m3 3 18 18"/></svg>';
@@ -186,8 +205,7 @@
     document.body.dataset.iosManualClient=isActive?(client||''):'';
     menu.hidden=!isActive||android;
     choiceHelp.hidden=!isActive;choiceHelp.textContent=tr('chooseConnection');
-    if(isActive&&client&&client!=='shadowrocket') {if(shared.parentElement!==panels[client].body)panels[client].body.append(shared);}
-    else if(shared.parentElement!==parent)parent.append(shared);
+    placeShared();
     shared.hidden=isActive&&(!client||client==='shadowrocket');
     for(const [id,panel] of Object.entries(panels)) {panel.body.hidden=!isActive||id!==client;panel.button.setAttribute('aria-expanded',String(isActive&&id===client));}
     parent.querySelectorAll('[data-sr-text]').forEach(el=>el.textContent=tr(el.dataset.srText));
