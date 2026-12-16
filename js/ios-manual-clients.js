@@ -65,7 +65,7 @@
     if(split&&install.hidden&&shared.contains(document.activeElement))install.open=true;
     if(shared.parentElement!==target)target.append(shared);
     install.hidden=!split;
-    installTitle.textContent=({ru:'Установить профиль VPN',lv:'Instalēt VPN profilu'})[document.documentElement.lang]||'Install VPN profile';
+    installTitle.textContent=({ru:'Установить новый профиль VPN',lv:'Instalēt jaunu VPN profilu'})[document.documentElement.lang]||'Install new VPN profile';
   }
   parent.append(choiceHelp,menu,androidMenu,shared);
   const sr=document.createElement('section');sr.id='shadowrocketSetup';

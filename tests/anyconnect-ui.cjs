@@ -96,8 +96,8 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     URLSearchParams,Event:class {constructor(type){this.type=type;}},
     MutationObserver:class {observe(){}},
     setInterval(){},setTimeout,clearTimeout,
-    apiRequest:request,copyText:async value=>{c.copied=value;},Blob,AbortController,TextEncoder,btoa:s=>Buffer.from(s,"binary").toString("base64"),
-    URL:class extends URL {static createObjectURL(blob){if(blob.type==='text/plain;charset=us-ascii'){setupBlobs.push(blob);return 'blob:test-setup';}assert.equal(blob.type,'application/octet-stream');return 'blob:test-package';}
+    apiRequest:request,copyText:async value=>{c.copied=value;},Blob,File,AbortController,TextEncoder,btoa:s=>Buffer.from(s,"binary").toString("base64"),
+    URL:class extends URL {static createObjectURL(blob){assert.equal(blob.type,'application/octet-stream');if(blob instanceof File){assert.equal(blob.name,'TOLF VPN Setup.cmd');setupBlobs.push(blob);return 'blob:test-setup';}return 'blob:test-package';}
       static revokeObjectURL(url){revokedUrls.push(url);}},
     fetch:async (url,options)=>{
       if(url==='https://api.tolf.is/network-metrics') return {ok:true,json:async()=>({pairs:[{source:'riga',target:'moscow'},{source:'riga',target:'us'},{source:'moscow',target:'us'}]})};

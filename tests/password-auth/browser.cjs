@@ -63,7 +63,7 @@ const root=path.resolve(__dirname,'../..');
    assert.equal(await page.locator('#copyCredentialsButton,#copyRecoveryButton').count(),0);
    assert.equal(await page.locator('#recoveryCodePanel button').count(),2);
    assert(content.includes('https://vpn.tolf.is/auth/'));
-   assert.equal(download.suggestedFilename(),'TOLF-account-recovery.txt');
+   assert.equal(download.suggestedFilename(),'lena-work_TOLF_credentials.txt');
    await page.locator('#credentialsSaved').check();assert.equal(await page.locator('#continueButton').isEnabled(),true);
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);assert(!overflow);
    assert.deepEqual(errors,[]);

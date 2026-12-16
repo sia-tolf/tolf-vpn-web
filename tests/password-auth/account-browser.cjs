@@ -29,7 +29,7 @@ const fs=require('node:fs');
    await page.locator('#apResult').waitFor({state:'visible'});
    assert.equal(sent[0].password,'Edited pass 123');
    assert.equal(await page.locator('#apForm').isVisible(),false);
-   assert.equal(download.suggestedFilename(),'TOLF-account-sign-in.txt');
+   assert.equal(download.suggestedFilename(),'lena-work_TOLF_credentials.txt');
    const file=fs.readFileSync(await download.path(),'utf8');
    assert(file.includes('lena-work')&&file.includes('Edited pass 123'));
    assert(file.includes(({en:'Password',ru:'Пароль',lv:'Parole'})[lang]+': Edited pass 123'));
