@@ -130,3 +130,15 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 @media(max-width:560px){
   #ikeCurrentRoute .ike-device-actions{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Native iOS setup shares the panel with other clients. */
+body.ios-manual-setup #iosManualBody-native #legacyVpnPanel :is(.account-promo,.vpn-overview-header,#usernameRow){
+  display:none!important;
+}
+body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview{
+  margin-top:0;
+  gap:0;
+}
+body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
+  border:0;
+}
