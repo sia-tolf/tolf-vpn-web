@@ -103,7 +103,7 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikeDeviceNameRow{display:block;margin-top:12px;font-size:14px}
 #ikeDeviceNameRow input{display:block;width:100%;min-width:0;margin-top:6px;font-size:16px}
 #ikeCurrentRoute .ike-device-card{border-top:1px solid var(--border);margin:8px 0;overflow-wrap:anywhere}
-#ikeCurrentRoute .ike-device-card summary{padding:12px 0;font-weight:600}
+#ikeCurrentRoute .ike-device-card summary{padding:8px 0;font-weight:600}
 #ikeCurrentRoute .ike-device-card p{font-size:14px;line-height:1.4;margin:6px 0}
 #ikeCurrentRoute .ike-device-card label{display:grid;gap:6px;font-size:15px}
 #ikeCurrentRoute .ike-device-card button{width:100%;margin:6px 0;white-space:normal}
@@ -116,7 +116,19 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikePendingInstall>div>button,#ikePendingInstall #installProfileButton{width:100%;margin:0;grid-column:1/-1}
 #ikePendingInstall #profileDeliveryActions{min-width:0;width:100%}
 
-#ikeCurrentRoute .ike-device-card .ike-city{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:6px 12px;padding:10px 0;border-top:1px solid var(--border)}
+#ikeCurrentRoute .ike-device-card .ike-city{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:4px 12px;padding:7px 0;border-top:1px solid var(--border)}
 #ikeCurrentRoute .ike-city small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}
 #ikeCurrentRoute .ike-city select{width:100%;min-width:0}
 @media(max-width:540px){#ikeCurrentRoute .ike-device-card .ike-city{grid-template-columns:minmax(0,1fr)}}
+
+#ikeCurrentRoute .ike-device-card .ike-city:first-of-type{border-top:0;padding-top:2px}
+#ikeCurrentRoute .ike-issued{margin-inline-start:14px;white-space:nowrap;font-size:14px;font-weight:400;color:var(--muted)}
+#ikeCurrentRoute .ike-device-card{container-type:inline-size}
+#ikeCurrentRoute .ike-device-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0}
+#ikeCurrentRoute .ike-device-actions button{margin:0;min-width:0}
+@container (min-width:560px){
+  #ikeCurrentRoute .ike-device-actions{grid-template-columns:repeat(2,minmax(0,39%));justify-content:space-between}
+  #ikeCurrentRoute .ike-device-actions .danger{grid-area:1/2}
+  #ikeCurrentRoute .ike-device-actions .danger:only-child{grid-column:1/-1}
+  #ikeCurrentRoute .ike-device-actions .secondary{grid-column:1/-1;justify-self:center;width:auto;max-width:100%}
+}

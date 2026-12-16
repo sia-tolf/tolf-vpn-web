@@ -227,7 +227,7 @@
     sync();
     return {select,reset,update,sync,bind};
   }
-  function deviceRoutes(item,make,t,card,result,remove,endpoint){
+  function deviceRoutes(item,make,t,card,result,remove,endpoint,issued,actions){
     const words=({
       ru:["Рига","Москва","Санкт-Петербург","Нью-Йорк","Авто","Через Ригу","Через Москву","Через Петербург","Через Нью-Йорк","Вернуть первоначальные настройки","Восстановить исходные маршруты всех четырёх серверов для этого устройства?","Ждём подтверждения","Изменения применены на всех четырёх серверах.","Нет подтверждения","Москва с исключениями","Россия","остальное"],
       en:["Riga","Moscow","Saint Petersburg","New York","Auto","Via Riga","Via Moscow","Via Saint Petersburg","Via New York","Restore original settings","Restore the original routes for all four servers on this device?","Waiting for confirmation","Changes applied on all four servers.","No confirmation","Moscow with exceptions","Russia","Other traffic"],
@@ -251,6 +251,7 @@
       if(item.originalRoutes[key]==="sr")choices[i].sr=14;
       for(const [value,index] of Object.entries(choices[i]))select.add(new Option(typeof index==="number"?words[index]:index,value));
       select.value=current(key);
+      if(i===0)caption.append(issued);
       row.append(caption,select,hint);card.append(row);
       select.onchange=()=>{result.textContent="";update();};
       return {key,select,hint};
@@ -298,7 +299,7 @@
       }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
       finally{finish?.();disable(false);update();}
     }
-    card.append(apply,reset);
+    actions.append(apply,reset);
     apply.onclick=()=>submit(false);reset.onclick=()=>submit(true);
     update();
     if(!item.confirmed){
@@ -328,24 +329,28 @@
     for(const item of state.devices){
       const card=document.createElement("details"),summary=make("summary",item.name);
       card.className="ike-device-card";
-      const info=make("p",new Date(item.created*1000).toLocaleDateString(lang()));
+      const issued=make("time",new Date(item.created*1000).toLocaleDateString(lang()));
+      issued.className="ike-issued";
+      issued.title=({ru:"Дата выдачи профиля",lv:"Profila izsniegšanas datums"})[lang()]||"Profile issue date";
+      const actions=make("div","");actions.className="ike-device-actions";
       const remove=make("button",item.state==="active"?w[4]:w[7]);
       remove.className="danger";remove.type="button";
       const result=make("p","");result.setAttribute("role","status");
       const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
-      card.append(summary,info);list.append(card);
+      card.append(summary);list.append(card);
       let select,apply,reset,lockRoutes;
       if(item.state==="active"&&item.routes&&item.originalRoutes){
-        lockRoutes=deviceRoutes(item,make,t,card,result,remove,endpoint);
+        lockRoutes=deviceRoutes(item,make,t,card,result,remove,endpoint,issued,actions);
       }else if(item.state==="active"){
-        const row=make("label","🇷🇺 "+t[11]);
+        const row=make("label",""),city=make("span","🇷🇺 "+t[11]);
+        city.append(issued);row.append(city);
         const editor=routeEditor(item,make,t,true);
         ({select,reset}=editor);row.append(select);
         const hint=make("p","");
         apply=make("button",t[7]);apply.type="button";apply.className="primary";
         const update=()=>editor.update(apply,hint);
         select.onchange=()=>{result.textContent="";update();};update();
-        card.append(row,hint,apply,reset);
+        card.append(row,hint);actions.append(apply,reset);
         editor.bind(apply,async mode=>{
           reset.disabled=select.disabled=apply.disabled=remove.disabled=true;
           const finish=window.tolfProgress?.("route");result.textContent=t[8];
@@ -361,8 +366,8 @@
           }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
           finally{finish?.();}
         });
-      }else info.textContent=w[15];
-      card.append(remove,result);
+      }else card.append(make("p",w[15]));
+      actions.append(remove);card.append(actions,result);
       remove.onclick=async()=>{
         if(remove.disabled||!window.confirm(item.name+"\n\n"+w[5]))return;
         remove.disabled=true;lockRoutes?.(true);if(select)reset.disabled=select.disabled=apply.disabled=true;
