@@ -689,7 +689,15 @@ async function issueIkeProfile(action, selection) {
     result = await apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
     if (result.vpn) showVpn(result.vpn);
   }
-  const combined = await apiRequest("/vpn/ikev2-all",{method:"POST",timeoutMs:70000,body:JSON.stringify(selection)});
+  const params=action==="rotate"?{}:await window.tolfIkeDevice?.prepare()||{};
+  let combined;
+  try{
+    combined=await apiRequest("/vpn/ikev2-all",{method:"POST",timeoutMs:120000,body:JSON.stringify({...selection,...params})});
+  }catch(err){
+    if(params.deviceRequest && err.status===409)throw Error(window.tolfIkeDevice.conflict());
+    throw err;
+  }
+  if(combined.deviceId)window.tolfIkeDevice.refresh();
   return {...result, ...combined};
 }
 

@@ -166,12 +166,101 @@
     en:["Change routing for your existing VPN","Changes apply on the server to all devices using IKEv2 on this account. No need to reinstall your VPN profile. Select “Use profile” to restore the original settings.","Use profile","Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Apply changes","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Moscow","Telegram may be unavailable via Moscow."],
     lv:["Mainīt esošā VPN maršrutēšanu","Izmaiņas tiek piemērotas serverī visām šī konta ierīcēm, kas izmanto IKEv2. VPN profils nav jāinstalē atkārtoti. Lai atjaunotu sākotnējos iestatījumus, izvēlieties “Profila iestatījumi”.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Lietot izmaiņas","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maskava","Caur Maskavu Telegram var nebūt pieejams."]
   };
+  const deviceWords={
+    ru:["Название устройства","Например, iPhone Александра","Введите название устройства. Для каждого устройства создайте отдельный профиль.","Выданные профили","Отозвать профиль","Отключить этот профиль от всех четырёх серверов? На iPhone или iPad его нужно удалить вручную. Остальные профили сохранятся.","Профиль отозван. Если он остался на устройстве, удалите его в настройках iOS.","Повторить отзыв","Отзыв пока не подтверждён. Обновите страницу и проверьте список.","Общий маршрут старых профилей","Эта настройка общая для ранее выданных профилей без названия устройства. По отдельности отозвать их нельзя.","Сбросить настройки маршрута","Вернуть маршрут из профиля на всех устройствах со старыми данными доступа?","Изменения применяются на сервере. Переустанавливать VPN не нужно.","Такое имя уже занято или достигнут лимит профилей. Проверьте список устройств.","Профиль ещё не готов","Профили по устройствам доступны при выборе всех четырёх серверов."],
+    en:["Device name","For example, Alex’s iPhone","Enter a device name. Create one profile per device.","Issued profiles","Revoke profile","Disconnect this profile from all four servers? Remove it manually from your iPhone or iPad. Other profiles will keep working.","Profile revoked. If still installed, remove it in iOS settings.","Retry revocation","Revocation is not confirmed yet. Refresh the page and check the list.","Legacy profiles","This setting applies to all older profiles without device names. They cannot be revoked individually.","Reset routing","Restore the profile route on all devices using the older credentials?","Changes apply on the server. No need to reinstall VPN.","Name already used or profile limit reached. Check the device list.","Profile not ready","Device profiles are available when you select all four servers."],
+    lv:["Ierīces nosaukums","Piemēram, Aleksandra iPhone","Ievadiet ierīces nosaukumu. Katrai ierīcei izveidojiet atsevišķu profilu.","Izsniegtie profili","Atsaukt profilu","Atvienot šo profilu no visiem četriem serveriem? No iPhone vai iPad tas jādzēš manuāli. Pārējie profili turpinās darboties.","Profils atsaukts. Ja tas vēl ir ierīcē, dzēsiet to iOS iestatījumos.","Atkārtot atsaukšanu","Atsaukšana vēl nav apstiprināta. Atsvaidziniet lapu un pārbaudiet sarakstu.","Iepriekšējie profili","Šis iestatījums attiecas uz visiem iepriekšējiem profiliem bez ierīces nosaukuma. Tos nevar atsaukt atsevišķi.","Atiestatīt maršrutu","Atjaunot profila maršrutu visās ierīcēs ar iepriekšējiem piekļuves datiem?","Izmaiņas tiek piemērotas serverī. VPN nav jāinstalē atkārtoti.","Nosaukums jau izmantots vai sasniegts profilu limits. Pārbaudiet ierīču sarakstu.","Profils vēl nav gatavs","Ierīču profili pieejami, izvēloties visus četrus serverus."]
+  };
+  const wordsForDevice=()=>deviceWords[lang()]||deviceWords.en;
+  const nameRow=document.createElement("label"),nameCaption=document.createElement("span"),deviceName=document.createElement("input");
+  nameRow.id="ikeDeviceNameRow";nameRow.hidden=true;
+  deviceName.className="settings-input";deviceName.maxLength=40;deviceName.autocomplete="off";
+  nameRow.append(nameCaption,deviceName);bundlePanel.before(nameRow);
+  let supported=false,requestId="",lastOwner;
+  deviceName.oninput=()=>{requestId="";setInstallLink(null);};
+  const readRoutes=()=>apiRequest(routePath,{cache:"no-store",timeoutMs:10000});
+  window.tolfIkeDevice={
+    async prepare(){
+      const config=await readRoutes();
+      if(!config.enabled||!Array.isArray(config.devices))return {};
+      const name=deviceName.value.trim();
+      if(!name||nameRow.hidden){deviceName.focus();throw Error(wordsForDevice()[2]);}
+      if(!requestId)requestId=crypto.randomUUID();
+      return {deviceName:name,deviceRequest:requestId};
+    },
+    refresh(){requestId="";deviceName.value="";routeRetry=1;sync();},
+    conflict(){return wordsForDevice()[14];}
+  };
+  function renderDevices(root,state,make,t){
+    const w=wordsForDevice(), list=document.createElement("div"),notice=make("p","");
+    notice.setAttribute("role","status");
+    root.append(list,notice);
+    const title=make("strong",w[3]);list.append(title);
+    list.hidden=!state.devices.length;
+    for(const item of state.devices){
+      const card=document.createElement("details"),summary=make("summary",item.name);
+      card.className="ike-device-card";
+      const info=make("p",new Date(item.created*1000).toLocaleDateString(lang()));
+      const remove=make("button",item.state==="active"?w[4]:w[7]);
+      remove.className="secondary";remove.type="button";
+      const result=make("p","");result.setAttribute("role","status");
+      const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
+      card.append(summary,info);list.append(card);
+      let select,apply;
+      if(item.state==="active"){
+        const row=make("label","🇷🇺 "+t[11]);
+        select=document.createElement("select");select.className="settings-input";
+        const modes=["profile","auto","moscow","riga","youtube"];
+        const captions=({ru:["Как в профиле","Авто","Через Москву","Через Ригу","YouTube"],lv:["Profila iestatījumi","Auto","Caur Maskavu","Caur Rīgu","YouTube"]})[lang()]||["Use profile","Auto","Via Moscow","Via Riga","YouTube"];
+        modes.forEach((v,i)=>select.add(new Option(captions[i],v)));
+        select.value=item.mode;row.append(select);
+        const hint=make("p","");
+        apply=make("button",t[7]);apply.type="button";apply.className="primary";
+        const update=()=>{
+          apply.disabled=select.value===item.mode&&item.confirmed;
+          hint.textContent=select.value==="profile"?"":t[2+modes.indexOf(select.value)]+(select.value==="moscow"?". "+t[12]:"");
+        };
+        select.onchange=()=>{result.textContent="";update();};update();
+        card.append(row,hint,apply);
+        apply.onclick=async()=>{
+          if(apply.disabled)return;
+          select.disabled=apply.disabled=remove.disabled=true;
+          const finish=window.tolfProgress?.("route");result.textContent=t[8];
+          try{
+            const next=await apiRequest(endpoint+"route",{method:"POST",timeoutMs:10000,body:JSON.stringify({revision:item.revision,mode:select.value})});
+            for(let i=0;i<15;i++){
+              await new Promise(r=>setTimeout(r,1100));
+              const found=(await readRoutes()).devices.find(x=>x.id===item.id);
+              if(!found||found.revision!==next.revision)throw Error();
+              if(found.confirmed){Object.assign(item,found);result.textContent=t[9];select.disabled=remove.disabled=false;update();return;}
+            }
+            throw Error();
+          }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
+          finally{finish?.();}
+        };
+      }else info.textContent=w[15];
+      card.append(remove,result);
+      remove.onclick=async()=>{
+        if(remove.disabled||!window.confirm(item.name+"\n\n"+w[5]))return;
+        remove.disabled=true;if(select)select.disabled=apply.disabled=true;
+        const finish=window.tolfProgress?.("revoke");
+        try{
+          const reply=await apiRequest(endpoint+"revoke",{method:"POST",body:JSON.stringify({revision:item.revision}),timeoutMs:120000});
+          if(!reply.revoked)throw Error();
+          card.remove();list.hidden=!list.querySelector("details");notice.textContent=w[6];setInstallLink(null);
+        }catch{result.textContent=w[8];remove.disabled=false;remove.textContent=w[7];}
+        finally{finish?.();}
+      };
+    }
+  }
   let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
   async function showRoute(show) {
     const account=show && window.tolfAccountState;
     if(account===routeAccount && routeLang===lang() && (!routeRetry || Date.now()<routeRetry))return;
     const gen=++routeGeneration;
     routeAccount=account;routeLang=lang();routeRetry=0;
+    if(lastOwner!==account){requestId="";deviceName.value="";lastOwner=account;}
+    supported=false;nameRow.hidden=true;
     routePanel.hidden=true;routePanel.replaceChildren();
     if(!account)return;
     const current=()=>gen===routeGeneration && window.tolfAccountState===account;
@@ -198,11 +287,23 @@
     select.onchange=()=>{update();status.textContent="";};
     update();
     if(!state.confirmed)status.textContent=t[10];
-    routePanel.append(make("summary",t[0]),make("p",t[1]),label,note,save,status);
+    const w=wordsForDevice();
+    supported=Array.isArray(state.devices);
+    nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
+    routePanel.append(make("summary",t[0]),make("p",supported?w[13]:t[1]));
+    const reset=make("button",w[11]);reset.type="button";reset.className="secondary";
+    reset.hidden=state.mode==="profile";
+    reset.onclick=()=>{if(window.confirm(w[12])){select.value="profile";update();save.click();}};
+    if(supported){
+      renderDevices(routePanel,state,make,t);
+      const old=document.createElement("details");old.className="ike-device-card";old.open=!state.devices.length&&state.mode!=="profile";
+      old.append(make("summary",w[9]),make("p",w[10]),label,note,save,reset,status);
+      routePanel.append(old,make("p",w[16]));
+    }else routePanel.append(label,note,save,status);
     routePanel.hidden=false;
     save.onclick=async()=>{
       if(!current()||save.disabled)return;
-      save.disabled=select.disabled=true;status.textContent=t[8];
+      reset.disabled=save.disabled=select.disabled=true;status.textContent=t[8];
       const finish=window.tolfProgress?.("route");
       try{
         state=await apiRequest(routePath,{method:"POST",timeoutMs:9000,body:JSON.stringify({mode:select.value,revision:state.revision})});
@@ -215,7 +316,7 @@
         }
         if(!current())return;
         if(!state.confirmed)throw Error("pending");
-        status.textContent=t[9];select.disabled=false;update();
+        status.textContent=t[9];reset.hidden=state.mode==="profile";reset.disabled=select.disabled=false;update();
       }catch{if(current()){status.textContent=t[10];routeRetry=Date.now()+12000;}}
       finally{finish?.();}
     };
@@ -223,6 +324,7 @@
   let panelLanguage="";
   function renderBundlePanel(show) {
     document.body.classList.toggle("ike-four-selected",show);
+    nameRow.hidden=!show||!supported;
     bundlePanel.hidden=!show;
     if (!show || panelLanguage===lang()) return;
     panelLanguage=lang();

@@ -98,3 +98,13 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikeCurrentRoute select{min-width:0;margin:0;font-size:16px}
 #ikeCurrentRoute>button{width:100%;margin:0 0 12px}
 @media(max-width:360px){#ikeCurrentRoute>label{grid-template-columns:1fr;gap:6px}}
+
+#ikeDeviceNameRow[hidden],#ikeCurrentRoute [hidden]{display:none!important}
+#ikeDeviceNameRow{display:block;margin-top:12px;font-size:14px}
+#ikeDeviceNameRow input{display:block;width:100%;min-width:0;margin-top:6px;font-size:16px}
+#ikeCurrentRoute .ike-device-card{border-top:1px solid var(--border);margin:8px 0;overflow-wrap:anywhere}
+#ikeCurrentRoute .ike-device-card summary{padding:12px 0;font-weight:600}
+#ikeCurrentRoute .ike-device-card p{font-size:14px;line-height:1.4;margin:6px 0}
+#ikeCurrentRoute .ike-device-card label{display:grid;gap:6px;font-size:15px}
+#ikeCurrentRoute .ike-device-card button{width:100%;margin:6px 0;white-space:normal}
+#ikeCurrentRoute .ike-device-card p:empty{display:none}
