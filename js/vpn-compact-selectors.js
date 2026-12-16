@@ -241,7 +241,7 @@
       {auto:4,us:8,ru:6,lv:5,yt:"YouTube"}
     ];
     const apply=make("button",t[7]),reset=make("button",words[9]);
-    apply.type=reset.type="button";apply.className="primary";reset.className="secondary";
+    apply.type=reset.type="button";apply.className="secondary ike-apply";reset.className="secondary";
     const current=k=>item.routes[k]==="profile"?item.originalRoutes[k]:item.routes[k];
     const fields=cities.map((key,i)=>{
       const row=make("label",""),caption=make("span",["🇱🇻 ","🇷🇺 ","🇷🇺 ","🇺🇸 "][i]+words[i]);
@@ -298,7 +298,7 @@
       }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
       finally{finish?.();disable(false);update();}
     }
-    actions.append(apply,reset);
+    actions.append(apply,remove,reset);
     apply.onclick=()=>submit(false);reset.onclick=()=>submit(true);
     update();
     if(!item.confirmed){
@@ -347,10 +347,10 @@
         const editor=routeEditor(item,make,t,true);
         ({select,reset}=editor);row.append(select);
         const hint=make("p","");
-        apply=make("button",t[7]);apply.type="button";apply.className="primary";
+        apply=make("button",t[7]);apply.type="button";apply.className="secondary ike-apply";
         const update=()=>editor.update(apply,hint);
         select.onchange=()=>{result.textContent="";update();};update();
-        card.append(row,hint);actions.append(apply,reset);
+        card.append(row,hint);actions.append(apply,remove,reset);
         editor.bind(apply,async mode=>{
           reset.disabled=select.disabled=apply.disabled=remove.disabled=true;
           const finish=window.tolfProgress?.("route");result.textContent=t[8];
@@ -367,7 +367,8 @@
           finally{finish?.();}
         });
       }else card.append(make("p",w[15]));
-      actions.append(remove);card.append(actions,result);
+      if(!actions.contains(remove))actions.append(remove);
+      card.append(actions,result);
       remove.onclick=async()=>{
         if(remove.disabled||!window.confirm(item.name+"\n\n"+w[5]))return;
         remove.disabled=true;lockRoutes?.(true);if(select)reset.disabled=select.disabled=apply.disabled=true;

@@ -123,12 +123,10 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 
 #ikeCurrentRoute .ike-device-card .ike-city:first-of-type{border-top:0;padding-top:2px}
 #ikeCurrentRoute .ike-issued{margin-inline-start:14px;white-space:nowrap;font-size:14px;font-weight:400;color:var(--muted)}
-#ikeCurrentRoute .ike-device-card{container-type:inline-size}
-#ikeCurrentRoute .ike-device-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0}
-#ikeCurrentRoute .ike-device-actions button{margin:0;min-width:0}
-@container (min-width:560px){
-  #ikeCurrentRoute .ike-device-actions{grid-template-columns:repeat(2,minmax(0,39%));justify-content:space-between}
-  #ikeCurrentRoute .ike-device-actions .danger{grid-area:1/2}
-  #ikeCurrentRoute .ike-device-actions .danger:only-child{grid-column:1/-1}
-  #ikeCurrentRoute .ike-device-actions .secondary{grid-column:1/-1;justify-self:center;width:auto;max-width:100%}
+#ikeCurrentRoute .ike-device-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+#ikeCurrentRoute .ike-device-actions button{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;margin:0;min-width:0}
+#ikeCurrentRoute .ike-device-actions button[hidden]{display:none!important}
+#ikeCurrentRoute .ike-device-actions button:only-child,#ikeCurrentRoute .ike-device-actions button:nth-child(3){grid-column:1/-1}
+@media(max-width:560px){
+  #ikeCurrentRoute .ike-device-actions{grid-template-columns:minmax(0,1fr)}
 }
