@@ -462,13 +462,13 @@
     const owner=window.tolfAccountState?.userId;
     if(!owner)return;
     const target={owner:String(owner),deviceId,entry:chosenEntry()};
-    try{history.replaceState({...history.state,ikeInstallReturn:target},"");}catch{}
+    try{window.history.replaceState({...window.history?.state,ikeInstallReturn:target},"");}catch{}
   }
   function resumeInstall(){
-    const saved=history.state?.ikeInstallReturn,account=window.tolfAccountState;
+    const saved=window.history?.state?.ikeInstallReturn,account=window.tolfAccountState;
     if(!saved||!account?.userId||!window.tolfIosManual||!window.tolfSetupMode)return;
-    const state={...history.state};delete state.ikeInstallReturn;
-    try{history.replaceState(state,"");}catch{}
+    const state={...window.history?.state};delete state.ikeInstallReturn;
+    try{window.history.replaceState(state,"");}catch{}
     if(saved.owner!==String(account.userId)||!account.authenticated||currentPlatform!=="ios")return;
     if(window.tolfSetupMode.get()!=="manual")window.tolfSetupMode.select("manual");
     if(window.tolfIosManual.client()!=="native")window.tolfIosManual.select("native");
@@ -501,9 +501,9 @@
   link.addEventListener("click",event=>{
     if(!event.defaultPrevented&&!openInstall&&currentPlatform==="ios"&&window.tolfIosManual?.client()==="native"&&window.tolfIosManual.active())rememberInstall(null);
   });
-  window.addEventListener("tolf:account-state",()=>setTimeout(resumeInstall,0));
+  window.addEventListener("tolf:account-state",resumeInstall);
   window.addEventListener("pageshow",event=>{
-    if(history.state?.ikeInstallReturn)resumeInstall();
+    if(window.history?.state?.ikeInstallReturn)resumeInstall();
     else if(event.persisted){routeRetry=1;sync();}
   });
   let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
