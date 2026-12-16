@@ -87,3 +87,14 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
  #quickSetupCard #androidManualClients .ios-manual-client { display:grid;grid-row:span 2;grid-template-rows:subgrid; }
  #quickSetupCard #androidManualClients .ios-manual-client:not(:last-child) { padding-bottom:12px; }
 }
+
+#ikeCurrentRoute[hidden],#ikeInstallProfile[hidden]{display:none!important}
+#ikeCurrentRoute,#ikeInstallProfile{margin:0;min-width:0}
+#ikeCurrentRoute>summary,#ikeInstallProfile>summary{cursor:pointer;color:var(--text);font-size:16px;font-weight:600;line-height:1.35;padding:12px 0}
+#ikeInstallProfile:not([hidden]){border-top:1px solid var(--border)}
+#ikeCurrentRoute>p{font-size:14px;line-height:1.45;margin:6px 0 12px}
+#ikeCurrentRoute>p:empty{display:none}
+#ikeCurrentRoute>label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:12px 0}
+#ikeCurrentRoute select{min-width:0;margin:0;font-size:16px}
+#ikeCurrentRoute>button{width:100%;margin:0 0 12px}
+@media(max-width:360px){#ikeCurrentRoute>label{grid-template-columns:1fr;gap:6px}}
