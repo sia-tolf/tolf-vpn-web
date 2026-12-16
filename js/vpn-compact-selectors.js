@@ -154,6 +154,66 @@
   bundlePanel.className="ike-bundle-options"; bundlePanel.hidden=true;
   bundlePanel.append(bundleSummary);
   entryDD.field.append(bundlePanel);
+  // Account-wide IKEv2 policy. Profile generation stays independent.
+  const routePanel=document.createElement("details");
+  routePanel.className="ike-bundle-options";
+  routePanel.hidden=true;
+  entryDD.field.append(routePanel);
+  const routePath="/vpn/ikev2-all/moscow-route";
+  const routeLabels={
+    ru:["Москва · Маршрут без переустановки","Для всех устройств этого аккаунта с IKEv2 в Москве. Выбор на сервере имеет приоритет над Local ID. Для возврата выберите «Как в профиле».","Как в профиле","Авто · Россия через Москву, остальное через Ригу","Всё через Москву","Всё через Ригу","YouTube и Россия через Москву, остальное через Ригу","Сохранить маршрут","Ожидаем подтверждения Москвы…","Сервер подтвердил выбор. Переподключите VPN для проверки.","Нет подтверждения. Обновите страницу и проверьте выбор.","Маршрут","Через Москву Telegram может быть недоступен."],
+    en:["Moscow · Change route without reinstalling","Applies to all devices on this account using IKEv2 in Moscow. The server setting takes priority over Local ID. Select Use profile to reset.","Use profile","Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Save route","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Route","Telegram may be unavailable via Moscow."],
+    lv:["Maskava · Mainīt maršrutu bez pārinstalēšanas","Attiecas uz visām šī konta ierīcēm ar IKEv2 Maskavā. Servera iestatījumam ir prioritāte pār Local ID. Lai atjaunotu, izvēlieties profila iestatījumus.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Saglabāt maršrutu","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maršruts","Caur Maskavu Telegram var nebūt pieejams."]
+  };
+  let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
+  async function showRoute(show) {
+    const account=show && window.tolfAccountState;
+    if(account===routeAccount && routeLang===lang() && (!routeRetry || Date.now()<routeRetry))return;
+    const gen=++routeGeneration;
+    routeAccount=account;routeLang=lang();routeRetry=0;
+    routePanel.hidden=true;routePanel.replaceChildren();
+    if(!account)return;
+    const current=()=>gen===routeGeneration && window.tolfAccountState===account;
+    const read=()=>apiRequest(routePath,{cache:"no-store",timeoutMs:8000});
+    let state;
+    try{state=await read();}catch{if(current())routeRetry=Date.now()+15000;return;}
+    if(!current()||!state.enabled)return;
+    const t=routeLabels[lang()]||routeLabels.en;
+    const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el;};
+    const label=make("label",t[11]), select=document.createElement("select");
+    select.className="settings-input";
+    const modes=["profile","auto","moscow","riga","youtube"];
+    modes.forEach((v,i)=>select.add(new Option(t[2+i],v)));
+    select.value=state.mode;label.append(select);
+    const save=make("button",t[7]), status=make("p",""), note=make("p","");
+    save.type="button";save.className="secondary";status.setAttribute("role","status");
+    const update=()=>{
+      save.disabled=select.value===state.mode && state.confirmed;
+      note.textContent=select.value==="moscow"?t[12]:t[2+modes.indexOf(select.value)];
+    };
+    select.onchange=()=>{update();status.textContent="";};
+    update();
+    if(!state.confirmed)status.textContent=t[10];
+    routePanel.append(make("summary",t[0]),make("p",t[1]),label,note,save,status);
+    routePanel.hidden=false;
+    save.onclick=async()=>{
+      if(!current()||save.disabled)return;
+      save.disabled=select.disabled=true;status.textContent=t[8];
+      try{
+        state=await apiRequest(routePath,{method:"POST",timeoutMs:9000,body:JSON.stringify({mode:select.value,revision:state.revision})});
+        const revision=state.revision;
+        for(let i=0;i<10 && current() && !state.confirmed;i++){
+          await new Promise(resolve=>setTimeout(resolve,1100));
+          if(!current())return;
+          state=await read();
+          if(state.revision!==revision)throw Error("changed");
+        }
+        if(!current())return;
+        if(!state.confirmed)throw Error("pending");
+        status.textContent=t[9];select.disabled=false;update();
+      }catch{if(current()){status.textContent=t[10];routeRetry=Date.now()+12000;}}
+    };
+  }
   let panelLanguage="";
   function renderBundlePanel(show) {
     document.body.classList.toggle("ike-four-selected",show);
@@ -271,6 +331,7 @@
     entryRecommendation.textContent=allowed.includes(recommended)?tr().recommended+": "+tr()[recommended]:"";
     const shadowrocket=(window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&['ios','windows'].includes(currentPlatform)&&window.getVpnTransport?.()==='anyconnect');
     const offerBundle = p==="ios" && setupMode==="manual" && transport==="ikev2" && window.tolfIosManual?.client()==="native";
+    showRoute(offerBundle);
     if (offerBundle) loadBundleOptions();
     if (supportsBundle()) allowed.push("all");
     renderBundlePanel(bundleSelected());
