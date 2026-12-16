@@ -311,14 +311,19 @@
     const w=wordsForDevice();
     supported=Array.isArray(state.devices);
     nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
+    const showShared=state.revision!=="initial";
+    if(!showShared&&!state.devices?.length)return;
     routePanel.append(make("summary",t[0]));
     const controls=[label,note,save,reset,status];
     if(supported&&state.devices.length){
       const shared=document.createElement("details");
       shared.className="ike-device-card";
       shared.append(make("summary",w[9]),make("p",w[10]),...controls);
-      renderDevices(routePanel,state,make,t,()=>shared.replaceWith(...controls));
-      routePanel.append(shared);
+      renderDevices(routePanel,state,make,t,()=>{
+        if(showShared)shared.replaceWith(...controls);
+        else routePanel.hidden=true;
+      });
+      if(showShared)routePanel.append(shared);
     }else routePanel.append(...controls);
     routePanel.hidden=false;
     editor.bind(save,async mode=>{
