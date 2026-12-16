@@ -327,7 +327,7 @@
     list.hidden=!state.devices.length;
     for(const item of state.devices){
       const card=document.createElement("details"),summary=make("summary",item.name);
-      card.className="ike-device-card";
+      card.className="ike-device-card";card.dataset.deviceId=item.id;
       const issued=make("time",new Date(item.created*1000).toLocaleDateString(lang()));
       issued.className="ike-issued";
       issued.title=({ru:"Дата выдачи профиля",lv:"Profila izsniegšanas datums"})[lang()]||"Profile issue date";
@@ -437,6 +437,8 @@
             {method:"POST",body:JSON.stringify({revision:device.revision}),timeoutMs:action==="revoke"?120000:12000});
           if(!current())return;
           if(action==="revoke"?!reply.revoked:!reply.ok)throw Error();
+          if(action==="install")rememberInstall(device.id);
+          if(action==="installed")returnTarget={owner:String(window.tolfAccountState?.userId),deviceId:device.id};
           if(fresh){latest=null;setInstallLink(null);}
           routeRetry=1;sync();
           if(action==="install")window.location.assign(reply.profileUrl);
@@ -454,7 +456,56 @@
       }
     }
   }
-  window.addEventListener("pageshow",event=>{if(event.persisted){routeRetry=1;sync();}});
+  // Keep the return target on this history entry only, without the download URL.
+  let returnTarget=null;
+  function rememberInstall(deviceId){
+    const owner=window.tolfAccountState?.userId;
+    if(!owner)return;
+    const target={owner:String(owner),deviceId,entry:chosenEntry()};
+    try{history.replaceState({...history.state,ikeInstallReturn:target},"");}catch{}
+  }
+  function resumeInstall(){
+    const saved=history.state?.ikeInstallReturn,account=window.tolfAccountState;
+    if(!saved||!account?.userId||!window.tolfIosManual||!window.tolfSetupMode)return;
+    const state={...history.state};delete state.ikeInstallReturn;
+    try{history.replaceState(state,"");}catch{}
+    if(saved.owner!==String(account.userId)||!account.authenticated||currentPlatform!=="ios")return;
+    if(window.tolfSetupMode.get()!=="manual")window.tolfSetupMode.select("manual");
+    if(window.tolfIosManual.client()!=="native")window.tolfIosManual.select("native");
+    returnTarget=saved;
+    routeRetry=1;sync();
+  }
+  function revealInstall(){
+    const target=returnTarget;
+    if(!target||target.owner!==String(window.tolfAccountState?.userId))return;
+    returnTarget=null;
+    const form=document.getElementById("ikeInstallProfile");
+    const card=target.deviceId&&[...routePanel.querySelectorAll(".ike-device-card")].find(el=>el.dataset.deviceId===target.deviceId);
+    if(card){
+      routePanel.open=true;card.open=true;
+      if(form)form.open=false;
+    }else if(!target.deviceId){
+      if(form)form.open=true;
+      if(target.entry&&chosenEntry()!==target.entry&&["riga","moscow","spb","us","all"].includes(target.entry)){
+        const option=entryDD.field.querySelector('[data-value="'+target.entry+'"]');
+        if(option&&!option.disabled)option.click();
+      }
+    }
+    const anchor=card||(!pending.hidden?pending:entryDD.field);
+    const frame=window.requestAnimationFrame?.bind(window)||setTimeout;
+    frame(()=>frame(()=>{
+      if(anchor.isConnected&&window.tolfIosManual?.client()==="native")
+        anchor.scrollIntoView?.({block:"start",behavior:"instant"});
+    }));
+  }
+  link.addEventListener("click",event=>{
+    if(!event.defaultPrevented&&!openInstall&&currentPlatform==="ios"&&window.tolfIosManual?.client()==="native"&&window.tolfIosManual.active())rememberInstall(null);
+  });
+  window.addEventListener("tolf:account-state",()=>setTimeout(resumeInstall,0));
+  window.addEventListener("pageshow",event=>{
+    if(history.state?.ikeInstallReturn)resumeInstall();
+    else if(event.persisted){routeRetry=1;sync();}
+  });
   let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
   async function showRoute(show) {
     const account=show && window.tolfAccountState;
@@ -469,7 +520,8 @@
     const read=()=>apiRequest(routePath,{cache:"no-store",timeoutMs:8000});
     let state;
     try{state=await read();}catch{if(current())routeRetry=Date.now()+15000;return;}
-    if(!current()||!state.enabled)return;
+    if(!current())return;
+    if(!state.enabled){revealInstall();return;}
     const t=routeLabels[lang()]||routeLabels.en;
     const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el;};
     const editor=routeEditor(state,make,t,false);
@@ -489,7 +541,7 @@
       state.devices=state.devices.filter(d=>!d.installPending);
     }
     const showShared=state.revision!=="initial";
-    if(!showShared&&!state.devices?.length)return;
+    if(!showShared&&!state.devices?.length){revealInstall();return;}
     routePanel.append(make("summary",t[0]));
     const controls=[label,note,save,reset,status];
     if(supported&&state.devices.length){
@@ -503,6 +555,7 @@
       if(showShared)routePanel.append(shared);
     }else routePanel.append(...controls);
     routePanel.hidden=false;
+    revealInstall();
     editor.bind(save,async mode=>{
       if(!current()||select.disabled)return;
       reset.disabled=save.disabled=select.disabled=true;status.textContent=t[8];
