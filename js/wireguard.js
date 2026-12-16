@@ -111,8 +111,13 @@
   const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const android=()=>typeof currentPlatform!=='undefined' && currentPlatform==='android';
   const t=k=>words[language()][k];
-  // Existing subscriptions keep the original label even after adding more cities.
-  const profileName=d=>d.label==='TOLF-'+d.id?d.label:'TOLF-Riga-'+d.id;
+  // Keep the imported name short. Distinguish devices only in the management UI.
+  const profileName=d=>{
+    if(data.devices.length===1) return 'TOLF';
+    const stamp=new Date(d.created*1000).toLocaleString(language());
+    const same=data.devices.filter(x=>x.created===d.created);
+    return 'TOLF · '+stamp+(same.length>1?' ('+(same.indexOf(d)+1)+')':'');
+  };
   const $=q=>panel.querySelector(q);
   const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=copy]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
@@ -294,7 +299,7 @@
       if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
-      link={slot,id:grant.id,directCountries:grant.directCountries,label:profileName(grant),active:grant.subscription,url,until:start+grant.ttl*1000,
+      link={slot,id:grant.id,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       if(grant.subscription) pending=null;
       else if(pending?.slot===slot && pending.id!==grant.id) return saveRules(pending.countries);
@@ -354,7 +359,7 @@
       if(run!==seq || !blob.size) return;
       const a=document.createElement('a');
       const url=URL.createObjectURL(blob);
-      a.href=url; a.download=target.label+'.yaml';
+      a.href=url; a.download='TOLF.yaml';
       document.body.append(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);
       hint.textContent=t('static');
