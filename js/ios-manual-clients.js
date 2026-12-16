@@ -57,12 +57,14 @@
   panels.native.body.append(install);
   if(route){
     install.before(route);
+    window.addEventListener("tolfikepending",placeShared);
     new MutationObserver(placeShared).observe(route,{attributes:true,attributeFilter:['hidden']});
   }
   function placeShared(){
-    const split=active()&&currentPlatform==='ios'&&client==='native'&&route&&!route.hidden;
+    const pending=document.getElementById("ikePendingInstall");
+    const split=active()&&currentPlatform==='ios'&&client==='native'&&route&&(!route.hidden||(pending&&!pending.hidden));
     const target=split?install:active()&&client&&client!=='shadowrocket'?panels[client].body:parent;
-    if(split&&install.hidden&&shared.contains(document.activeElement))install.open=true;
+    if(split&&(!pending||pending.hidden)&&install.hidden&&shared.contains(document.activeElement))install.open=true;
     if(shared.parentElement!==target)target.append(shared);
     install.hidden=!split;
     installTitle.textContent=({ru:'Установить новый профиль VPN',lv:'Instalēt jaunu VPN profilu'})[document.documentElement.lang]||'Install new VPN profile';

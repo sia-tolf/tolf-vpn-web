@@ -697,7 +697,7 @@ async function issueIkeProfile(action, selection) {
     if(params.deviceRequest && err.status===409)throw Error(window.tolfIkeDevice.conflict());
     throw err;
   }
-  if(combined.deviceId)window.tolfIkeDevice.refresh();
+  if(combined.deviceId)window.tolfIkeDevice.refresh(combined);
   return {...result, ...combined};
 }
 

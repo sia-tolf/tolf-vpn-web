@@ -108,3 +108,11 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikeCurrentRoute .ike-device-card label{display:grid;gap:6px;font-size:15px}
 #ikeCurrentRoute .ike-device-card button{width:100%;margin:6px 0;white-space:normal}
 #ikeCurrentRoute .ike-device-card p:empty{display:none}
+
+#ikePendingInstall[hidden],#ikePendingInstall button[hidden],#ikePendingInstall p:empty{display:none!important}
+#ikePendingInstall>div{display:grid;min-width:0;gap:10px;padding:14px 0;scroll-margin-top:100px;overflow-wrap:anywhere}
+#ikePendingInstall>div+div{border-top:1px solid var(--border)}
+#ikePendingInstall>div>span{font-size:15px}
+#ikePendingInstall>div>button,#ikePendingInstall #installProfileButton{width:100%;margin:0;grid-column:1/-1}
+#ikePendingInstall>div>button.danger{background:transparent;color:var(--danger,#ba3131);border:0}
+#ikePendingInstall #profileDeliveryActions{min-width:0;width:100%}

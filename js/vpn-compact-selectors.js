@@ -188,7 +188,7 @@
       if(!requestId)requestId=crypto.randomUUID();
       return {deviceName:name,deviceRequest:requestId};
     },
-    refresh(){requestId="";deviceName.value="";routeRetry=1;sync();},
+    refresh(issued){latest=issued||null;requestId="";deviceName.value="";routeRetry=1;sync();},
     conflict(){return wordsForDevice()[14];}
   };
   function routeEditor(record,make,t,device){
@@ -282,15 +282,88 @@
       };
     }
   }
+  const pending=document.createElement("section");
+  pending.id="ikePendingInstall";pending.hidden=true;
+  const delivery=document.getElementById("profileDeliveryActions");
+  const link=document.getElementById("installProfileButton");
+  const home=document.createComment("profile delivery");
+  delivery.before(home);
+  let latest=null,openInstall=null;
+  new MutationObserver(()=>{
+    if(!pending.contains(delivery)||(!delivery.classList.contains("hidden")&&link.href===latest?.profileUrl))return;
+    home.after(delivery);
+    link.removeEventListener("click",installPending);
+    const button=pending.querySelector("[data-current-install]");
+    if(button)button.hidden=false;
+  }).observe(delivery,{attributes:true,attributeFilter:["class"]});
+  function clearPending(){
+    if(pending.contains(delivery))home.after(delivery);
+    link.removeEventListener("click",installPending);
+    openInstall=null;pending.replaceChildren();pending.hidden=true;
+  }
+  function installPending(event){
+    event.preventDefault();
+    openInstall?.();
+  }
+  function renderPending(items,make,current){
+    if(!items.length)return;
+    const copy=({
+      ru:["Профиль готов к установке","Установить профиль","Профиль уже установлен","Ссылка истекла. Отзовите профиль и создайте новый.","Не удалось подтвердить действие. Попробуйте ещё раз.","4 сервера"],
+      en:["Profile ready to install","Install profile","Already installed","Link expired. Revoke this profile and create a new one.","Could not confirm. Please try again.","4 servers"],
+      lv:["Profils ir gatavs instalēšanai","Instalēt profilu","Profils jau ir instalēts","Saite ir beigusies. Atsauciet profilu un izveidojiet jaunu.","Neizdevās apstiprināt. Mēģiniet vēlreiz.","4 serveri"]
+    })[["ru","lv"].includes(lang())?lang():"en"];
+    routePanel.before(pending);pending.hidden=false;
+    window.dispatchEvent(new Event("tolfikepending"));
+    for(const device of items){
+      const box=make("div",""),title=make("strong",copy[0]),name=make("span","TOLF IKEv2 · "+copy[5]+" · "+device.name);
+      const start=make("button",copy[1]),done=make("button",copy[2]),remove=make("button",wordsForDevice()[4]),message=make("p","");
+      message.setAttribute("role","status");
+      const buttons=[start,done,remove];
+      buttons.forEach(b=>b.type="button");
+      start.className="primary";done.className="secondary";remove.className="danger";
+      box.append(title,name,start,done,remove,message);pending.append(box);
+      const fresh=latest?.deviceId===device.id;
+      if(fresh&&link.href===latest.profileUrl&&!delivery.classList.contains("hidden")){
+        start.hidden=true;start.dataset.currentInstall="";
+        openInstall=()=>act("install");start.after(delivery);link.addEventListener("click",installPending);
+      }
+      async function act(action){
+        if(!current()||start.disabled)return;
+        if(action==="revoke"&&!window.confirm(device.name+"\n\n"+wordsForDevice()[5]))return;
+        buttons.forEach(b=>b.disabled=true);
+        const finish=window.tolfProgress?.(action==="revoke"?"revoke":"file");
+        try{
+          const reply=await apiRequest("/vpn/ikev2-all/devices/"+encodeURIComponent(device.id)+"/"+action,
+            {method:"POST",body:JSON.stringify({revision:device.revision}),timeoutMs:action==="revoke"?120000:12000});
+          if(!current())return;
+          if(action==="revoke"?!reply.revoked:!reply.ok)throw Error();
+          if(fresh){latest=null;setInstallLink(null);}
+          routeRetry=1;sync();
+          if(action==="install")window.location.assign(reply.profileUrl);
+        }catch(e){
+          message.textContent=[404,410].includes(e.status)?copy[3]:copy[4];
+          buttons.forEach(b=>b.disabled=false);
+        }finally{finish?.();}
+      }
+      start.onclick=()=>act("install");done.onclick=()=>act("installed");remove.onclick=()=>act("revoke");
+      if(fresh){
+        const form=document.getElementById("ikeInstallProfile");
+        if(form)form.open=false;
+        routePanel.open=false;
+        box.scrollIntoView?.({block:"start"});
+      }
+    }
+  }
+  window.addEventListener("pageshow",event=>{if(event.persisted){routeRetry=1;sync();}});
   let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
   async function showRoute(show) {
     const account=show && window.tolfAccountState;
     if(account===routeAccount && routeLang===lang() && (!routeRetry || Date.now()<routeRetry))return;
     const gen=++routeGeneration;
     routeAccount=account;routeLang=lang();routeRetry=0;
-    if(lastOwner!==account){requestId="";deviceName.value="";lastOwner=account;}
+    if(lastOwner!==account){latest=null;requestId="";deviceName.value="";lastOwner=account;}
     supported=false;nameRow.hidden=true;
-    routePanel.hidden=true;routePanel.replaceChildren();
+    clearPending();routePanel.hidden=true;routePanel.replaceChildren();
     if(!account)return;
     const current=()=>gen===routeGeneration && window.tolfAccountState===account;
     const read=()=>apiRequest(routePath,{cache:"no-store",timeoutMs:8000});
@@ -311,6 +384,10 @@
     const w=wordsForDevice();
     supported=Array.isArray(state.devices);
     nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
+    if(supported){
+      renderPending(state.devices.filter(d=>d.installPending),make,current);
+      state.devices=state.devices.filter(d=>!d.installPending);
+    }
     const showShared=state.revision!=="initial";
     if(!showShared&&!state.devices?.length)return;
     routePanel.append(make("summary",t[0]));
