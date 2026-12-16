@@ -119,6 +119,7 @@ body.ike-four-selected :is(#serverRow,#profileSettings .server-address,#applePro
 #ikePendingInstall #profileDeliveryActions{min-width:0;width:100%}
 
 #ikeCurrentRoute .ike-device-card .ike-city{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:4px 12px;padding:7px 0;border-top:1px solid var(--border)}
+#ikeCurrentRoute .ike-city>span{margin-inline-start:20px}
 #ikeCurrentRoute .ike-city small{grid-column:1/-1;color:var(--muted);font-size:13px;line-height:1.4}
 #ikeCurrentRoute .ike-city select{width:100%;min-width:0}
 @media(max-width:540px){#ikeCurrentRoute .ike-device-card .ike-city{grid-template-columns:minmax(0,1fr)}}
