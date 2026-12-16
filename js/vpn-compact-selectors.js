@@ -162,14 +162,14 @@
   entryDD.field.append(routePanel);
   const routePath="/vpn/ikev2-all/moscow-route";
   const routeLabels={
-    ru:["Изменить маршрутизацию действующего VPN","Изменения применяются на сервере для всех устройств этого аккаунта с IKEv2. Переустанавливать профиль VPN не нужно. Чтобы вернуть исходные настройки, выберите «Как в профиле».","Как в профиле","Авто · Россия через Москву, остальное через Ригу","Всё через Москву","Всё через Ригу","YouTube и Россия через Москву, остальное через Ригу","Применить изменения","Ожидаем подтверждения Москвы…","Сервер подтвердил выбор. Переподключите VPN для проверки.","Нет подтверждения. Обновите страницу и проверьте выбор.","Москва","Через Москву Telegram может быть недоступен."],
-    en:["Change routing for your existing VPN","Changes apply on the server to all devices using IKEv2 on this account. No need to reinstall your VPN profile. Select “Use profile” to restore the original settings.","Use profile","Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Apply changes","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Moscow","Telegram may be unavailable via Moscow."],
-    lv:["Mainīt esošā VPN maršrutēšanu","Izmaiņas tiek piemērotas serverī visām šī konta ierīcēm, kas izmanto IKEv2. VPN profils nav jāinstalē atkārtoti. Lai atjaunotu sākotnējos iestatījumus, izvēlieties “Profila iestatījumi”.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Lietot izmaiņas","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maskava","Caur Maskavu Telegram var nebūt pieejams."]
+    ru:["Изменить маршрутизацию действующего VPN",null,null,"Авто · Россия через Москву, остальное через Ригу","Всё через Москву","Всё через Ригу","YouTube и Россия через Москву, остальное через Ригу","Применить изменения","Ожидаем подтверждения Москвы…","Сервер подтвердил выбор. Переподключите VPN для проверки.","Нет подтверждения. Обновите страницу и проверьте выбор.","Москва","Через Москву Telegram может быть недоступен."],
+    en:["Change routing for your existing VPN",null,null,"Auto · Russia via Moscow, rest via Riga","All via Moscow","All via Riga","YouTube and Russia via Moscow, rest via Riga","Apply changes","Waiting for Moscow…","Server confirmed. Reconnect VPN to test.","Unconfirmed. Refresh and check the selected route.","Moscow","Telegram may be unavailable via Moscow."],
+    lv:["Mainīt esošā VPN maršrutēšanu",null,null,"Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Lietot izmaiņas","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maskava","Caur Maskavu Telegram var nebūt pieejams."]
   };
   const deviceWords={
-    ru:["Название устройства","Например, iPhone Александра","Введите название устройства. Для каждого устройства создайте отдельный профиль.","Выданные профили","Отозвать профиль","Отключить этот профиль от всех четырёх серверов? На iPhone или iPad его нужно удалить вручную. Остальные профили сохранятся.","Профиль отозван. Если он остался на устройстве, удалите его в настройках iOS.","Повторить отзыв","Отзыв пока не подтверждён. Обновите страницу и проверьте список.","Другие подключения","Маршрут изменится для всех профилей без названия устройства.","Сбросить настройки маршрута","Вернуть маршрут из профиля для всех профилей без названия устройства?","Изменения применяются на сервере. Переустанавливать VPN не нужно.","Такое имя уже занято или достигнут лимит профилей. Проверьте список устройств.","Профиль ещё не готов","Профили по устройствам доступны при выборе всех четырёх серверов."],
-    en:["Device name","For example, Alex’s iPhone","Enter a device name. Create one profile per device.","Issued profiles","Revoke profile","Disconnect this profile from all four servers? Remove it manually from your iPhone or iPad. Other profiles will keep working.","Profile revoked. If still installed, remove it in iOS settings.","Retry revocation","Revocation is not confirmed yet. Refresh the page and check the list.","Other connections","This route applies to all profiles without a device name.","Reset routing","Restore the profile route for all profiles without a device name?","Changes apply on the server. No need to reinstall VPN.","Name already used or profile limit reached. Check the device list.","Profile not ready","Device profiles are available when you select all four servers."],
-    lv:["Ierīces nosaukums","Piemēram, Aleksandra iPhone","Ievadiet ierīces nosaukumu. Katrai ierīcei izveidojiet atsevišķu profilu.","Izsniegtie profili","Atsaukt profilu","Atvienot šo profilu no visiem četriem serveriem? No iPhone vai iPad tas jādzēš manuāli. Pārējie profili turpinās darboties.","Profils atsaukts. Ja tas vēl ir ierīcē, dzēsiet to iOS iestatījumos.","Atkārtot atsaukšanu","Atsaukšana vēl nav apstiprināta. Atsvaidziniet lapu un pārbaudiet sarakstu.","Citi savienojumi","Šis maršruts attiecas uz visiem profiliem bez ierīces nosaukuma.","Atiestatīt maršrutu","Atjaunot profila maršrutu visiem profiliem bez ierīces nosaukuma?","Izmaiņas tiek piemērotas serverī. VPN nav jāinstalē atkārtoti.","Nosaukums jau izmantots vai sasniegts profilu limits. Pārbaudiet ierīču sarakstu.","Profils vēl nav gatavs","Ierīču profili pieejami, izvēloties visus četrus serverus."]
+    ru:["Название устройства","Например, iPhone Александра","Введите название устройства. Для каждого устройства создайте отдельный профиль.","Выданные профили","Отозвать профиль","Отключить этот профиль от всех четырёх серверов? На iPhone или iPad его нужно удалить вручную. Остальные профили сохранятся.","Профиль отозван. Если он остался на устройстве, удалите его в настройках iOS.","Повторить отзыв","Отзыв пока не подтверждён. Обновите страницу и проверьте список.","Другие подключения","Маршрут изменится для всех профилей без названия устройства.",null,null,"Изменения применяются на сервере. Переустанавливать VPN не нужно.","Такое имя уже занято или достигнут лимит профилей. Проверьте список устройств.","Профиль ещё не готов","Профили по устройствам доступны при выборе всех четырёх серверов."],
+    en:["Device name","For example, Alex’s iPhone","Enter a device name. Create one profile per device.","Issued profiles","Revoke profile","Disconnect this profile from all four servers? Remove it manually from your iPhone or iPad. Other profiles will keep working.","Profile revoked. If still installed, remove it in iOS settings.","Retry revocation","Revocation is not confirmed yet. Refresh the page and check the list.","Other connections","This route applies to all profiles without a device name.",null,null,"Changes apply on the server. No need to reinstall VPN.","Name already used or profile limit reached. Check the device list.","Profile not ready","Device profiles are available when you select all four servers."],
+    lv:["Ierīces nosaukums","Piemēram, Aleksandra iPhone","Ievadiet ierīces nosaukumu. Katrai ierīcei izveidojiet atsevišķu profilu.","Izsniegtie profili","Atsaukt profilu","Atvienot šo profilu no visiem četriem serveriem? No iPhone vai iPad tas jādzēš manuāli. Pārējie profili turpinās darboties.","Profils atsaukts. Ja tas vēl ir ierīcē, dzēsiet to iOS iestatījumos.","Atkārtot atsaukšanu","Atsaukšana vēl nav apstiprināta. Atsvaidziniet lapu un pārbaudiet sarakstu.","Citi savienojumi","Šis maršruts attiecas uz visiem profiliem bez ierīces nosaukuma.",null,null,"Izmaiņas tiek piemērotas serverī. VPN nav jāinstalē atkārtoti.","Nosaukums jau izmantots vai sasniegts profilu limits. Pārbaudiet ierīču sarakstu.","Profils vēl nav gatavs","Ierīču profili pieejami, izvēloties visus četrus serverus."]
   };
   const wordsForDevice=()=>deviceWords[lang()]||deviceWords.en;
   const nameRow=document.createElement("label"),nameCaption=document.createElement("span"),deviceName=document.createElement("input");
@@ -191,6 +191,42 @@
     refresh(){requestId="";deviceName.value="";routeRetry=1;sync();},
     conflict(){return wordsForDevice()[14];}
   };
+  function routeEditor(record,make,t,device){
+    const labels={
+      ru:["Выберите маршрут","Авто","Через Москву","Через Ригу","YouTube","Москва с исключениями","Вернуть первоначальные настройки","Восстановить маршрут для всех профилей без названия устройства?","Восстановить исходный маршрут этого устройства?"],
+      lv:["Izvēlieties maršrutu","Auto","Caur Maskavu","Caur Rīgu","YouTube","Maskava ar izņēmumiem","Atjaunot sākotnējos iestatījumus","Atjaunot maršrutu visiem profiliem bez ierīces nosaukuma?","Atjaunot šīs ierīces sākotnējo maršrutu?"],
+      en:["Choose a route","Auto","Via Moscow","Via Riga","YouTube","Moscow with exceptions","Restore original settings","Restore routing for all profiles without a device name?","Restore the original route for this device?"]
+    };
+    const captions=labels[lang()]||labels.en;
+    const modes=["auto","moscow","riga","youtube"];
+    const select=document.createElement("select"), reset=make("button",captions[6]);
+    select.className="settings-input";
+    reset.type="button";reset.className="secondary";
+    const placeholder=new Option(captions[0],"");
+    placeholder.hidden=placeholder.disabled=true;select.add(placeholder);
+    modes.forEach((value,i)=>select.add(new Option(captions[i+1],value)));
+    const current=()=>record.mode==="profile"?record.originalMode:record.mode;
+    function sync(){
+      const value=current();
+      placeholder.textContent=captions[value==="sr"?5:0];
+      select.value=modes.includes(value)?value:"";
+      reset.hidden=record.mode==="profile";
+    }
+    function update(button,hint){
+      const index=modes.indexOf(select.value);
+      button.disabled=index<0||(select.value===current()&&record.confirmed);
+      hint.hidden=index<0;
+      hint.textContent=index<0?"":t[3+index]+(select.value==="moscow"?". "+t[12]:"");
+    }
+    function bind(button,submit){
+      button.onclick=()=>{if(!button.disabled&&select.value)return submit(select.value);};
+      reset.onclick=()=>{
+        if(!reset.hidden&&!reset.disabled&&window.confirm((device?record.name+"\n\n":"")+captions[device?8:7]))return submit("profile");
+      };
+    }
+    sync();
+    return {select,reset,update,sync,bind};
+  }
   function renderDevices(root,state,make,t,onEmpty){
     const w=wordsForDevice(), list=document.createElement("div"),notice=make("p","");
     notice.setAttribute("role","status");
@@ -206,43 +242,36 @@
       const result=make("p","");result.setAttribute("role","status");
       const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(item.id)+"/";
       card.append(summary,info);list.append(card);
-      let select,apply;
+      let select,apply,reset;
       if(item.state==="active"){
         const row=make("label","🇷🇺 "+t[11]);
-        select=document.createElement("select");select.className="settings-input";
-        const modes=["profile","auto","moscow","riga","youtube"];
-        const captions=({ru:["Как в профиле","Авто","Через Москву","Через Ригу","YouTube"],lv:["Profila iestatījumi","Auto","Caur Maskavu","Caur Rīgu","YouTube"]})[lang()]||["Use profile","Auto","Via Moscow","Via Riga","YouTube"];
-        modes.forEach((v,i)=>select.add(new Option(captions[i],v)));
-        select.value=item.mode;row.append(select);
+        const editor=routeEditor(item,make,t,true);
+        ({select,reset}=editor);row.append(select);
         const hint=make("p","");
         apply=make("button",t[7]);apply.type="button";apply.className="primary";
-        const update=()=>{
-          apply.disabled=select.value===item.mode&&item.confirmed;
-          hint.textContent=select.value==="profile"?"":t[2+modes.indexOf(select.value)]+(select.value==="moscow"?". "+t[12]:"");
-        };
+        const update=()=>editor.update(apply,hint);
         select.onchange=()=>{result.textContent="";update();};update();
-        card.append(row,hint,apply);
-        apply.onclick=async()=>{
-          if(apply.disabled)return;
-          select.disabled=apply.disabled=remove.disabled=true;
+        card.append(row,hint,apply,reset);
+        editor.bind(apply,async mode=>{
+          reset.disabled=select.disabled=apply.disabled=remove.disabled=true;
           const finish=window.tolfProgress?.("route");result.textContent=t[8];
           try{
-            const next=await apiRequest(endpoint+"route",{method:"POST",timeoutMs:10000,body:JSON.stringify({revision:item.revision,mode:select.value})});
+            const next=await apiRequest(endpoint+"route",{method:"POST",timeoutMs:10000,body:JSON.stringify({revision:item.revision,mode})});
             for(let i=0;i<15;i++){
               await new Promise(r=>setTimeout(r,1100));
               const found=(await readRoutes()).devices.find(x=>x.id===item.id);
               if(!found||found.revision!==next.revision)throw Error();
-              if(found.confirmed){Object.assign(item,found);result.textContent=t[9];select.disabled=remove.disabled=false;update();return;}
+              if(found.confirmed){Object.assign(item,found);editor.sync();result.textContent=t[9];reset.disabled=select.disabled=remove.disabled=false;update();return;}
             }
             throw Error();
           }catch{result.textContent=t[10];routeRetry=Date.now()+15000;}
           finally{finish?.();}
-        };
+        });
       }else info.textContent=w[15];
       card.append(remove,result);
       remove.onclick=async()=>{
         if(remove.disabled||!window.confirm(item.name+"\n\n"+w[5]))return;
-        remove.disabled=true;if(select)select.disabled=apply.disabled=true;
+        remove.disabled=true;if(select)reset.disabled=select.disabled=apply.disabled=true;
         const finish=window.tolfProgress?.("revoke");
         try{
           const reply=await apiRequest(endpoint+"revoke",{method:"POST",body:JSON.stringify({revision:item.revision}),timeoutMs:120000});
@@ -270,20 +299,12 @@
     if(!current()||!state.enabled)return;
     const t=routeLabels[lang()]||routeLabels.en;
     const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el;};
-    const label=make("label","🇷🇺 "+t[11]), select=document.createElement("select");
-    select.className="settings-input";
-    const modes=["profile","auto","moscow","riga","youtube"];
-    modes.forEach((v,i)=>select.add(new Option(t[2+i],v)));
-    const shortNames=({ru:["Как в профиле","Авто","Через Москву","Через Ригу","YouTube"],en:["Use profile","Auto","Via Moscow","Via Riga","YouTube"],lv:["Profila iestatījumi","Auto","Caur Maskavu","Caur Rīgu","YouTube"]})[lang()];
-    if(shortNames)shortNames.forEach((name,i)=>{select.options[i].textContent=name;});
-    select.value=state.mode;label.append(select);
+    const editor=routeEditor(state,make,t,false);
+    const {select,reset}=editor;
+    const label=make("label","🇷🇺 "+t[11]);label.append(select);
     const save=make("button",t[7]), status=make("p",""), note=make("p","");
     save.type="button";save.className="secondary";status.setAttribute("role","status");
-    const update=()=>{
-      save.disabled=select.value===state.mode && state.confirmed;
-      note.hidden=select.value==="profile";
-      note.textContent=t[2+modes.indexOf(select.value)]+(select.value==="moscow"?". "+t[12]:"");
-    };
+    const update=()=>editor.update(save,note);
     select.onchange=()=>{update();status.textContent="";};
     update();
     if(!state.confirmed)status.textContent=t[10];
@@ -291,9 +312,6 @@
     supported=Array.isArray(state.devices);
     nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
     routePanel.append(make("summary",t[0]));
-    const reset=make("button",w[11]);reset.type="button";reset.className="secondary";
-    reset.hidden=state.mode==="profile";
-    reset.onclick=()=>{if(window.confirm(w[12])){select.value="profile";update();save.click();}};
     const controls=[label,note,save,reset,status];
     if(supported&&state.devices.length){
       const shared=document.createElement("details");
@@ -301,28 +319,28 @@
       shared.append(make("summary",w[9]),make("p",w[10]),...controls);
       renderDevices(routePanel,state,make,t,()=>shared.replaceWith(...controls));
       routePanel.append(shared);
-    }else if(supported)routePanel.append(...controls);
-    else routePanel.append(label,note,save,status);
+    }else routePanel.append(...controls);
     routePanel.hidden=false;
-    save.onclick=async()=>{
-      if(!current()||save.disabled)return;
+    editor.bind(save,async mode=>{
+      if(!current()||select.disabled)return;
       reset.disabled=save.disabled=select.disabled=true;status.textContent=t[8];
       const finish=window.tolfProgress?.("route");
       try{
-        state=await apiRequest(routePath,{method:"POST",timeoutMs:9000,body:JSON.stringify({mode:select.value,revision:state.revision})});
-        const revision=state.revision;
-        for(let i=0;i<10 && current() && !state.confirmed;i++){
+        let next=await apiRequest(routePath,{method:"POST",timeoutMs:9000,body:JSON.stringify({mode,revision:state.revision})});
+        const revision=next.revision;
+        for(let i=0;i<10 && current() && !next.confirmed;i++){
           await new Promise(resolve=>setTimeout(resolve,1100));
           if(!current())return;
-          state=await read();
-          if(state.revision!==revision)throw Error("changed");
+          next=await read();
+          if(next.revision!==revision)throw Error("changed");
         }
         if(!current())return;
-        if(!state.confirmed)throw Error("pending");
-        status.textContent=t[9];reset.hidden=state.mode==="profile";reset.disabled=select.disabled=false;update();
+        if(!next.confirmed)throw Error("pending");
+        Object.assign(state,next);editor.sync();
+        status.textContent=t[9];reset.disabled=select.disabled=false;update();
       }catch{if(current()){status.textContent=t[10];routeRetry=Date.now()+12000;}}
       finally{finish?.();}
-    };
+    });
   }
   let panelLanguage="";
   function renderBundlePanel(show) {
