@@ -167,9 +167,9 @@
     lv:["Mainīt esošā VPN maršrutēšanu","Izmaiņas tiek piemērotas serverī visām šī konta ierīcēm, kas izmanto IKEv2. VPN profils nav jāinstalē atkārtoti. Lai atjaunotu sākotnējos iestatījumus, izvēlieties “Profila iestatījumi”.","Profila iestatījumi","Auto · Krievija caur Maskavu, pārējais caur Rīgu","Viss caur Maskavu","Viss caur Rīgu","YouTube un Krievija caur Maskavu, pārējais caur Rīgu","Lietot izmaiņas","Gaida Maskavas apstiprinājumu…","Serveris apstiprināja izvēli. Pievienojiet VPN no jauna.","Nav apstiprinājuma. Atsvaidziniet lapu un pārbaudiet izvēli.","Maskava","Caur Maskavu Telegram var nebūt pieejams."]
   };
   const deviceWords={
-    ru:["Название устройства","Например, iPhone Александра","Введите название устройства. Для каждого устройства создайте отдельный профиль.","Выданные профили","Отозвать профиль","Отключить этот профиль от всех четырёх серверов? На iPhone или iPad его нужно удалить вручную. Остальные профили сохранятся.","Профиль отозван. Если он остался на устройстве, удалите его в настройках iOS.","Повторить отзыв","Отзыв пока не подтверждён. Обновите страницу и проверьте список.","Общий маршрут старых профилей","Эта настройка общая для ранее выданных профилей без названия устройства. По отдельности отозвать их нельзя.","Сбросить настройки маршрута","Вернуть маршрут из профиля на всех устройствах со старыми данными доступа?","Изменения применяются на сервере. Переустанавливать VPN не нужно.","Такое имя уже занято или достигнут лимит профилей. Проверьте список устройств.","Профиль ещё не готов","Профили по устройствам доступны при выборе всех четырёх серверов."],
-    en:["Device name","For example, Alex’s iPhone","Enter a device name. Create one profile per device.","Issued profiles","Revoke profile","Disconnect this profile from all four servers? Remove it manually from your iPhone or iPad. Other profiles will keep working.","Profile revoked. If still installed, remove it in iOS settings.","Retry revocation","Revocation is not confirmed yet. Refresh the page and check the list.","Legacy profiles","This setting applies to all older profiles without device names. They cannot be revoked individually.","Reset routing","Restore the profile route on all devices using the older credentials?","Changes apply on the server. No need to reinstall VPN.","Name already used or profile limit reached. Check the device list.","Profile not ready","Device profiles are available when you select all four servers."],
-    lv:["Ierīces nosaukums","Piemēram, Aleksandra iPhone","Ievadiet ierīces nosaukumu. Katrai ierīcei izveidojiet atsevišķu profilu.","Izsniegtie profili","Atsaukt profilu","Atvienot šo profilu no visiem četriem serveriem? No iPhone vai iPad tas jādzēš manuāli. Pārējie profili turpinās darboties.","Profils atsaukts. Ja tas vēl ir ierīcē, dzēsiet to iOS iestatījumos.","Atkārtot atsaukšanu","Atsaukšana vēl nav apstiprināta. Atsvaidziniet lapu un pārbaudiet sarakstu.","Iepriekšējie profili","Šis iestatījums attiecas uz visiem iepriekšējiem profiliem bez ierīces nosaukuma. Tos nevar atsaukt atsevišķi.","Atiestatīt maršrutu","Atjaunot profila maršrutu visās ierīcēs ar iepriekšējiem piekļuves datiem?","Izmaiņas tiek piemērotas serverī. VPN nav jāinstalē atkārtoti.","Nosaukums jau izmantots vai sasniegts profilu limits. Pārbaudiet ierīču sarakstu.","Profils vēl nav gatavs","Ierīču profili pieejami, izvēloties visus četrus serverus."]
+    ru:["Название устройства","Например, iPhone Александра","Введите название устройства. Для каждого устройства создайте отдельный профиль.","Выданные профили","Отозвать профиль","Отключить этот профиль от всех четырёх серверов? На iPhone или iPad его нужно удалить вручную. Остальные профили сохранятся.","Профиль отозван. Если он остался на устройстве, удалите его в настройках iOS.","Повторить отзыв","Отзыв пока не подтверждён. Обновите страницу и проверьте список.","Другие подключения","Маршрут изменится для всех профилей без названия устройства.","Сбросить настройки маршрута","Вернуть маршрут из профиля для всех профилей без названия устройства?","Изменения применяются на сервере. Переустанавливать VPN не нужно.","Такое имя уже занято или достигнут лимит профилей. Проверьте список устройств.","Профиль ещё не готов","Профили по устройствам доступны при выборе всех четырёх серверов."],
+    en:["Device name","For example, Alex’s iPhone","Enter a device name. Create one profile per device.","Issued profiles","Revoke profile","Disconnect this profile from all four servers? Remove it manually from your iPhone or iPad. Other profiles will keep working.","Profile revoked. If still installed, remove it in iOS settings.","Retry revocation","Revocation is not confirmed yet. Refresh the page and check the list.","Other connections","This route applies to all profiles without a device name.","Reset routing","Restore the profile route for all profiles without a device name?","Changes apply on the server. No need to reinstall VPN.","Name already used or profile limit reached. Check the device list.","Profile not ready","Device profiles are available when you select all four servers."],
+    lv:["Ierīces nosaukums","Piemēram, Aleksandra iPhone","Ievadiet ierīces nosaukumu. Katrai ierīcei izveidojiet atsevišķu profilu.","Izsniegtie profili","Atsaukt profilu","Atvienot šo profilu no visiem četriem serveriem? No iPhone vai iPad tas jādzēš manuāli. Pārējie profili turpinās darboties.","Profils atsaukts. Ja tas vēl ir ierīcē, dzēsiet to iOS iestatījumos.","Atkārtot atsaukšanu","Atsaukšana vēl nav apstiprināta. Atsvaidziniet lapu un pārbaudiet sarakstu.","Citi savienojumi","Šis maršruts attiecas uz visiem profiliem bez ierīces nosaukuma.","Atiestatīt maršrutu","Atjaunot profila maršrutu visiem profiliem bez ierīces nosaukuma?","Izmaiņas tiek piemērotas serverī. VPN nav jāinstalē atkārtoti.","Nosaukums jau izmantots vai sasniegts profilu limits. Pārbaudiet ierīču sarakstu.","Profils vēl nav gatavs","Ierīču profili pieejami, izvēloties visus četrus serverus."]
   };
   const wordsForDevice=()=>deviceWords[lang()]||deviceWords.en;
   const nameRow=document.createElement("label"),nameCaption=document.createElement("span"),deviceName=document.createElement("input");
@@ -191,7 +191,7 @@
     refresh(){requestId="";deviceName.value="";routeRetry=1;sync();},
     conflict(){return wordsForDevice()[14];}
   };
-  function renderDevices(root,state,make,t){
+  function renderDevices(root,state,make,t,onEmpty){
     const w=wordsForDevice(), list=document.createElement("div"),notice=make("p","");
     notice.setAttribute("role","status");
     root.append(list,notice);
@@ -247,7 +247,7 @@
         try{
           const reply=await apiRequest(endpoint+"revoke",{method:"POST",body:JSON.stringify({revision:item.revision}),timeoutMs:120000});
           if(!reply.revoked)throw Error();
-          card.remove();list.hidden=!list.querySelector("details");notice.textContent=w[6];setInstallLink(null);
+          card.remove();list.hidden=!list.querySelector("details");if(list.hidden)onEmpty();notice.textContent=w[6];setInstallLink(null);
         }catch{result.textContent=w[8];remove.disabled=false;remove.textContent=w[7];}
         finally{finish?.();}
       };
@@ -290,16 +290,19 @@
     const w=wordsForDevice();
     supported=Array.isArray(state.devices);
     nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
-    routePanel.append(make("summary",t[0]),make("p",supported?w[13]:t[1]));
+    routePanel.append(make("summary",t[0]));
     const reset=make("button",w[11]);reset.type="button";reset.className="secondary";
     reset.hidden=state.mode==="profile";
     reset.onclick=()=>{if(window.confirm(w[12])){select.value="profile";update();save.click();}};
-    if(supported){
-      renderDevices(routePanel,state,make,t);
-      const old=document.createElement("details");old.className="ike-device-card";old.open=!state.devices.length&&state.mode!=="profile";
-      old.append(make("summary",w[9]),make("p",w[10]),label,note,save,reset,status);
-      routePanel.append(old,make("p",w[16]));
-    }else routePanel.append(label,note,save,status);
+    const controls=[label,note,save,reset,status];
+    if(supported&&state.devices.length){
+      const shared=document.createElement("details");
+      shared.className="ike-device-card";
+      shared.append(make("summary",w[9]),make("p",w[10]),...controls);
+      renderDevices(routePanel,state,make,t,()=>shared.replaceWith(...controls));
+      routePanel.append(shared);
+    }else if(supported)routePanel.append(...controls);
+    else routePanel.append(label,note,save,status);
     routePanel.hidden=false;
     save.onclick=async()=>{
       if(!current()||save.disabled)return;
