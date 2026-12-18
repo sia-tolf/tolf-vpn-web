@@ -13,7 +13,7 @@ w.LOCAL_ID_OPTIONS={riga:{sr:'sr',ru:'ru'},moscow:{'':'empty',ru:'ru'},us:{auto:
 w.tolfAccountState={authenticated:true,userId:'owner'};
 const base={created:1760000000,state:'active',mode:'profile',revision:'v1',confirmed:true,installPending:false,
 originalRoutes:{riga:'auto',moscow:'auto',spb:'auto',us:'auto'},routes:{riga:'profile',moscow:'profile',spb:'profile',us:'profile'},confirmedRoutes:{riga:true,moscow:true,spb:true,us:true}};
-const state={enabled:true,revision:'initial',mode:'profile',confirmed:true,devices:[{...base,id:'a',name:'Samsung',platform:'android',server:'spb'},{...base,id:'i',name:'iPhone',platform:'ios'}]};
+const state={enabled:true,androidEnabled:true,sharedEnabled:true,revision:'initial',mode:'profile',confirmed:true,devices:[{...base,id:'a',name:'Samsung',platform:'android',server:'spb'},{...base,id:'i',name:'iPhone',platform:'ios'}]};
 w.apiRequest=async path=>path.includes('options')?{localIds:{riga:['sr','ru'],moscow:['','ru'],us:['auto'],spb:['auto']}}:structuredClone(state);
 w.setInterval=fn=>{w.sync=fn;};w.setInstallLink=()=>{};
 w.eval(fs.readFileSync('js/vpn-compact-selectors.js','utf8'));

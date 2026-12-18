@@ -700,12 +700,12 @@ async function issueIkeProfile(action, selection) {
     return apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
   }
   if(single.platform==="android"&&action==="rotate")throw Error(({ru:"Для замены управляемого комплекта отзовите его и создайте новый.",lv:"Lai nomainītu pārvaldīto komplektu, atsauciet to un izveidojiet jaunu."})[document.documentElement.lang]||"Revoke the managed bundle and issue a new one to replace it.");
+  const params=action==="rotate"?{}:await window.tolfIkeDevice?.prepare()||{};
   let result = {};
   if (action !== "profile") {
     result = await apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
     if (result.vpn) showVpn(result.vpn);
   }
-  const params=action==="rotate"?{}:await window.tolfIkeDevice?.prepare()||{};
   let combined;
   try{
     combined=await apiRequest("/vpn/ikev2-all",{method:"POST",timeoutMs:120000,body:JSON.stringify({...selection,...params})});

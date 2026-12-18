@@ -184,7 +184,7 @@
   window.tolfIkeDevice={
     async prepare(){
       const config=await readRoutes();
-      if(!config.enabled||!Array.isArray(config.devices))return {};
+      if(!config.enabled||!Array.isArray(config.devices)||(currentPlatform==="android"&&!config.androidEnabled))return {};
       const name=deviceName.value.trim();
       if(!name||nameRow.hidden){deviceName.focus();throw Error(wordsForDevice()[2]);}
       if(!requestId)requestId=crypto.randomUUID();
@@ -593,7 +593,7 @@
     let state;
     try{state=await read();}catch{if(current())routeRetry=Date.now()+15000;return;}
     if(!current())return;
-    if(!state.enabled){revealInstall();return;}
+    if(!state.enabled||(platform==="android"&&!state.androidEnabled)){revealInstall();return;}
     const t=routeLabels[lang()]||routeLabels.en;
     const make=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;return el;};
     const editor=routeEditor(state,make,t,false);
@@ -614,7 +614,7 @@
       renderPending(state.devices.filter(d=>d.installPending),make,current);
       state.devices=state.devices.filter(d=>!d.installPending);
     }
-    const showShared=platform==="ios"&&state.revision!=="initial";
+    const showShared=platform==="ios"&&state.sharedEnabled===true&&state.revision!=="initial";
     if(!showShared&&!state.devices?.length){revealInstall();return;}
     routePanel.append(make("summary",t[0]));
     const controls=[label,note,save,reset,status];

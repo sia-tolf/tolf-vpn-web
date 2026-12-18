@@ -14,7 +14,7 @@ w.tolfAccountState={authenticated:true,userId:'owner'};
 const cities=['riga','moscow','spb','us'];
 const device={id:'bundle',name:'Samsung',platform:'android',server:null,created:1760000000,state:'active',mode:'profile',revision:'v1',confirmed:true,installPending:true,
 originalRoutes:{riga:'auto',moscow:'auto',spb:'auto',us:'auto'},routes:{riga:'profile',moscow:'profile',spb:'profile',us:'profile'},confirmedRoutes:{riga:true,moscow:true,spb:true,us:true}};
-const state={enabled:true,revision:'initial',mode:'profile',confirmed:true,devices:[device]};
+const state={enabled:true,androidEnabled:true,sharedEnabled:true,revision:'initial',mode:'profile',confirmed:true,devices:[device]};
 const profileUrls=Object.fromEntries(cities.map((city,i)=>[city,'https://config.tolf.is/p/'+String(i).repeat(16)+'/TOLF-VPN.sswan']));
 const actions=[];
 w.apiRequest=async (path,options)=>{
