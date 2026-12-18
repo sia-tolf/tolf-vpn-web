@@ -233,7 +233,13 @@
       en:["Riga","Moscow","Saint Petersburg","New York","Auto","Via Riga","Via Moscow","Via Saint Petersburg","Via New York","Restore original settings","Restore the original routes for all four servers on this device?","Waiting for confirmation","Changes applied on all four servers.","No confirmation","Moscow with exceptions","Russia","Other traffic"],
       lv:["Rīga","Maskava","Sanktpēterburga","Ņujorka","Auto","Caur Rīgu","Caur Maskavu","Caur Sanktpēterburgu","Caur Ņujorku","Atjaunot sākotnējos iestatījumus","Atjaunot visu četru serveru sākotnējos maršrutus šai ierīcei?","Gaida apstiprinājumu","Izmaiņas piemērotas visos četros serveros.","Nav apstiprinājuma","Maskava ar izņēmumiem","Krievija","Pārējā datplūsma"]
     })[["ru","lv"].includes(lang())?lang():"en"];
-    const cities=["riga","moscow","spb","us"];
+    const allCities=["riga","moscow","spb","us"];
+    const android=item.platform==="android";
+    const cities=android?allCities.filter(k=>k===item.server):allCities;
+    if(android){
+      const translated={ru:["Восстановить исходный маршрут этого профиля?","Изменения применены на сервере."],lv:["Atjaunot šī profila sākotnējo maršrutu?","Izmaiņas piemērotas serverī."],en:["Restore the original route for this profile?","Changes applied on the server."]}[lang()]||["Restore the original route for this profile?","Changes applied on the server."];
+      words[10]=translated[0];words[12]=translated[1];
+    }
     const choices=[
       {auto:4,lv:5,ru:6,yt:"YouTube"},
       {auto:4,moscow:6,riga:5,youtube:"YouTube"},
@@ -243,7 +249,8 @@
     const apply=make("button",t[7]),reset=make("button",words[9]);
     apply.type=reset.type="button";apply.className="secondary ike-apply";reset.className="secondary";
     const current=k=>item.routes[k]==="profile"?item.originalRoutes[k]:item.routes[k];
-    const fields=cities.map((key,i)=>{
+    const fields=cities.map(key=>{
+      const i=allCities.indexOf(key);
       const row=make("label",""),caption=make("span",["🇱🇻 ","🇷🇺 ","🇷🇺 ","🇺🇸 "][i]+words[i]);
       const select=document.createElement("select"),hint=make("small","");
       select.className="settings-input";select.dataset.routeCity=key;
@@ -271,12 +278,12 @@
       apply.disabled=reset.disabled=remove.disabled=value;
     }
     function pending(row){
-      return cities.map((k,i)=>row.confirmedRoutes?.[k]?"":words[i]).filter(Boolean).join(", ");
+      return cities.map(k=>row.confirmedRoutes?.[k]?"":words[allCities.indexOf(k)]).filter(Boolean).join(", ");
     }
     async function submit(restore){
       if(remove.disabled||(!restore&&apply.disabled))return;
       if(restore&&!window.confirm(item.name+"\n\n"+words[10]))return;
-      const routes={};
+      const routes={...item.routes};
       for(const {key,select} of fields)routes[key]=restore?"profile":select.value===current(key)?item.routes[key]:
         select.value===item.originalRoutes[key]?"profile":select.value;
       disable(true);result.textContent=words[11]+"…";
@@ -322,13 +329,17 @@
     return disable;
   }
   function renderDevices(root,state,make,t,onEmpty){
-    const w=wordsForDevice(), list=document.createElement("div"),notice=make("p","");
+    const w=[...wordsForDevice()], list=document.createElement("div"),notice=make("p","");
+    if(currentPlatform==="android"){
+      const m={ru:["Отозвать этот профиль strongSwan? Удалите его вручную в приложении после отзыва.","Профиль отозван."],lv:["Atsaukt šo strongSwan profilu? Pēc tam izdzēsiet to lietotnē.","Profils atsaukts."],en:["Revoke this strongSwan profile? Remove it manually from the app afterwards.","Profile revoked."]}[lang()]||["Revoke this strongSwan profile?","Profile revoked."];
+      w[5]=m[0];w[6]=m[1];
+    }
     notice.setAttribute("role","status");
     root.append(list,notice);
     const title=make("strong",w[3]);list.append(title);
     list.hidden=!state.devices.length;
     for(const item of state.devices){
-      const card=document.createElement("details"),summary=make("summary",item.name);
+      const card=document.createElement("details"),summary=make("summary",item.name+(item.platform==="android"?" · "+tr()[item.server]:""));
       card.className="ike-device-card";card.dataset.deviceId=item.id;
       const issued=make("time",new Date(item.created*1000).toLocaleDateString(lang()));
       issued.className="ike-issued";
@@ -417,7 +428,7 @@
     routePanel.before(pending);pending.hidden=false;
     window.dispatchEvent(new Event("tolfikepending"));
     for(const device of items){
-      const box=make("div",""),title=make("strong",copy[0]),name=make("span","TOLF IKEv2 · "+copy[5]+" · "+device.name);
+      const box=make("div",""),title=make("strong",copy[0]),name=make("span","TOLF IKEv2 · "+(device.platform==="android"?tr()[device.server]:copy[5])+" · "+device.name);
       const start=make("button",copy[1]),done=make("button",copy[2]),remove=make("button",wordsForDevice()[4]),message=make("p","");
       message.setAttribute("role","status");
       const buttons=[start,done,remove];
@@ -431,7 +442,7 @@
       }
       async function act(action){
         if(!current()||start.disabled)return;
-        if(action==="revoke"&&!window.confirm(device.name+"\n\n"+wordsForDevice()[5]))return;
+        if(action==="revoke"&&!window.confirm(device.name+"\n\n"+(device.platform==="android"?({ru:"Отозвать профиль strongSwan?",lv:"Atsaukt strongSwan profilu?"}[lang()]||"Revoke strongSwan profile?"):wordsForDevice()[5])))return;
         buttons.forEach(b=>b.disabled=true);
         const finish=window.tolfProgress?.(action==="revoke"?"revoke":"file");
         try{
@@ -508,17 +519,19 @@
     if(window.history?.state?.ikeInstallReturn)resumeInstall();
     else if(event.persisted){routeRetry=1;sync();}
   });
-  let routeAccount,routeLang,routeGeneration=0,routeRetry=0;
+  let routeAccount,routeLang,routePlatform,routeGeneration=0,routeRetry=0;
   async function showRoute(show) {
     const account=show && window.tolfAccountState;
-    if(account===routeAccount && routeLang===lang() && (!routeRetry || Date.now()<routeRetry))return;
+    const platform=typeof currentPlatform==="undefined"?"ios":currentPlatform;
+    if(account===routeAccount && routeLang===lang() && routePlatform===platform && (!routeRetry || Date.now()<routeRetry))return;
+    if(routePlatform!==platform){requestId="";deviceName.value="";latest=null;}
     const gen=++routeGeneration;
-    routeAccount=account;routeLang=lang();routeRetry=0;
+    routeAccount=account;routeLang=lang();routePlatform=platform;routeRetry=0;
     if(lastOwner!==account){latest=null;requestId="";deviceName.value="";lastOwner=account;}
     supported=false;nameRow.hidden=true;
     clearPending();routePanel.hidden=true;routePanel.replaceChildren();
     if(!account)return;
-    const current=()=>gen===routeGeneration && window.tolfAccountState===account;
+    const current=()=>gen===routeGeneration && window.tolfAccountState===account && currentPlatform===platform;
     const read=()=>apiRequest(routePath,{cache:"no-store",timeoutMs:8000});
     let state;
     try{state=await read();}catch{if(current())routeRetry=Date.now()+15000;return;}
@@ -537,12 +550,14 @@
     if(!state.confirmed)status.textContent=t[10];
     const w=wordsForDevice();
     supported=Array.isArray(state.devices);
-    nameCaption.textContent=w[0];deviceName.placeholder=w[1];nameRow.hidden=!supported||!bundleSelected();
+    nameCaption.textContent=w[0];deviceName.placeholder=platform==="android"?({ru:"Например, Samsung",lv:"Piemēram, Samsung"}[lang()]||"For example, Samsung"):w[1];
+    nameRow.hidden=!supported||!(bundleSelected()||platform==="android");
     if(supported){
+      state.devices=state.devices.filter(d=>(d.platform||"ios")===platform);
       renderPending(state.devices.filter(d=>d.installPending),make,current);
       state.devices=state.devices.filter(d=>!d.installPending);
     }
-    const showShared=state.revision!=="initial";
+    const showShared=platform==="ios"&&state.revision!=="initial";
     if(!showShared&&!state.devices?.length){revealInstall();return;}
     routePanel.append(make("summary",t[0]));
     const controls=[label,note,save,reset,status];
@@ -582,7 +597,7 @@
   let panelLanguage="";
   function renderBundlePanel(show) {
     document.body.classList.toggle("ike-four-selected",show);
-    nameRow.hidden=!show||!supported;
+    nameRow.hidden=!supported||!(show||(routePlatform==="android"&&chosenEntry()));
     bundlePanel.hidden=!show;
     if (!show || panelLanguage===lang()) return;
     panelLanguage=lang();
@@ -697,7 +712,8 @@
     entryRecommendation.textContent=allowed.includes(recommended)?tr().recommended+": "+tr()[recommended]:"";
     const shadowrocket=(window.tolfIosManual?.active()&&window.tolfIosManual.client()==='shadowrocket')||(typeof currentPlatform!=='undefined'&&['ios','windows'].includes(currentPlatform)&&window.getVpnTransport?.()==='anyconnect');
     const offerBundle = p==="ios" && setupMode==="manual" && transport==="ikev2" && window.tolfIosManual?.client()==="native";
-    showRoute(offerBundle);
+    const offerAndroid=p==="android"&&setupMode==="manual"&&transport==="ikev2";
+    showRoute(offerBundle||offerAndroid);
     if (offerBundle) loadBundleOptions();
     if (supportsBundle()) allowed.push("all");
     renderBundlePanel(bundleSelected());

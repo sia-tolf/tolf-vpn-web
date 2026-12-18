@@ -683,7 +683,22 @@ function setVpnBusy(value,kind) {
 
 async function issueIkeProfile(action, selection) {
   const {localIds, ...single} = selection;
-  if (!localIds) return apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
+  if (!localIds) {
+    if (single.platform==="android" && action==="profile") {
+      const params=await window.tolfIkeDevice?.prepare()||{};
+      if(params.deviceRequest){
+        try{
+          const issued=await apiRequest("/vpn/ikev2-all",{method:"POST",timeoutMs:120000,body:JSON.stringify({...single,...params})});
+          if(issued.deviceId)window.tolfIkeDevice.refresh(issued);
+          return issued;
+        }catch(err){
+          if(err.status===409)throw Error(window.tolfIkeDevice.conflict());
+          throw err;
+        }
+      }
+    }
+    return apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
+  }
   let result = {};
   if (action !== "profile") {
     result = await apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
