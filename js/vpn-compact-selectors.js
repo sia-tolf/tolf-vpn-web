@@ -89,8 +89,10 @@
     } catch { nextOptionsAttempt=Date.now()+30000; }
     finally { bundleOptionsLoading=false; }
   }
-  const supportsBundle = () => window.tolfIosManual?.active() &&
-    window.tolfIosManual.client() === "native" && window.getVpnTransport?.() === "ikev2" &&
+  const supportsBundle = () => (
+    (currentPlatform==="android" && supported) ||
+    (currentPlatform==="ios" && window.tolfIosManual?.active() && window.tolfIosManual.client()==="native")
+    ) && window.getVpnTransport?.()==="ikev2" &&
     window.tolfMobileIkev2Ready && window.tolfMobileSpbReady && bundleModes;
   function bundleSelected() {
     return Boolean(supportsBundle() && entryChoices.get(contextKey()) === "all");
@@ -234,7 +236,7 @@
       lv:["Rīga","Maskava","Sanktpēterburga","Ņujorka","Auto","Caur Rīgu","Caur Maskavu","Caur Sanktpēterburgu","Caur Ņujorku","Atjaunot sākotnējos iestatījumus","Atjaunot visu četru serveru sākotnējos maršrutus šai ierīcei?","Gaida apstiprinājumu","Izmaiņas piemērotas visos četros serveros.","Nav apstiprinājuma","Maskava ar izņēmumiem","Krievija","Pārējā datplūsma"]
     })[["ru","lv"].includes(lang())?lang():"en"];
     const allCities=["riga","moscow","spb","us"];
-    const android=item.platform==="android";
+    const android=item.platform==="android"&&Boolean(item.server);
     const cities=android?allCities.filter(k=>k===item.server):allCities;
     if(android){
       const translated={ru:["Восстановить исходный маршрут этого профиля?","Изменения применены на сервере."],lv:["Atjaunot šī profila sākotnējo maršrutu?","Izmaiņas piemērotas serverī."],en:["Restore the original route for this profile?","Changes applied on the server."]}[lang()]||["Restore the original route for this profile?","Changes applied on the server."];
@@ -339,7 +341,7 @@
     const title=make("strong",w[3]);list.append(title);
     list.hidden=!state.devices.length;
     for(const item of state.devices){
-      const card=document.createElement("details"),summary=make("summary",item.name+(item.platform==="android"?" · "+tr()[item.server]:""));
+      const card=document.createElement("details"),summary=make("summary",item.name+(item.platform==="android"&&item.server?" · "+tr()[item.server]:""));
       card.className="ike-device-card";card.dataset.deviceId=item.id;
       const issued=make("time",new Date(item.created*1000).toLocaleDateString(lang()));
       issued.className="ike-issued";
@@ -418,6 +420,60 @@
     event.preventDefault();
     openInstall?.();
   }
+  function renderAndroidBundlePending(device,make,current,copy){
+    const words=({
+      ru:["Установить в strongSwan","Все 4 профиля установлены","Отозвать комплект","Отозвать все четыре профиля этого устройства?"],
+      en:["Install in strongSwan","All 4 profiles installed","Revoke bundle","Revoke all four profiles for this device?"],
+      lv:["Instalēt strongSwan","Visi 4 profili instalēti","Atsaukt komplektu","Atsaukt visus četrus šīs ierīces profilus?"]
+    })[lang()]||["Install in strongSwan","All 4 profiles installed","Revoke bundle","Revoke all four profiles for this device?"];
+    const box=make("div",""),title=make("strong",copy[0]),name=make("span","TOLF IKEv2 · "+copy[5]+" · "+device.name);
+    const links=make("div",""),done=make("button",words[1]),remove=make("button",words[2]),message=make("p","");
+    links.className="ike-android-links";message.setAttribute("role","status");
+    done.type=remove.type="button";done.className="secondary";remove.className="danger";
+    done.disabled=true;
+    box.append(title,name,links,done,remove,message);pending.append(box);
+    const endpoint="/vpn/ikev2-all/devices/"+encodeURIComponent(device.id)+"/";
+    const request=action=>apiRequest(endpoint+action,{method:"POST",body:JSON.stringify({revision:device.revision}),timeoutMs:action==="revoke"?120000:12000});
+    function showLinks(data){
+      if(!current()||!box.isConnected)return;
+      const entries=["riga","moscow","spb","us"].map(city=>{
+        const url=new URL(data.profileUrls?.[city]||"");
+        if(url.origin!=="https://config.tolf.is"||!/^\/p\/[A-Za-z0-9_-]{16}\/TOLF-VPN\.sswan$/.test(url.pathname)||url.search||url.hash)throw Error("Invalid profile URL");
+        const a=make("a",({"riga":"🇱🇻 ","moscow":"🇷🇺 ","spb":"🇷🇺 ","us":"🇺🇸 "})[city]+tr()[city]);
+        a.className="primary";a.dataset.ikeAndroidCity=city;
+        a.setAttribute("aria-label",words[0]+" · "+tr()[city]);
+        a.href="intent://"+url.host+url.pathname+"#Intent;scheme=https;package=org.strongswan.android;S.browser_fallback_url="+encodeURIComponent(url.href)+";end";
+        return a;
+      });
+      links.replaceChildren(...entries);done.disabled=false;message.textContent="";
+    }
+    const fresh=latest?.deviceId===device.id&&latest.profileUrls;
+    Promise.resolve(fresh?latest:request("links")).then(showLinks).catch(e=>{
+      if(current()&&box.isConnected)message.textContent=[404,410].includes(e.status)?copy[3]:copy[4];
+    });
+    async function act(action){
+      if(!current()||remove.disabled)return;
+      if(action==="revoke"&&!window.confirm(device.name+"\n\n"+words[3]))return;
+      const previouslyDisabled=done.disabled;
+      done.disabled=remove.disabled=true;links.inert=true;
+      const finish=window.tolfProgress?.(action==="revoke"?"revoke":"file");
+      try{
+        const reply=await request(action);
+        if(!current())return;
+        if(action==="revoke"?!reply.revoked:!reply.ok)throw Error();
+        if(action==="installed")returnTarget={owner:String(window.tolfAccountState?.userId),deviceId:device.id};
+        if(latest?.deviceId===device.id)latest=null;
+        setInstallLink(null);routeRetry=1;sync();
+      }catch(e){
+        message.textContent=copy[4];done.disabled=previouslyDisabled;remove.disabled=false;links.inert=false;
+      }finally{finish?.();}
+    }
+    done.onclick=()=>act("installed");remove.onclick=()=>act("revoke");
+    if(fresh){
+      const form=document.getElementById("ikeInstallProfile");if(form)form.open=false;
+      routePanel.open=false;box.scrollIntoView?.({block:"start"});
+    }
+  }
   function renderPending(items,make,current){
     if(!items.length)return;
     const copy=({
@@ -428,6 +484,7 @@
     routePanel.before(pending);pending.hidden=false;
     window.dispatchEvent(new Event("tolfikepending"));
     for(const device of items){
+      if(device.platform==="android"&&!device.server){renderAndroidBundlePending(device,make,current,copy);continue;}
       const box=make("div",""),title=make("strong",copy[0]),name=make("span","TOLF IKEv2 · "+(device.platform==="android"?tr()[device.server]:copy[5])+" · "+device.name);
       const start=make("button",copy[1]),done=make("button",copy[2]),remove=make("button",wordsForDevice()[4]),message=make("p","");
       message.setAttribute("role","status");
@@ -714,7 +771,7 @@
     const offerBundle = p==="ios" && setupMode==="manual" && transport==="ikev2" && window.tolfIosManual?.client()==="native";
     const offerAndroid=p==="android"&&setupMode==="manual"&&transport==="ikev2";
     showRoute(offerBundle||offerAndroid);
-    if (offerBundle) loadBundleOptions();
+    if (offerBundle||offerAndroid) loadBundleOptions();
     if (supportsBundle()) allowed.push("all");
     renderBundlePanel(bundleSelected());
     const pending=!windowsPointsEnabled()&&!shadowrocket&&(!current||!allowed.includes(current));
@@ -723,7 +780,7 @@
     for(const element of document.querySelectorAll("#anyConnectAccess,.vpn-profile-actions,#windowsPanel")){
       element.inert=pending;
     }
-    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...(offerBundle?[{value:"all",label:(allCopy[lang()]||allCopy.en)[0],disabled:!supportsBundle()}]:[]),...["riga","moscow","us","spb"].map(x=>({
+    entryDD.render([{value:"",label:tr().chooseEntry,disabled:true},...((offerBundle||offerAndroid&&supported)?[{value:"all",label:(allCopy[lang()]||allCopy.en)[0],disabled:!supportsBundle()}]:[]),...["riga","moscow","us","spb"].map(x=>({
       value:x,label:tr()[x],disabled:!allowed.includes(x),
       meta:allowed.includes(x)?"":(x==="us"&&transport==="ikev2"&&!windowsIke?tr().unsupported:tr().notReady),
       badge:allowed.includes(x)&&x===recommended?"("+tr().recommended+")":""

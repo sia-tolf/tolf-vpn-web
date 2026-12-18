@@ -699,6 +699,7 @@ async function issueIkeProfile(action, selection) {
     }
     return apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
   }
+  if(single.platform==="android"&&action==="rotate")throw Error(({ru:"Для замены управляемого комплекта отзовите его и создайте новый.",lv:"Lai nomainītu pārvaldīto komplektu, atsauciet to un izveidojiet jaunu."})[document.documentElement.lang]||"Revoke the managed bundle and issue a new one to replace it.");
   let result = {};
   if (action !== "profile") {
     result = await apiRequest("/vpn/"+action,{method:"POST",timeoutMs:70000,body:JSON.stringify(single)});
@@ -735,7 +736,7 @@ createVpnButton.addEventListener("click", async () => {
     const data = await issueIkeProfile("create", selection);
 
     showVpn({ ...data.vpn, server: data.vpn?.server || server });
-    setInstallLink(data.profileUrl);
+    setInstallLink(data.profileUrls?null:data.profileUrl);
 
     vpnMessage.textContent = t("vpnAccessCreated");
     vpnMessage.className = "message success";
@@ -757,8 +758,8 @@ generateProfileButton.addEventListener("click", async () => {
   vpnMessage.className = "message";
   try {
     const data = await issueIkeProfile("profile", selection);
-    if (!data.profileUrl) throw new Error(t("installLinkNotReturned"));
-    setInstallLink(data.profileUrl);
+    if (!data.profileUrl&&!data.profileUrls) throw new Error(t("installLinkNotReturned"));
+    setInstallLink(data.profileUrls?null:data.profileUrl);
     vpnMessage.textContent = t("installLinkReady");
     vpnMessage.className = "message success";
   } catch (error) {
@@ -824,7 +825,7 @@ rotatePasswordButton.addEventListener("click", async () => {
   try {
     const data = await issueIkeProfile("rotate", selection);
     if (!data.profileUrl) throw new Error(t("newProfileNotReturned"));
-    setInstallLink(data.profileUrl);
+    setInstallLink(data.profileUrls?null:data.profileUrl);
     vpnMessage.textContent = t("vpnPasswordChanged");
     vpnMessage.className = "message success";
   } catch (error) {

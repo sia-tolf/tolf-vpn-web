@@ -145,3 +145,6 @@ body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview{
 body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
   border:0;
 }
+
+#ikePendingInstall .ike-android-links{display:grid;gap:8px;grid-template-columns:1fr;min-width:0}
+#ikePendingInstall .ike-android-links a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;width:100%;box-sizing:border-box}
