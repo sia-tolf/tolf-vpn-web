@@ -428,16 +428,33 @@ function showTraffic(data){
  form.hidden=false;
  const body=table(['account','nickname','onlineNow','anyconnectGB','ikev2GB','totalTrafficGB']);
  body.closest('table').classList.add('traffic-table');
+ const trialInfo=node('p',undefined,'admin-muted');
+ trialInfo.setAttribute('role','status');
+ trialInfo.hidden=true;
  const feedback=node('p',undefined,'admin-muted');
  feedback.setAttribute('role','status');
- form.after(feedback);
- let revision=0,active=false,query='',matches=null,trials=null,pending=false,filterError=false;
+ form.after(trialInfo,feedback);
+ let revision=0,active=false,query='',matches=null,pending=false,filterError=false;
+ let trialCounts=data.trialSummary;
+ const trialLabels={
+  ru:['Действующих пробных регистраций','Исчерпано'],
+  en:['Active trial registrations','Exhausted'],
+  lv:['Aktīvas izmēģinājuma reģistrācijas','Izlietotas']
+ };
  function applyRows(){
+  const only=kind.value==='only';
+  trialInfo.hidden=!only;
+  if(only){
+   const labels=trialLabels[lang]||trialLabels.en;
+   trialInfo.textContent=trialCounts&&Number.isInteger(trialCounts.activeTrialAccounts)&&Number.isInteger(trialCounts.exhaustedTrialAccounts)
+    ?labels[0]+': '+trialCounts.activeTrialAccounts+'. '+labels[1]+': '+trialCounts.exhaustedTrialAccounts
+    :t('error');
+  }
   let sum=0,count=0;
   for(const row of body.rows){
    const u=row.trafficUser;
    const found=!query||matches.has(u.userId)||(u.nickname||'').toLowerCase().includes(query);
-   row.hidden=pending||!found||(trials&&!trials.has(u.userId))||(checkbox.checked&&row.hasAttribute('data-zero'));
+   row.hidden=pending||!found||u.hideExhaustedTrial===true||(only&&u.trialState!=='active')||(checkbox.checked&&row.hasAttribute('data-zero'));
    if(!row.hidden){sum+=Number(u.traffic?.totalBytes||0);count++;}
   }
   amount.textContent=sum===0?'—':trafficGB(sum)+' '+t('trafficUnit');
@@ -453,14 +470,10 @@ function showTraffic(data){
   active=pending;
   applyRows();
   try{
-   const [ids,trialIds]=await Promise.all([
-    q?matchingAccounts(q,'all'):null,
-    only?(trials||matchingAccounts('','only')):null
-   ]);
+   const ids=q?await matchingAccounts(q,'all'):null;
    if(own!==revision||!body.isConnected||!allowed)return;
    query=q.toLowerCase();
    matches=ids;
-   trials=trialIds;
    pending=false;
    applyRows();
   }catch(error){
@@ -491,6 +504,7 @@ function showTraffic(data){
   try{
    const next=await api('vpn-status?period='+encodeURIComponent(value));
    if(own!==epoch||!allowed)return;
+   trialCounts=next.trialSummary;
    updateTraffic(next,body,range);
    applyRows();
    trafficPeriod=value;
@@ -810,7 +824,7 @@ async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;
  }catch(e){if(own===epoch)fail(e);}}
 
 function accountActions(u,content,own){
- if(u.trialRegistration)content.prepend(node('p',t(u.trialRegistration.hasPaidTraffic?'trialPaid':'trialAccount')+' · '+date(u.trialRegistration.registeredAt),'admin-trial-badge'));
+ if(u.trialRegistration&&!u.trialRegistration.exhausted)content.prepend(node('p',t(u.trialRegistration.hasPaidTraffic?'trialPaid':'trialAccount')+' · '+date(u.trialRegistration.registeredAt),'admin-trial-badge'));
  if(!u.deletion)return;
  if(!u.deletion.allowed){content.append(node('p',t('deleteProtected'),'admin-muted'));return;}
  const box=node('section',undefined,'admin-delete-box'),message=node('span');message.setAttribute('role','status');
