@@ -6,6 +6,7 @@ const fixture=require('./ios-manual-clients.cjs');
   let pendingPoll,advanceClock,clockTime=1000000;
   if(pilot){
    Object.defineProperty(d,'hidden',{value:false,configurable:true});
+   w.eval(require('node:fs').readFileSync('js/operation-progress.js','utf8'));
    w.Date.now=()=>clockTime;
    w.setInterval=(fn,ms)=>{assert.equal(ms,1000);advanceClock=fn;return 71;};
    w.clearInterval=id=>{if(id===71)advanceClock=null;};
@@ -37,7 +38,12 @@ const fixture=require('./ios-manual-clients.cjs');
     assert.equal(login.value,'existing-user.ipad');
     login.value='custom.tablet';login.dispatchEvent(new w.Event('input'));
     q('srDevices').querySelector('form button').click();
-    const clock=()=>q('srDevices').querySelector('[role=timer]');
+    await f.settle();
+    const clock=()=>q('tolfOperation').querySelector('span');
+    const dialog=q('tolfOperation');
+    assert(dialog.querySelector('.tolf-wait-ring'));
+    assert.equal(q('srDevices').querySelector('input[type=file]'),null);
+    assert.equal(q('srDevices').querySelector('.sr-d-clock'),null);
     assert.equal(clock().textContent,'00:00');
     clockTime+=4000;advanceClock();
     await f.settle();
@@ -53,6 +59,7 @@ const fixture=require('./ios-manual-clients.cjs');
     observer.observe(q('srDevices'),{subtree:true,childList:true,attributes:true,characterData:true});
     await pendingPoll();await f.settle();
     observer.disconnect();
+    assert.equal(q('tolfOperation'),dialog);
     assert.equal(changes.length,0);
     assert.equal(clock().textContent,'01:01');
     assert.equal(d.activeElement,input);
@@ -82,6 +89,7 @@ const fixture=require('./ios-manual-clients.cjs');
     w.dispatchEvent(new w.CustomEvent('tolf:account-state',{detail:{authenticated:false}}));await f.settle();
     assert.equal(q('srDevices').childElementCount,0);
     assert.equal(advanceClock,null);
+    assert.equal(q('tolfOperation'),null);
     assert(q('srLegacy').contains(q('srDirectSettings')));
    }
   }finally{await f.settle();w.close();}

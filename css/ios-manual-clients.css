@@ -192,8 +192,3 @@ body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
 #srDevices .sr-d-card .sr-actions > :is(button,a) {display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px}
 
 #srDevices .sr-d-notice {display:flex;align-items:center;gap:8px;font-weight:600}
-#srDevices .sr-d-clock {
-  display:inline-block;flex:none;margin-inline-start:auto;min-width:5.2em;box-sizing:border-box;
-  padding:4px 10px;border-radius:8px;background:var(--primary,#0b408b);color:white;
-  font:600 16px/1.35 ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:center;
-}
