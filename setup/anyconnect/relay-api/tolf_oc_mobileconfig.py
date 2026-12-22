@@ -10,6 +10,74 @@ from tolf_oc_shortcuts import vpn_name
 from tolf_node_catalog import LEGACY
 
 
+from pathlib import Path
+import json
+import os
+import tempfile
+import sqlite3
+from contextlib import closing
+
+# Both identifiers are configured outside the source tree. No label matching.
+_DEMAND_ALLOW = Path("/etc/tolf-api/oc-demand-pilot.json")
+_DEMAND_PREFS = Path("/var/lib/tolf-api/oc-demand-prefs.json")
+
+
+try:
+    _DEMAND_TARGET = json.loads(_DEMAND_ALLOW.read_text())
+except (OSError, ValueError):
+    _DEMAND_TARGET = None
+
+
+def demand_pilot(user, device_id, database):
+    if _DEMAND_TARGET != {"user": user, "device": device_id}:
+        return False
+    try:
+        with closing(sqlite3.connect(database, timeout=2)) as con:
+            return bool(con.execute("""
+                SELECT 1 FROM oc_devices d JOIN admin_roles a ON a.user_id=d.user_id
+                JOIN oc_device_platforms p ON p.device_id=d.id
+                WHERE d.id=? AND d.user_id=? AND p.platform='ios' AND d.state='active'
+            """, (device_id, user)).fetchone())
+    except (OSError, ValueError, sqlite3.Error):
+        return False
+
+
+def valid_demand(data):
+    if not isinstance(data, dict) or set(data) != {"enabled", "cities"}:
+        return False
+    cities = data["cities"]
+    return (type(data["enabled"]) is bool and isinstance(cities, list)
+            and len(cities) <= len(ALL_PILOT_ENTRIES)
+            and all(isinstance(city, str) and city in dict(ALL_PILOT_ENTRIES) for city in cities)
+            and len(cities) == len(set(cities)))
+
+
+def demand_fields(user, row, database):
+    if row["state"] != "active" or not demand_pilot(user, row["id"], database):
+        return {}
+    try:
+        saved = json.loads(_DEMAND_PREFS.read_text())
+        if isinstance(saved, dict) and saved.get("device") == row["id"] and valid_demand(saved.get("selection")):
+            return {"iosDemandPilot": saved["selection"]}
+    except (OSError, ValueError):
+        pass
+    return {"iosDemandPilot": {"enabled": False, "cities": [key for key, _ in ALL_PILOT_ENTRIES]}}
+
+
+def save_demand(device_id, data):
+    tmp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", dir=_DEMAND_PREFS.parent, delete=False) as fp:
+            tmp = Path(fp.name)
+            json.dump({"device": device_id, "selection": data}, fp)
+            fp.flush()
+            os.fsync(fp.fileno())
+        os.replace(tmp, _DEMAND_PREFS)
+    finally:
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
+
+
 def make_combined_profile(row, authority, ingress, entry_name, production=False, include_buttons=False, catalog=None):
     catalog = catalog or LEGACY
     matches = [key for key, value in catalog.items() if value["host"] == ingress]
@@ -99,7 +167,7 @@ ALL_PILOT_ENTRIES = (
 )
 
 
-def make_all_ingress_pilot(row, authority, catalog, on_demand=()):
+def make_all_ingress_pilot(row, authority, catalog, on_demand=(), *, renew_vpns=False):
     """An independent removable profile with one identity and four VPN entries."""
     if any(key not in catalog for key, _ in ALL_PILOT_ENTRIES):
         raise ValueError("Four entry points are required")
@@ -139,6 +207,12 @@ def make_all_ingress_pilot(row, authority, catalog, on_demand=()):
         if key in on_demand:
             vpn["VPN"].update(OnDemandEnabled=1, OnDemandUserOverrideDisabled=0,
                               OnDemandRules=[{"Action": "Connect"}])
+        if renew_vpns:
+            # Replace only the four VPN entries, never the outer profile or identity.
+            fresh = uuid.uuid4()
+            vpn["PayloadIdentifier"] = prefix + "vpn." + key + "." + fresh.hex
+            vpn["PayloadUUID"] = str(fresh).upper()
+            vpn["VPN"].pop("OnDemandUserOverrideDisabled", None)
         vpns.append(vpn)
 
     profile.update(
@@ -222,6 +296,22 @@ def register_combined_test(app, authenticate, record, authority, database, enabl
         })
 
 
+    @app.post("/oc/access/devices/{device_id}/ios-on-demand")
+    async def set_ios_on_demand(device_id: str, request: Request):
+        user = authenticate(request, True)
+        row = record(user, device_id, True)
+        if not demand_pilot(user, row["id"], database):
+            raise HTTPException(404, "Device not found")
+        try:
+            data = await request.json()
+        except ValueError:
+            raise HTTPException(400, "Invalid selection")
+        if not valid_demand(data):
+            raise HTTPException(400, "Invalid selection")
+        save_demand(row["id"], data)
+        return JSONResponse({"saved": True}, headers={"Cache-Control": "private, no-store"})
+
+
     @app.get("/oc/access/devices/{device_id}/ios-all.mobileconfig")
     def download_all_ios_pilot(device_id: str, request: Request, on_demand: str = ""):
         user = authenticate(request)
@@ -232,7 +322,10 @@ def register_combined_test(app, authenticate, record, authority, database, enabl
         cities = set(on_demand.split(",")) if on_demand else set()
         if cities.difference(dict(ALL_PILOT_ENTRIES)):
             raise HTTPException(400, "Invalid On Demand city")
-        unsigned = make_all_ingress_pilot(row, authority, selected_catalog, cities)
+        unsigned = make_all_ingress_pilot(
+            row, authority, selected_catalog, cities,
+            renew_vpns=demand_pilot(user, row["id"], database),
+        )
         from tolf_profiles import _sign_apple_profile
         return Response(_sign_apple_profile(unsigned), media_type="application/x-apple-aspen-config", headers={
             "Cache-Control": "private, no-store, no-transform",

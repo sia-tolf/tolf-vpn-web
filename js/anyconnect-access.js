@@ -572,7 +572,8 @@
       select.disabled = busy || loading;
       if (!selectedId) { const placeholder = element("option", c.choose); placeholder.value = ""; placeholder.selected = true; select.append(placeholder); }
       for (const d of visible) {
-        const opt = element("option", d.label);
+        const pilot = ({ru:'пилот', lv:'izmēģinājums'})[document.documentElement.lang] || 'pilot';
+        const opt = element("option", d.iosDemandPilot ? d.label + ' (' + pilot + ')' : d.label);
         opt.value = d.id; opt.selected = d.id === selectedId; select.append(opt);
       }
       select.value = selectedId || "";
@@ -659,7 +660,17 @@
         // Direct authenticated GET: Safari receives an installable CMS-signed
         // MobileConfig with both the certificate and the Cisco VPN.
         const base = API + path(d.id) + "/ios-all.mobileconfig";
-        if (!demandByDevice.has(d.id)) demandByDevice.set(d.id, window.createAnyConnectOnDemand());
+        if (!demandByDevice.has(d.id)) {
+          const token = epoch;
+          const persist = d.iosDemandPilot ? async selection => {
+            if (token !== epoch) throw Error('Account changed');
+            const result = await apiRequest(path(d.id) + '/ios-on-demand', {
+              method: 'POST', body: JSON.stringify(selection), keepalive: true, timeoutMs: 10000
+            });
+            if (!result?.saved) throw Error('Selection not saved');
+          } : null;
+          demandByDevice.set(d.id, window.createAnyConnectOnDemand(d.iosDemandPilot, persist));
+        }
         const demand = demandByDevice.get(d.id);
         const install = link(c.iosInstall, demand.profileUrl(base), true);
         const save = link(c.iosSave, demand.profileUrl(base));
@@ -860,6 +871,7 @@
     }
     revokingId=null;revokeNotice=null;
     resetWindowsFile();
+    demandByDevice.clear();
     epoch++; account = data?.authenticated ? data : null;
     clearCopyNotice();
     clearDownloadedPackage();

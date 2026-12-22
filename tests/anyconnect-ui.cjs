@@ -420,5 +420,18 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   policyApplied=false;
   await button(ids.anyConnectAccess,'Скачать файл настройки').click();await settle();
   assert.equal(setupBlobs.length,1,'Unapplied policy blocks setup download');
+  // A new page restores only the pilot's selection. Pending writes coalesce.
+  let savedDemand, releaseDemand;
+  const waitSave = new Promise(resolve=>{releaseDemand=resolve;});
+  const pilot = window.createAnyConnectOnDemand({enabled:true,cities:['moscow']}, async value=>{
+    await waitSave; savedDemand=value;
+  });
+  const choices = descendants(pilot.render('en')).filter(n=>n.type==='checkbox');
+  assert.equal(pilot.profileUrl('file'),'file?on_demand=moscow');
+  for(const i of [2,3,1]){choices[i].checked=!choices[i].checked;choices[i].events.change();}
+  releaseDemand(); await settle();
+  const restored = window.createAnyConnectOnDemand(savedDemand);
+  assert.equal(restored.profileUrl('file'),'file?on_demand=riga%2Cspb');
+  assert.equal(window.createAnyConnectOnDemand().profileUrl('file'),'file');
   console.log('PASS personal UI: device selection, import secret clearing, isolated routing, authenticated endpoints, stale session after logout');
 })().catch(error=>{console.error(error);process.exitCode=1;});

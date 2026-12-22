@@ -23,7 +23,7 @@ from cryptography import x509
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from tolf_oc_certificates import Authority
-from tolf_oc_mobileconfig import register_combined_test
+from tolf_oc_mobileconfig import register_combined_test, demand_fields
 from tolf_oc_nodes import Nodes
 import tolf_node_catalog as node_catalog
 
@@ -445,7 +445,8 @@ def install(app, context):
                 FROM oc_devices WHERE user_id=? ORDER BY rowid
             """, (user,)).fetchall()
         titles = connection_titles(rows, catalog)
-        return JSONResponse({"devices": [{**dict(row), 'connectionNames': titles[row['id']]} for row in rows]}, headers=HEADERS)
+        return JSONResponse({"devices": [{**dict(row), 'connectionNames': titles[row['id']],
+                                          **demand_fields(user, row, db)} for row in rows]}, headers=HEADERS)
 
     @app.post("/oc/access/devices")
     async def create_device(request: Request):
