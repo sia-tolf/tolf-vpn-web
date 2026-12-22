@@ -130,12 +130,15 @@ async function run(engine){
   assert.equal((await fallback).suggestedFilename(),'TOLF-Windows-sample.ppkg');
   for(const name of ['Windows','Ios','Android']){
    await select(name);
-   if(name==='Ios')await page.click('[data-ios-client-select=cisco]');else
-   await page.evaluate(()=>document.getElementById('vpnTransportAnyConnect').click());
+   // Manual setup uses the Cisco card on both mobile platforms.
+   const mobile=name==='Ios'||name==='Android';
+   const control=mobile?'[data-ios-client-select=cisco]':'#vpnProtocolDropdown';
+   if(mobile)await page.click(control);
+   else await page.evaluate(()=>document.getElementById('vpnTransportAnyConnect').click());
    await page.waitForFunction(()=>document.documentElement.dataset.vpnTransport==='anyconnect');
    assert.equal(await page.isVisible('#vpnOverviewTitle'),false);
    assert.equal(await page.isVisible('#usernameRow'),false);
-   await page.waitForSelector(name==='Ios'?'[data-ios-client-select=cisco]':'#vpnProtocolDropdown');
+   await page.waitForSelector(control);
    assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('serverRow')).display!=='none'),name==='Android');
    if(name!=='Android')assert.equal(await page.isVisible('#legacyVpnPanel .vpn-overview'),false);
   }
