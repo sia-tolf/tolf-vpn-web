@@ -64,6 +64,7 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(result['shadowrocketInstallExpiresIn'], 300)
         url = result['shadowrocketInstallUrl']
         self.assertTrue(url.startswith('https://config.tolf.is/shadowrocket-install/'))
+        self.assertEqual(url.rsplit('/',1)[1], 'TOLF%20Shadowrocket.conf')
         guest = TestClient(self.app, base_url='https://config.tolf.is')
         self.assertEqual(guest.head(url).status_code, 200)
         response = guest.get(url)

@@ -52,5 +52,5 @@
     return ['TOLF — https://vpn.tolf.is/auth/', 'Логин / Username: '+username,
       'Пароль / Password: '+password, ''].join('\r\n');
   }
-  globalThis.TolfShadowrocketConfig = Object.freeze({nodes, supportsPassword, build, credentialsText});
+  globalThis.TolfShadowrocketConfig = Object.freeze({fileName:'TOLF Shadowrocket.conf', nodes, supportsPassword, build, credentialsText});
 })();

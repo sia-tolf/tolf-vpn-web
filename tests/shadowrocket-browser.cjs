@@ -67,7 +67,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
      case '/password/capabilities':data={version:1,verifyAccountPassword:true,createOnly:true,shadowrocketInstall:true};break;
      case '/password/account':data={enabled:Boolean(login),username:login};break;
      case '/password/set':assert.equal(payload.createOnly,true);login=payload.username;data={username:login};break;
-     case '/password/verify':assert.equal(payload.password,'Test_only_2026');data={username:login,shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+'A'.repeat(43)+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300};break;
+     case '/password/verify':assert.equal(payload.password,'Test_only_2026');data={username:login,shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+'A'.repeat(43)+'/TOLF%20Shadowrocket.conf',shadowrocketInstallExpiresIn:300};break;
      default:unknown.add(url.pathname);status=404;data={detail:'test_endpoint_not_required'};
     }
     return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
@@ -179,7 +179,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await auditButtons('shadowrocket-file');
    const overflow=await page.evaluate(()=>({width:innerWidth,content:document.documentElement.scrollWidth}));assert(overflow.content<=overflow.width,JSON.stringify(overflow));
    const downloadPromise=page.waitForEvent('download');await page.locator('#srShareConfig').click();const download=await downloadPromise;
-   assert.equal(download.suggestedFilename(),'TOLF_Shadowrocket_test-user.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
+   assert.equal(download.suggestedFilename(),'TOLF Shadowrocket.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
     const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('FINAL,TOLF'));
    }

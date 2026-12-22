@@ -321,8 +321,9 @@
     const path=result.shadowrocketInstallUrl;
     const ttl=result.shadowrocketInstallExpiresIn;
     const prefix='https://config.tolf.is/shadowrocket-install/';
-    if(typeof path==='string'&&path.startsWith(prefix)&&path.endsWith('/'+configFile.name)&&
-       /^[A-Za-z0-9_-]{43}$/.test(path.slice(prefix.length,-configFile.name.length-1))&&
+    const suffix='/'+encodeURIComponent(configFile.name);
+    if(typeof path==='string'&&path.startsWith(prefix)&&path.endsWith(suffix)&&
+       /^[A-Za-z0-9_-]{43}$/.test(path.slice(prefix.length,-suffix.length))&&
        Number.isInteger(ttl)&&ttl>0&&ttl<=300) {
       installLink=path;installExpires=Date.now()+ttl*1000;
       setTimeout(()=>{if(Date.now()>=installExpires)render();},ttl*1000+100);
@@ -347,7 +348,7 @@
       manualFile=manualPassword;
       const content=TolfShadowrocketConfig.build(username,password,manualFile,directCountries);
       fileDirectCountries=directCountries;saveDirectPreferences();
-      configFile=new File([content],'TOLF_Shadowrocket_'+username+'.conf',{type:'text/plain;charset=utf-8'});
+      configFile=new File([content],TolfShadowrocketConfig.fileName,{type:'text/plain;charset=utf-8'});
       $('srManualInstructions').open=false;
       installLink=null;installExpires=0;linkRequested=useLink;resumeLinkSetup=false;
       if(useLink)acceptInstallLink(result);

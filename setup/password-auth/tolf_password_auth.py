@@ -9,6 +9,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from datetime import timedelta
+from urllib.parse import quote
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -50,6 +51,7 @@ def derive(value, salt):
 
 
 SHADOWROCKET_TTL = 300
+SHADOWROCKET_FILENAME = 'TOLF Shadowrocket.conf'
 SHADOWROCKET_TEMPLATE = """# TOLF Shadowrocket
 __TOLF_HEADER__
 
@@ -212,7 +214,7 @@ def install(app, ns):
                 'timer': timer,
             }
             timer.start()
-        return 'https://config.tolf.is/shadowrocket-install/'+raw+'/TOLF_Shadowrocket_'+name+'.conf'
+        return 'https://config.tolf.is/shadowrocket-install/'+raw+'/'+quote(SHADOWROCKET_FILENAME)
 
     @app.api_route('/shadowrocket-install/{token}/{filename}', methods=['GET', 'HEAD'])
     def download_shadowrocket(request: Request, token: str, filename: str):
@@ -225,7 +227,7 @@ def install(app, ns):
             if not matches:
                 return Response(status_code=404, headers=headers)
             uid, record = matches[0]
-            if record['deadline'] <= time.monotonic() or filename != 'TOLF_Shadowrocket_'+record['name']+'.conf':
+            if record['deadline'] <= time.monotonic() or filename != SHADOWROCKET_FILENAME:
                 return Response(status_code=404, headers=headers)
             if request.method == 'GET':
                 claims.pop(uid)

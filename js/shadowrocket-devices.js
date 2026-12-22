@@ -82,7 +82,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
       l.startsWith('TOLF_Saint_Petersburg = openconnect,')?l.replace('user='+r.username+',','user='+r.spb+','):l
     ).join('\n').replace('Contains your account password.','Contains your VPN password.');
     if(!/^tolf-oc-[0-9a-f]{32}$/.test(r.spb)||text.split('user='+r.spb+',').length!==2||text.split('user='+r.username+',').length!==4)throw Error('template');
-    return new File([text],'TOLF_Shadowrocket_'+r.username+'.conf',{type:'text/plain;charset=utf-8'});
+    return new File([text],TolfShadowrocketConfig.fileName,{type:'text/plain;charset=utf-8'});
   }
   function post(body){return apiRequest(path,{method:'POST',body:JSON.stringify(body),cache:'no-store',timeoutMs:30000});}
   async function prepare(r,pw,gen,ticket=polling){
@@ -90,7 +90,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     const res=await post({action:'link',id:r.id,revision:r.revision,password:pw,directCountries:direct});
     if(gen!==generation||version!==directVersion||ticket!==polling)return;
     const prefix='https://config.tolf.is/shadowrocket-install/';
-    if(typeof res.url!=='string'||!res.url.startsWith(prefix)||!res.url.endsWith('/'+file(r,pw).name)||
+    if(typeof res.url!=='string'||!res.url.startsWith(prefix)||!res.url.endsWith('/'+encodeURIComponent(TolfShadowrocketConfig.fileName))||
        !/^[A-Za-z0-9_-]{43}$/.test(res.url.slice(prefix.length).split('/')[0])||res.url.slice(prefix.length).split('/').length!==2||
        !Number.isInteger(res.expiresIn)||res.expiresIn<1||res.expiresIn>300)throw Error('link');
     secrets.set(keyOf(r),pw);
