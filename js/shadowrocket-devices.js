@@ -1,0 +1,194 @@
+(()=>{
+'use strict';
+const srTexts={
+ru:{
+ title:'Доступы Shadowrocket',intro:'Создай отдельный доступ для каждого устройства. Трафик и лимит подключений общие для аккаунта.',
+ name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',regular:'Подключение с паролем сайта',direct:'Напрямую, без VPN',ru:'Домены России',lv:'Домены Латвии',
+ active:'Готово',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',refresh:'Обновить статус',
+ user:'Логин',spb:'Логин для Санкт-Петербурга',extra:'Для Санкт-Петербурга логин отличается. Оба логина уже в файле.',pwd:'Пароль устройства',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
+ private:'Сохрани файл сейчас. Он содержит пароль для четырёх серверов. После закрытия страницы пароль можно взять из файла или сменить.',saved:'Пароль остался в сохранённом файле. Для повторной установки выбери его или смени пароль устройства.',
+ install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Скачать конфигурацию',file:'Открыть сохранённый .conf',badFile:'Выбери файл этого устройства с действующим паролем.',rotate:'Сменить пароль',revoke:'Отозвать доступ',
+ askRotate:'Сменить пароль этого устройства? После синхронизации установи новую конфигурацию. Старый файл перестанет работать.',
+ askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
+ wait:'Подожди…',error:'Не удалось подтвердить результат. Обнови статус перед повтором.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
+},
+en:{
+ title:'Shadowrocket devices',intro:'Create a separate login for each device. Traffic and connection limits are shared across your account.',
+ name:'Device name',placeholder:'For example, iPad',add:'Create access',regular:'Connect with your website password',direct:'Direct connection without VPN',ru:'Russian domains',lv:'Latvian domains',
+ active:'Ready',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',refresh:'Refresh status',
+ user:'Username',spb:'Saint Petersburg username',extra:'Saint Petersburg uses a separate username. Both are in the file.',pwd:'Device password',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
+ private:'Save the file now. It contains the password for all four servers. Once you close this page, use the saved file or change the device password.',saved:'The password is in your saved file. To reinstall, open it or change the device password.',
+ install:'Install in Shadowrocket',link:'Prepare installation',download:'Download configuration',file:'Open saved .conf',badFile:'Select this device’s file with the current password.',rotate:'Change password',revoke:'Revoke access',
+ askRotate:'Change this device’s password? After synchronization, install the new configuration. The old file will stop working.',
+ askRevoke:'Revoke access for this device only? Its connection will be closed.',
+ wait:'Please wait…',error:'Could not confirm the result. Refresh the status before trying again.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
+},
+lv:{
+ title:'Shadowrocket ierīces',intro:'Katrai ierīcei izveido atsevišķu piekļuvi. Datu apjoms un savienojumu limits kontam ir kopīgs.',
+ name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',regular:'Pieslēgties ar vietnes paroli',direct:'Tieši bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',
+ active:'Gatavs',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',refresh:'Atjaunināt statusu',
+ user:'Lietotājvārds',spb:'Lietotājvārds Sanktpēterburgai',extra:'Sanktpēterburgai ir cits lietotājvārds. Abi ir failā.',pwd:'Ierīces parole',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
+ private:'Saglabā failu tagad. Tajā ir visu četru serveru parole. Pēc lapas aizvēršanas izmanto saglabāto failu vai maini paroli.',saved:'Parole ir saglabātajā failā. Lai instalētu vēlreiz, atver to vai maini paroli.',
+ install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt konfigurāciju',file:'Atvērt saglabāto .conf',badFile:'Izvēlies šīs ierīces failu ar derīgu paroli.',rotate:'Mainīt paroli',revoke:'Atsaukt piekļuvi',
+ askRotate:'Vai mainīt šīs ierīces paroli? Pēc sinhronizācijas instalē jauno konfigurāciju. Vecais fails vairs nedarbosies.',
+ askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
+ wait:'Lūdzu, uzgaidi…',error:'Rezultātu nevarēja apstiprināt. Pirms atkārtošanas atjaunini statusu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
+}};
+function mountShadowDevices(root,legacy,apiRequest,download,countries){
+  const path='/oc/shadowrocket/devices';
+  const t=k=>(srTexts[document.documentElement.lang]||srTexts.en)[k];
+  const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;};
+  const btn=(key,fn,cls='secondary')=>{const n=el('button',cls,t(key));n.type='button';n.onclick=fn;return n;};
+  const note=k=>el('p','sr-note',t(k));
+  let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',direct=[],link=null;
+  const secrets=new Map();
+  function reset(){
+    generation++;clearTimeout(timer);enabled=false;working=false;rows=[];draft='';link=null;msg='';secrets.clear();
+    root.replaceChildren();root.hidden=true;legacy.open=true;legacy.querySelector('summary').hidden=true;
+  }
+  function status(key){
+    msg=key;
+    const target=root.querySelector('[role=status]');
+    if(target)target.textContent=key?t(key):'';
+  }
+  function keyOf(r){return r.id+'/'+r.revision;}
+  function file(r,pw){
+    const text=TolfShadowrocketConfig.build(r.username,pw,false,direct).split('\n').map(l=>
+      l.startsWith('TOLF_Saint_Petersburg = openconnect,')?l.replace('user='+r.username+',','user='+r.spb+','):l
+    ).join('\n').replace('Contains your account password.','Contains your device password.');
+    if(!/^tolf-oc-[0-9a-f]{32}$/.test(r.spb)||text.split('user='+r.spb+',').length!==2||text.split('user='+r.username+',').length!==4)throw Error('template');
+    return new File([text],'TOLF_Shadowrocket_'+r.username+'.conf',{type:'text/plain;charset=utf-8'});
+  }
+  function post(body){return apiRequest(path,{method:'POST',body:JSON.stringify(body),cache:'no-store',timeoutMs:30000});}
+  async function prepare(r,pw,gen){
+    const res=await post({action:'link',id:r.id,revision:r.revision,password:pw,directCountries:direct});
+    if(gen!==generation)return;
+    const prefix='https://config.tolf.is/shadowrocket-install/';
+    if(typeof res.url!=='string'||!res.url.startsWith(prefix)||!res.url.endsWith('/'+file(r,pw).name)||
+       !/^[A-Za-z0-9_-]{43}$/.test(res.url.slice(prefix.length).split('/')[0])||res.url.slice(prefix.length).split('/').length!==2||
+       !Number.isInteger(res.expiresIn)||res.expiresIn<1||res.expiresIn>300)throw Error('link');
+    secrets.set(keyOf(r),pw);
+    const current={key:keyOf(r),href:'shadowrocket://config/add/'+res.url,until:Date.now()+res.expiresIn*1000};
+    link=current;
+    setTimeout(()=>{if(link===current){link=null;render();}},res.expiresIn*1000);
+  }
+  async function refresh(gen,auto=false){
+    const data=await apiRequest(path,{cache:'no-store',timeoutMs:15000});
+    if(gen!==generation)return;
+    if(!data.enabled){reset();return;}
+    const prev=rows;rows=data.devices;
+    for(const k of secrets.keys())if(!rows.some(r=>keyOf(r)===k))secrets.delete(k);
+    if(prev.some(p=>p.state==='revoking'&&!rows.some(r=>p.id===r.id)))msg='revoked';
+    if(auto&&!link){
+      const ready=rows.find(r=>r.state==='active'&&secrets.has(keyOf(r))&&prev.some(p=>p.id===r.id&&p.state==='pending'));
+      if(ready)await prepare(ready,secrets.get(keyOf(ready)),gen);
+    }
+  }
+  async function job(fn){
+    if(working||!enabled)return;
+    clearTimeout(timer);
+    const gen=generation;working=true;msg='';render();
+    try{await fn(gen);}
+    catch(e){if(gen===generation)msg=({sr_duplicate:'dup',sr_limit:'limit',too_many_attempts:'rate',sr_invalid:'badFile',invalid_file:'badFile'})[e.message]||'error';}
+    finally{if(gen===generation){
+      working=false;render();
+      if(rows.some(r=>r.state!=='active')){
+        if(Date.now()<deadline)timer=setTimeout(()=>job(g=>refresh(g,true)),6500);
+        else if(!msg)status('slow');
+      }
+    }}
+  }
+  function reload(){deadline=Date.now()+150000;return job(g=>refresh(g,true));}
+  function mutate(action,r){
+    if(r&&!window.confirm(r.label+'\n\n'+t(action==='rotate'?'askRotate':'askRevoke')))return;
+    if(action==='create'&&!draft.trim())return;
+    return job(async gen=>{
+      const answer=await post(r?{action,id:r.id,revision:r.revision}:{action,label:draft.trim()});
+      if(gen!==generation)return;
+      link=null;
+      if(r)secrets.delete(keyOf(r));
+      else draft='';
+      const device=answer.device;
+      rows=rows.filter(old=>old.id!==device.id).concat(device);
+      if(action!=='revoke')secrets.set(keyOf(device),answer.password);
+      deadline=Date.now()+150000;
+      await refresh(gen,true);
+    });
+  }
+  function field(key,value,hidden=false){
+    const box=el('div','sr-field'),row=el('div','sr-d-line'),input=el('input');
+    input.type=hidden?'password':'text';input.readOnly=true;input.autocomplete='off';input.spellcheck=false;
+    input.setAttribute('aria-label',t(key));input.value=value;
+    box.append(el('span','',t(key)),row);
+    row.append(input);
+    if(hidden){
+      const toggle=btn('show',()=>{input.type=input.type==='password'?'text':'password';toggle.textContent=t(input.type==='password'?'show':'hide');});
+      row.append(toggle);
+    }
+    const copy=btn('copy',async()=>{try{await navigator.clipboard.writeText(value);copy.textContent=t('done');setTimeout(()=>copy.textContent=t('copy'),2000);}
+      catch{input.focus();input.select();status('nocopy');}});
+    row.append(copy);return box;
+  }
+  function card(r){
+    const box=el('article','sr-d-card'),pw=secrets.get(keyOf(r));
+    box.append(el('h4','',r.label),el('p','sr-d-state',t(r.state)));
+    if(r.state==='revoking')return box;
+    box.append(field('user',r.username));
+    const details=el('details');details.append(el('summary','',t('spb')),note('extra'),field('spb',r.spb));box.append(details);
+    const actions=el('div','sr-actions');
+    if(pw){
+      box.append(field('pwd',pw,true),note('private'));
+      if(r.state==='active'){
+        if(link?.key===keyOf(r)&&link.until>Date.now()){
+          const a=el('a','button-link primary',t('install'));a.href=link.href;a.rel='noreferrer';
+          a.onclick=e=>{if(working||link?.key!==keyOf(r)||Date.now()>=link.until)e.preventDefault();link=null;setTimeout(render,0);};
+          actions.append(a);box.append(note('expiry'));
+        }else actions.append(btn('link',()=>job(g=>prepare(r,pw,g)),'primary'));
+      }
+      actions.append(btn('download',()=>download(file(r,pw))));
+    }else if(r.state==='active'){
+      box.append(note('saved'));
+      const picker=el('input');picker.type='file';picker.hidden=true;picker.accept='.conf,text/plain';
+      picker.onchange=()=>{
+        const f=picker.files[0];if(!f)return;
+        job(async g=>{
+          if(f.size>131072)throw Error('invalid_file');
+          const line=(await f.text()).split(/\r?\n/).find(l=>l.startsWith('TOLF_Moscow = openconnect,')&&l.includes('user='+r.username+','));
+          const match=line?.match(/, password=([A-Za-z0-9_-]{32}),/);
+          if(!match)throw Error('invalid_file');
+          if(g===generation)await prepare(r,match[1],g);
+        });
+      };
+      actions.append(picker,btn('file',()=>picker.click()));
+    }
+    const manage=el('div','sr-actions sr-d-manage');
+    if(r.state==='active')manage.append(btn('rotate',()=>mutate('rotate',r)));
+    manage.append(btn('revoke',()=>mutate('revoke',r),'secondary sr-d-revoke'));
+    box.append(actions,manage);return box;
+  }
+  function render(){
+    if(!enabled)return;
+    const summary=legacy.querySelector('summary');summary.hidden=false;summary.textContent=t('regular');
+    const form=el('form','sr-form'),label=el('label','sr-field'),input=el('input');
+    input.type='text';input.value=draft;input.placeholder=t('placeholder');input.maxLength=48;input.required=true;
+    input.autocomplete='off';input.oninput=()=>{draft=input.value;};
+    label.append(el('span','',t('name')),input);
+    const create=btn('add',null,'primary');create.type='submit';form.onsubmit=e=>{e.preventDefault();mutate('create');};
+    form.append(label,create);
+    const notice=el('p','sr-message',working?t('wait'):msg?t(msg):'');notice.setAttribute('role','status');
+    const opts=el('details','sr-d-direct');opts.append(el('summary','',t('direct')));
+    for(const code of ['RU','LV']){
+      const l=el('label','sr-check'),c=el('input');c.type='checkbox';c.checked=direct.includes(code);
+      c.onchange=()=>{direct=direct.filter(x=>x!==code);if(c.checked)direct.push(code);link=null;render();root.querySelector('.sr-d-direct').open=true;};
+      l.append(c,el('span','',t(code.toLowerCase())));opts.append(l);
+    }
+    root.replaceChildren(el('h3','',t('title')),note('intro'),opts,form,notice,...rows.map(card),btn('refresh',reload));
+    if(working)root.querySelectorAll('button,input').forEach(n=>n.disabled=true);
+  }
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  return {reset,start(){
+    reset();enabled=true;direct=countries();legacy.open=false;root.hidden=false;reload();
+  },visible(v){root.hidden=!enabled||!v;legacy.hidden=!v;}};
+}
+window.tolfShadowDevices=mountShadowDevices;
+})();

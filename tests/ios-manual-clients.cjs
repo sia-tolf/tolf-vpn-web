@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
+async function fixture({pilot=false,existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
  const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='',issuedLinks=0;
  if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
@@ -17,18 +17,25 @@ async function fixture({existing=false,country=null,directPreferences=null,stora
  w.clearVpnTransportChoice=()=>{if(transport){transport='';d.documentElement.dataset.vpnTransport='';w.dispatchEvent(new w.Event('vpntransportchange'));}};
  let ingress='moscow';w.ocAccess={ingress:()=>({id:ingress}),ingresses:()=>['moscow','riga','us'].map(id=>({id})),selectIngress:id=>{ingress=id;}};
  w.fetch=async()=>({ok:true,json:async()=>({version:1})});
+ let pilotRows=[];
  w.apiRequest=async(path,options={})=>{
    const body=options.body?JSON.parse(options.body):null;calls.push({path,body});
    if(path==='/client-country')return {countryCode:country};
    if(path==='/password/capabilities')return {verifyAccountPassword:true,createOnly:true,shadowrocketInstall:remoteInstall};
-   if(path==='/password/account')return {enabled:Boolean(login),username:login};
+   if(path==='/password/account')return {enabled:Boolean(login),username:login,shadowDevices:pilot};
+   if(pilot&&path==='/oc/shadowrocket/devices'){
+     if(!body)return {enabled:true,devices:pilotRows};
+     assert.equal(body.action,'create');
+     pilotRows=[{id:'test',state:'pending',revision:1,label:body.label,username:'sr-'+'2'.repeat(20),spb:'tolf-oc-'+'3'.repeat(32)}];
+     return {device:pilotRows[0],password:'A'.repeat(32)};
+   }
    if(path==='/password/set'){assert.equal(body.createOnly,true);assert.equal(login,null);login=body.username;return {username:login};}
    if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login,...(body.shadowrocketInstall?{shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+(String.fromCharCode(65+issuedLinks++).repeat(43))+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300}:{})};}
    throw Error('Unexpected API '+path);
  };
  for(const name of ['Ikev2','AnyConnect'])d.getElementById('vpnTransport'+name).addEventListener('click',()=>{transport=name==='Ikev2'?'ikev2':'anyconnect';d.documentElement.dataset.vpnTransport=transport;w.dispatchEvent(new w.Event('vpntransportchange'));});
  d.getElementById('vpnCard').classList.remove('hidden');
- for(const name of ['cisco-client-install','vpn-compact-selectors','quick-entry','shadowrocket-config','ios-manual-clients'])w.eval(fs.readFileSync('js/'+name+'.js','utf8'));
+ for(const name of ['cisco-client-install','vpn-compact-selectors','quick-entry','shadowrocket-config','shadowrocket-devices','ios-manual-clients'])w.eval(fs.readFileSync('js/'+name+'.js','utf8'));
  await tick();
  return {dom,w,d,calls,files,setLogin:value=>{login=value;},q:id=>d.getElementById(id),async settle(){await tick();await tick();}};
 }

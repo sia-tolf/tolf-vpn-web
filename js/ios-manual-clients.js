@@ -75,6 +75,8 @@
   sr.innerHTML=`
     <p id="srLoading" role="status" data-sr-text="loading" hidden></p>
     <div id="srNeedsAccess" hidden><h3 data-sr-text="accessTitle"></h3><p data-sr-text="accessHelp"></p><button id="srOpenNative" class="secondary" type="button" data-sr-text="accessOpen"></button></div>
+    <section id="srDevices" hidden></section>
+    <details id="srLegacy" open><summary hidden></summary>
     <form id="srAccountForm" class="sr-form" hidden>
       <h3 data-sr-text="accountTitle"></h3><p class="sr-note" data-sr-text="accountHelp"></p>
       <label class="sr-field"><span data-sr-text="newUsername"></span><input id="srNewUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required minlength="8" maxlength="16" pattern="[A-Za-z0-9][A-Za-z0-9_.\\-]{7,15}"><small class="sr-note" data-sr-text="loginHelp"></small></label>
@@ -111,6 +113,7 @@
         <div class="sr-actions"><button id="srPrepare" class="primary" type="submit" disabled data-sr-text="prepare"></button></div>
       </form>
     </div>
+    </details>
     <div id="srReady" hidden><h3 data-sr-text="ready"></h3><p id="srConfigFilename"></p><p id="srDirectSummary" class="sr-note" hidden></p>
       <div class="sr-actions sr-file-actions"><div id="srInstallLinkRow" class="sr-install-action" hidden><a id="srInstallLink" class="button-link primary" rel="noreferrer" data-sr-text="installLink"></a><button id="srRenewInstallLink" class="primary" type="button" data-sr-text="renewLink" hidden></button></div><button id="srShareConfig" class="primary" type="button" data-sr-text="download"></button></div>
       <p id="srDirectNext" class="sr-note" data-sr-text="directNext" hidden></p>
@@ -121,6 +124,7 @@
     <p id="srMessage" class="sr-message" role="status" aria-live="polite"></p>
     <button id="srRetry" class="secondary" type="button" data-sr-text="retry" hidden></button>`;
   panels.shadowrocket.body.append(sr);
+  const devices=window.tolfShadowDevices?.($('srDevices'),$('srLegacy'),apiRequest,download,selectedDirectCountries);
   let client=null, account=null, login=null, loaded=false, loading=false, busy=false, epoch=0;
   let savedCredentials=null, configFile=null, manualFile=false, messageKey='', fileDirectCountries=[];
   let remoteInstallAvailable=false, installLink=null, installExpires=0, linkRequested=false, resumeLinkSetup=false;
@@ -220,6 +224,7 @@
     $('srConfigFilename').textContent=filename;
     $('srInstructions').replaceChildren(...tr('steps').map(text=>{const li=document.createElement('li');li.textContent=text.replace('{filename}',filename);return li;}));
     const configured=account&&typeof lastVpnState!=='undefined'&&lastVpnState?.configured;
+    devices?.visible(Boolean(configured&&loaded&&!configFile));
     $('srLoading').hidden=!loading;
     $('srNeedsAccess').hidden=!account||Boolean(configured)||loading;
     $('srAccountForm').hidden=!configured||!loaded||Boolean(login)||Boolean(configFile);
@@ -259,11 +264,13 @@
       if(!caps.verifyAccountPassword||!caps.createOnly)throw new Error('unavailable');
       if(typeof data.enabled!=='boolean'||data.enabled&&!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(data.username))throw new Error('unavailable');
       remoteInstallAvailable=caps.shadowrocketInstall===true;
+      if(data.shadowDevices===true)devices?.start();else devices?.reset();
       login=data.enabled?data.username:null;loaded=true;$('srUsername').value=login||'';
     }catch(error){if(token===epoch){announce(words.en[error.message]?error.message:'error',true);$('srRetry').hidden=false;}}
     finally{if(token===epoch){loading=false;render();}}
   }
   function clearSecrets() {
+    devices?.reset();
     $('srAdditionalInfo').open=false;
     savedCredentials=null;configFile=null;manualFile=false;fileDirectCountries=[];
     remoteInstallAvailable=false;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;

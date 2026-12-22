@@ -148,3 +148,21 @@ body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
 
 #ikePendingInstall .ike-android-links{display:grid;gap:8px;grid-template-columns:1fr;min-width:0}
 #ikePendingInstall .ike-android-links a{display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;width:100%;box-sizing:border-box}
+
+#srDevices {padding-block:4px 20px;min-width:0}
+#srDevices .sr-d-card {border:1px solid var(--border);border-radius:16px;margin:12px 0;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;overflow-wrap:anywhere}
+#srDevices .sr-d-state,#srDevices .sr-note,#srDevices h4,#srDevices .sr-actions {margin:0}
+#srDevices h4 {font-size:18px}
+#srDevices .sr-d-state {font-size:14px;font-weight:600}
+#srDevices .sr-d-line {display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#srDevices .sr-d-line input {flex:1 1 11rem;min-width:0;font:14px ui-monospace,monospace}
+#srDevices .sr-d-line button {padding:8px 12px;min-height:44px;min-width:0;width:auto}
+#srDevices .sr-d-manage {border-top:1px solid var(--border);padding-top:12px}
+#srDevices button.sr-d-revoke {color:var(--danger,#b93434)}
+#srDevices summary,#srLegacy>summary {cursor:pointer;padding:12px 0;font-weight:500}
+#srDevices .sr-d-direct {margin:6px 0 12px}
+#srDevices .sr-actions>* {flex:1 1 12rem;white-space:normal;overflow-wrap:anywhere;text-align:center}
+#srDevices .sr-d-card .sr-field {width:100%}
+#srDevices .sr-d-card .sr-note {line-height:1.45}
+#srLegacy>summary {border-top:1px solid var(--border)}
+@media(max-width:520px){#srDevices .sr-d-line input {flex-basis:100%}#srDevices .sr-d-line button {flex:1}#srDevices .sr-d-card{padding:12px}}
