@@ -36,8 +36,10 @@
  const invoice=el("dl","crypto-preview-details"), orderFields={};for(const key of ["reference","source","expires"]){const row=el("div"),k=el("dt"),v=el("dd");row.append(k,v);invoice.append(row);orderFields[key]={k,v};}
  const sendBox=el("div","crypto-send-box"), qr=el("img","crypto-payment-qr");qr.alt="Payment QR";qr.width=220;qr.height=220;
  const copyFields=el("div","crypto-payment-copyfields");
- function copyField(){const label=el("label"),name=el("span"),value=el("input"),b=el("button","billing-secondary secondary"),line=el("div","crypto-copy-line");value.readOnly=true;b.type="button";line.append(value,b);label.append(name,line);copyFields.append(label);b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(value.value);notice.textContent=t().copied;}catch{value.focus();value.select();}});return{name,value,b};}
- const amountCopy=copyField(),addressCopy=copyField(),scan=el("p","muted crypto-preview-note");sendBox.append(qr,copyFields,scan);
+ const addressLabel=el("div","crypto-recipient"),addressName=el("span","crypto-recipient-label"),addressLine=el("div","crypto-copy-line"),addressValue=el("span","crypto-recipient-address"),addressButton=el("button","billing-secondary secondary");
+ addressButton.type="button";addressLine.append(addressValue,addressButton);addressLabel.append(addressName,addressLine);copyFields.append(addressLabel);
+ addressButton.addEventListener("click",async()=>{if(!order)return;try{await navigator.clipboard.writeText(order.recipient);notice.textContent=t().copied;}catch{const sel=window.getSelection();if(sel){const range=document.createRange();range.selectNodeContents(addressValue);sel.removeAllRanges();sel.addRange(range);try{if(document.execCommand("copy")){notice.textContent=t().copied;sel.removeAllRanges();}}catch{}}}});
+ const scan=el("p","muted crypto-preview-note");sendBox.append(qr,copyFields,scan);
  const hashLabel=el("label","crypto-hash-label"),hashName=el("span"),hash=el("input");hash.type="text";hash.maxLength=88;hash.autocomplete="off";hash.spellcheck=false;hashLabel.append(hashName,hash);
  const verify=el("button","billing-primary primary");verify.type="button";const fresh=el("button","billing-secondary secondary");fresh.type="button";const status=el("p","crypto-payment-status");status.setAttribute("role","status");
  const registry=el("a");registry.href=api+"crypto-payments/";registry.className="crypto-registry-link";
@@ -76,7 +78,7 @@
   const expired=order.expired||Date.now()>=order.expires*1000;
   sendBox.hidden=expired||order.submitted;
   if(!sendBox.hidden&&typeof order.qr==="string"&&order.qr.startsWith("data:image/png;base64,"))qr.src=order.qr;else qr.removeAttribute("src");
-  qr.alt=x.qr;amountCopy.name.textContent=x.amount+" ("+order.token+")";amountCopy.value.value=order.amount;amountCopy.b.textContent=x.copy;addressCopy.name.textContent=x.address+" · "+order.network;addressCopy.value.value=order.recipient;addressCopy.b.textContent=x.copy;scan.textContent=x.scan;
+  qr.alt=x.qr;addressName.textContent=x.address+" · "+order.network;addressValue.textContent=order.recipient;addressButton.textContent=x.copy;scan.textContent=x.scan;
   hashName.textContent=x.hash;hashLabel.hidden=!!order.submitted;verify.hidden=!!order.submitted;verify.textContent=busy?x.sending:x.verify;verify.disabled=busy||!hash.value.trim();fresh.hidden=!((expired||order.rate_source==="Kraken")&&!order.submitted);fresh.textContent=x.newOrder;
   let r=order.result||{},line="";
   if(order.submitted){line=r.technical_status==="confirmed_finalized"?x.final:r.technical_status==="confirmed_waiting_finality"?x.confirming:r.technical_status==="detected"?x.detected:r.status==="invalid"?x.invalidTx:order.queued?x.queued:x.waiting;if(r.payment?.confirmations!=null)line+=" · "+r.payment.confirmations+(order.network==="Solana"?"":" / 12");if(r.status==="flagged")line+=" · "+x.flagged;else if(["manual_review","review"].includes(r.status))line+=" · "+x.review;if(r.screening_status==="no_direct_matches_incomplete"||r.screening_status==="incomplete")line+=" "+x.incomplete;}
