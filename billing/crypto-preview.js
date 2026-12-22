@@ -70,7 +70,7 @@
   fields.confirm.v.textContent=network.value==="Solana"?x.sol:x.evm;
   rateNote.textContent=fx&&token.value==="USDC"?"1 EUR = "+fx.USDC+" USD · ECB · "+fx.date:"";rateNote.hidden=!!order||token.value==="EURC"||!fx;
   pay.textContent=busy&&!order?x.creating:x.pay+(preview!==null?" "+preview+" "+token.value:"");pay.hidden=!!order;pay.disabled=busy||cents===null||preview===null;
-  button.hidden=!allowed;token.disabled=busy;network.disabled=busy;details.hidden=!order;
+  button.hidden=!allowed;methods.classList.toggle("crypto-methods-visible",allowed);token.disabled=busy;network.disabled=busy;details.hidden=!order;
   if(!order)return;
   for(const key of Object.keys(orderFields))orderFields[key].k.textContent=x[key];
   orderFields.reference.v.textContent=order.reference;orderFields.source.v.textContent=showRate(order);
