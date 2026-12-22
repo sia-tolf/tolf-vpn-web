@@ -26,7 +26,7 @@
       <button type="button" class="primary" data-w="install" disabled hidden></button>
       <button type="button" class="secondary" data-w="create" disabled></button>
     </div>
-    <button class="wg-copy" type="button" data-w="copy" disabled hidden></button>
+    <button class="wg-copy" type="button" data-w="plain" disabled hidden></button>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
     <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>
@@ -49,8 +49,9 @@
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
       device:'Подписка устройства', choose:'Выберите подписку', add:'＋ Новое устройство',
-      start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML', copy:'Скопировать ссылку для Clash',
-      plain:'Скопировать URL подписки', copied:'Вставьте ссылку в Profiles → Add Profile в Clash. Открывайте её только в Clash.',
+      start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML',
+      confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».',
+      plain:'Скопировать URL подписки',
       plainCopied:'Ссылка скопирована. Добавьте её в приложение как подписку.',
       copyError:'Копирование недоступно. Попробуйте открыть Clash или скачать YAML.',
       static:'Файл YAML обновляется только вручную. Для Update All установите подписку по ссылке.',
@@ -76,8 +77,9 @@
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
       device:'Device subscription', choose:'Choose a subscription', add:'＋ New device',
-      start:'Install in Clash', again:'Open in Clash', create:'Download YAML', copy:'Copy link for Clash',
-      plain:'Copy subscription URL', copied:'Paste in Profiles → Add Profile. Open the link only in Clash.',
+      start:'Install in Clash', again:'Open in Clash', create:'Download YAML',
+      confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.',
+      plain:'Copy subscription URL',
       plainCopied:'Link copied. Add it as a subscription in your app.',
       copyError:'Copy unavailable. Try opening Clash or downloading YAML.',
       static:'A YAML file needs manual updates. For Update All, install the subscription using its link.',
@@ -102,7 +104,8 @@
     help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
     legacyHelp:'Iepriekšējiem profiliem nav abonementa. Instalējiet abonementu un pēc pārbaudes atsauciet vecos profilus.',
     device:'Ierīces abonements',choose:'Izvēlieties abonementu',add:'＋ Jauna ierīce',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
-    copy:'Kopēt saiti Clash lietotnei',plain:'Kopēt abonementa URL',copied:'Ielīmējiet saiti Clash sadaļā Profiles → Add Profile.',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
+      confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».',
+    plain:'Kopēt abonementa URL',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
     copyError:'Neizdevās nokopēt. Atveriet Clash vai lejupielādējiet YAML.',static:'YAML fails jāatjaunina manuāli. Update All darbojas ar abonementa saiti.',
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
     active:'Abonements',old:'Bez abonementa',revoke:'Atsaukt',ask:'Atvienot profilu un atsaukt saiti?',wait:'Aktivizē…',ready:'Gatavs',seen:'Pēdējais savienojums',
@@ -121,7 +124,7 @@
   };
   const $=q=>panel.querySelector(q);
   const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
-  const copy=$('[data-w=copy]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
+  const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
   const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
   let confirmed=null;
@@ -180,6 +183,7 @@
     $('.wg-route').textContent=!visible?'':zones.length?t('bypass')+zones.join(', ')+'.':t('via');
   }
   async function saveRules(countries){
+    clearPrepared();
     const run=++seq, target=link;
     clearTimeout(timer);
     busy=true;installed.disabled=true;
@@ -209,9 +213,8 @@
     showSetup();
     directView();
     install.hidden=!ios();
-    copy.hidden=typeof navigator.clipboard?.writeText!=='function';
+    copy.hidden=ios() || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios()?'secondary':'primary';
-    copy.textContent=t(ios()?'copy':'plain');
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked();
     selector.disabled=busy;
@@ -223,7 +226,15 @@
     controls();
   }
   const revokedNotice=$('.wg-revoked');
+  // A slow YAML response may outlive Safari's user gesture. Keep one retry in memory.
+  let prepared=null, expiry=0;
+  function clearPrepared(){
+    clearTimeout(expiry);
+    if(prepared) hint.textContent='';
+    prepared=null;
+  }
   function cancel(){
+    clearPrepared();
     revokedNotice.hidden=true;
     ++seq;
     clearTimeout(timer);
@@ -287,6 +298,7 @@
       const wasActive=active();
       data=result;
       if(wasActive && !active()){
+        clearPrepared();
         link=null; explicit=false; slot=''; remember('');
       }
       panel.hidden=false;
@@ -334,6 +346,7 @@
   install.onclick=()=>{
     const target=action();
     if(!ios() || !target) return;
+    clearPrepared();
     hint.textContent=t(target.active && ios()?'existing':'opening');
     // Keep the navigation inside the Safari gesture. Repeated taps reuse the URL.
     install.disabled=true;
@@ -343,32 +356,63 @@
     window.location.assign(target.uri);
   };
   copy.onclick=async()=>{
+    if(copy.hidden) return;
     const target=action();
     if(!target) return;
-    const useClash=ios();
     try {
-      await navigator.clipboard.writeText(useClash?target.uri:target.url);
-      if(link===target) hint.textContent=t(useClash?'copied':'plainCopied');
+      await navigator.clipboard.writeText(target.url);
+      if(link===target) hint.textContent=t('plainCopied');
     } catch { if(link===target) hint.textContent=t('copyError'); }
   };
+  function downloadYaml(file){
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(file);
+    a.href=url; a.download=file.name;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
   issue.onclick=async()=>{
     const target=action();
     if(!target) return;
     const run=++seq;
+    const current=()=>run===seq && open() && link===target && !subscription.hidden;
+    const rules=JSON.stringify(active()?.directCountries ?? target.directCountries);
+    const retry=prepared?.id===target.id && prepared.slot===slot && prepared.rules===rules;
+    let file=retry ? prepared.file : null;
+    clearPrepared();
     clearTimeout(timer);busy=true;controls();
+    hint.textContent='';
     try {
-      const res=await fetch(target.url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
-      if(!res.ok) throw Error();
-      const blob=await res.blob();
-      if(run!==seq || !blob.size) return;
-      const a=document.createElement('a');
-      const url=URL.createObjectURL(blob);
-      a.href=url; a.download='TOLF.yaml';
-      document.body.append(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      // The first GET activates a subscription. Never prefetch on page load.
+      if(!file){
+        const res=await fetch(target.url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
+        if(!res.ok) throw Error();
+        const blob=await res.blob();
+        if(!blob.size) throw Error();
+        file=new File([blob],'TOLF.yaml',{type:'text/plain'});
+      }
+      if(!current()) return;
+      if(typeof navigator.share==='function'){
+        const expired=navigator.userActivation?.isActive===false;
+        try {
+          await navigator.share({files:[file]});
+          if(current()) hint.textContent=t('static');
+          return;
+        } catch(error){
+          if(!current() || error?.name==='AbortError' || error?.name==='InvalidStateError') return;
+          if(!retry && expired && error?.name==='NotAllowedError'){
+            prepared={file,id:target.id,slot,rules};
+            expiry=setTimeout(clearPrepared,30000);
+            hint.textContent=t('shareAgain');
+            return;
+          }
+        }
+      }
+      if((ios() || typeof navigator.share==='function') && !window.confirm(t('confirmDownload'))) return;
+      downloadYaml(file);
       hint.textContent=t('static');
-    } catch { if(run===seq) hint.textContent=t('error'); }
-    finally {if(run===seq){busy=false;refresh();}}
+    } catch { if(current()) hint.textContent=t('error'); }
+    finally {if(run===seq){busy=false;controls();refresh();}}
   };
   async function revokeDevice(d){
     if(!signed || busy || android()) return;
@@ -397,6 +441,7 @@
   panel.ontoggle=()=>{if(panel.open){suggest();refresh();}else if(!busy) cancel();};
   window.addEventListener('tolf:account-state',e=>account(e.detail));
   window.addEventListener('vpnplatformchange',()=>{
+    clearPrepared();
     if(android()){
       panel.hidden=true;
       panel.open=false;
