@@ -178,6 +178,13 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.screenshot({path:'/tmp/tolf-shadowrocket-ready-'+width+'-'+colorScheme+'.png',fullPage:true});
    await auditButtons('shadowrocket-file');
    const overflow=await page.evaluate(()=>({width:innerWidth,content:document.documentElement.scrollWidth}));assert(overflow.content<=overflow.width,JSON.stringify(overflow));
+   await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{
+    window.srShared=[navigator.userActivation.isActive,Object.keys(data),data.files.length,data.files[0] instanceof File,data.files[0].name];
+   }}));
+   await page.locator('#srShareConfig').click();
+   assert.deepEqual(await page.evaluate(()=>window.srShared),[true,['files'],1,true,'TOLF Shadowrocket.conf']);
+   await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:undefined}));
+   page.once('dialog',dialog=>dialog.accept());
    const downloadPromise=page.waitForEvent('download');await page.locator('#srShareConfig').click();const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'TOLF Shadowrocket.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
