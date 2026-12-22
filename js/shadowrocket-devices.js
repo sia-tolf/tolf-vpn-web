@@ -34,7 +34,7 @@ lv:{
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
  wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
 }};
-function mountShadowDevices(root,legacy,apiRequest,download,countries){
+function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries){
   const path='/oc/shadowrocket/devices';
   const t=k=>(srTexts[document.documentElement.lang]||srTexts.en)[k];
   const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;};
@@ -82,7 +82,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
       l.startsWith('TOLF_Saint_Petersburg = openconnect,')?l.replace('user='+r.username+',','user='+r.spb+','):l
     ).join('\n').replace('Contains your account password.','Contains your VPN password.');
     if(!/^tolf-oc-[0-9a-f]{32}$/.test(r.spb)||text.split('user='+r.spb+',').length!==2||text.split('user='+r.username+',').length!==4)throw Error('template');
-    return new File([text],TolfShadowrocketConfig.fileName,{type:'text/plain;charset=utf-8'});
+    return new File([text],TolfShadowrocketConfig.fileName,{type:'text/plain'});
   }
   function post(body){return apiRequest(path,{method:'POST',body:JSON.stringify(body),cache:'no-store',timeoutMs:30000});}
   async function prepare(r,pw,gen,ticket=polling){
@@ -244,7 +244,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
           actions.append(a);a.title=t('expiry');
         }else actions.append(btn('link',()=>job(g=>prepare(r,pw,g),'link'),'primary'));
       }
-      actions.append(btn('download',()=>download(file(r,pw))));
+      actions.append(btn('download',()=>shareConfiguration(file(r,pw))));
       box.append(actions);
     }
     const manage=el('div','sr-actions sr-d-manage');

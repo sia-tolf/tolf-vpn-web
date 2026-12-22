@@ -124,7 +124,7 @@
     <p id="srMessage" class="sr-message" role="status" aria-live="polite"></p>
     <button id="srRetry" class="secondary" type="button" data-sr-text="retry" hidden></button>`;
   panels.shadowrocket.body.append(sr);
-  const devices=window.tolfShadowDevices?.($('srDevices'),$('srLegacy'),apiRequest,download,selectedDirectCountries);
+  const devices=window.tolfShadowDevices?.($('srDevices'),$('srLegacy'),apiRequest,shareConfiguration,selectedDirectCountries);
   let client=null, account=null, login=null, loaded=false, loading=false, busy=false, epoch=0;
   let deviceMode=false;
   let savedCredentials=null, configFile=null, manualFile=false, messageKey='', fileDirectCountries=[];
@@ -348,7 +348,7 @@
       manualFile=manualPassword;
       const content=TolfShadowrocketConfig.build(username,password,manualFile,directCountries);
       fileDirectCountries=directCountries;saveDirectPreferences();
-      configFile=new File([content],TolfShadowrocketConfig.fileName,{type:'text/plain;charset=utf-8'});
+      configFile=new File([content],TolfShadowrocketConfig.fileName,{type:'text/plain'});
       $('srManualInstructions').open=false;
       installLink=null;installExpires=0;linkRequested=useLink;resumeLinkSetup=false;
       if(useLink)acceptInstallLink(result);
@@ -380,18 +380,22 @@
     finally{finish?.();if(token===epoch){busy=false;render();}}
   });
   $('srSaveCredentials').addEventListener('click',()=>{if(savedCredentials)download(new File(['\uFEFF',TolfShadowrocketConfig.credentialsText(savedCredentials.username,savedCredentials.password)],savedCredentials.username+'_TOLF_credentials.txt',{type:'text/plain;charset=utf-8'}));});
-  $('srShareConfig').addEventListener('click',async()=>{
-    const file=configFile;
+  // Invoke Share directly on the tap, before any asynchronous work.
+  async function shareConfiguration(file) {
     if(!file)return;
-    let canShare=false;
-    try {canShare=typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[file]});} catch {}
-    if(canShare){
-      try{await navigator.share({files:[file]});}
-      catch(error){if(error.name!=='AbortError')announce('error',true);}
+    const payload={files:[file]};
+    let supported=false;
+    try {
+      supported=typeof navigator.share==='function' && navigator.canShare?.(payload);
+    } catch {}
+    if(supported){
+      try {await navigator.share(payload);}
+      catch(error){if(error?.name!=='AbortError')announce('error',true);}
       return;
     }
     download(file);announce('fileRequested');
-  });
+  }
+  $('srShareConfig').addEventListener('click',()=>shareConfiguration(configFile));
   $('srBack').addEventListener('click',()=>{$('srAdditionalInfo').open=false;forgetInstallResume();configFile=null;installLink=null;installExpires=0;linkRequested=false;resumeLinkSetup=false;announce('');render();});
   $('srRetry').addEventListener('click',loadPasswordAccount);
   $('srOpenNative').addEventListener('click',()=>selectClient('native'));

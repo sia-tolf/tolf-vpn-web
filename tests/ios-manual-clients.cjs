@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({pilot=false,existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
+async function fixture({pilot=false,deviceState='pending',existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
  const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
  const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='',issuedLinks=0;
  if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
@@ -26,7 +26,7 @@ async function fixture({pilot=false,existing=false,country=null,directPreference
    if(pilot&&path==='/oc/shadowrocket/devices'){
      if(!body)return {enabled:true,displayName:'Test Owner',devices:pilotRows};
      assert.equal(body.action,'create');
-     pilotRows=[{id:'test',state:'pending',revision:1,label:body.label,username:body.username,spb:'tolf-oc-'+'3'.repeat(32)}];
+     pilotRows=[{id:'test',state:deviceState,revision:1,label:body.label,username:body.username,spb:'tolf-oc-'+'3'.repeat(32)}];
      return {device:pilotRows[0],password:'Aa12'.repeat(4)};
    }
    if(path==='/password/set'){assert.equal(body.createOnly,true);assert.equal(login,null);login=body.username;return {username:login};}
@@ -183,5 +183,35 @@ if(require.main===module)(async()=>{
  assert(!direct.q('srInstallLink').hidden);
  direct.q('srBack').click();assert(direct.q('srInstallLinkRow').hidden);assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
  direct.dom.window.close();
+ const dev=await fixture({existing:true,pilot:true,deviceState:'active'});
+ try{
+  dev.q('manualSetupLink').click();await dev.settle();
+  dev.w.tolfIosManual.select('shadowrocket');await dev.settle();
+  const form=dev.q('srDevices').querySelector('form'),label=form.querySelector('input');
+  label.value='iPad';label.dispatchEvent(new dev.w.Event('input'));
+  form.querySelector('button').click();await dev.settle();
+  const button=dev.q('srDevices').querySelector('article .sr-actions:not(.sr-d-manage) button.secondary');
+  const shares=[];
+  const nav=dev.w.navigator;
+  nav.canShare=data=>data.files.length===1&&data.files[0].type==='text/plain';
+  nav.share=async data=>{shares.push(data);};
+  button.click();
+  assert.equal(shares.length,1,'share is called on the click');
+  assert.deepEqual(Object.keys(shares[0]),['files']);
+  const config=shares[0].files[0];
+  assert.equal(config.name,'TOLF Shadowrocket.conf');
+  assert.match(await config.text(),/user=existing-user[.]ipad,/);
+  assert.equal(dev.files.length,0);
+  nav.share=async()=>{throw new dev.w.DOMException('Cancelled','AbortError');};
+  button.click();await dev.settle();
+  assert.equal(dev.files.length,0,'cancelling Share must not download the configuration');
+  assert.equal(dev.q('srMessage').textContent,'');
+  nav.canShare=()=>false;
+  button.click();await dev.settle();
+  assert.equal(dev.files.length,1);
+  assert.equal(dev.files[0].name,config.name);
+  assert.equal(await dev.files[0].text(),await config.text());
+ }finally{dev.w.close();}
+ console.log('PASS: Shadowrocket device file sharing, cancellation and download fallback');
  console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, four-server import, explicit password fallback, platform resets and secret cleanup');
 })().catch(error=>{console.error(error);process.exit(1);});
