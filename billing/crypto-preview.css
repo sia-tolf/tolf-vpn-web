@@ -36,3 +36,28 @@
 .crypto-payment-status:empty{display:none}
 .crypto-registry-link{color:var(--billing-blue);font-size:14px;justify-self:start}
 @media(max-width:700px){.crypto-send-box{grid-template-columns:1fr}}
+
+/* Three payment methods on one row, only when the administrator's crypto option is visible. */
+@media(min-width:761px){
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])){
+  grid-template-columns:minmax(0,1.8fr) repeat(2,minmax(0,1fr));
+  align-items:stretch;
+ }
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > label.payment-option:has(> input[value="card"]){grid-column:1;grid-row:1;min-width:0}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > label.payment-option:has(> input[value="bank"]){grid-column:2;grid-row:1;min-width:0}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > #cryptoPreviewOption{grid-column:3;grid-row:1;min-width:0;padding-inline:12px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > #bankInvoiceButton{grid-column:2;grid-row:2}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > .crypto-preview-panel{grid-column:1/-1}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])){column-gap:10px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > .payment-option{padding-inline:9px;gap:6px;font-size:14px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-brands{gap:7px;flex-wrap:nowrap}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-brand-mark{height:28px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-brand-visa{height:16px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-brand-mastercard{height:25px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-google-mark{width:68px;height:34px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-google-mark>.payment-brand-mark{height:58px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .crypto-choice-marker{width:18px;height:18px;flex-basis:18px}
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .crypto-option-caption small{font-size:11px}
+}
