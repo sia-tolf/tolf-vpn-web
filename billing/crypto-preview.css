@@ -40,7 +40,7 @@
 /* Three payment methods on one row, only when the administrator's crypto option is visible. */
 @media(min-width:761px){
  .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])){
-  grid-template-columns:minmax(0,1.8fr) repeat(2,minmax(0,1fr));
+  grid-template-columns:minmax(0,4fr) repeat(2,minmax(0,3fr));
   align-items:stretch;
  }
  .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) > label.payment-option:has(> input[value="card"]){grid-column:1;grid-row:1;min-width:0}
@@ -60,4 +60,9 @@
  .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .payment-google-mark>.payment-brand-mark{height:58px}
  .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .crypto-choice-marker{width:18px;height:18px;flex-basis:18px}
  .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])) .crypto-option-caption small{font-size:11px}
+}
+
+/* Keep the four payment logos readable on compact tablet viewports. */
+@media(min-width:761px) and (max-width:900px){
+ .billing-page #paymentMethods:has(> #cryptoPreviewOption:not([hidden])){grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr))}
 }
