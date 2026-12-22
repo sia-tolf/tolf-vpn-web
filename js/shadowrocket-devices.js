@@ -4,35 +4,35 @@ const srTexts={
 ru:{
  title:'Доступы Shadowrocket',intro:'Создай отдельный доступ для каждого устройства. Трафик и лимит подключений общие для аккаунта.',
  name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',regular:'Подключение с паролем сайта',direct:'Напрямую, без VPN',ru:'Домены России',lv:'Домены Латвии',
- active:'Готово',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',refresh:'Обновить статус',
+ details:'Показать реквизиты подключения',closeDetails:'Скрыть реквизиты подключения',active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
  user:'Логин',spb:'Логин для Санкт-Петербурга',extra:'Для Санкт-Петербурга логин отличается. Оба логина уже в файле.',pwd:'Пароль устройства',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
- private:'Сохрани файл сейчас. Он содержит пароль для четырёх серверов. После закрытия страницы пароль можно взять из файла или сменить.',saved:'Пароль остался в сохранённом файле. Для повторной установки выбери его или смени пароль устройства.',
+ private:'Сохрани файл в надёжном месте. В нём есть пароль.',saved:'Для повторной установки открой сохранённый файл или смени пароль.',
  install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Скачать конфигурацию',file:'Открыть сохранённый .conf',badFile:'Выбери файл этого устройства с действующим паролем.',rotate:'Сменить пароль',revoke:'Отозвать доступ',
  askRotate:'Сменить пароль этого устройства? После синхронизации установи новую конфигурацию. Старый файл перестанет работать.',
  askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
- wait:'Подожди…',error:'Не удалось подтвердить результат. Обнови статус перед повтором.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
+ wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
 },
 en:{
  title:'Shadowrocket devices',intro:'Create a separate login for each device. Traffic and connection limits are shared across your account.',
  name:'Device name',placeholder:'For example, iPad',add:'Create access',regular:'Connect with your website password',direct:'Direct connection without VPN',ru:'Russian domains',lv:'Latvian domains',
- active:'Ready',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',refresh:'Refresh status',
+ details:'Show connection details',closeDetails:'Hide connection details',active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
  user:'Username',spb:'Saint Petersburg username',extra:'Saint Petersburg uses a separate username. Both are in the file.',pwd:'Device password',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
- private:'Save the file now. It contains the password for all four servers. Once you close this page, use the saved file or change the device password.',saved:'The password is in your saved file. To reinstall, open it or change the device password.',
+ private:'Save the file securely. It contains your password.',saved:'The password is in your saved file. To reinstall, open it or change the device password.',
  install:'Install in Shadowrocket',link:'Prepare installation',download:'Download configuration',file:'Open saved .conf',badFile:'Select this device’s file with the current password.',rotate:'Change password',revoke:'Revoke access',
  askRotate:'Change this device’s password? After synchronization, install the new configuration. The old file will stop working.',
  askRevoke:'Revoke access for this device only? Its connection will be closed.',
- wait:'Please wait…',error:'Could not confirm the result. Refresh the status before trying again.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
+ wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
 },
 lv:{
  title:'Shadowrocket ierīces',intro:'Katrai ierīcei izveido atsevišķu piekļuvi. Datu apjoms un savienojumu limits kontam ir kopīgs.',
  name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',regular:'Pieslēgties ar vietnes paroli',direct:'Tieši bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',
- active:'Gatavs',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',refresh:'Atjaunināt statusu',
+ details:'Rādīt savienojuma datus',closeDetails:'Paslēpt savienojuma datus',active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
  user:'Lietotājvārds',spb:'Lietotājvārds Sanktpēterburgai',extra:'Sanktpēterburgai ir cits lietotājvārds. Abi ir failā.',pwd:'Ierīces parole',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
- private:'Saglabā failu tagad. Tajā ir visu četru serveru parole. Pēc lapas aizvēršanas izmanto saglabāto failu vai maini paroli.',saved:'Parole ir saglabātajā failā. Lai instalētu vēlreiz, atver to vai maini paroli.',
+ private:'Glabā failu drošā vietā. Tajā ir parole.',saved:'Parole ir saglabātajā failā. Lai instalētu vēlreiz, atver to vai maini paroli.',
  install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt konfigurāciju',file:'Atvērt saglabāto .conf',badFile:'Izvēlies šīs ierīces failu ar derīgu paroli.',rotate:'Mainīt paroli',revoke:'Atsaukt piekļuvi',
  askRotate:'Vai mainīt šīs ierīces paroli? Pēc sinhronizācijas instalē jauno konfigurāciju. Vecais fails vairs nedarbosies.',
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
- wait:'Lūdzu, uzgaidi…',error:'Rezultātu nevarēja apstiprināt. Pirms atkārtošanas atjaunini statusu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
+ wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
 }};
 function mountShadowDevices(root,legacy,apiRequest,download,countries){
   const path='/oc/shadowrocket/devices';
@@ -41,15 +41,16 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
   const btn=(key,fn,cls='secondary')=>{const n=el('button',cls,t(key));n.type='button';n.onclick=fn;return n;};
   const note=k=>el('p','sr-note',t(k));
   let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',direct=[],link=null;
+  let displayName='';
   const secrets=new Map();
   function reset(){
-    generation++;clearTimeout(timer);enabled=false;working=false;rows=[];draft='';link=null;msg='';secrets.clear();
+    generation++;clearTimeout(timer);enabled=false;working=false;rows=[];draft='';displayName='';link=null;msg='';secrets.clear();
     root.replaceChildren();root.hidden=true;legacy.open=true;legacy.querySelector('summary').hidden=true;
   }
   function status(key){
     msg=key;
     const target=root.querySelector('[role=status]');
-    if(target)target.textContent=key?t(key):'';
+    if(target){target.textContent=key?t(key):'';target.hidden=!key;}
   }
   function keyOf(r){return r.id+'/'+r.revision;}
   function file(r,pw){
@@ -76,6 +77,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     const data=await apiRequest(path,{cache:'no-store',timeoutMs:15000});
     if(gen!==generation)return;
     if(!data.enabled){reset();return;}
+    displayName=typeof data.displayName==='string'?data.displayName.trim():'';
     const prev=rows;rows=data.devices;
     for(const k of secrets.keys())if(!rows.some(r=>keyOf(r)===k))secrets.delete(k);
     if(prev.some(p=>p.state==='revoking'&&!rows.some(r=>p.id===r.id)))msg='revoked';
@@ -91,16 +93,17 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     try{await fn(gen);}
     catch(e){if(gen===generation)msg=({sr_duplicate:'dup',sr_limit:'limit',too_many_attempts:'rate',sr_invalid:'badFile',invalid_file:'badFile'})[e.message]||'error';}
     finally{if(gen===generation){
-      working=false;render();
+      working=false;
       if(rows.some(r=>r.state!=='active')){
         if(Date.now()<deadline)timer=setTimeout(()=>job(g=>refresh(g,true)),6500);
-        else if(!msg)status('slow');
+        else if(!msg)msg='slow';
       }
+      render();
     }}
   }
   function reload(){deadline=Date.now()+150000;return job(g=>refresh(g,true));}
   function mutate(action,r){
-    if(r&&!window.confirm(r.label+'\n\n'+t(action==='rotate'?'askRotate':'askRevoke')))return;
+    if(r&&!window.confirm(titleFor(r)+'\n\n'+t(action==='rotate'?'askRotate':'askRevoke')))return;
     if(action==='create'&&!draft.trim())return;
     return job(async gen=>{
       const answer=await post(r?{action,id:r.id,revision:r.revision}:{action,label:draft.trim()});
@@ -129,20 +132,36 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
       catch{input.focus();input.select();status('nocopy');}});
     row.append(copy);return box;
   }
+  function titleFor(r){
+    const norm=s=>s.trim().replace(/\s+/gu,' ').toLowerCase().replace(/ё/g,'е');
+    const label=norm(r.label),owner=norm(displayName);
+    return owner&&!label.includes(owner)?displayName+' · '+r.label:r.label;
+  }
   function card(r){
     const box=el('article','sr-d-card'),pw=secrets.get(keyOf(r));
-    box.append(el('h4','',r.label),el('p','sr-d-state',t(r.state)));
+    const state=el('p','sr-d-state',t(r.state));state.dataset.state=r.state;
+    box.append(el('h4','',titleFor(r)),state);
     if(r.state==='revoking')return box;
-    box.append(field('user',r.username));
-    const details=el('details');details.append(el('summary','',t('spb')),note('extra'),field('spb',r.spb));box.append(details);
+    const details=el('details','sr-d-credentials'),summary=el('summary','',t('details'));
+    const fields=el('div','sr-d-fields');
+    details.append(summary,fields);
+    details.ontoggle=()=>{
+      summary.textContent=t(details.open?'closeDetails':'details');
+      fields.replaceChildren();
+      if(!details.open)return;
+      fields.append(field('user',r.username));
+      if(pw)fields.append(field('pwd',pw,true));
+      else fields.append(note('saved'));
+      fields.append(field('spb',r.spb),note('extra'));
+    };
     const actions=el('div','sr-actions');
     if(pw){
-      box.append(field('pwd',pw,true),note('private'));
+      box.append(note('private'));
       if(r.state==='active'){
         if(link?.key===keyOf(r)&&link.until>Date.now()){
           const a=el('a','button-link primary',t('install'));a.href=link.href;a.rel='noreferrer';
           a.onclick=e=>{if(working||link?.key!==keyOf(r)||Date.now()>=link.until)e.preventDefault();link=null;setTimeout(render,0);};
-          actions.append(a);box.append(note('expiry'));
+          actions.append(a);a.title=t('expiry');
         }else actions.append(btn('link',()=>job(g=>prepare(r,pw,g)),'primary'));
       }
       actions.append(btn('download',()=>download(file(r,pw))));
@@ -164,7 +183,7 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     const manage=el('div','sr-actions sr-d-manage');
     if(r.state==='active')manage.append(btn('rotate',()=>mutate('rotate',r)));
     manage.append(btn('revoke',()=>mutate('revoke',r),'secondary sr-d-revoke'));
-    box.append(actions,manage);return box;
+    box.append(actions,manage,details);return box;
   }
   function render(){
     if(!enabled)return;
@@ -182,7 +201,10 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
       c.onchange=()=>{direct=direct.filter(x=>x!==code);if(c.checked)direct.push(code);link=null;render();root.querySelector('.sr-d-direct').open=true;};
       l.append(c,el('span','',t(code.toLowerCase())));opts.append(l);
     }
-    root.replaceChildren(el('h3','',t('title')),note('intro'),opts,form,notice,...rows.map(card),btn('refresh',reload));
+    notice.hidden=!notice.textContent;
+    const children=[el('h3','',t('title')),note('intro'),opts,form,notice];
+    if(!working&&(msg==='slow'||msg==='error'))children.push(btn('retry',reload,'secondary sr-d-retry'));
+    root.replaceChildren(...children,...rows.map(card));
     if(working)root.querySelectorAll('button,input').forEach(n=>n.disabled=true);
   }
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

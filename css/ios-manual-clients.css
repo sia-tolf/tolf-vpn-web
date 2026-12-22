@@ -166,3 +166,12 @@ body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
 #srDevices .sr-d-card .sr-note {line-height:1.45}
 #srLegacy>summary {border-top:1px solid var(--border)}
 @media(max-width:520px){#srDevices .sr-d-line input {flex-basis:100%}#srDevices .sr-d-line button {flex:1}#srDevices .sr-d-card{padding:12px}}
+#srDevices .sr-d-state {display:flex;align-items:center;gap:8px}
+#srDevices .sr-d-state::before {content:"";flex:0 0 9px;width:9px;height:9px;background:#ca850e;border-radius:50%}
+#srDevices .sr-d-state[data-state=active]::before {background:#179452}
+#srDevices .sr-d-credentials {border-top:1px solid var(--border);padding-top:2px;min-width:0}
+#srDevices .sr-d-credentials summary {min-height:44px;box-sizing:border-box;font-size:15px;line-height:20px}
+#srDevices .sr-d-fields {display:grid;min-width:0;gap:12px}
+#srDevices .sr-d-retry {min-height:44px;margin:6px 0 12px;width:100%}
+#srDevices .sr-d-card .sr-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+#srDevices .sr-d-card .sr-actions > :is(button,a) {display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px}

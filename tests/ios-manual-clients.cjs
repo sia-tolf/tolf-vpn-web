@@ -24,7 +24,7 @@ async function fixture({pilot=false,existing=false,country=null,directPreference
    if(path==='/password/capabilities')return {verifyAccountPassword:true,createOnly:true,shadowrocketInstall:remoteInstall};
    if(path==='/password/account')return {enabled:Boolean(login),username:login,shadowDevices:pilot};
    if(pilot&&path==='/oc/shadowrocket/devices'){
-     if(!body)return {enabled:true,devices:pilotRows};
+     if(!body)return {enabled:true,displayName:'Test Owner',devices:pilotRows};
      assert.equal(body.action,'create');
      pilotRows=[{id:'test',state:'pending',revision:1,label:body.label,username:'sr-'+'2'.repeat(20),spb:'tolf-oc-'+'3'.repeat(32)}];
      return {device:pilotRows[0],password:'A'.repeat(32)};
