@@ -160,7 +160,8 @@ body.ios-manual-setup #iosManualBody-native #legacyVpnPanel .vpn-overview-card{
 #srDevices .sr-d-manage {border-top:1px solid var(--border);padding-top:12px}
 #srDevices button.sr-d-revoke {color:var(--danger,#b93434)}
 #srDevices summary,#srLegacy>summary {cursor:pointer;padding:12px 0;font-weight:500}
-#srDevices .sr-d-direct {margin:6px 0 12px}
+#srDevices #srDirectSettings {margin:14px 0 18px;min-width:0}
+#srDevices .sr-form {margin-bottom:14px}
 #srDevices .sr-actions>* {flex:1 1 12rem;white-space:normal;overflow-wrap:anywhere;text-align:center}
 #srDevices .sr-d-card .sr-field {width:100%}
 #srDevices .sr-d-card .sr-note {line-height:1.45}

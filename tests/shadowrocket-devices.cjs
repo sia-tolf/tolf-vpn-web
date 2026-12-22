@@ -3,7 +3,15 @@ const fixture=require('./ios-manual-clients.cjs');
 (async()=>{
  for(const pilot of [false,true]){
   const f=await fixture({existing:true,pilot}),{w,d,q}=f;
-   if(pilot){const schedule=w.setTimeout;w.setTimeout=(fn,ms=0,...args)=>ms>=6000?0:schedule(fn,ms,...args);}
+  let pendingPoll;
+  if(pilot){
+   Object.defineProperty(d,'hidden',{value:false,configurable:true});
+   const schedule=w.setTimeout;
+   w.setTimeout=(fn,ms=0,...args)=>{
+    if(ms===6500){pendingPoll=fn;return 0;}
+    return ms>=6000?0:schedule(fn,ms,...args);
+   };
+  }
   try{
    d.documentElement.lang='ru';q('manualSetupLink').click();await f.settle();
    w.tolfIosManual.select('shadowrocket');await f.settle();
@@ -12,11 +20,31 @@ const fixture=require('./ios-manual-clients.cjs');
    assert.equal(q('srConfigPanel').hidden,false);
    if(pilot){
     assert.match(q('srDevices').textContent,/Создать доступ/);
+    assert.equal(d.querySelectorAll('#srDirectSettings').length,1);
+    assert(q('srDevices').contains(q('srDirectSettings')));
+    assert.equal(q('srLegacy').querySelector('summary').textContent,'Восстановить прежний профиль');
+    q('srLegacy').open=true;
+    assert(!q('srLegacy').contains(q('srDirectRu')));
+    assert(!q('srLegacy').contains(q('srDirectLv')));
+    q('srDirectRu').click();
+    q('srLegacy').open=false;
     const input=q('srDevices').querySelector('form input');
     input.value='iPad';input.dispatchEvent(new w.Event('input'));
     q('srDevices').querySelector('form button').click();await f.settle();
     assert.equal(q('srDevices').querySelector('h4').textContent,'Test Owner · iPad');
     const card=q('srDevices').querySelector('article');
+    input.value='draft';input.dispatchEvent(new w.Event('input'));
+    input.focus();input.setSelectionRange(2,2);
+    const changes=[];
+    const observer=new w.MutationObserver(records=>changes.push(...records));
+    observer.observe(q('srDevices'),{subtree:true,childList:true,attributes:true,characterData:true});
+    await pendingPoll();await f.settle();
+    observer.disconnect();
+    assert.equal(changes.length,0);
+    assert.equal(d.activeElement,input);
+    assert.equal(input.selectionStart,2);
+    assert.equal(input.value,'draft');
+    assert(q('srDirectRu').checked);
     const details=card.querySelector('.sr-d-credentials');
     assert.equal(card.lastElementChild,details);
     assert.equal(details.open,false);
@@ -32,6 +60,7 @@ const fixture=require('./ios-manual-clients.cjs');
     assert(!JSON.stringify(w.localStorage).includes('A'.repeat(32)));
     w.dispatchEvent(new w.CustomEvent('tolf:account-state',{detail:{authenticated:false}}));await f.settle();
     assert.equal(q('srDevices').childElementCount,0);
+    assert(q('srLegacy').contains(q('srDirectSettings')));
    }
   }finally{await f.settle();w.close();}
  }

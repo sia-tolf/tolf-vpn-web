@@ -2,8 +2,8 @@
 'use strict';
 const srTexts={
 ru:{
- title:'Доступы Shadowrocket',intro:'Создай отдельный доступ для каждого устройства. Трафик и лимит подключений общие для аккаунта.',
- name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',regular:'Подключение с паролем сайта',direct:'Напрямую, без VPN',ru:'Домены России',lv:'Домены Латвии',
+ title:'Доступы Shadowrocket',intro:'Логин и пароль для каждого устройства создаются автоматически и входят в файл настройки.',
+ name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',regular:'Восстановить прежний профиль',explain:'Для прежнего профиля нужен пароль сайта. Если ты создал отдельный доступ для устройства, используй его карточку выше.',
  details:'Показать реквизиты подключения',closeDetails:'Скрыть реквизиты подключения',active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
  user:'Логин',spb:'Логин для Санкт-Петербурга',extra:'Для Санкт-Петербурга логин отличается. Оба логина уже в файле.',pwd:'Пароль устройства',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
  private:'Сохрани файл в надёжном месте. В нём есть пароль.',saved:'Для повторной установки открой сохранённый файл или смени пароль.',
@@ -13,8 +13,8 @@ ru:{
  wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
 },
 en:{
- title:'Shadowrocket devices',intro:'Create a separate login for each device. Traffic and connection limits are shared across your account.',
- name:'Device name',placeholder:'For example, iPad',add:'Create access',regular:'Connect with your website password',direct:'Direct connection without VPN',ru:'Russian domains',lv:'Latvian domains',
+ title:'Shadowrocket devices',intro:'Each device gets its own username and password. Both are included in the configuration file.',
+ name:'Device name',placeholder:'For example, iPad',add:'Create access',regular:'Restore a previous profile',explain:'Use your website password only for an older, shared profile. For a device you added above, use its card.',
  details:'Show connection details',closeDetails:'Hide connection details',active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
  user:'Username',spb:'Saint Petersburg username',extra:'Saint Petersburg uses a separate username. Both are in the file.',pwd:'Device password',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
  private:'Save the file securely. It contains your password.',saved:'The password is in your saved file. To reinstall, open it or change the device password.',
@@ -24,8 +24,8 @@ en:{
  wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
 },
 lv:{
- title:'Shadowrocket ierīces',intro:'Katrai ierīcei izveido atsevišķu piekļuvi. Datu apjoms un savienojumu limits kontam ir kopīgs.',
- name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',regular:'Pieslēgties ar vietnes paroli',direct:'Tieši bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',
+ title:'Shadowrocket ierīces',intro:'Katrai ierīcei automātiski izveido lietotājvārdu un paroli. Abi ir konfigurācijas failā.',
+ name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',regular:'Atjaunot iepriekšējo profilu',explain:'Vietnes parole ir vajadzīga tikai iepriekšējam kopīgajam profilam. Ja ierīce pievienota augstāk, izmanto tās kartīti.',
  details:'Rādīt savienojuma datus',closeDetails:'Paslēpt savienojuma datus',active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
  user:'Lietotājvārds',spb:'Lietotājvārds Sanktpēterburgai',extra:'Sanktpēterburgai ir cits lietotājvārds. Abi ir failā.',pwd:'Ierīces parole',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
  private:'Glabā failu drošā vietā. Tajā ir parole.',saved:'Parole ir saglabātajā failā. Lai instalētu vēlreiz, atver to vai maini paroli.',
@@ -41,15 +41,29 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
   const btn=(key,fn,cls='secondary')=>{const n=el('button',cls,t(key));n.type='button';n.onclick=fn;return n;};
   const note=k=>el('p','sr-note',t(k));
   let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',direct=[],link=null;
-  let displayName='';
+  let displayName='',ui=null,background=false,hasLegacy=false,directVersion=0;
+  let polling=0;
+  const shared=document.getElementById('srDirectSettings');
+  const original=shared?.nextSibling;
+  const parent=shared?.parentNode;
+  const help=note('explain');
+  legacy.querySelector('summary').after(help);
+  const cards=new Map();
+  function routesChanged(){
+    if(!enabled)return;
+    direct=countries();directVersion++;link=null;render();
+  }
+  shared?.addEventListener('change',routesChanged);
   const secrets=new Map();
   function reset(){
     generation++;clearTimeout(timer);enabled=false;working=false;rows=[];draft='';displayName='';link=null;msg='';secrets.clear();
+    if(shared&&parent&&shared.parentNode!==parent)parent.insertBefore(shared,original);
+    ui=null;cards.clear();polling++;background=false;hasLegacy=false;help.hidden=true;
     root.replaceChildren();root.hidden=true;legacy.open=true;legacy.querySelector('summary').hidden=true;
   }
   function status(key){
     msg=key;
-    const target=root.querySelector('[role=status]');
+    const target=ui?.notice;
     if(target){target.textContent=key?t(key):'';target.hidden=!key;}
   }
   function keyOf(r){return r.id+'/'+r.revision;}
@@ -61,9 +75,10 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     return new File([text],'TOLF_Shadowrocket_'+r.username+'.conf',{type:'text/plain;charset=utf-8'});
   }
   function post(body){return apiRequest(path,{method:'POST',body:JSON.stringify(body),cache:'no-store',timeoutMs:30000});}
-  async function prepare(r,pw,gen){
+  async function prepare(r,pw,gen,ticket=polling){
+    const version=directVersion;
     const res=await post({action:'link',id:r.id,revision:r.revision,password:pw,directCountries:direct});
-    if(gen!==generation)return;
+    if(gen!==generation||version!==directVersion||ticket!==polling)return;
     const prefix='https://config.tolf.is/shadowrocket-install/';
     if(typeof res.url!=='string'||!res.url.startsWith(prefix)||!res.url.endsWith('/'+file(r,pw).name)||
        !/^[A-Za-z0-9_-]{43}$/.test(res.url.slice(prefix.length).split('/')[0])||res.url.slice(prefix.length).split('/').length!==2||
@@ -73,9 +88,9 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     link=current;
     setTimeout(()=>{if(link===current){link=null;render();}},res.expiresIn*1000);
   }
-  async function refresh(gen,auto=false){
+  async function refresh(gen,auto=false,ticket=polling){
     const data=await apiRequest(path,{cache:'no-store',timeoutMs:15000});
-    if(gen!==generation)return;
+    if(gen!==generation||ticket!==polling)return;
     if(!data.enabled){reset();return;}
     displayName=typeof data.displayName==='string'?data.displayName.trim():'';
     const prev=rows;rows=data.devices;
@@ -86,19 +101,36 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
       if(ready)await prepare(ready,secrets.get(keyOf(ready)),gen);
     }
   }
+  function schedule(){
+    clearTimeout(timer);
+    if(!enabled||!rows.some(r=>r.state!=='active'))return;
+    if(Date.now()>=deadline){if(!msg)msg='slow';return;}
+    timer=setTimeout(poll,6500);
+  }
+  async function poll(){
+    if(working||background||!enabled)return;
+    if(document.hidden||root.hidden){schedule();return;}
+    const gen=generation,ticket=++polling;
+    background=true;
+    try{
+      await refresh(gen,true,ticket);
+      if(gen===generation&&ticket===polling&&msg==='offline')msg='';
+    }catch{
+      if(gen===generation&&ticket===polling)msg='offline';
+    }finally{
+      if(gen===generation&&ticket===polling){
+        background=false;schedule();render();
+      }
+    }
+  }
   async function job(fn){
     if(working||!enabled)return;
-    clearTimeout(timer);
+    clearTimeout(timer);polling++;background=false;
     const gen=generation;working=true;msg='';render();
     try{await fn(gen);}
     catch(e){if(gen===generation)msg=({sr_duplicate:'dup',sr_limit:'limit',too_many_attempts:'rate',sr_invalid:'badFile',invalid_file:'badFile'})[e.message]||'error';}
     finally{if(gen===generation){
-      working=false;
-      if(rows.some(r=>r.state!=='active')){
-        if(Date.now()<deadline)timer=setTimeout(()=>job(g=>refresh(g,true)),6500);
-        else if(!msg)msg='slow';
-      }
-      render();
+      working=false;schedule();render();
     }}
   }
   function reload(){deadline=Date.now()+150000;return job(g=>refresh(g,true));}
@@ -187,7 +219,38 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
   }
   function render(){
     if(!enabled)return;
-    const summary=legacy.querySelector('summary');summary.hidden=false;summary.textContent=t('regular');
+    const lang=document.documentElement.lang;
+    if(!ui||ui.lang!==lang)mount(lang);
+    const message=working?t('wait'):msg?t(msg):'';
+    if(ui.notice.textContent!==message)ui.notice.textContent=message;
+    if(ui.notice.hidden!==!message)ui.notice.hidden=!message;
+    const retry=!working&&['error','slow','offline'].includes(msg);
+    if(retry&&!ui.retry.parentNode)ui.notice.after(ui.retry);
+    if(!retry&&ui.retry.parentNode)ui.retry.remove();
+    if(ui.input.value!==draft)ui.input.value=draft;
+    for(const [id,entry] of cards){
+      if(!rows.some(r=>r.id===id)){entry.node.remove();cards.delete(id);}
+    }
+    let previous=retry?ui.retry:ui.notice;
+    for(const r of rows){
+      const key=keyOf(r),signature=JSON.stringify([r.state,r.revision,titleFor(r),secrets.has(key),link?.key===key?link.until:0]);
+      let entry=cards.get(r.id);
+      if(!entry||entry.signature!==signature){
+        const node=card(r);
+        if(entry)entry.node.replaceWith(node);
+        entry={signature,node};cards.set(r.id,entry);
+      }
+      if(previous.nextElementSibling!==entry.node)previous.after(entry.node);
+      previous=entry.node;
+    }
+    for(const item of root.querySelectorAll('button,input')){
+      if(item.disabled!==working)item.disabled=working;
+    }
+  }
+  function mount(lang){
+    const summary=legacy.querySelector('summary');
+    summary.hidden=false;summary.textContent=t('regular');help.textContent=t('explain');help.hidden=!hasLegacy;
+    cards.clear();
     const form=el('form','sr-form'),label=el('label','sr-field'),input=el('input');
     input.type='text';input.value=draft;input.placeholder=t('placeholder');input.maxLength=48;input.required=true;
     input.autocomplete='off';input.oninput=()=>{draft=input.value;};
@@ -195,22 +258,17 @@ function mountShadowDevices(root,legacy,apiRequest,download,countries){
     const create=btn('add',null,'primary');create.type='submit';form.onsubmit=e=>{e.preventDefault();mutate('create');};
     form.append(label,create);
     const notice=el('p','sr-message',working?t('wait'):msg?t(msg):'');notice.setAttribute('role','status');
-    const opts=el('details','sr-d-direct');opts.append(el('summary','',t('direct')));
-    for(const code of ['RU','LV']){
-      const l=el('label','sr-check'),c=el('input');c.type='checkbox';c.checked=direct.includes(code);
-      c.onchange=()=>{direct=direct.filter(x=>x!==code);if(c.checked)direct.push(code);link=null;render();root.querySelector('.sr-d-direct').open=true;};
-      l.append(c,el('span','',t(code.toLowerCase())));opts.append(l);
-    }
-    notice.hidden=!notice.textContent;
-    const children=[el('h3','',t('title')),note('intro'),opts,form,notice];
-    if(!working&&(msg==='slow'||msg==='error'))children.push(btn('retry',reload,'secondary sr-d-retry'));
-    root.replaceChildren(...children,...rows.map(card));
-    if(working)root.querySelectorAll('button,input').forEach(n=>n.disabled=true);
+    const retry=btn('retry',reload,'secondary sr-d-retry');
+    const children=[el('h3','',t('title')),note('intro')];
+    if(shared)children.push(shared);
+    root.replaceChildren(...children,form,notice);
+    ui={lang,input,notice,retry};
   }
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  return {reset,start(){
-    reset();enabled=true;direct=countries();legacy.open=false;root.hidden=false;reload();
-  },visible(v){root.hidden=!enabled||!v;legacy.hidden=!v;}};
+  return {reset,start(legacyAvailable=true){
+    reset();enabled=true;hasLegacy=legacyAvailable;direct=countries();legacy.open=false;
+    legacy.hidden=!hasLegacy;root.hidden=false;reload();
+  },visible(v){root.hidden=!enabled||!v;legacy.hidden=!v||(enabled&&!hasLegacy);}};
 }
 window.tolfShadowDevices=mountShadowDevices;
 })();
