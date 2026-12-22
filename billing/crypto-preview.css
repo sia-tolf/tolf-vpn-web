@@ -1,0 +1,22 @@
+.billing-page .crypto-preview-option{grid-column:1/-1;justify-content:flex-start;text-align:left;gap:12px;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.crypto-preview-option[hidden],.crypto-preview-panel[hidden]{display:none!important}
+.crypto-choice-marker{width:20px;height:20px;flex:0 0 20px;box-sizing:border-box;border:2px solid var(--secondary);border-radius:50%}
+.crypto-option-caption{display:flex;flex-direction:column;gap:3px;min-width:0}
+.crypto-option-caption small{font-size:12px;font-weight:400;color:var(--secondary)}
+.crypto-preview-active .billing-page .crypto-preview-option{background:var(--billing-selected);border-color:var(--billing-blue);box-shadow:inset 0 0 0 1px var(--billing-blue)}
+.crypto-preview-active .crypto-choice-marker{border:6px solid var(--billing-blue)}
+.crypto-preview-active #paymentMethods label.payment-option:has(input:checked){background:var(--card);border-color:var(--border);box-shadow:none}
+.crypto-preview-active #paymentMethods label.payment-option input{opacity:.55}
+.crypto-preview-active .billing-checkout :is(.checkout-action,.trust-note,#sandboxConsent,#paymentPreviewNote,#bankInvoiceButton){display:none!important}
+.crypto-preview-panel{grid-column:1/-1;padding:20px;display:grid;gap:16px}
+.crypto-preview-panel h2,.crypto-preview-note,.crypto-preview-rate,.crypto-preview-details{margin:0}
+.crypto-preview-note{font-size:14px;color:var(--secondary)}
+.crypto-preview-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.crypto-preview-inputs label{display:flex;flex-direction:column;gap:6px}
+.crypto-preview-inputs select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--card);font:inherit}
+.crypto-preview-details>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;border-bottom:1px solid var(--border)}
+.crypto-preview-details dt{color:var(--secondary)}
+.crypto-preview-details dd{margin:0;text-align:right;font-weight:600;max-width:65%}
+.crypto-preview-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.crypto-preview-actions a{color:var(--billing-blue)}
+@media(max-width:500px){.crypto-preview-inputs{grid-template-columns:1fr}.crypto-preview-panel{padding:14px}.crypto-preview-details>div{gap:8px}.crypto-preview-details dd{max-width:60%}}
