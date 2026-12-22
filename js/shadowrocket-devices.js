@@ -7,7 +7,7 @@ ru:{
  details:'Показать реквизиты подключения',closeDetails:'Скрыть реквизиты подключения',active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
  user:'Логин',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
  private:'Сохрани файл в надёжном месте. В нём есть пароль.',
- install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Скачать конфигурацию',rotate:'Сменить пароль',revoke:'Отозвать доступ',
+ install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Загрузить',rotate:'Сменить пароль',revoke:'Отозвать доступ',
  askRotate:'Сменить пароль AnyConnect? После синхронизации установи новую конфигурацию. Старый файл перестанет работать.',
  askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
  wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
@@ -18,7 +18,7 @@ en:{
  details:'Show connection details',closeDetails:'Hide connection details',active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
  user:'Username',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
  private:'Save the file securely. It contains your password.',
- install:'Install in Shadowrocket',link:'Prepare installation',download:'Download configuration',rotate:'Change password',revoke:'Revoke access',
+ install:'Install in Shadowrocket',link:'Prepare installation',download:'Download',rotate:'Change password',revoke:'Revoke access',
  askRotate:'Change the AnyConnect password? After synchronization, install the new configuration. The old file will stop working.',
  askRevoke:'Revoke access for this device only? Its connection will be closed.',
  wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
@@ -29,7 +29,7 @@ lv:{
  details:'Rādīt savienojuma datus',closeDetails:'Paslēpt savienojuma datus',active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
  user:'Lietotājvārds',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
  private:'Glabā failu drošā vietā. Tajā ir parole.',
- install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt konfigurāciju',rotate:'Mainīt paroli',revoke:'Atsaukt piekļuvi',
+ install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt',rotate:'Mainīt paroli',revoke:'Atsaukt piekļuvi',
  askRotate:'Vai mainīt šīs AnyConnect paroli? Pēc sinhronizācijas instalē jauno konfigurāciju. Vecais fails vairs nedarbosies.',
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
  wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'

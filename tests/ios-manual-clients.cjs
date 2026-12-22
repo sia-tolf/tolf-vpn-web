@@ -72,7 +72,7 @@ if(require.main===module)(async()=>{
  assert(!q('srPrepare').disabled);
  q('srConfigForm').dispatchEvent(new w.Event('submit',{cancelable:true}));await f.settle();
  assert(!q('srReady').hidden);assert.equal(calls.filter(x=>x.path==='/password/verify').length,1,'Verify the current password without asking the user to enter it again');
- assert.equal(q('srShareConfig').textContent,'Скачать');
+ assert.equal(q('srShareConfig').textContent,'Загрузить');
  assert.equal(q('srDownloadConfig'),null);
  assert.equal(q('srManualInstructions').open,false);
  assert.equal(q('srManualInstructions').querySelector('summary').textContent,'Ручная установка файла');
@@ -184,6 +184,7 @@ if(require.main===module)(async()=>{
  direct.q('srBack').click();assert(direct.q('srInstallLinkRow').hidden);assert.equal(direct.q('srInstallLink').getAttribute('href'),null);
  direct.dom.window.close();
  const dev=await fixture({existing:true,pilot:true,deviceState:'active'});
+ dev.d.documentElement.lang='en';
  try{
   dev.q('manualSetupLink').click();await dev.settle();
   dev.w.tolfIosManual.select('shadowrocket');await dev.settle();
@@ -191,6 +192,7 @@ if(require.main===module)(async()=>{
   label.value='iPad';label.dispatchEvent(new dev.w.Event('input'));
   form.querySelector('button').click();await dev.settle();
   const button=dev.q('srDevices').querySelector('article .sr-actions:not(.sr-d-manage) button.secondary');
+  assert.equal(button.textContent,'Download');
   const shares=[];
   const nav=dev.w.navigator;
   nav.canShare=data=>data.files.length===1&&data.files[0].type==='text/plain';
