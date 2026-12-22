@@ -264,7 +264,7 @@
       if(!caps.verifyAccountPassword||!caps.createOnly)throw new Error('unavailable');
       if(typeof data.enabled!=='boolean'||data.enabled&&!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(data.username))throw new Error('unavailable');
       remoteInstallAvailable=caps.shadowrocketInstall===true;
-      if(data.shadowDevices===true)devices?.start(data.enabled);else devices?.reset();
+      if(data.shadowDevices===true)devices?.start(data.username);else devices?.reset();
       login=data.enabled?data.username:null;loaded=true;$('srUsername').value=login||'';
     }catch(error){if(token===epoch){announce(words.en[error.message]?error.message:'error',true);$('srRetry').hidden=false;}}
     finally{if(token===epoch){loading=false;render();}}

@@ -26,8 +26,8 @@ async function fixture({pilot=false,existing=false,country=null,directPreference
    if(pilot&&path==='/oc/shadowrocket/devices'){
      if(!body)return {enabled:true,displayName:'Test Owner',devices:pilotRows};
      assert.equal(body.action,'create');
-     pilotRows=[{id:'test',state:'pending',revision:1,label:body.label,username:'sr-'+'2'.repeat(20),spb:'tolf-oc-'+'3'.repeat(32)}];
-     return {device:pilotRows[0],password:'A'.repeat(32)};
+     pilotRows=[{id:'test',state:'pending',revision:1,label:body.label,username:body.username,spb:'tolf-oc-'+'3'.repeat(32)}];
+     return {device:pilotRows[0],password:'Aa12'.repeat(4)};
    }
    if(path==='/password/set'){assert.equal(body.createOnly,true);assert.equal(login,null);login=body.username;return {username:login};}
    if(path==='/password/verify'){if(body.password==='Wrong_password_12345')throw new Error('invalid_credentials');return {username:login,...(body.shadowrocketInstall?{shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+(String.fromCharCode(65+issuedLinks++).repeat(43))+'/TOLF_Shadowrocket_'+login+'.conf',shadowrocketInstallExpiresIn:300}:{})};}
