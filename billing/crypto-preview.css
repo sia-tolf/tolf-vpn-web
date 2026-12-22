@@ -40,7 +40,7 @@
 /* Three payment methods on one row, only when the administrator's crypto option is visible. */
 @media(min-width:761px){
  .billing-page #paymentMethods.crypto-methods-visible{
-  grid-template-columns:minmax(0,38fr) repeat(2,minmax(0,31fr)) !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   align-items:stretch;
  }
  .billing-page #paymentMethods.crypto-methods-visible > label.payment-option:has(> input[value="card"]){grid-column:1;grid-row:1;min-width:0}
@@ -49,7 +49,7 @@
  .billing-page #paymentMethods.crypto-methods-visible > #bankInvoiceButton{grid-column:2;grid-row:2}
  .billing-page #paymentMethods.crypto-methods-visible > .crypto-preview-panel{grid-column:1/-1}
 }
-@media(min-width:761px) and (max-width:1000px){
+@media(min-width:761px){
  .billing-page #paymentMethods.crypto-methods-visible{column-gap:10px}
  .billing-page #paymentMethods.crypto-methods-visible > .payment-option{padding-inline:9px;gap:6px;font-size:14px}
  .billing-page #paymentMethods.crypto-methods-visible .payment-brands{gap:7px;flex-wrap:nowrap}
@@ -70,4 +70,29 @@
  .billing-page #paymentMethods.crypto-methods-visible .payment-brand-mastercard{height:23px}
  .billing-page #paymentMethods.crypto-methods-visible .payment-google-mark{width:63px;height:31px}
  .billing-page #paymentMethods.crypto-methods-visible .payment-google-mark>.payment-brand-mark{height:54px}
+}
+
+/* Use the existing Apple Pay artwork, inverting it inside a pill of the
+   same visible proportions as the Google Pay acceptance mark. */
+.billing-page .payment-apple-mark{
+ display:flex;align-items:center;justify-content:center;
+ width:75px;height:40px;flex-shrink:0;
+ background:#000;border-radius:999px;overflow:hidden;
+}
+.billing-page .payment-apple-mark > .payment-brand-mark{
+ display:block;width:112%;height:auto;max-width:none;flex-shrink:0;
+ filter:invert(1);clip-path:inset(6%);object-fit:contain;
+}
+@media(min-width:761px){
+ .billing-page #paymentMethods.crypto-methods-visible .payment-apple-mark{width:59px;height:31px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-apple-mark > .payment-brand-mark{width:112%;height:auto}
+}
+@media(min-width:761px) and (max-width:900px){
+ .billing-page #paymentMethods.crypto-methods-visible .payment-brands{gap:4px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-brand-visa{height:12px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-brand-mastercard{height:20px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-google-mark{width:53px;height:28px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-google-mark>.payment-brand-mark{height:46px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-apple-mark{width:47px;height:25px}
+ .billing-page #paymentMethods.crypto-methods-visible .payment-apple-mark > .payment-brand-mark{height:auto}
 }
