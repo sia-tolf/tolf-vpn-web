@@ -145,15 +145,16 @@ class AccountsTests(unittest.TestCase):
 
     def test_password_registration_marks_only_committed_trial_account(self):
         route=next(r.endpoint for r in self.app.routes if r.path=='/password/register')
+        test_password='Trial-Lime!86'
         for name,purpose in [('trial-user','trial'),('ordinary-user',None)]:
-            payload={'username':name,'password':'Unpredictable!9-Lime-86-Cloud'}
+            payload={'username':name,'password':test_password}
             if purpose:payload['registrationPurpose']=purpose
             route(self.request(),payload)
             with self.a.db() as c:
                 uid=c.execute('SELECT user_id FROM account_passwords WHERE username=?',(name,)).fetchone()[0]
                 marked=c.execute('SELECT 1 FROM account_trial_registrations WHERE user_id=?',(uid,)).fetchone()
                 self.assertEqual(bool(marked),purpose is not None)
-        self.status(400,lambda:route(self.request(),{'username':'invalid-purpose','password':'Unpredictable!9-Lime-86-Cloud','registrationPurpose':'anything'}))
+        self.status(400,lambda:route(self.request(),{'username':'invalid-purpose','password':test_password,'registrationPurpose':'anything'}))
         with self.a.db() as c:self.assertIsNone(c.execute('SELECT 1 FROM account_passwords WHERE username=?',('invalid-purpose',)).fetchone())
 
     def test_deletion_guards_do_not_touch_any_users_or_nodes(self):
