@@ -21,7 +21,7 @@ const fixture=require('./ios-manual-clients.cjs');
    w.tolfIosManual.select('shadowrocket');await f.settle();
    assert.equal(q('srDevices').hidden,!pilot);
    assert.equal(q('srLegacy').open,!pilot);
-   assert.equal(q('srConfigPanel').hidden,false);
+   assert.equal(q('srConfigPanel').hidden,pilot);
    if(pilot){
     assert.match(q('srDevices').textContent,/Создать доступ/);
     assert.equal(d.querySelectorAll('#srDirectSettings').length,1);
@@ -35,6 +35,7 @@ const fixture=require('./ios-manual-clients.cjs');
     const input=q('srDevices').querySelector('form input');
     input.value='iPad';input.dispatchEvent(new w.Event('input'));
     const login=q('srDevices').querySelectorAll('form input')[1];
+    assert(login.readOnly);
     assert.equal(login.value,'existing-user.ipad');
     login.value='custom.tablet';login.dispatchEvent(new w.Event('input'));
     q('srDevices').querySelector('form button').click();
@@ -74,7 +75,7 @@ const fixture=require('./ios-manual-clients.cjs');
     assert.equal(card.querySelector('input'),null);
     details.open=true;await new Promise(r=>setTimeout(r,15));
     assert.equal(details.querySelectorAll('input').length,2);
-    assert.equal(details.querySelector('input').value,'custom.tablet');
+    assert.equal(details.querySelector('input').value,'existing-user.ipad');
     assert.equal(details.querySelector('input[type=password]').value.length,16);
     assert.equal(details.querySelectorAll('button[data-icon=copy]').length,2);
     details.querySelector('[data-icon=show]').click();
@@ -94,5 +95,29 @@ const fixture=require('./ios-manual-clients.cjs');
    }
   }finally{await f.settle();w.close();}
  }
+ const f=await fixture({existing:false,pilot:true}),{w,d,q}=f;
+ try{
+  d.documentElement.lang='ru';q('manualSetupLink').click();await f.settle();
+  w.tolfIosManual.select('shadowrocket');await f.settle();
+  assert(q('srDevices').hidden&&!q('srLegacy').hidden&&q('srLegacy').open);
+  assert(!q('srAccountForm').hidden);
+  assert.match(q('srAccountForm').textContent,/Зарегистрируйте логин TOLF/);
+  assert(!f.calls.some(c=>c.path==='/oc/shadowrocket/devices'));
+  q('srNewUsername').value='Test-User';
+  q('srNewPassword').value=q('srRepeatPassword').value='Test_only_2026';
+  q('srAccountForm').dispatchEvent(new w.Event('submit',{cancelable:true}));await f.settle();
+  assert(q('srLegacy').hidden&&q('srAccountForm').hidden&&!q('srDevices').hidden);
+  assert.equal(q('srNewPassword').value+q('srRepeatPassword').value+q('srPassword').value,'');
+  assert.equal(f.calls.filter(c=>c.path==='/password/set').length,1);
+  assert(!f.calls.some(c=>c.path==='/password/register'||c.path==='/password/verify'));
+  const [device,login]=q('srDevices').querySelectorAll('form input');
+  assert(login.readOnly);assert.equal(login.value,'test-user');
+  for(const [label,suffix] of [['iPhone','iphone'],['iPad','ipad'],['Мой планшет','moy-planshet'],['Rīgas tālrunis','rigas-talrunis']]){
+   device.value=label;device.dispatchEvent(new w.Event('input'));
+   assert.equal(login.value,'test-user.'+suffix);
+  }
+  assert(!f.calls.some(c=>c.body?.action==='create'));
+ }finally{w.close();}
+ console.log('PASS registration and automatic device usernames');
  console.log('PASS integrated pilot, legacy account, independent credentials, pending, logout cleanup');
 })().catch(err=>{console.error(err.message.slice(0,120));process.exitCode=1;});
