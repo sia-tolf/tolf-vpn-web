@@ -26,10 +26,10 @@
 .crypto-send-box{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:center}
 .crypto-payment-qr{width:220px;height:220px;max-width:100%;image-rendering:pixelated;background:white;padding:8px;border-radius:10px;justify-self:center}
 .crypto-payment-copyfields{display:grid;gap:12px;min-width:0}
-.crypto-payment-copyfields label,.crypto-hash-label{display:flex;flex-direction:column;gap:6px;min-width:0}
-.crypto-copy-line{display:flex;gap:8px;align-items:center;min-width:0}
-.crypto-copy-line input,.crypto-hash-label input{min-width:0;width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--card);font:inherit}
-.crypto-copy-line input{font-family:ui-monospace,monospace;font-size:13px}
+.crypto-recipient,.crypto-hash-label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.crypto-copy-line{display:flex;gap:12px;align-items:center;min-width:0;flex-wrap:wrap}
+.crypto-hash-label input{min-width:0;width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--card);font:inherit}
+.crypto-recipient-address{flex:1 1 200px;min-width:0;font-family:ui-monospace,monospace;font-size:14px;line-height:1.55;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;color:var(--text)}
 .crypto-copy-line button{flex:none}
 .crypto-send-box .crypto-preview-note{grid-column:1/-1}
 .crypto-payment-status{margin:0;color:var(--text);font-size:14px}
