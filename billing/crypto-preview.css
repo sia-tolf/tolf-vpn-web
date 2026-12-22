@@ -20,3 +20,19 @@
 .crypto-preview-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .crypto-preview-actions a{color:var(--billing-blue)}
 @media(max-width:500px){.crypto-preview-inputs{grid-template-columns:1fr}.crypto-preview-panel{padding:14px}.crypto-preview-details>div{gap:8px}.crypto-preview-details dd{max-width:60%}}
+.crypto-pay-button{width:100%;margin:0}
+.crypto-payment-details[hidden],.crypto-send-box[hidden],.crypto-payment-details [hidden],.crypto-pay-button[hidden],.crypto-preview-rate[hidden]{display:none!important}
+.crypto-payment-details{display:grid;gap:14px}
+.crypto-send-box{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:center}
+.crypto-payment-qr{width:220px;height:220px;max-width:100%;image-rendering:pixelated;background:white;padding:8px;border-radius:10px;justify-self:center}
+.crypto-payment-copyfields{display:grid;gap:12px;min-width:0}
+.crypto-payment-copyfields label,.crypto-hash-label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.crypto-copy-line{display:flex;gap:8px;align-items:center;min-width:0}
+.crypto-copy-line input,.crypto-hash-label input{min-width:0;width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;color:var(--text);background:var(--card);font:inherit}
+.crypto-copy-line input{font-family:ui-monospace,monospace;font-size:13px}
+.crypto-copy-line button{flex:none}
+.crypto-send-box .crypto-preview-note{grid-column:1/-1}
+.crypto-payment-status{margin:0;color:var(--text);font-size:14px}
+.crypto-payment-status:empty{display:none}
+.crypto-registry-link{color:var(--billing-blue);font-size:14px;justify-self:start}
+@media(max-width:700px){.crypto-send-box{grid-template-columns:1fr}}
