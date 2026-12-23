@@ -166,7 +166,7 @@
   let statusBadge = null, revokingId=null, revokeNotice=null;
   window.isAnyConnectRevoking=()=>Boolean(revokingId);
   const incomingDevice = new URLSearchParams(window.location?.search || "").get("ocDevice");
-  let setupDestination = null, transferNotice = "";
+  let setupDestination = null, transferNotice = "", transferShareNotice = "";
   let setupSteps = null;
   let confirmedDeviceId = null;
   let importedDeviceId = null;
@@ -212,9 +212,9 @@
   };
   const transferCopy = () => TRANSFER_COPY[document.documentElement.lang] || TRANSFER_COPY.en;
   const DELIVERY_COPY = {
-    ru: {local:"Настроить на этом устройстве", remote:"Создать ссылку для другого устройства", help:"Откройте эту ссылку на нужном устройстве и войдите в тот же аккаунт TOLF. Будет выбран этот доступ. Затем добавьте соединение и импортируйте сертификат.", copy:"Скопировать ссылку", share:"Поделиться ссылкой", copied:"Ссылка скопирована", missing:"Этот доступ недоступен в текущем аккаунте. Войдите в аккаунт, в котором он создан."},
-    en: {local:"Set up on this device", remote:"Create link for another device", help:"Open this link on the target device and sign in to the same TOLF account. This access will be selected. Then add the connection and import the certificate.", copy:"Copy link", share:"Share link", copied:"Link copied", missing:"This access is unavailable in this account. Sign in to the account that created it."},
-    lv: {local:"Iestatīt šajā ierīcē", remote:"Izveidot saiti citai ierīcei", help:"Atveriet saiti vajadzīgajā ierīcē un piesakieties tajā pašā TOLF kontā. Tiks izvēlēta šī piekļuve. Pēc tam pievienojiet savienojumu un importējiet sertifikātu.", copy:"Kopēt saiti", share:"Kopīgot saiti", copied:"Saite nokopēta", missing:"Šī piekļuve šajā kontā nav pieejama. Piesakieties kontā, kurā tā izveidota."}
+    ru: {local:"Настроить на этом устройстве", remote:"Создать ссылку для другого устройства", help:"Откройте эту ссылку на нужном устройстве и войдите в тот же аккаунт TOLF. Будет выбран этот доступ. Затем добавьте соединение и импортируйте сертификат.", copy:"Скопировать ссылку", share:"Поделиться ссылкой", copied:"Ссылка скопирована", shareCopied:"Меню «Поделиться» недоступно. Ссылка скопирована.", shareManual:"Не удалось открыть меню «Поделиться». Скопируйте выделенную ссылку.", shareCancelled:"Если меню не открылось, воспользуйтесь значком копирования.", missing:"Этот доступ недоступен в текущем аккаунте. Войдите в аккаунт, в котором он создан."},
+    en: {local:"Set up on this device", remote:"Create link for another device", help:"Open this link on the target device and sign in to the same TOLF account. This access will be selected. Then add the connection and import the certificate.", copy:"Copy link", share:"Share link", copied:"Link copied", shareCopied:"Sharing unavailable. Link copied.", shareManual:"Unable to open the share sheet. Copy the selected link.", shareCancelled:"If the share sheet did not open, use the copy icon.", missing:"This access is unavailable in this account. Sign in to the account that created it."},
+    lv: {local:"Iestatīt šajā ierīcē", remote:"Izveidot saiti citai ierīcei", help:"Atveriet saiti vajadzīgajā ierīcē un piesakieties tajā pašā TOLF kontā. Tiks izvēlēta šī piekļuve. Pēc tam pievienojiet savienojumu un importējiet sertifikātu.", copy:"Kopēt saiti", share:"Kopīgot saiti", copied:"Saite nokopēta", shareCopied:"Kopīgošanas izvēlne nav pieejama. Saite nokopēta.", shareManual:"Neizdevās atvērt kopīgošanas izvēlni. Kopējiet atlasīto saiti.", shareCancelled:"Ja kopīgošanas izvēlne neatvērās, izmantojiet kopēšanas ikonu.", missing:"Šī piekļuve šajā kontā nav pieejama. Piesakieties kontā, kurā tā izveidota."}
   };
   const deliveryCopy = () => DELIVERY_COPY[document.documentElement.lang] || DELIVERY_COPY.en;
   const SESSION_COPY = {
@@ -320,7 +320,7 @@
     confirmedDeviceId = null;
     importedDeviceId = null;
     transferGrant = null; clearTimeout(transferTimer);
-    setupDestination = null; transferNotice = "";
+    setupDestination = null; transferNotice = ""; transferShareNotice = "";
     selectedId = id; saveSetup(); grant = null; clearCopyNotice(); clearDownloadedPackage();
     window.refreshAnyConnectTransport?.(); render();
   }
@@ -458,7 +458,7 @@
       if(state==='revoked')devices=devices.filter(item=>item.id!==d.id);
       else d.state=state;
       selectedId=state==='revoked'?null:d.id;
-      grant=null;transferGrant=null;setupDestination=null;transferNotice='';
+      grant=null;transferGrant=null;setupDestination=null;transferNotice=''; transferShareNotice = "";
       confirmedDeviceId=null;importedDeviceId=null;
       clearTimeout(transferTimer);clearCopyNotice();clearDownloadedPackage();saveSetup();
       revokeNotice=d.label+' — '+(state==='revoked'?copy().revoked:copy().revokePending);
@@ -785,7 +785,7 @@
       }else for (const [destination, text] of [["local",delivery.local],["remote",delivery.remote]]) {
         if (destination==='local'&&(currentPlatform==='ios'||(currentPlatform==='android'&&window.tolfClientPlatform!=='android')))continue;
         const action = button(text, () => {
-          setupDestination = destination; transferNotice = "";
+          setupDestination = destination; transferNotice = ""; transferShareNotice = "";
           if (destination === "remote") {
             grant = null; clearCopyNotice(); clearDownloadedPackage();
             if (!(transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) &&
@@ -793,7 +793,7 @@
               transferGrant = null;
               return perform(async token => {
                 const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
-                if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
+                if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; transferShareNotice = ""; }
               },'link');
             }
           }
@@ -814,10 +814,11 @@
           const setupLink = transferGrant.setupUrl;
           const actions = element("div", null, "oc-actions oc-import-actions oc-transfer-actions");
           const fieldRow = element("div", null, "oc-transfer-field");
-          const field = element("input"); field.type = "text"; field.readOnly = true; field.value = setupLink; field.setAttribute("aria-label", delivery.copy); fieldRow.append(field);
+          const field = element("input"); field.type = "text"; field.readOnly = true; field.className = "oc-transfer-input"; field.value = setupLink; field.setAttribute("aria-label", delivery.copy); fieldRow.append(field);
           const control = element("span", null, "oc-copy-control");
           const icon = button("", async () => {
             const token = epoch, current = transferGrant;
+            transferShareNotice = "";
             try { await copyText(setupLink); if (token !== epoch || transferGrant !== current || selectedId !== d.id) return; transferNotice = delivery.copied; }
             catch { if (token !== epoch || transferGrant !== current) return; transferNotice = c.failed; }
             clearTimeout(transferTimer); render(); transferTimer = setTimeout(() => { transferNotice = ""; render(); }, 2000);
@@ -827,12 +828,53 @@
           if (transferNotice) { const notice = element("span", transferNotice, "oc-copy-feedback"); notice.setAttribute("role", "status"); control.append(notice); }
           fieldRow.append(control); actions.append(fieldRow);
           actions.append(button(delivery.share, async () => {
+            const token = epoch, current = transferGrant;
+            const valid = () => token === epoch && transferGrant === current &&
+              selectedId === d.id && setupDestination === "remote" && Date.parse(current.expiresAt) > Date.now();
+            if (!valid()) return;
+            clearTimeout(transferTimer); transferNotice = ""; transferShareNotice = "";
             try {
-              if (typeof navigator !== "undefined" && navigator.share) await navigator.share({title:"TOLF AnyConnect — " + d.label, url:setupLink});
-              else icon.click();
-            } catch { }
+              // Share the complete invitation as text on Apple devices: its
+              // fragment is the installation token and must stay intact.
+              const data = currentPlatform === "ios" || window.tolfClientPlatform === "ios"
+                ? {text:setupLink} : {url:setupLink};
+              if (typeof navigator !== "undefined" && typeof navigator.share === "function" &&
+                  (typeof navigator.canShare !== "function" || navigator.canShare(data))) {
+                await navigator.share(data);
+                if (valid()) render();
+                return;
+              }
+            } catch (cause) {
+              if (!valid()) return;
+              if (cause?.name === "AbortError") {
+                transferShareNotice = delivery.shareCancelled; render(); return;
+              }
+            }
+            if (!valid()) return;
+            try {
+              // A native share rejection can consume the user gesture.
+              // Only say copied after a confirmed clipboard operation.
+              if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(setupLink);
+              } else {
+                field.focus?.(); field.select?.(); field.setSelectionRange?.(0, setupLink.length);
+                if (typeof document.execCommand !== "function" || !document.execCommand("copy")) throw Error("Clipboard unavailable");
+              }
+              if (!valid()) return;
+              transferShareNotice = delivery.shareCopied; render();
+            } catch {
+              if (!valid()) return;
+              transferShareNotice = delivery.shareManual; render();
+              const input = root.querySelector(".oc-transfer-input");
+              input?.focus?.(); input?.select?.(); input?.setSelectionRange?.(0, setupLink.length);
+            }
           }));
-          transfer.append(actions, element("p", t.expires + " " + new Date(transferGrant.expiresAt).toLocaleString(), "oc-note"));
+          transfer.append(actions);
+          if (transferShareNotice) {
+            const feedback = element("p", transferShareNotice, "oc-note");
+            feedback.setAttribute("role","status"); feedback.setAttribute("aria-live","polite"); transfer.append(feedback);
+          }
+          transfer.append(element("p", t.expires + " " + new Date(transferGrant.expiresAt).toLocaleString(), "oc-note"));
         } else {
           if (capabilities?.guestSetup !== true) transfer.append(element("p", t.update, "oc-note"));
         }
@@ -934,7 +976,7 @@
     const saved = account ? savedSetup() : {};
     selectedId = incomingDevice || null;
     ingressId = ['moscow','riga','us'].includes(saved.ingressId) ? saved.ingressId : 'moscow';
-    setupDestination = incomingDevice ? "local" : null; transferNotice = "";
+    setupDestination = incomingDevice ? "local" : null; transferNotice = ""; transferShareNotice = "";
     confirmedDeviceId = null;
     importedDeviceId = null;
     transferGrant = null; clearTimeout(transferTimer);
@@ -955,7 +997,7 @@
   setInterval(() => {
     if (!busy && grant && Date.parse(grant.expiresAt) <= Date.now()) { grant = null; clearCopyNotice(); clearDownloadedPackage(); message = copy().expired; render(); }
   }, 1000);
-  window.addEventListener("pagehide", () => { grant = null; confirmedDeviceId = null; importedDeviceId = null; transferGrant = null; transferNotice = ""; clearTimeout(transferTimer); clearCopyNotice(); clearDownloadedPackage(); });
+  window.addEventListener("pagehide", () => { grant = null; confirmedDeviceId = null; importedDeviceId = null; transferGrant = null; transferNotice = ""; clearTimeout(transferTimer); transferShareNotice = ""; clearCopyNotice(); clearDownloadedPackage(); });
   window.addEventListener("pageshow", render);
   window.setAnyConnectAccount(window.tolfAccountState || null);
   if (incomingDevice) document.getElementById("vpnTransportAnyConnect")?.click();
