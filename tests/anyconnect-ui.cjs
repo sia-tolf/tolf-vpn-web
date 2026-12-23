@@ -28,6 +28,8 @@ class Element {
   querySelector(selector) { return descendants(this).find(n=>n.className?.split(' ').includes(selector.slice(1))); }
   dispatchEvent(event) { return this.events[event.type]?.(event); }
   focus() {}
+  select() { this.selectedText = this.value; }
+  setSelectionRange(start,end) { this.selectedText=this.value.slice(start,end); }
   scrollIntoView(options) { this.scrolled = options; }
 }
 function descendants(node) { return node.children.flatMap(child => [child, ...descendants(child)]); }
@@ -204,6 +206,35 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   demandChecks[0].checked=false;demandChecks[0].events.change();
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect'));
+  // iOS share must preserve the entire invitation, including the fragment.
+  button(ids.anyConnectAccess,'Создать ссылку для другого устройства').click();await settle();
+  const iosSetupUrl=descendants(ids.anyConnectAccess).find(n=>n.className==='oc-transfer-input').value;
+  let shared;
+  navigator.share=async data=>{shared=data;};
+  await button(ids.anyConnectAccess,'Поделиться ссылкой').click();
+  assert.equal(shared.text,iosSetupUrl);
+  assert.equal(shared.url,undefined);
+  assert(iosSetupUrl.includes('#'));
+  navigator.clipboard={writeText:async value=>{c.sharedCopy=value;}};
+  navigator.share=async()=>{throw Object.assign(Error('Share denied'),{name:'NotAllowedError'});};
+  await button(ids.anyConnectAccess,'Поделиться ссылкой').click();
+  assert.equal(c.sharedCopy,iosSetupUrl);
+  assert(ids.anyConnectAccess.textContent.includes('Меню «Поделиться» недоступно. Ссылка скопирована.'));
+  c.sharedCopy=null;
+  navigator.share=async()=>{throw Object.assign(Error('Cancelled'),{name:'AbortError'});};
+  await button(ids.anyConnectAccess,'Поделиться ссылкой').click();
+  assert.equal(c.sharedCopy,null,'Cancellation does not copy');
+  assert(ids.anyConnectAccess.textContent.includes('Если меню не открылось'));
+  navigator.canShare=()=>false;
+  await button(ids.anyConnectAccess,'Поделиться ссылкой').click();
+  assert.equal(c.sharedCopy,iosSetupUrl);
+  navigator.clipboard.writeText=async()=>{throw Error('Clipboard denied');};
+  await button(ids.anyConnectAccess,'Поделиться ссылкой').click();
+  assert(ids.anyConnectAccess.textContent.includes('Скопируйте выделенную ссылку'));
+  assert.equal(descendants(ids.anyConnectAccess).find(n=>n.className==='oc-transfer-input').selectedText,iosSetupUrl);
+  delete navigator.clipboard;
+  navigator.canShare=()=>true;
+  navigator.share=async data=>iosShares.push(data);
   window.tolfClientPlatform='android';c.currentPlatform='android';
   window.dispatchEvent(new c.Event('vpnplatformchange'));await settle();
   assert.equal(window.ocAccess.selected(),null);
