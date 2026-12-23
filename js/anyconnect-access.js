@@ -95,14 +95,74 @@
       docs: "Cisco instrukcija", name: "Mana ierīce"
     }
   };
-  Object.assign(COPY.ru, {iosInstall: "Установить профиль AnyConnect", iosInstallHelp: "Один MobileConfig устанавливает четыре подключения и один сертификат. Подтвердите установку в настройках iPhone или iPad и выберите сервер в Cisco Secure Client.", iosSave: "Сохранить MobileConfig"});
-  Object.assign(COPY.en, {iosInstall: "Install AnyConnect profile", iosInstallHelp: "One MobileConfig installs four connections and one certificate. Confirm installation in iPhone or iPad Settings and choose a server in Cisco Secure Client.", iosSave: "Save MobileConfig"});
-  Object.assign(COPY.lv, {iosInstall: "Instalēt AnyConnect profilu", iosInstallHelp: "Viens MobileConfig instalē četrus savienojumus un vienu sertifikātu. Apstipriniet instalēšanu iPhone vai iPad iestatījumos un izvēlieties serveri Cisco Secure Client.", iosSave: "Saglabāt MobileConfig"});
+  Object.assign(COPY.ru, {iosInstall: "Установить профиль AnyConnect", iosInstallHelp: "Один MobileConfig устанавливает четыре подключения и один сертификат. Подтвердите установку в настройках iPhone или iPad и выберите сервер в Cisco Secure Client.", iosSave: "Скачать MobileConfig"});
+  Object.assign(COPY.en, {iosInstall: "Install AnyConnect profile", iosInstallHelp: "One MobileConfig installs four connections and one certificate. Confirm installation in iPhone or iPad Settings and choose a server in Cisco Secure Client.", iosSave: "Download MobileConfig"});
+  Object.assign(COPY.lv, {iosInstall: "Instalēt AnyConnect profilu", iosInstallHelp: "Viens MobileConfig instalē četrus savienojumus un vienu sertifikātu. Apstipriniet instalēšanu iPhone vai iPad iestatījumos un izvēlieties serveri Cisco Secure Client.", iosSave: "Lejupielādēt MobileConfig"});
   let account = null, devices = [], selectedId = null, capabilities = null;
   let grant = null, busy = false, loading = false, epoch = 0, message = "", error = false;
   let deviceName = "", creationRequest = null, addingDevice = false;
   let copyNotice = null, copyNoticeTimer = null;
   let downloadedPackage = null;
+  let pendingIosFile = null, iosFileTimer = null, iosFileRevision = 0, iosFileBusy = false;
+  function resetIosFile() {
+    pendingIosFile = null; clearTimeout(iosFileTimer);
+    iosFileRevision++;
+  }
+  window.addEventListener("pagehide", resetIosFile);
+  window.addEventListener("vpntransportchange", resetIosFile);
+  const iosShareReady = () => ({
+    ru: 'Файл готов. Нажмите «Скачать MobileConfig» ещё раз, чтобы открыть меню «Поделиться».',
+    en: 'File ready. Tap “Download MobileConfig” again to open the share sheet.',
+    lv: 'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet “Lejupielādēt MobileConfig”.'
+  })[document.documentElement.lang] || 'File ready. Tap again to share.';
+  async function downloadIosProfile(save, d, base, demand) {
+    if (iosFileBusy || busy || loading || !account || selectedId !== d.id || currentPlatform !== "ios") return;
+    const token = epoch, revision = iosFileRevision, href = demand.profileUrl(base);
+    const matches = () => token === epoch && revision === iosFileRevision && selectedId === d.id &&
+      currentPlatform === "ios" && href === demand.profileUrl(base);
+    iosFileBusy = true; save.setAttribute("aria-busy","true");
+    const progress = window.tolfProgress?.("file");
+    try {
+      let file;
+      if (pendingIosFile?.href === href && pendingIosFile.until > Date.now()) {
+        file = pendingIosFile.file;
+      } else {
+        const response = await fetch(href, {credentials:"include", cache:"no-store", signal:AbortSignal.timeout(60000)});
+        if (!response.ok) throw Error("Profile download failed");
+        file = new File([await response.arrayBuffer()], "TOLF-AnyConnect.mobileconfig", {type:"application/octet-stream"});
+      }
+      if (!matches()) return;
+      pendingIosFile = null; clearTimeout(iosFileTimer);
+      const data = {files:[file]};
+      if (typeof navigator !== "undefined" && navigator.share && navigator.canShare) {
+        try {
+          if (navigator.canShare(data)) {
+            if (navigator.userActivation?.isActive === false) {
+              // A slow download may outlast Safari's transient user activation.
+              // Keep the private file in memory only, briefly, for the next tap.
+              pendingIosFile = {file, href, until:Date.now()+60000};
+              iosFileTimer = setTimeout(() => { pendingIosFile = null; }, 60000);
+              message = iosShareReady(); error = false; render(); return;
+            }
+            await navigator.share(data);
+            if (matches()) { message = ""; error = false; render(); }
+            return;
+          }
+        } catch (cause) {
+          if (cause?.name === "AbortError" || !matches()) return;
+          // If the browser rejects file sharing, retain normal downloading.
+        }
+      }
+      if (!matches()) return;
+      const url = URL.createObjectURL(file);
+      const a = element("a"); a.href = url; a.download = file.name;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      message = ""; error = false; render();
+    } catch {
+      if (matches()) { message = copy().failed; error = true; render(); }
+    } finally { progress?.(); iosFileBusy = false; save.removeAttribute("aria-busy"); }
+  }
   let statusBadge = null, revokingId=null, revokeNotice=null;
   window.isAnyConnectRevoking=()=>Boolean(revokingId);
   const incomingDevice = new URLSearchParams(window.location?.search || "").get("ocDevice");
@@ -152,9 +212,9 @@
   };
   const transferCopy = () => TRANSFER_COPY[document.documentElement.lang] || TRANSFER_COPY.en;
   const DELIVERY_COPY = {
-    ru: {local:"Настроить на этом устройстве", remote:"Передать на другое устройство", help:"Откройте эту ссылку на нужном устройстве и войдите в тот же аккаунт TOLF. Будет выбран этот доступ. Затем добавьте соединение и импортируйте сертификат.", copy:"Скопировать ссылку", share:"Поделиться ссылкой", copied:"Ссылка скопирована", missing:"Этот доступ недоступен в текущем аккаунте. Войдите в аккаунт, в котором он создан."},
-    en: {local:"Set up on this device", remote:"Transfer to another device", help:"Open this link on the target device and sign in to the same TOLF account. This access will be selected. Then add the connection and import the certificate.", copy:"Copy link", share:"Share link", copied:"Link copied", missing:"This access is unavailable in this account. Sign in to the account that created it."},
-    lv: {local:"Iestatīt šajā ierīcē", remote:"Pārsūtīt uz citu ierīci", help:"Atveriet saiti vajadzīgajā ierīcē un piesakieties tajā pašā TOLF kontā. Tiks izvēlēta šī piekļuve. Pēc tam pievienojiet savienojumu un importējiet sertifikātu.", copy:"Kopēt saiti", share:"Kopīgot saiti", copied:"Saite nokopēta", missing:"Šī piekļuve šajā kontā nav pieejama. Piesakieties kontā, kurā tā izveidota."}
+    ru: {local:"Настроить на этом устройстве", remote:"Создать ссылку для другого устройства", help:"Откройте эту ссылку на нужном устройстве и войдите в тот же аккаунт TOLF. Будет выбран этот доступ. Затем добавьте соединение и импортируйте сертификат.", copy:"Скопировать ссылку", share:"Поделиться ссылкой", copied:"Ссылка скопирована", missing:"Этот доступ недоступен в текущем аккаунте. Войдите в аккаунт, в котором он создан."},
+    en: {local:"Set up on this device", remote:"Create link for another device", help:"Open this link on the target device and sign in to the same TOLF account. This access will be selected. Then add the connection and import the certificate.", copy:"Copy link", share:"Share link", copied:"Link copied", missing:"This access is unavailable in this account. Sign in to the account that created it."},
+    lv: {local:"Iestatīt šajā ierīcē", remote:"Izveidot saiti citai ierīcei", help:"Atveriet saiti vajadzīgajā ierīcē un piesakieties tajā pašā TOLF kontā. Tiks izvēlēta šī piekļuve. Pēc tam pievienojiet savienojumu un importējiet sertifikātu.", copy:"Kopēt saiti", share:"Kopīgot saiti", copied:"Saite nokopēta", missing:"Šī piekļuve šajā kontā nav pieejama. Piesakieties kontā, kurā tā izveidota."}
   };
   const deliveryCopy = () => DELIVERY_COPY[document.documentElement.lang] || DELIVERY_COPY.en;
   const SESSION_COPY = {
@@ -254,6 +314,7 @@
     try { sessionStorage.setItem(setupKey(), JSON.stringify({selectedId, ingressId})); } catch {}
   }
   function choose(id) {
+    resetIosFile();
     resetWindowsFile();
     revokeNotice=null;
     confirmedDeviceId = null;
@@ -572,8 +633,7 @@
       select.disabled = busy || loading;
       if (!selectedId) { const placeholder = element("option", c.choose); placeholder.value = ""; placeholder.selected = true; select.append(placeholder); }
       for (const d of visible) {
-        const pilot = ({ru:'пилот', lv:'izmēģinājums'})[document.documentElement.lang] || 'pilot';
-        const opt = element("option", d.iosDemandPilot ? d.label + ' (' + pilot + ')' : d.label);
+        const opt = element("option", d.label);
         opt.value = d.id; opt.selected = d.id === selectedId; select.append(opt);
       }
       select.value = selectedId || "";
@@ -675,25 +735,15 @@
         const install = link(c.iosInstall, demand.profileUrl(base), true);
         const save = link(c.iosSave, demand.profileUrl(base));
         root.append(demand.render(document.documentElement.lang, () => {
+          resetIosFile();
           install.href = save.href = demand.profileUrl(base);
         }));
         const actions = element("div", null, "oc-actions oc-ios-install");
         actions.append(install);
         root.append(actions, element("p", c.iosInstallHelp, "oc-note"));
-        save.addEventListener("click", async event => {
+        save.addEventListener("click", event => {
           event.preventDefault();
-          if (save.dataset.busy) return;
-          save.dataset.busy = "true";
-          const progress=window.tolfProgress?.("file");
-          try {
-            const response = await fetch(save.href, {credentials:"include", cache:"no-store",signal:AbortSignal.timeout(60000)});
-            if (!response.ok) throw Error("Profile download failed");
-            const url = URL.createObjectURL(new Blob([await response.arrayBuffer()], {type:"application/octet-stream"}));
-            const a = element("a"); a.href = url; a.download = "TOLF-AnyConnect.mobileconfig";
-            document.body.append(a); a.click(); a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 60000);
-          } catch { message = c.failed; error = true; render(); }
-          finally { progress?.();delete save.dataset.busy; }
+          return downloadIosProfile(save, d, base, demand);
         });
         destinations.append(save);
       }
@@ -736,7 +786,17 @@
         if (destination==='local'&&(currentPlatform==='ios'||(currentPlatform==='android'&&window.tolfClientPlatform!=='android')))continue;
         const action = button(text, () => {
           setupDestination = destination; transferNotice = "";
-          if (destination === "remote") { grant = null; clearCopyNotice(); clearDownloadedPackage(); }
+          if (destination === "remote") {
+            grant = null; clearCopyNotice(); clearDownloadedPackage();
+            if (!(transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) &&
+                capabilities?.guestSetup === true) {
+              transferGrant = null;
+              return perform(async token => {
+                const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
+                if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
+              },'link');
+            }
+          }
           render();
           if (destination === "local") {
             setupSteps?.focus?.({preventScroll:true});
@@ -749,7 +809,7 @@
       if (setupDestination === "remote" && currentPlatform!=='windows') {
         const transfer = element("section", null, "oc-transfer");
         const t = transferCopy();
-        transfer.append(element("h4", delivery.remote + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
+        transfer.append(element("h4", t.title + " — «" + d.label + "»"), element("p", t.help, "oc-note"));
         if (transferGrant?.deviceId === d.id && Date.parse(transferGrant.expiresAt) > Date.now()) {
           const setupLink = transferGrant.setupUrl;
           const actions = element("div", null, "oc-actions oc-import-actions oc-transfer-actions");
@@ -774,12 +834,6 @@
           }));
           transfer.append(actions, element("p", t.expires + " " + new Date(transferGrant.expiresAt).toLocaleString(), "oc-note"));
         } else {
-          const createLink = button(t.create, () => perform(async token => {
-            const result = await apiRequest(path(d.id) + "/setup-link", {method:"POST", timeoutMs:30000});
-            if (token === epoch && selectedId === d.id) { transferGrant = result; transferNotice = ""; }
-          },'link'), true);
-          createLink.disabled ||= capabilities?.guestSetup !== true;
-          transfer.append(createLink);
           if (capabilities?.guestSetup !== true) transfer.append(element("p", t.update, "oc-note"));
         }
         root.append(transfer);
@@ -870,6 +924,7 @@
       return;
     }
     revokingId=null;revokeNotice=null;
+    resetIosFile();
     resetWindowsFile();
     demandByDevice.clear();
     epoch++; account = data?.authenticated ? data : null;
