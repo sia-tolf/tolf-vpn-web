@@ -1,28 +1,28 @@
 (() => {
   const cities = ['moscow', 'riga', 'spb', 'us'];
   const labels = {
-    ru: ['Подключаться всегда', 'Точки входа для автоподключения', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
-    en: ['Always connect', 'Entry points for automatic connection', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
-    lv: ['Vienmēr izveidot savienojumu', 'Ieejas punkti automātiskam savienojumam', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
+    ru: ['Разрешить пользователю управлять возможностью Always Connect', 'Точки входа с управлением Always Connect', 'Москва', 'Рига', 'Санкт-Петербург', 'Нью-Йорк'],
+    en: ['Allow the user to manage Always Connect', 'Entry points with Always Connect controls', 'Moscow', 'Riga', 'Saint Petersburg', 'New York'],
+    lv: ['Atļaut lietotājam pārvaldīt funkciju Always Connect', 'Ieejas punkti ar Always Connect vadību', 'Maskava', 'Rīga', 'Sanktpēterburga', 'Ņujorka']
   };
   const help = {
-    ru: ['Как отключить режим «Подключаться всегда» в iOS?',
+    ru: ['Как управлять Always Connect в iOS?',
       'Откройте «Настройки» → «Основные» → «VPN и управление устройством» → «VPN».',
       'Нажмите ⓘ справа от нужной точки входа, например TOLF AnyConnect — Riga.',
-      'В iOS этот переключатель называется «Подключение по требованию» (Connect On Demand). Выключите его. Если VPN сейчас подключён, отключите его в Cisco Secure Client.'],
-    en: ['How to disable Always connect in iOS?',
+      'Включайте или выключайте переключатель «Подключение по требованию» (Connect On Demand) по своему усмотрению. При обновлении профиля iOS может сохранить прежнее состояние переключателя.'],
+    en: ['How to manage Always Connect in iOS?',
       'Open Settings → General → VPN & Device Management → VPN.',
       'Tap ⓘ next to the entry point, for example TOLF AnyConnect — Riga.',
-      'In iOS, this switch is called Connect On Demand. Turn it off. If the VPN is currently connected, disconnect it in Cisco Secure Client.'],
-    lv: ['Kā iOS iestatījumos izslēgt režīmu “Vienmēr izveidot savienojumu”?',
+      'Turn Connect On Demand on or off as needed. When updating a profile, iOS may retain the previous switch state.'],
+    lv: ['Kā pārvaldīt funkciju Always Connect iOS iestatījumos?',
       'Atveriet iestatījumus: Settings → General → VPN & Device Management → VPN.',
       'Pieskarieties ⓘ blakus vajadzīgajam ieejas punktam, piemēram, TOLF AnyConnect — Riga.',
-      'iOS iestatījumos šī slēdža nosaukums ir “Connect On Demand”. Izslēdziet to. Ja VPN pašlaik ir savienots, atvienojiet to lietotnē Cisco Secure Client.']
+      'Ieslēdziet vai izslēdziet slēdzi “Connect On Demand” pēc vajadzības. Atjauninot profilu, iOS var saglabāt iepriekšējo slēdža stāvokli.']
   };
   const messages = {
-    ru: ['Сохраняем выбор…', 'Не удалось сохранить выбор. Повторить', 'Выбор сохранён. Чтобы применить его на iPad, установите профиль.'],
-    en: ['Saving selection…', 'Could not save your selection. Retry', 'Selection saved. Install the profile to apply it on your iPad.'],
-    lv: ['Saglabā izvēli…', 'Neizdevās saglabāt izvēli. Mēģināt vēlreiz', 'Izvēle saglabāta. Lai to lietotu iPad, instalējiet profilu.']
+    ru: ['Сохраняем выбор…', 'Не удалось сохранить выбор. Повторить', 'Выбор сохранён для следующей установки профиля. Состояние On Demand проверяйте в настройках iOS.'],
+    en: ['Saving selection…', 'Could not save your selection. Retry', 'Selection saved for the next profile installation. Check the On Demand state in iOS Settings.'],
+    lv: ['Saglabā izvēli…', 'Neizdevās saglabāt izvēli. Mēģināt vēlreiz', 'Izvēle saglabāta nākamajai profila instalēšanai. Pārbaudiet On Demand stāvokli iOS iestatījumos.']
   };
   window.createAnyConnectOnDemand = (initial, persist) => {
     let enabled = initial?.enabled === true;
