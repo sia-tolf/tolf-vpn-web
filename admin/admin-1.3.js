@@ -660,9 +660,67 @@ function showServerSummary(data,target){
   rows.append(row);
  }
 }
+Object.assign(copy.ru,{vpnProbeTitle:'Проверка работы VPN',vpnProbeStart:'Проверить VPN',vpnProbeQueued:'Ожидание запуска',vpnProbeRunning:'Выполняется',vpnProbeFinished:'Проверка завершена',vpnProbeInterrupted:'Проверка прервана',vpnProbeIdle:'Готово к проверке',vpnProbeOk:'Работает',vpnProbeFail:'Ошибка',vpnProbeWaiting:'Ожидание',vpnProbeConnect:'Подключение',vpnProbeDNS:'DNS',vpnProbeApple:'Тест Fallback',vpnProbeNote:'Из Лондона: реальные тестовые соединения на всех четырёх узлах. Передаётся 256 КиБ и 64 КиБ; это не измерение максимальной скорости. Значение проверки Apple и полной передачи данных могут различаться.',vpnProbeStartError:'Не удалось запустить проверку',vpnProbeRefreshError:'Не удалось получить результаты',vpnProbeDTLSUnknown:'DTLS не подтверждён',vpnProbeUnit:'Мбит/с',vpnProbeMs:'мс',vpnProbeError_connect_failed:'Не удалось подключиться',vpnProbeError_connect_timeout:'Тайм-аут подключения',vpnProbeError_dns_failed:'DNS не отвечает',vpnProbeError_download_failed:'Не удалось скачать данные',vpnProbeError_upload_failed:'Не удалось отправить данные',vpnProbeError_tunnel_data_failed:'Трафик через туннель не прошёл',vpnProbeError_tunnel_or_dns_failed:'Туннель или DNS не отвечает',vpnProbeError_ipsec_traffic_unconfirmed:'Передача через IPsec не подтверждена',vpnProbeError_client_config_failed:'Ошибка тестового клиента',vpnProbeError_client_start_failed:'Ошибка запуска тестового клиента',vpnProbeError_internal_error:'Ошибка теста',vpnProbeError_isolation_failed:'Ошибка изоляции теста',vpnProbeError_timeout:'Тайм-аут теста'});
+Object.assign(copy.en,{vpnProbeTitle:'VPN connectivity test',vpnProbeStart:'Test VPN',vpnProbeQueued:'Queued',vpnProbeRunning:'Running',vpnProbeFinished:'Test completed',vpnProbeInterrupted:'Test interrupted',vpnProbeIdle:'Ready to test',vpnProbeOk:'Working',vpnProbeFail:'Failed',vpnProbeWaiting:'Pending',vpnProbeConnect:'Connect',vpnProbeDNS:'DNS',vpnProbeApple:'Fallback test',vpnProbeNote:'From London: real VPN connections to all four nodes. Transfers 256 KiB down and 64 KiB up; not a maximum speed test. Apple check and full data transfer can differ.',vpnProbeStartError:'Could not start test',vpnProbeRefreshError:'Could not fetch results',vpnProbeDTLSUnknown:'DTLS not confirmed',vpnProbeUnit:'Mbps',vpnProbeMs:'ms',vpnProbeError_connect_failed:'Connection failed',vpnProbeError_connect_timeout:'Connection timeout',vpnProbeError_dns_failed:'DNS failed',vpnProbeError_download_failed:'Download failed',vpnProbeError_upload_failed:'Upload failed',vpnProbeError_tunnel_data_failed:'Tunnel did not pass traffic',vpnProbeError_tunnel_or_dns_failed:'Tunnel or DNS failed',vpnProbeError_ipsec_traffic_unconfirmed:'IPsec data transfer not confirmed',vpnProbeError_client_config_failed:'Test client configuration failed',vpnProbeError_client_start_failed:'Test client failed to start',vpnProbeError_internal_error:'Test error',vpnProbeError_isolation_failed:'Test isolation failed',vpnProbeError_timeout:'Test timed out'});
+Object.assign(copy.lv,{vpnProbeTitle:'VPN darbības pārbaude',vpnProbeStart:'Pārbaudīt VPN',vpnProbeQueued:'Gaida palaišanu',vpnProbeRunning:'Notiek pārbaude',vpnProbeFinished:'Pārbaude pabeigta',vpnProbeInterrupted:'Pārbaude pārtraukta',vpnProbeIdle:'Gatavs pārbaudei',vpnProbeOk:'Darbojas',vpnProbeFail:'Kļūda',vpnProbeWaiting:'Gaida',vpnProbeConnect:'Savienojums',vpnProbeDNS:'DNS',vpnProbeApple:'Rezerves maršruta pārbaude',vpnProbeNote:'No Londonas: īsti VPN savienojumi ar visiem četriem mezgliem. 256 KiB lejupielāde un 64 KiB augšupielāde; netiek mērīts maksimālais ātrums. Apple pārbaudes un datu pārraides rezultāti var atšķirties.',vpnProbeStartError:'Neizdevās sākt pārbaudi',vpnProbeRefreshError:'Neizdevās iegūt rezultātus',vpnProbeDTLSUnknown:'DTLS nav apstiprināts',vpnProbeUnit:'Mbit/s',vpnProbeMs:'ms'});
+let vpnProbePoll, vpnProbeBusy=false;
+const vpnProbeStates={idle:'vpnProbeIdle',queued:'vpnProbeQueued',running:'vpnProbeRunning',finished:'vpnProbeFinished',interrupted:'vpnProbeInterrupted'};
+function vpnProbeActive(){return allowed&&tab==='sessions';}
+function showVpnProbe(data,target){
+ if(!data)return;
+ const box=node('section',undefined,'vpn-probe');box.id='vpn-diagnostics';
+ const busy=data.state==='queued'||data.state==='running';
+ const heading=node('h2',t('vpnProbeTitle'));
+ const action=node('button',t('vpnProbeStart'),'secondary');action.type='button';action.disabled=busy||vpnProbeBusy;
+ const status=node('p',t(vpnProbeStates[data.state]||'vpnProbeIdle')+(busy?' · '+(data.results?.length||0)+' / 12':data.finishedAt?' · '+date(data.finishedAt):''),'admin-muted');
+ status.setAttribute('role','status');
+ box.append(heading,action,status);
+ action.addEventListener('click',async()=>{
+  if(vpnProbeBusy||!vpnProbeActive())return;
+  vpnProbeBusy=true;action.disabled=true;
+  try{
+   const report=await postControl('vpn-diagnostics',{});
+   if(vpnProbeActive()){vpnProbeBusy=false;refreshVpnProbe(report);}
+  }catch(e){if(vpnProbeActive()){status.textContent=t('vpnProbeStartError');action.disabled=false;}}
+  finally{vpnProbeBusy=false;}
+ });
+ const body=table(['serverName','AnyConnect','IKEv2','WireGuard'],box);
+ for(const city of ['moscow','spb','riga','us']){
+  const row=node('tr');row.append(node('td',serverName(city)));
+  for(const protocol of ['AnyConnect','IKEv2','WireGuard']){
+   const cell=node('td');
+   const r=(data.results||[]).find(x=>x.node===city&&x.protocol===protocol);
+   if(!r)cell.append(node('span',busy?t('vpnProbeWaiting'):'—','admin-muted'));
+   else{
+    cell.append(node('strong',t(r.status==='ok'?'vpnProbeOk':'vpnProbeFail'),r.status==='ok'?'vpn-probe-ok':'admin-node-error'));
+    if(r.error){const key='vpnProbeError_'+r.error;cell.append(node('small',t(key)===key?t('vpnProbeFail')+' ('+r.error+')':t(key),'admin-node-error'));}
+    if(Number.isFinite(r.connectMs))cell.append(node('small',t('vpnProbeConnect')+': '+r.connectMs+' '+t('vpnProbeMs')));
+    if(r.transport)cell.append(node('small',r.transport==='TCP/DTLS not confirmed'?t('vpnProbeDTLSUnknown'):r.transport));
+    if(r.connectMs!==undefined||r.dns)cell.append(node('small',t('vpnProbeDNS')+': '+(r.dns?'✓':'✗')+(r.fallbackHttp===undefined?'':' · '+t('vpnProbeApple')+': '+(r.fallbackHttp?'✓':'✗'))));
+    if(Number.isFinite(r.downloadMbps))cell.append(node('small','↓ '+r.downloadMbps+' '+t('vpnProbeUnit')));
+    if(Number.isFinite(r.uploadMbps))cell.append(node('small','↑ '+r.uploadMbps+' '+t('vpnProbeUnit')));
+   }
+   row.append(cell);
+  }
+  body.append(row);
+ }
+ box.append(node('p',t('vpnProbeNote'),'admin-muted'));
+ target.append(box);
+ clearTimeout(vpnProbePoll);
+ if(busy)vpnProbePoll=setTimeout(async()=>{
+  if(!vpnProbeActive())return;
+  try{const next=await api('vpn-diagnostics');if(vpnProbeActive())refreshVpnProbe(next);}
+  catch(e){if(vpnProbeActive()){const el=$('vpn-diagnostics');if(el)el.querySelector('[role=status]').textContent=t('vpnProbeRefreshError');}}
+ },3000);
+}
+function refreshVpnProbe(report){
+ const old=$('vpn-diagnostics');if(!old)return;
+ const f=document.createDocumentFragment();showVpnProbe(report,f);old.replaceWith(f);
+}
 function showSessions(data){
  const target=document.createDocumentFragment();
  showServerSummary(data,target);
+ showVpnProbe(data.vpnDiagnostics,target);
  const clients=node('section',undefined,'session-list');
  let body;
  for(const result of data.nodes){
@@ -718,6 +776,7 @@ function showSessions(data){
 let sessionRefreshTimer;
 function stopSessionRefresh(){
  clearInterval(sessionRefreshTimer);
+ clearTimeout(vpnProbePoll);
 }
 function startSessionRefresh(own){
  let pending=false;

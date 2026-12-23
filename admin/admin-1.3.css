@@ -300,3 +300,5 @@
  .tg-stats th:nth-child(3) { width: 26%; }
  .tg-source input, #results .tg-source button { max-width: 100%; padding: 3px; white-space: normal; }
 }
+
+.vpn-probe{margin:1rem 0 1.4rem}.vpn-probe h2{margin-bottom:.55rem}.vpn-probe button{margin-bottom:.35rem}.vpn-probe table td{vertical-align:top;min-width:120px}.vpn-probe table td small{display:block;white-space:normal;margin-top:.18rem}.vpn-probe-ok{color:var(--success,#25804b)}
