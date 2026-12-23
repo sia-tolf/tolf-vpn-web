@@ -697,6 +697,7 @@ function showVpnProbe(data,target){
     if(Number.isFinite(r.connectMs))cell.append(node('small',t('vpnProbeConnect')+': '+r.connectMs+' '+t('vpnProbeMs')));
     if(r.transport)cell.append(node('small',r.transport==='TCP/DTLS not confirmed'?t('vpnProbeDTLSUnknown'):r.transport));
     if(r.connectMs!==undefined||r.dns)cell.append(node('small',t('vpnProbeDNS')+': '+(r.dns?'✓':'✗')+(r.fallbackHttp===undefined?'':' · '+t('vpnProbeApple')+': '+(r.fallbackHttp?'✓':'✗'))));
+    if(Number.isFinite(r.latencyMs))cell.append(node('small','HTTP TTFB: '+r.latencyMs+' '+t('vpnProbeMs')));
     if(Number.isFinite(r.downloadMbps))cell.append(node('small','↓ '+r.downloadMbps+' '+t('vpnProbeUnit')));
     if(Number.isFinite(r.uploadMbps))cell.append(node('small','↑ '+r.uploadMbps+' '+t('vpnProbeUnit')));
    }
