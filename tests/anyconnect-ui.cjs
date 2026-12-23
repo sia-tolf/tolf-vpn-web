@@ -56,9 +56,10 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     isCiscoClientConfirmed: () => ciscoConfirmed, confirm: () => true, setInterval(){}};
   const first = {id:'phone1',platform:'android',label:'iPad',username:'tolf-oc-'+'1'.repeat(32),state:'active',mode:'auto'};
   const second = {id:'two',platform:'android',label:'Phone',username:'tolf-oc-'+'2'.repeat(32),state:'active',mode:'lv'};
-  const tablet={...first,id:'one',platform:'ios',username:'tolf-oc-'+'4'.repeat(32)};
+  const tablet={...first,id:'one',platform:'ios',username:'tolf-oc-'+'4'.repeat(32),iosDemandPilot:{enabled:false,cities:['moscow','riga','spb','us']}};
   const devices = [tablet,first,second], calls = [];
-  const downloads = [], revokedUrls = [], setupBlobs=[];
+  const downloads = [], revokedUrls = [], setupBlobs=[], iosDownloads=[], iosShares=[];
+  const navigator={canShare:()=>true,userActivation:{isActive:true},share:async data=>iosShares.push(data)};
   let windowsGrant=false;
   let heldSession = null, connected = true, sessionError = false, sessionNodes = null, policyApplied = true;
   async function request(url, options = {}) {
@@ -72,6 +73,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
       return {devices};
     }
     const d = devices.find(d => p.includes('/'+d.id+'/'));
+    if(p.endsWith('/ios-on-demand'))return {saved:true};
     if(p.endsWith('/setup-link'))return {deviceId:d.id,setupUrl:'https://vpn.tolf.is/anyconnect-setup.html#'+'A'.repeat(43),expiresAt:new Date(Date.now()+86400000).toISOString()};
     if (p.endsWith('/session')) {
       if (sessionError) throw Error('Session unavailable');
@@ -95,12 +97,13 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
     console,crypto:require('node:crypto').webcrypto,Date,Promise,
     URLSearchParams,Event:class {constructor(type){this.type=type;}},
     MutationObserver:class {observe(){}},
-    setInterval(){},setTimeout,clearTimeout,
+    setInterval(){},setTimeout(fn,ms){const timer=setTimeout(fn,ms);if(ms===60000)timer.unref();return timer;},clearTimeout,navigator,AbortSignal,
     apiRequest:request,copyText:async value=>{c.copied=value;},Blob,File,AbortController,TextEncoder,btoa:s=>Buffer.from(s,"binary").toString("base64"),
-    URL:class extends URL {static createObjectURL(blob){assert.equal(blob.type,'application/octet-stream');if(blob instanceof File){assert.equal(blob.name,'TOLF VPN Setup.cmd');setupBlobs.push(blob);return 'blob:test-setup';}return 'blob:test-package';}
+    URL:class extends URL {static createObjectURL(blob){assert.equal(blob.type,'application/octet-stream');if(blob instanceof File){if(blob.name==='TOLF-AnyConnect.mobileconfig')return 'blob:test-ios';assert.equal(blob.name,'TOLF VPN Setup.cmd');setupBlobs.push(blob);return 'blob:test-setup';}return 'blob:test-package';}
       static revokeObjectURL(url){revokedUrls.push(url);}},
     fetch:async (url,options)=>{
       if(url==='https://api.tolf.is/network-metrics') return {ok:true,json:async()=>({pairs:[{source:'riga',target:'moscow'},{source:'riga',target:'us'},{source:'moscow',target:'us'}]})};
+      if(url.includes('/ios-all.mobileconfig')){iosDownloads.push(url);assert.equal(options.credentials,'include');return {ok:true,arrayBuffer:async()=>new Uint8Array([48,2,1,0]).buffer};}
       if(url==='https://api.tolf.is/import/token.p12'){
         downloads.push(url);return {ok:true,arrayBuffer:async()=>new Uint8Array([48,2,1,0]).buffer};
       }
@@ -162,17 +165,42 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   assert(nativeSelects.every(n=>n.hidden),'native menu UI is replaced');
   assert(!ids.anyConnectAccess.textContent.includes('Для Москвы, Риги и Нью-Йорка'));
   // iPhone now uses one authenticated MobileConfig with a linked certificate.
-  const iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
+  let iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
   assert(iosInstall,'a single profile installation button is offered on iOS');
   assert.equal(iosInstall.href,'https://api.tolf.is/oc/access/devices/one/ios-all.mobileconfig');
   assert(!descendants(ids.anyConnectAccess).some(n=>n.id==='ocIosAllPilot'||n.id==='ocIngress'));
-  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Сохранить MobileConfig'&&n.href===iosInstall.href));
+  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Скачать MobileConfig'&&n.href===iosInstall.href));
+  assert.equal(descendants(ids.anyConnectAccess).find(n=>n.tagName==='option'&&n.value===tablet.id).textContent,'iPad','Pilot state must not change the device display name');
+  const saveIos=()=>descendants(ids.anyConnectAccess).find(n=>n.textContent==='Скачать MobileConfig'&&n.href);
+  await saveIos().events.click({preventDefault(){}});
+  assert.equal(iosDownloads.length,1);
+  assert.equal(iosShares.length,1);
+  assert.equal(iosShares[0].files[0].name,'TOLF-AnyConnect.mobileconfig');
+  assert.equal(iosShares[0].files[0].size,4);
+  assert(!document.body.children.some(n=>n.download==='TOLF-AnyConnect.mobileconfig'),'Native share must not additionally download');
+  navigator.userActivation.isActive=false;
+  await saveIos().events.click({preventDefault(){}});
+  assert.equal(iosShares.length,1);
+  assert(ids.anyConnectAccess.textContent.includes('ещё раз'));
+  navigator.userActivation.isActive=true;
+  await saveIos().events.click({preventDefault(){}});
+  assert.equal(iosDownloads.length,2,'Second tap reuses the downloaded file');
+  assert.equal(iosShares.length,2);
+  navigator.share=async()=>{throw Object.assign(Error('Cancelled'),{name:'AbortError'});};
+  await saveIos().events.click({preventDefault(){}});
+  assert(!document.body.children.some(n=>n.download==='TOLF-AnyConnect.mobileconfig'),'Cancellation does not trigger a download');
+  navigator.canShare=()=>false;
+  await saveIos().events.click({preventDefault(){}});
+  assert(document.body.children.some(n=>n.download==='TOLF-AnyConnect.mobileconfig'&&n.clicked),'Unsupported sharing uses download');
+  navigator.canShare=()=>true;
+  navigator.share=async data=>iosShares.push(data);
+  iosInstall=descendants(ids.anyConnectAccess).find(n=>n.tagName==='a'&&n.textContent==='Установить профиль AnyConnect');
   const demandChecks=descendants(ids.anyConnectAccess).filter(n=>n.type==='checkbox');
   assert.equal(demandChecks.length,5);
   demandChecks[0].checked=true;demandChecks[0].events.change();
   demandChecks[1].checked=false;demandChecks[1].events.change();
   assert.equal(new URL(iosInstall.href).searchParams.get('on_demand'),'riga,spb,us');
-  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Сохранить MobileConfig'&&n.href===iosInstall.href));
+  assert(descendants(ids.anyConnectAccess).some(n=>n.textContent==='Скачать MobileConfig'&&n.href===iosInstall.href));
   demandChecks[0].checked=false;demandChecks[0].events.change();
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Настроить на этом устройстве'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect'));
@@ -233,9 +261,11 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   assert.equal(statusBadge().textContent,'Не удалось проверить');
   sessionError=false;connected=true;window.dispatchEvent(new c.Event('focus'));await settle();
   assert(ids.anyConnectModeSelector.classList.contains('policy-confirmed'));
-  button(ids.anyConnectAccess,'Передать на другое устройство').click();
+  const linksBefore=calls.filter(x=>x[0]==='POST'&&x[1].endsWith('/setup-link')).length;
+  button(ids.anyConnectAccess,'Создать ссылку для другого устройства').click();await settle();
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Получить сертификат'));
-  button(ids.anyConnectAccess,'Создать ссылку для установки').click();await settle();
+  assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Создать ссылку для установки'));
+  assert.equal(calls.filter(x=>x[0]==='POST'&&x[1].endsWith('/setup-link')).length,linksBefore+1);
   const setupUrl='https://vpn.tolf.is/anyconnect-setup.html#'+'A'.repeat(43);
   assert(descendants(ids.anyConnectAccess).some(n=>n.tagName==='input'&&n.readOnly&&n.value===setupUrl));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Скопировать ссылку'));
