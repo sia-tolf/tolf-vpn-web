@@ -49,6 +49,7 @@
     <details><summary data-w="manual"></summary><p data-w="steps"></p></details>
     </section>
     <div class="wg-native" hidden><button type="button" class="secondary" data-w="native" disabled></button>
+    <p class="wg-native-status" role="status" aria-live="polite" hidden></p>
     <p data-w="nativeHelp"></p><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener noreferrer" data-w="nativeApp"></a></div>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
@@ -76,6 +77,7 @@
       device:'Устройство', choose:'Выберите устройство', beginAdd:'Новое устройство', add:'Создать новый доступ', cancelAdd:'Отмена', draft:'Новый доступ',
       start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML',
       confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».', nativeShareAgain:'ZIP готов. Нажмите «Скачать для WireGuard» ещё раз, чтобы открыть меню «Поделиться».', nativeConfirm:'Не удалось открыть меню «Поделиться». Скачать ZIP для WireGuard напрямую?',
+      nativePreparing:'Подготавливаем ZIP…', nativeUnavailable:'Не удалось подготовить ZIP. Нажмите кнопку, чтобы повторить запрос.', nativeShareError:'Не удалось открыть меню «Поделиться». Повторите нажатие.',
       plain:'Скопировать URL подписки',
       plainCopied:'Ссылка скопирована. Добавьте её в приложение как подписку.',
       copyError:'Копирование недоступно. Попробуйте открыть Clash или скачать YAML.',
@@ -106,6 +108,7 @@
       device:'Device', choose:'Choose a device', beginAdd:'New device', add:'Create new access', cancelAdd:'Cancel', draft:'New access',
       start:'Install in Clash', again:'Open in Clash', create:'Download YAML',
       confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.', nativeShareAgain:'ZIP ready. Tap Download for WireGuard again to open the share sheet.', nativeConfirm:'Could not open the share sheet. Download the WireGuard ZIP directly?',
+      nativePreparing:'Preparing ZIP…', nativeUnavailable:'Could not prepare the ZIP. Tap the button to retry.', nativeShareError:'Could not open the share sheet. Tap again to retry.',
       plain:'Copy subscription URL',
       plainCopied:'Link copied. Add it as a subscription in your app.',
       copyError:'Copy unavailable. Try opening Clash or downloading YAML.',
@@ -134,6 +137,7 @@
     deviceName:'Ierīces nosaukums',nameExample:'Piemēram, iPad',rename:'Pārdēvēt',nameSaved:'Nosaukums saglabāts.',nameInvalid:'Ievadiet nosaukumu (līdz 64 rakstzīmēm).',nameError:'Neizdevās saglabāt nosaukumu. Mēģiniet vēlreiz.',
     device:'Ierīce',choose:'Izvēlieties ierīci',beginAdd:'Jauna ierīce', add:'Izveidot jaunu piekļuvi', cancelAdd:'Atcelt', draft:'Jauna piekļuve',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
       confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».', nativeShareAgain:'ZIP ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt WireGuard».', nativeConfirm:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt WireGuard ZIP tieši?',
+      nativePreparing:'Sagatavo ZIP…', nativeUnavailable:'Neizdevās sagatavot ZIP. Nospiediet pogu, lai mēģinātu vēlreiz.', nativeShareError:'Neizdevās atvērt kopīgošanas izvēlni. Mēģiniet vēlreiz.',
     plain:'Kopēt abonementa URL',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
     copyError:'Neizdevās nokopēt. Atveriet Clash vai lejupielādējiet YAML.',static:'YAML fails jāatjaunina manuāli. Update All darbojas ar abonementa saiti.',
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
@@ -358,7 +362,7 @@
     directView(showNewForm,canCreate,hasAccess);
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
-    native.disabled=locked();
+    syncZip();
     syncMode();syncDevice();
   }
   function translate(){
@@ -371,13 +375,85 @@
   const revokedNotice=$('.wg-revoked');
   // A slow YAML response may outlive Safari's user gesture. Keep one retry in memory.
   let prepared=null, expiry=0;
+  // Safari requires an active user gesture for file sharing. Prepare only the
+  // selected, already registered standard access while its panel is visible.
+  // Never persist the private configuration or reuse it for another device.
+  let zip=null, zipMessage='';
+  const zipStatus=$('.wg-native-status');
+  const zipKey=()=>active() && variant()==='standard' ? active().id+':'+slot : '';
+  function clearZip(){
+    zip?.controller?.abort();
+    zip=null;zipMessage='';
+  }
+  function syncZip(){
+    if(!open() || !setupAllowed() || addingDevice || !zipKey()){
+      if(zip)clearZip();
+    }else if(zip && zip.key!==zipKey())clearZip();
+    const waiting=!!zip?.loading;
+    native.disabled=locked() || waiting || !!zip?.sharing;
+    native.textContent=t(waiting?'nativePreparing':'native');
+    const message=zipMessage;
+    zipStatus.textContent=message?t(message):'';
+    zipStatus.hidden=!message;
+  }
+  async function prepareZip(retry=false){
+    if(!open() || locked() || !zipKey() || link.variant!=='standard')return;
+    if(zip && zip.key===zipKey() && (zip.file || zip.loading || !retry))return;
+    clearZip();
+    const target=link, state={key:zipKey(),loading:true,controller:new AbortController(),file:null};
+    zip=state;syncZip();
+    const timeout=setTimeout(()=>state.controller.abort(),15000);
+    try{
+      const response=await fetch(target.url+'&format=wireguard',{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:state.controller.signal});
+      if(!response.ok)throw Error();
+      const bytes=await response.arrayBuffer();
+      // Reject HTML/JSON errors even if a gateway returns status 200.
+      const magic=new Uint8Array(bytes,0,Math.min(4,bytes.byteLength));
+      if(magic.length!==4 || magic[0]!==80 || magic[1]!==75 || magic[2]!==3 || magic[3]!==4)throw Error();
+      if(zip!==state || !open() || zipKey()!==state.key)return;
+      state.file=new File([bytes],'TOLF-WireGuard.zip',{type:'application/zip'});
+    }catch{
+      if(zip===state)zipMessage='nativeUnavailable';
+    }finally{
+      clearTimeout(timeout);
+      if(zip===state){state.loading=false;state.controller=null;syncZip();}
+    }
+  }
+  async function shareZip(){
+    const target=action();
+    if(!target || target.variant!=='standard')return;
+    if(!zip?.file || zip.key!==zipKey()){
+      prepareZip(true);return;
+    }
+    const state=zip, file=state.file;
+    if(state.sharing)return;
+    state.sharing=true;zipMessage='';syncZip();
+    // Call share synchronously in the click, before any await or network call.
+    if(typeof navigator.share==='function'){
+      try{
+        if(typeof navigator.canShare==='function' && !navigator.canShare({files:[file]}))throw Error();
+        await navigator.share({files:[file]});
+        return;
+      }catch(error){
+        if(error?.name==='AbortError' || zip!==state)return;
+        zipMessage='nativeShareError';syncZip();
+        if(window.confirm(t('nativeConfirm')))downloadFile(file);
+        return;
+      }finally{
+        if(zip===state){state.sharing=false;syncZip();}
+      }
+    }
+    if(ios()){zipMessage='nativeShareError';syncZip();}
+    if(!ios() || window.confirm(t('nativeConfirm')))downloadFile(file);
+    if(zip===state){state.sharing=false;syncZip();}
+  }
   function clearPrepared(){
     clearTimeout(expiry);
     if(prepared) hint.textContent='';
     prepared=null;
   }
   function cancel(){
-    clearPrepared();
+    clearPrepared();clearZip();
     revokedNotice.hidden=true;
     ++seq;
     clearTimeout(timer);
@@ -442,7 +518,7 @@
       const wasActive=active();
       data=result;
       if(wasActive && !active()){
-        clearPrepared();
+        clearPrepared();clearZip();
         link=null; explicit=false; slot=''; remember('');
       }
       panel.hidden=false;
@@ -450,7 +526,7 @@
       if(!open() || !eligible()){
         link=null;controls();return;
       }
-      if(link && link.slot===slot && link.until>Date.now()+20000 && link.active===!!active()) return;
+      if(link && link.slot===slot && link.until>Date.now()+20000 && link.active===!!active()){prepareZip();return;}
       link=null; controls();
       const start=Date.now();
       const selected=variant();
@@ -502,7 +578,7 @@
       link={slot,variant:grant.variant || 'obfuscated',id:grant.id,name,directCountries:active()?.directCountries??grant.directCountries,active:true,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       pending=null;
-      controls();
+      controls();prepareZip();
     } catch(e){
       if(run!==seq) return;
       link=null;controls();
@@ -641,7 +717,7 @@
     finally {if(run===seq){busy=false;controls();refresh();}}
   }
   issue.onclick=()=>shareConfig('yaml');
-  native.onclick=()=>shareConfig('zip');
+  native.onclick=shareZip;
   async function revokeDevice(d){
     if(!signed || busy || android() || !setupAllowed()) return;
     cancel(); busy=true; controls();
