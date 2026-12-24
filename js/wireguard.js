@@ -6,9 +6,9 @@
   panel.id = 'wgRiga';
   panel.hidden = true;
   panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small data-w="subtitle"></small></span></summary>
-    <label class="wg-select wg-variant" hidden><span data-w="variant"></span><select class="wg-mode">
+    <div class="wg-select wg-variant" hidden><label for="wgVariantSelect" data-w="variant"></label><select id="wgVariantSelect" class="wg-mode">
       <option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
-    </select></label>
+    </select></div>
     <div class="vpn-client-install-row" hidden>
       <a class="button-link secondary" href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener noreferrer" data-w="getApp"></a>
       <label class="sr-check"><input id="wgInstalled" type="checkbox" aria-controls="wgSubscription"><span data-w="installed"></span></label>
@@ -16,7 +16,7 @@
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <div class="wg-device-picker" hidden>
-      <label class="wg-select wg-device"><span data-w="device"></span><select></select></label>
+      <div class="wg-select wg-device"><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
       <button type="button" class="secondary" data-w="add" disabled></button>
     </div>
     <div class="wg-name" hidden>
@@ -152,6 +152,31 @@
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
   const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
+  // Use the same dropdown renderer as Cisco Secure Client and the VPN setup pages.
+  function sharedSelector(select,key){
+    if(typeof window.makeVpnDropdown!=='function')return ()=>{};
+    const dropdown=window.makeVpnDropdown(select.id+'Dropdown',t(key),[],value=>{
+      if(select.disabled || !Array.from(select.options).some(o=>o.value===value&&!o.disabled))return;
+      select.value=value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    const button=dropdown.field.querySelector('.vpn-dropdown-button');
+    button.id=select.id+'DropdownButton';
+    select.previousElementSibling.hidden=true;
+    select.hidden=true;select.tabIndex=-1;
+    select.parentElement.append(dropdown.field);
+    let last='';
+    return ()=>{
+      dropdown.label.textContent=t(key);
+      button.setAttribute('aria-label',t(key));
+      button.disabled=select.disabled;
+      const options=Array.from(select.options,o=>({value:o.value,label:o.textContent,disabled:select.disabled||o.disabled}));
+      const signature=JSON.stringify([options,select.value]);
+      if(signature!==last){dropdown.render(options,select.value);last=signature;}
+      if(select.disabled || !panel.open || select.parentElement.closest('[hidden]'))dropdown.close();
+    };
+  }
+  const syncMode=sharedSelector(mode,'variant'), syncDevice=sharedSelector(selector,'device');
   let confirmed=null;
   function showSetup(){
     setup.hidden=!ios();
@@ -313,6 +338,7 @@
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked()||nameDirty();
+    syncMode();syncDevice();
   }
   function translate(){
     panel.querySelectorAll('[data-w]').forEach(el=>{
