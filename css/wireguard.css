@@ -72,7 +72,6 @@
 #wgRiga .wg-create-actions>button{margin:0;width:100%;min-height:44px;min-width:0;white-space:normal;padding:8px 10px;line-height:1.25}
 #wgRiga .wg-create-actions:has(>[data-w=cancelAdd][hidden])>[data-w=add]{grid-column:1/-1}
 #wgRiga .wg-native{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border,#9996)}
-#wgRiga .wg-native button{width:100%;margin:0 0 10px;white-space:normal;min-height:44px}
 #wgRiga .wg-native p{margin:0 0 8px}
 
 #wgRiga .wg-clash .wg-actions+button.wg-copy:not([hidden]){margin-bottom:8px}
@@ -95,8 +94,5 @@
   #wgRiga:has(.wg-actions [data-w=install][hidden]) :is(.wg-actions,.wg-list>div){grid-template-columns:minmax(0,1fr)}
 }
 
-#wgRiga .wg-native-status{font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
-#wgRiga .wg-native-status[hidden]{display:none!important}
-
-#wgRiga .wg-native-download{display:block;width:100%;margin:0 0 10px;text-align:center;box-sizing:border-box}
-#wgRiga .wg-native-download[hidden]{display:none!important}
+#wgRiga .wg-native-download{display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 10px;text-align:center;box-sizing:border-box;white-space:normal;min-height:44px}
+#wgRiga .wg-native-download[aria-disabled=true]{opacity:.5;pointer-events:none;cursor:default}
