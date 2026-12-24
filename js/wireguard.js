@@ -16,6 +16,14 @@
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <label class="wg-select wg-device" hidden><span data-w="device"></span><select></select></label>
+    <div class="wg-name" hidden>
+      <label for="wgDeviceName" data-w="deviceName"></label>
+      <div class="wg-name-input">
+        <input id="wgDeviceName" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+        <button type="button" class="secondary" data-w="saveName" disabled></button>
+      </div>
+      <p class="wg-name-status" aria-live="polite"></p>
+    </div>
 
     <fieldset hidden><legend data-w="domains"></legend>
       <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
@@ -55,6 +63,7 @@
       saved:'Сохранено. В Clash нажмите Profiles → Update All.', saving:'Сохраняем правила…', failed:'Не удалось подтвердить сохранение. Проверьте галочки и повторите выбор.',
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
+      deviceName:'Имя устройства', nameExample:'Например, iPad', saveName:'Сохранить', rename:'Переименовать', nameSaved:'Имя сохранено.', nameUnsaved:'Сохраните имя перед установкой профиля.', nameInvalid:'Введите имя (до 64 символов).', nameError:'Не удалось сохранить имя. Повторите попытку.',
       device:'Устройство', choose:'Выберите устройство', add:'＋ Новое устройство',
       start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML',
       confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».',
@@ -84,6 +93,7 @@
       saved:'Saved. In Clash tap Profiles → Update All.', saving:'Saving rules…', failed:'Could not confirm the changes. Check the boxes and try again.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
+      deviceName:'Device name', nameExample:'For example, iPad', saveName:'Save', rename:'Rename', nameSaved:'Name saved.', nameUnsaved:'Save the name before installing the profile.', nameInvalid:'Enter a name (up to 64 characters).', nameError:'Could not save the name. Try again.',
       device:'Device', choose:'Choose a device', add:'＋ New device',
       start:'Install in Clash', again:'Open in Clash', create:'Download YAML',
       confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.',
@@ -112,6 +122,7 @@
     saved:'Saglabāts. Clash nospiediet Profiles → Update All.',saving:'Saglabā noteikumus…',failed:'Neizdevās apstiprināt izmaiņas. Pārbaudiet izvēli un mēģiniet vēlreiz.',
     help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
     legacyHelp:'Iepriekšējiem profiliem nav abonementa. Instalējiet abonementu un pēc pārbaudes atsauciet vecos profilus.',
+    deviceName:'Ierīces nosaukums',nameExample:'Piemēram, iPad',saveName:'Saglabāt',rename:'Pārdēvēt',nameSaved:'Nosaukums saglabāts.',nameUnsaved:'Pirms profila instalēšanas saglabājiet nosaukumu.',nameInvalid:'Ievadiet nosaukumu (līdz 64 rakstzīmēm).',nameError:'Neizdevās saglabāt nosaukumu. Mēģiniet vēlreiz.',
     device:'Ierīce',choose:'Izvēlieties ierīci',add:'＋ Jauna ierīce',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
       confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».',
     plain:'Kopēt abonementa URL',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
@@ -124,15 +135,13 @@
   const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const android=()=>typeof currentPlatform!=='undefined' && currentPlatform==='android';
   const t=k=>words[language()][k];
-  // Keep the imported name short. Distinguish devices only in the management UI.
-  const profileName=d=>{
-    if(data.devices.length===1) return 'TOLF · '+t(d.variant || 'obfuscated');
-    const stamp=new Date(d.created*1000).toLocaleString(language());
-    const same=data.devices.filter(x=>x.created===d.created);
-    return 'TOLF · '+t(d.variant || 'obfuscated')+' · '+stamp+(same.length>1?' ('+(same.indexOf(d)+1)+')':'');
-  };
+  // A personal device name is management metadata, not part of a VPN key or URL.
+  const profileName=d=>d.name || t('device')+' '+Math.max(1,data.devices.length-data.devices.findIndex(x=>x.id===d.id));
+  const selectorName=d=>data.devices.some(x=>x.id!==d.id && profileName(x)===profileName(d))
+    ? profileName(d)+' · '+t(d.variant||'obfuscated') : profileName(d);
   const $=q=>panel.querySelector(q);
   const mode=$('.wg-mode'), native=$('[data-w=native]');
+  const nameInput=$('#wgDeviceName'), nameSave=$('[data-w=saveName]'), nameStatus=$('.wg-name-status');
   const selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
@@ -165,7 +174,8 @@
     if(!['standard','obfuscated'].includes(value) || !valid(key))return;
     try{localStorage.setItem(storage+'.'+value,key);}catch{}
   }
-  let drafts={};
+  let drafts={}, pendingNames={};
+  let nameState={key:'',saved:'',dirty:false};
   const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
@@ -229,25 +239,76 @@
     if(locked()){controls();refresh();return;}
     saveRules(boxes.filter(b=>b.checked).map(b=>b.value));
   };
+  function nameTarget(){
+    return active() || (link?.slot===slot?link:null);
+  }
+  function nameView(){
+    const target=nameTarget(), key=slot&&(target || nameState.key===slot)?slot:'', saved=target?(target.name||''):(key?nameState.saved:'');
+    $('.wg-name').hidden=!key;
+    if(nameState.key!==key || (!nameState.dirty && nameState.saved!==saved)){
+      nameState={key,saved,dirty:false};nameInput.value=saved;nameStatus.textContent='';
+    }else{
+      nameState.saved=saved;nameState.dirty=nameInput.value.trim()!==saved;
+    }
+    nameInput.disabled=busy||!target;
+    nameSave.disabled=busy||!target||!nameState.dirty||!nameInput.value.trim();
+  }
+  function nameDirty(){return !!slot && nameState.key===slot && nameState.dirty;}
+  nameInput.oninput=()=>{
+    nameState.dirty=nameInput.value.trim()!==nameState.saved;
+    nameStatus.textContent=nameDirty()?(nameInput.value.trim()?t('nameUnsaved'):t('nameInvalid')):'';
+    controls();
+  };
+  nameInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!nameSave.disabled)nameSave.click();}};
+  async function saveDeviceName(target,value){
+    const name=value.trim();
+    if(!name || Array.from(name).length>64){nameStatus.textContent=t('nameInvalid');return;}
+    if(!signed||busy||!target?.id)return;
+    const run=++seq;clearTimeout(timer);busy=true;controls();
+    try{
+      const res=await request('name/'+target.id,'POST',{name});
+      if(run!==seq)return;
+      const d=data.devices.find(x=>x.id===target.id);
+      if(d)d.name=res.name;
+      if(link?.id===target.id){
+        link.name=res.name;
+        if(!link.active)pendingNames[slot]=res.name;
+      }
+      if(nameTarget()?.id===target.id){
+        nameState={key:slot,saved:res.name,dirty:false};nameInput.value=res.name;
+      }
+      showDevices();nameStatus.textContent=t('nameSaved');
+    }catch(e){
+      if(run!==seq)return;
+      if(e===401 || e===403){account(null);return;}
+      nameStatus.textContent=t('nameError');
+      if($('.wg-name').hidden)hint.textContent=t('nameError');
+    }finally{
+      if(run===seq){busy=false;showDevices();refresh();}
+    }
+  }
+  nameSave.onclick=()=>saveDeviceName(nameTarget(),nameInput.value);
   function controls(){
     showSetup();
     directView();
+    nameView();
     install.hidden=!ios();
     copy.hidden=ios() || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
-    install.disabled=issue.disabled=copy.disabled=locked();
+    install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
     selector.disabled=busy;
     $('.wg-variant').hidden=!data;
     if(active()) mode.value=active().variant || 'obfuscated';
     mode.disabled=busy;
     $('.wg-native').hidden=variant()!=='standard' || !slot;
-    native.disabled=locked();
+    native.disabled=locked()||nameDirty();
   }
   function translate(){
     panel.querySelectorAll('[data-w]').forEach(el=>{
       if(el!==install) el.textContent=t(el.dataset.w);
     });
+    nameInput.placeholder=t('nameExample');
     controls();
   }
   const revokedNotice=$('.wg-revoked');
@@ -281,7 +342,7 @@
     if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!slot) choices.push(new Option(t('choose'),''));
-    for (const d of subs) choices.push(new Option(profileName(d),d.slot));
+    for (const d of subs) choices.push(new Option(selectorName(d),d.slot));
     if(data.devices.length<10) choices.push(new Option(t('add'),'new'));
     const next=active()?slot:slot?'new':'';
     const signature=JSON.stringify(choices.map(o=>[o.value,o.text]));
@@ -299,12 +360,15 @@
       const row=document.createElement('div'), label=document.createElement('span');
       label.textContent=profileName(d);
       const state=document.createElement('small');
-      state.textContent=t(d.slot?'active':'old')+' · '+(d.handshake?t('seen')+' '+new Date(d.handshake*1000).toLocaleString():t(d.synced?'ready':'wait'));
+      state.textContent=t(d.variant||'obfuscated')+' · '+t(d.slot?'active':'old')+' · '+(d.handshake?t('seen')+' '+new Date(d.handshake*1000).toLocaleString():t(d.synced?'ready':'wait'));
       label.append(state);
       const revoke=document.createElement('button');
       revoke.type='button'; revoke.className='secondary'; revoke.textContent=t('revoke');
       revoke.onclick=()=>{if(confirm(profileName(d)+'\n'+t('ask'))) revokeDevice(d);};
-      row.append(label,revoke); list.append(row);
+      const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent=t('rename');rename.disabled=busy;
+      rename.onclick=()=>{const value=window.prompt(t('deviceName'),d.name||'');if(value!==null)saveDeviceName(d,value);};
+      const actions=document.createElement('div');actions.className='wg-device-actions';actions.append(rename,revoke);
+      row.append(label,actions); list.append(row);
     }
     controls();
   }
@@ -340,7 +404,15 @@
       if(grant.slot!==slot || (grant.variant||'obfuscated')!==selected || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
-      link={slot,variant:grant.variant || 'obfuscated',id:grant.id,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
+      let name=grant.name||null;
+      // Preserve a saved name if a five-minute unactivated reservation expires.
+      if(!grant.subscription && pendingNames[slot] && pendingNames[slot]!==name){
+        const res=await request('name/'+grant.id,'POST',{name:pendingNames[slot]});
+        if(run!==seq || !open())return;
+        name=res.name;
+      }
+      if(grant.subscription)delete pendingNames[slot];
+      link={slot,variant:grant.variant || 'obfuscated',id:grant.id,name,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       if(grant.subscription) pending=null;
       else if(pending?.slot===slot && pending.id!==grant.id) return saveRules(pending.countries);
@@ -380,6 +452,7 @@
   };
   function action(){
     if(!open() || busy) return null;
+    if(nameDirty()){nameStatus.textContent=t('nameUnsaved');return null;}
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
     revokedNotice.hidden=true;
     remember(slot);rememberVariant(link.variant||'obfuscated',slot);
@@ -476,7 +549,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=null;pending=null;drafts={};mode.value='obfuscated';recommendation="";++countryRun;
+    confirmed=null;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='obfuscated';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;

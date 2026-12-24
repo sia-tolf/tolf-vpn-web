@@ -51,3 +51,12 @@
 #wgRiga .sr-check{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;cursor:pointer}
 #wgRiga #wgInstalled{appearance:auto;width:19px;height:19px;flex:none;margin:0;accent-color:var(--tolf-blue)}
 @media(min-width:700px){#wgRiga .vpn-client-install-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#wgRiga .wg-name{margin:0 0 12px}
+#wgRiga .wg-name>label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+#wgRiga .wg-name-input{display:flex;align-items:stretch;gap:8px}
+#wgRiga .wg-name-input input{flex:1;min-width:0;width:100%;font-size:16px;box-sizing:border-box;min-height:44px;border-radius:10px;padding:8px 10px}
+#wgRiga .wg-name-input button{flex:none;width:auto;margin:0;padding:8px 14px}
+#wgRiga .wg-name-status{font-size:13px;margin:6px 0 0}
+#wgRiga .wg-name-status:empty{display:none}
+#wgRiga .wg-device-actions{display:flex;gap:6px;flex-wrap:wrap}
