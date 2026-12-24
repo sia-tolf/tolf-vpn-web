@@ -28,6 +28,7 @@
       <p class="wg-name-status" aria-live="polite"></p>
     </div>
 
+    <section class="wg-clash" hidden>
     <fieldset hidden><legend data-w="domains"></legend>
       <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
       <label><input type="checkbox" value="LV"><span><span data-w="lv"></span> <small data-w="recommended" hidden></small><small>.lv</small></span></label>
@@ -42,11 +43,13 @@
       <button type="button" class="secondary" data-w="create" disabled></button>
     </div>
     <button class="wg-copy" type="button" data-w="plain" disabled hidden></button>
+    <details><summary data-w="manual"></summary><p data-w="steps"></p></details>
+    </section>
     <div class="wg-native" hidden><button type="button" class="secondary" data-w="native" disabled></button>
     <p data-w="nativeHelp"></p><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener noreferrer" data-w="nativeApp"></a></div>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
-    <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>
+    <div class="wg-list"></div></div>
     <p class="wg-revoked" data-w="revoked" aria-live="polite" hidden></p>`;
   parent.append(panel);
 
@@ -58,7 +61,7 @@
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
       single:city=>'Профиль подключается к серверу «'+city+'».',
       domains:'Домены без VPN', ru:'Российские домены', lv:'Латвийские домены', recommended:'Рекомендуется',
-      info:'Дополнительная информация', manual:'Ручная установка файла',
+      info:'Дополнительная информация о Clash', manual:'Ручная установка файла в Clash',
       steps:'В Clash откройте Profiles → Add Profile → Import File и выберите скачанный YAML. Выберите профиль TOLF, затем Home → Rule → START.',
       geo:'Рекомендация основана на IP. При включённом VPN может определиться страна сервера. В поездках ваш выбор сохраняется.',
       intro:'В режиме Rule действует выбор по окончанию домена, включая поддомены. Остальные сайты открываются через выбранный сервер (IPv4). Для варианта с обфускацией требуется клиент с поддержкой формата 3.1.',
@@ -88,7 +91,7 @@
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
       single:city=>'This WireGuard profile connects to '+city+'.',
       domains:'Domains without VPN', ru:'Russian domains', lv:'Latvian domains', recommended:'Recommended',
-      info:'Additional information', manual:'Manual file installation',
+      info:'Additional information about Clash', manual:'Manual file installation in Clash',
       steps:'In Clash, use Profiles → Add Profile → Import File and select the downloaded YAML. Choose the TOLF profile, then Home → Rule → START.',
       geo:'The suggestion uses your IP, which may reflect your VPN server. Your choices stay the same when you travel.',
       intro:'Rule mode matches domain suffixes and subdomains. Other sites use the selected server (IPv4). Obfuscation requires a client supporting format 3.1.',
@@ -118,7 +121,7 @@
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
     summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
     single:city=>'Izvēlētais serveris ir '+city+'.', domains:'Domēni bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',recommended:'Ieteicams',
-    info:'Papildu informācija',manual:'Manuāla faila instalēšana',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START.',
+    info:'Papildu informācija par Clash',manual:'Manuāla faila instalēšana lietotnē Clash',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START.',
     geo:'Ieteikums balstās uz IP adresi. VPN var uzrādīt servera valsti. Ceļojot izvēle nemainās.',
     intro:'Rule režīmā izvēle attiecas arī uz apakšdomēniem. Pārējās vietnes izmanto izvēlēto serveri (IPv4). Obfuskācijai nepieciešams klients ar 3.1 formāta atbalstu.',
     via:'Rule režīmā visas vietnes izmanto izvēlēto serveri.',bypass:'Jūsu parasto IP adresi redzēs ',
@@ -306,7 +309,9 @@
     $('.wg-variant').hidden=!data;
     if(active()) mode.value=active().variant || 'obfuscated';
     mode.disabled=busy;
-    $('.wg-native').hidden=variant()!=='standard';
+    const hasAccess=!!(signed && data && slot && (active() || explicit));
+    $('.wg-clash').hidden=!hasAccess;
+    $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked()||nameDirty();
   }
   function translate(){
@@ -357,7 +362,7 @@
     selector.value=next;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
     status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
-      !slot?'':active()?t('existing'):t('newVariantHelp');
+      !slot || active()?'':t('newVariantHelp');
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');

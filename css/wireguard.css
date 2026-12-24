@@ -69,3 +69,6 @@
 #wgRiga .wg-native{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border,#9996)}
 #wgRiga .wg-native button{width:100%;margin:0 0 10px;white-space:normal;min-height:44px}
 #wgRiga .wg-native p{margin:0 0 8px}
+
+#wgRiga .wg-clash .wg-actions+button.wg-copy:not([hidden]){margin-bottom:8px}
+#wgRiga .wg-clash .wg-actions{margin-bottom:8px}
