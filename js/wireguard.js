@@ -21,16 +21,10 @@
         <div class="wg-name-input"><input id="wgNewDeviceName" type="text" maxlength="64" required autocomplete="off" spellcheck="false"></div>
       </div>
       <div class="wg-select wg-device" hidden><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
+      <button type="button" class="secondary" data-w="beginAdd" disabled hidden></button>
       <button type="button" class="secondary" data-w="add" disabled hidden></button>
+      <button type="button" class="wg-copy wg-add-cancel" data-w="cancelAdd" hidden></button>
       <p class="wg-draft-name" hidden></p>
-    </div>
-    <div class="wg-name" hidden>
-      <label for="wgDeviceName" data-w="deviceName"></label>
-      <div class="wg-name-input">
-        <input id="wgDeviceName" type="text" maxlength="64" required autocomplete="off" spellcheck="false">
-        <button type="button" class="secondary" data-w="saveName" disabled></button>
-      </div>
-      <p class="wg-name-status" aria-live="polite"></p>
     </div>
 
     <section class="wg-clash" hidden>
@@ -74,8 +68,8 @@
       saved:'Сохранено. В Clash нажмите Profiles → Update All.', saving:'Сохраняем правила…', failed:'Не удалось подтвердить сохранение. Проверьте галочки и повторите выбор.',
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
-      deviceName:'Имя устройства', nameExample:'Например, iPad', saveName:'Сохранить', rename:'Переименовать', nameSaved:'Имя сохранено.', nameUnsaved:'Сохраните имя перед установкой профиля.', nameInvalid:'Введите имя (до 64 символов).', nameError:'Не удалось сохранить имя. Повторите попытку.',
-      device:'Устройство', choose:'Выберите устройство', add:'Создать новый доступ', draft:'Новый доступ',
+      deviceName:'Имя устройства', nameExample:'Например, iPad', rename:'Переименовать', nameSaved:'Имя сохранено.', nameInvalid:'Введите имя (до 64 символов).', nameError:'Не удалось сохранить имя. Повторите попытку.',
+      device:'Устройство', choose:'Выберите устройство', beginAdd:'Новое устройство', add:'Создать новый доступ', cancelAdd:'Отмена', draft:'Новый доступ',
       start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML',
       confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».', nativeShareAgain:'ZIP готов. Нажмите «Скачать для WireGuard» ещё раз, чтобы открыть меню «Поделиться».', nativeConfirm:'Не удалось открыть меню «Поделиться». Скачать ZIP для WireGuard напрямую?',
       plain:'Скопировать URL подписки',
@@ -104,8 +98,8 @@
       saved:'Saved. In Clash tap Profiles → Update All.', saving:'Saving rules…', failed:'Could not confirm the changes. Check the boxes and try again.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
-      deviceName:'Device name', nameExample:'For example, iPad', saveName:'Save', rename:'Rename', nameSaved:'Name saved.', nameUnsaved:'Save the name before installing the profile.', nameInvalid:'Enter a name (up to 64 characters).', nameError:'Could not save the name. Try again.',
-      device:'Device', choose:'Choose a device', add:'Create new access', draft:'New access',
+      deviceName:'Device name', nameExample:'For example, iPad', rename:'Rename', nameSaved:'Name saved.', nameInvalid:'Enter a name (up to 64 characters).', nameError:'Could not save the name. Try again.',
+      device:'Device', choose:'Choose a device', beginAdd:'New device', add:'Create new access', cancelAdd:'Cancel', draft:'New access',
       start:'Install in Clash', again:'Open in Clash', create:'Download YAML',
       confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.', nativeShareAgain:'ZIP ready. Tap Download for WireGuard again to open the share sheet.', nativeConfirm:'Could not open the share sheet. Download the WireGuard ZIP directly?',
       plain:'Copy subscription URL',
@@ -133,8 +127,8 @@
     saved:'Saglabāts. Clash nospiediet Profiles → Update All.',saving:'Saglabā noteikumus…',failed:'Neizdevās apstiprināt izmaiņas. Pārbaudiet izvēli un mēģiniet vēlreiz.',
     help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
     legacyHelp:'Iepriekšējiem profiliem nav abonementa. Instalējiet abonementu un pēc pārbaudes atsauciet vecos profilus.',
-    deviceName:'Ierīces nosaukums',nameExample:'Piemēram, iPad',saveName:'Saglabāt',rename:'Pārdēvēt',nameSaved:'Nosaukums saglabāts.',nameUnsaved:'Pirms profila instalēšanas saglabājiet nosaukumu.',nameInvalid:'Ievadiet nosaukumu (līdz 64 rakstzīmēm).',nameError:'Neizdevās saglabāt nosaukumu. Mēģiniet vēlreiz.',
-    device:'Ierīce',choose:'Izvēlieties ierīci',add:'Izveidot jaunu piekļuvi', draft:'Jauna piekļuve',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
+    deviceName:'Ierīces nosaukums',nameExample:'Piemēram, iPad',rename:'Pārdēvēt',nameSaved:'Nosaukums saglabāts.',nameInvalid:'Ievadiet nosaukumu (līdz 64 rakstzīmēm).',nameError:'Neizdevās saglabāt nosaukumu. Mēģiniet vēlreiz.',
+    device:'Ierīce',choose:'Izvēlieties ierīci',beginAdd:'Jauna ierīce', add:'Izveidot jaunu piekļuvi', cancelAdd:'Atcelt', draft:'Jauna piekļuve',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
       confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».', nativeShareAgain:'ZIP ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt WireGuard».', nativeConfirm:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt WireGuard ZIP tieši?',
     plain:'Kopēt abonementa URL',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
     copyError:'Neizdevās nokopēt. Atveriet Clash vai lejupielādējiet YAML.',static:'YAML fails jāatjaunina manuāli. Update All darbojas ar abonementa saiti.',
@@ -153,7 +147,7 @@
   const $=q=>panel.querySelector(q);
   const mode=$('.wg-mode'), native=$('[data-w=native]');
   const newNameInput=$('#wgNewDeviceName'), newNameField=$('.wg-new-name');
-  const nameInput=$('#wgDeviceName'), nameSave=$('[data-w=saveName]'), nameStatus=$('.wg-name-status');
+  const beginAdd=$('[data-w=beginAdd]'), cancelAdd=$('[data-w=cancelAdd]');
   const add=$('[data-w=add]'), selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
@@ -203,6 +197,7 @@
   installed.onchange=()=>{
     if(installed.disabled || !ios() || !mode.value){controls();return;}
     confirmed=installed.checked;
+    if(!confirmed){addingDevice=false;newNameInput.value='';}
     cancel();
     if(confirmed && open()) refresh();
   };
@@ -223,7 +218,7 @@
     try{localStorage.setItem(storage+'.'+value,key);}catch{}
   }
   let pendingNames={};
-  let nameState={key:'',saved:'',dirty:false};
+  let addingDevice=false;
   const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
@@ -233,7 +228,7 @@
   const validName=value=>typeof value==='string' && value.trim().length>0 && Array.from(value.trim()).length<=64;
   const namedDraft=()=>explicit && validName(pendingNames[slot]);
   const ready=()=>!!variant() && (variant()==='standard'?data?.standardReady:data?.ready);
-  const eligible=()=>!!(signed && !android() && setupAllowed() && !subscription.hidden && slot && ready() && (active() || (namedDraft() && data.devices.length<10)));
+  const eligible=()=>!!(signed && !android() && setupAllowed() && !addingDevice && !subscription.hidden && slot && ready() && (active() || (namedDraft() && data.devices.length<10)));
   const open=()=>signed && !android() && panel.open && !document.hidden;
   function locked(){
     return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now() || (!active() && !validName(link.name));
@@ -290,30 +285,9 @@
     if(locked()){controls();refresh();return;}
     saveRules(boxes.filter(b=>b.checked).map(b=>b.value));
   };
-  function nameTarget(){
-    return active() || (link?.slot===slot?link:null);
-  }
-  function nameView(){
-    const target=nameTarget(), key=slot&&(target || explicit)?slot:'', saved=target?(target.name||''):(key?pendingNames[key]||'':'');
-    $('.wg-name').hidden=!key || !active();
-    if(nameState.key!==key || (!nameState.dirty && nameState.saved!==saved)){
-      nameState={key,saved,dirty:false};nameInput.value=saved;nameStatus.textContent='';
-    }else{
-      nameState.saved=saved;nameState.dirty=nameInput.value.trim()!==saved;
-    }
-    nameInput.disabled=busy||!setupAllowed()||!key||!active();
-    nameSave.disabled=busy||!setupAllowed()||!key||!active()||!nameState.dirty||!validName(nameInput.value);
-  }
-  function nameDirty(){return !!slot && nameState.key===slot && nameState.dirty;}
-  nameInput.oninput=()=>{
-    nameState.dirty=nameInput.value.trim()!==nameState.saved;
-    nameStatus.textContent=!validName(nameInput.value)?t('nameInvalid'):nameDirty()&&nameTarget()?t('nameUnsaved'):'';
-    controls();
-  };
-  nameInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!nameSave.disabled)nameSave.click();}};
   async function saveDeviceName(target,value){
     const name=value.trim();
-    if(!validName(name)){nameStatus.textContent=t('nameInvalid');return;}
+    if(!validName(name)){hint.textContent=t('nameInvalid');return;}
     if(!signed||busy||!setupAllowed()||!target?.id)return;
     const run=++seq;clearTimeout(timer);busy=true;controls();
     try{
@@ -325,24 +299,15 @@
         link.name=res.name;
         if(!link.active)pendingNames[slot]=res.name;
       }
-      if(nameTarget()?.id===target.id){
-        nameState={key:slot,saved:res.name,dirty:false};nameInput.value=res.name;
-      }
-      showDevices();nameStatus.textContent=t('nameSaved');
+      showDevices();hint.textContent=t('nameSaved');
     }catch(e){
       if(run!==seq)return;
       if(e===401 || e===403){account(null);return;}
-      nameStatus.textContent=t('nameError');
-      if($('.wg-name').hidden)hint.textContent=t('nameError');
+      hint.textContent=t('nameError');
     }finally{
       if(run===seq){busy=false;showDevices();refresh();}
     }
   }
-  nameSave.onclick=()=>{
-    if(!setupAllowed() || nameSave.disabled || !validName(nameInput.value))return;
-    const target=active();
-    if(target)saveDeviceName(target,nameInput.value);
-  };
   newNameInput.oninput=controls;
   newNameInput.onkeydown=e=>{
     if(e.key==='Enter'){e.preventDefault();if(!add.disabled)add.click();}
@@ -350,39 +315,43 @@
   function controls(){
     showSetup();
     directView();
-    nameView();
     install.hidden=!ios();
     copy.hidden=ios() || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
-    install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
+    install.disabled=issue.disabled=copy.disabled=locked();
     const hasDevices=variantDevices().length>0;
-    selector.disabled=busy || !setupAllowed() || !hasDevices;
-    $('.wg-device').hidden=!hasDevices;
     const creating=!!(explicit && slot && !active());
     const canCreate=!!(signed && setupAllowed() && data && ready() && data.devices.length<10 && !creating);
-    const showDraftName=!hasDevices && namedDraft();
-    $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed() || !(hasDevices || canCreate || showDraftName);
-    newNameField.hidden=!canCreate;
-    newNameInput.disabled=busy||!canCreate;
-    add.hidden=!canCreate;
-    add.disabled=busy||!canCreate||!validName(newNameInput.value);
+    const showSelector=hasDevices && !addingDevice && !creating;
+    const showNewForm=!creating && (addingDevice || (!hasDevices && canCreate));
+    const showDraftName=namedDraft();
+    selector.disabled=busy || !setupAllowed() || !showSelector;
+    $('.wg-device').hidden=!showSelector;
+    $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed() || !(showSelector || showNewForm || showDraftName);
+    beginAdd.hidden=!showSelector || !canCreate;
+    beginAdd.disabled=busy || beginAdd.hidden;
+    newNameField.hidden=!showNewForm;
+    newNameInput.disabled=busy||!showNewForm||!canCreate;
+    add.hidden=!showNewForm;
+    add.disabled=busy||!showNewForm||!canCreate||!validName(newNameInput.value);
+    cancelAdd.hidden=!showNewForm||!hasDevices;
+    cancelAdd.disabled=busy||cancelAdd.hidden;
     const draftName=$('.wg-draft-name');
     draftName.hidden=!showDraftName;
     draftName.textContent=showDraftName?t('deviceName')+': '+pendingNames[slot]:'';
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
-    const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && active());
+    const hasAccess=!!(signed && setupAllowed() && !addingDevice && data && slot && variant() && active());
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
-    native.disabled=locked()||nameDirty();
+    native.disabled=locked();
     syncMode();syncDevice();
   }
   function translate(){
     panel.querySelectorAll('[data-w]').forEach(el=>{
       if(el!==install) el.textContent=t(el.dataset.w);
     });
-    nameInput.placeholder=t('nameExample');
     newNameInput.placeholder=t('nameExample');
     controls();
   }
@@ -530,7 +499,7 @@
     // New profiles are never created by changing a variant.
     if(explicit)delete pendingNames[slot];
     slot=known?saved:'';
-    newNameInput.value='';
+    addingDevice=false;newNameInput.value='';
     explicit=false;
     pending=null;cancel();
     if(known)remember(slot);
@@ -538,27 +507,34 @@
   };
   selector.onchange=()=>{
     const selected=selector.value;
-    if(busy || !setupAllowed() || !variantDevices().some(d=>d.slot===selected))return;
+    if(busy || addingDevice || !setupAllowed() || !variantDevices().some(d=>d.slot===selected))return;
     if(explicit)delete pendingNames[slot];
     cancel();pending=null;explicit=false;slot=selected;newNameInput.value='';
     remember(slot);
     showDevices();refresh();
   };
+  beginAdd.onclick=()=>{
+    if(beginAdd.disabled || !setupAllowed())return;
+    addingDevice=true;newNameInput.value='';
+    cancel();newNameInput.focus();
+  };
+  cancelAdd.onclick=()=>{
+    if(cancelAdd.disabled)return;
+    addingDevice=false;newNameInput.value='';
+    cancel();refresh();
+  };
   add.onclick=()=>{
     if(add.disabled || !setupAllowed() || !validName(newNameInput.value))return;
     if(!signed || !variant() || !ready() || data.devices.length>=10 || (explicit && slot && !active()))return;
     const name=newNameInput.value.trim();
-    cancel();pending=null;explicit=true;
+    addingDevice=false;cancel();pending=null;explicit=true;
     slot=randomSlot();
     pendingNames[slot]=name;
     newNameInput.value='';
-    nameState={key:slot,saved:name,dirty:false};
-    nameInput.value=name;
     showDevices();refresh();
   };
   function action(){
-    if(!open() || busy || !setupAllowed()) return null;
-    if(nameDirty() || (!active() && !validName(link?.name))){nameStatus.textContent=t(nameInput.value.trim()?'nameUnsaved':'nameInvalid');return null;}
+    if(!open() || busy || !setupAllowed() || addingDevice || !active()) return null;
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
     revokedNotice.hidden=true;
     remember(slot);rememberVariant(link.variant||'obfuscated',slot);
@@ -657,7 +633,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=false;pending=null;pendingNames={};newNameInput.value='';nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
+    confirmed=false;pending=null;pendingNames={};addingDevice=false;newNameInput.value='';mode.value='';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot='';panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
@@ -673,7 +649,7 @@
   window.addEventListener('vpnplatformchange',()=>{
     if(lastPlatform!==currentPlatform){
       lastPlatform=currentPlatform;
-      confirmed=false;cancel();busy=false;
+      confirmed=false;addingDevice=false;newNameInput.value='';cancel();busy=false;
     }
     clearPrepared();
     if(android()){
@@ -688,7 +664,7 @@
     if(!data || open()) refresh();
   });
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
-  window.addEventListener('pagehide',()=>{confirmed=false;suspend();});
+  window.addEventListener('pagehide',()=>{confirmed=false;addingDevice=false;newNameInput.value='';suspend();});
   window.addEventListener('pageshow',resume);
   new MutationObserver(()=>{translate();if(data) showDevices();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   translate();
