@@ -15,7 +15,10 @@
     </div>
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
-    <label class="wg-select wg-device" hidden><span data-w="device"></span><select></select></label>
+    <div class="wg-device-picker" hidden>
+      <label class="wg-select wg-device"><span data-w="device"></span><select></select></label>
+      <button type="button" class="secondary" data-w="add" disabled></button>
+    </div>
     <div class="wg-name" hidden>
       <label for="wgDeviceName" data-w="deviceName"></label>
       <div class="wg-name-input">
@@ -64,9 +67,9 @@
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
       legacyHelp:'У вас есть старые профили без подписки. Для перехода установите подписку один раз. После проверки можно удалить старые профили из Clash и отозвать их здесь.',
       deviceName:'Имя устройства', nameExample:'Например, iPad', saveName:'Сохранить', rename:'Переименовать', nameSaved:'Имя сохранено.', nameUnsaved:'Сохраните имя перед установкой профиля.', nameInvalid:'Введите имя (до 64 символов).', nameError:'Не удалось сохранить имя. Повторите попытку.',
-      device:'Устройство', choose:'Выберите устройство', add:'＋ Новое устройство',
+      device:'Устройство', choose:'Выберите устройство', add:'Создать новый доступ', draft:'Новый доступ',
       start:'Установить в Clash', again:'Открыть в Clash', create:'Скачать YAML',
-      confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».',
+      confirmDownload:'Не удалось открыть меню «Поделиться». Загрузить TOLF.yaml напрямую?', shareAgain:'Файл готов. Нажмите «Скачать YAML» ещё раз, чтобы открыть меню «Поделиться».', nativeShareAgain:'ZIP готов. Нажмите «Скачать для WireGuard» ещё раз, чтобы открыть меню «Поделиться».', nativeConfirm:'Не удалось открыть меню «Поделиться». Скачать ZIP для WireGuard напрямую?',
       plain:'Скопировать URL подписки',
       plainCopied:'Ссылка скопирована. Добавьте её в приложение как подписку.',
       copyError:'Копирование недоступно. Попробуйте открыть Clash или скачать YAML.',
@@ -94,9 +97,9 @@
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
       legacyHelp:'You have older profiles without a subscription. Install a subscription once. After testing, you can delete the old profiles from Clash and revoke them here.',
       deviceName:'Device name', nameExample:'For example, iPad', saveName:'Save', rename:'Rename', nameSaved:'Name saved.', nameUnsaved:'Save the name before installing the profile.', nameInvalid:'Enter a name (up to 64 characters).', nameError:'Could not save the name. Try again.',
-      device:'Device', choose:'Choose a device', add:'＋ New device',
+      device:'Device', choose:'Choose a device', add:'Create new access', draft:'New access',
       start:'Install in Clash', again:'Open in Clash', create:'Download YAML',
-      confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.',
+      confirmDownload:'Could not open the share sheet. Download TOLF.yaml directly?', shareAgain:'File ready. Tap Download YAML again to open the share sheet.', nativeShareAgain:'ZIP ready. Tap Download for WireGuard again to open the share sheet.', nativeConfirm:'Could not open the share sheet. Download the WireGuard ZIP directly?',
       plain:'Copy subscription URL',
       plainCopied:'Link copied. Add it as a subscription in your app.',
       copyError:'Copy unavailable. Try opening Clash or downloading YAML.',
@@ -123,8 +126,8 @@
     help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
     legacyHelp:'Iepriekšējiem profiliem nav abonementa. Instalējiet abonementu un pēc pārbaudes atsauciet vecos profilus.',
     deviceName:'Ierīces nosaukums',nameExample:'Piemēram, iPad',saveName:'Saglabāt',rename:'Pārdēvēt',nameSaved:'Nosaukums saglabāts.',nameUnsaved:'Pirms profila instalēšanas saglabājiet nosaukumu.',nameInvalid:'Ievadiet nosaukumu (līdz 64 rakstzīmēm).',nameError:'Neizdevās saglabāt nosaukumu. Mēģiniet vēlreiz.',
-    device:'Ierīce',choose:'Izvēlieties ierīci',add:'＋ Jauna ierīce',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
-      confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».',
+    device:'Ierīce',choose:'Izvēlieties ierīci',add:'Izveidot jaunu piekļuvi', draft:'Jauna piekļuve',start:'Instalēt Clash',again:'Atvērt Clash',create:'Lejupielādēt YAML',
+      confirmDownload:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt TOLF.yaml tieši?', shareAgain:'Fails ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt YAML».', nativeShareAgain:'ZIP ir gatavs. Lai atvērtu kopīgošanas izvēlni, vēlreiz nospiediet «Lejupielādēt WireGuard».', nativeConfirm:'Neizdevās atvērt kopīgošanas izvēlni. Vai lejupielādēt WireGuard ZIP tieši?',
     plain:'Kopēt abonementa URL',plainCopied:'Saite nokopēta. Pievienojiet to kā abonementu.',
     copyError:'Neizdevās nokopēt. Atveriet Clash vai lejupielādējiet YAML.',static:'YAML fails jāatjaunina manuāli. Update All darbojas ar abonementa saiti.',
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
@@ -142,7 +145,7 @@
   const $=q=>panel.querySelector(q);
   const mode=$('.wg-mode'), native=$('[data-w=native]');
   const nameInput=$('#wgDeviceName'), nameSave=$('[data-w=saveName]'), nameStatus=$('.wg-name-status');
-  const selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
+  const add=$('[data-w=add]'), selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
   const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
@@ -218,7 +221,7 @@
     clearTimeout(timer);
     busy=true;installed.disabled=true;
     hint.textContent=t('saving');
-    $('fieldset').disabled=selector.disabled=install.disabled=copy.disabled=issue.disabled=true;
+    controls();
     try{
       const res=await request('direct/'+target.id,'POST',{countries});
       if(run!==seq) return;
@@ -297,11 +300,13 @@
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
-    selector.disabled=busy;
+    selector.disabled=busy || !subscriptions().length;
+    $('.wg-device-picker').hidden=!data;
+    add.disabled=busy || !data || data.devices.length>=10 || !!(explicit && slot && !active());
     $('.wg-variant').hidden=!data;
     if(active()) mode.value=active().variant || 'obfuscated';
     mode.disabled=busy;
-    $('.wg-native').hidden=variant()!=='standard' || !slot;
+    $('.wg-native').hidden=variant()!=='standard';
     native.disabled=locked()||nameDirty();
   }
   function translate(){
@@ -335,26 +340,24 @@
       t('summary')(new Intl.ListFormat(language()).format(names),names[0]);
     const subs=subscriptions();
     // An unrecognized browser must not silently reuse a different device's VPN key.
-    if (!active() && !explicit) {
-      if (subs.length) slot='';
-      else if (!slot) { slot=remembered()||randomSlot(); remember(slot); }
-    }
+    if (!active() && !explicit) slot='';
     if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
-    if (!slot) choices.push(new Option(t('choose'),''));
+    if (!active()) {
+      const placeholder=new Option(t(slot?'draft':'choose'),'');
+      placeholder.disabled=true;choices.push(placeholder);
+    }
     for (const d of subs) choices.push(new Option(selectorName(d),d.slot));
-    if(data.devices.length<10) choices.push(new Option(t('add'),'new'));
-    const next=active()?slot:slot?'new':'';
+    const next=active()?slot:'';
     const signature=JSON.stringify(choices.map(o=>[o.value,o.text]));
     if (selector.dataset.options!==signature) {
       selector.replaceChildren(...choices);
       selector.dataset.options=signature;
     }
     selector.value=next;
-    $('.wg-device').hidden=!subs.length;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
     status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
-      !slot?t('choose'):active()?t('existing'):subs.length?t('newVariantHelp'):'';
+      !slot?'':active()?t('existing'):t('newVariantHelp');
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');
@@ -435,19 +438,26 @@
     // previously chosen on this browser, never an arbitrary device's key.
     const saved=rememberedVariant(selected);
     const known=subscriptions().find(d=>d.slot===saved && (d.variant||'obfuscated')===selected);
-    slot=known?saved:data.devices.length<10?(drafts[selected]||(drafts[selected]=randomSlot())):'';
+    const creating=explicit && !previous;
+    slot=known?saved:creating && data.devices.length<10?(drafts[selected]||(drafts[selected]=randomSlot())):'';
     explicit=!!slot&&!known;
     pending=null;cancel();mode.value=selected;
     if(known)remember(slot);
     showDevices();refresh();
   };
   selector.onchange=()=>{
-    const selected=selector.value, kind=variant();
-    cancel();
-    pending=null;
-    explicit=selected==='new';
-    slot=explicit?(drafts[kind]=randomSlot()):selected;
-    if(slot && !explicit) remember(slot);
+    const selected=selector.value;
+    if(busy || !subscriptions().some(d=>d.slot===selected))return;
+    cancel();pending=null;explicit=false;slot=selected;
+    remember(slot);
+    showDevices();refresh();
+  };
+  add.onclick=()=>{
+    if(add.disabled)return;
+    const kind=variant();
+    cancel();pending=null;explicit=true;
+    slot=drafts[kind]=randomSlot();
+    mode.value=kind;
     showDevices();refresh();
   };
   function action(){
@@ -458,12 +468,6 @@
     remember(slot);rememberVariant(link.variant||'obfuscated',slot);
     return link;
   }
-  native.onclick=()=>{
-    const target=action(); if(!target || target.variant!=='standard') return;
-    const a=document.createElement('a'); a.href=target.url+'&format=wireguard';
-    a.referrerPolicy='no-referrer'; a.download='TOLF-WireGuard.zip'; document.body.append(a); a.click(); a.remove();
-    setTimeout(refresh,2000);
-  };
   install.onclick=()=>{
     const target=action();
     if(!ios() || !target) return;
@@ -485,20 +489,21 @@
       if(link===target) hint.textContent=t('plainCopied');
     } catch { if(link===target) hint.textContent=t('copyError'); }
   };
-  function downloadYaml(file){
+  function downloadFile(file){
     const a=document.createElement('a');
     const url=URL.createObjectURL(file);
     a.href=url; a.download=file.name;
     document.body.append(a);a.click();a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
-  issue.onclick=async()=>{
+  async function shareConfig(kind){
     const target=action();
-    if(!target) return;
+    const isZip=kind==='zip';
+    if(!target || (isZip && target.variant!=='standard')) return;
     const run=++seq;
     const current=()=>run===seq && open() && link===target && !subscription.hidden;
     const rules=JSON.stringify(active()?.directCountries ?? target.directCountries);
-    const retry=prepared?.id===target.id && prepared.slot===slot && prepared.rules===rules;
+    const retry=prepared?.kind===kind && prepared.id===target.id && prepared.slot===slot && prepared.rules===rules;
     let file=retry ? prepared.file : null;
     clearPrepared();
     clearTimeout(timer);busy=true;controls();
@@ -506,35 +511,42 @@
     try {
       // The first GET activates a subscription. Never prefetch on page load.
       if(!file){
-        const res=await fetch(target.url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
+        const res=await fetch(target.url+(isZip?'&format=wireguard':''),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
         if(!res.ok) throw Error();
         const blob=await res.blob();
         if(!blob.size) throw Error();
-        file=new File([blob],'TOLF.yaml',{type:'text/plain'});
+        file=new File([blob],isZip?'TOLF-WireGuard.zip':'TOLF.yaml',{type:isZip?'application/zip':'text/plain'});
       }
       if(!current()) return;
       if(typeof navigator.share==='function'){
-        const expired=navigator.userActivation?.isActive===false;
         try {
+          if(!retry && navigator.userActivation?.isActive===false){
+            prepared={file,id:target.id,slot,rules,kind};
+            expiry=setTimeout(clearPrepared,30000);
+            hint.textContent=t(isZip?'nativeShareAgain':'shareAgain');
+            return;
+          }
           await navigator.share({files:[file]});
-          if(current()) hint.textContent=t('static');
+          if(current() && !isZip) hint.textContent=t('static');
           return;
         } catch(error){
           if(!current() || error?.name==='AbortError' || error?.name==='InvalidStateError') return;
-          if(!retry && expired && error?.name==='NotAllowedError'){
-            prepared={file,id:target.id,slot,rules};
+          if(!retry && error?.name==='NotAllowedError'){
+            prepared={file,id:target.id,slot,rules,kind};
             expiry=setTimeout(clearPrepared,30000);
-            hint.textContent=t('shareAgain');
+            hint.textContent=t(isZip?'nativeShareAgain':'shareAgain');
             return;
           }
         }
       }
-      if((ios() || typeof navigator.share==='function') && !window.confirm(t('confirmDownload'))) return;
-      downloadYaml(file);
-      hint.textContent=t('static');
+      if((ios() || typeof navigator.share==='function') && !window.confirm(t(isZip?'nativeConfirm':'confirmDownload'))) return;
+      downloadFile(file);
+      if(!isZip) hint.textContent=t('static');
     } catch { if(current()) hint.textContent=t('error'); }
     finally {if(run===seq){busy=false;controls();refresh();}}
-  };
+  }
+  issue.onclick=()=>shareConfig('yaml');
+  native.onclick=()=>shareConfig('zip');
   async function revokeDevice(d){
     if(!signed || busy || android()) return;
     cancel(); busy=true; controls();
@@ -559,7 +571,7 @@
     cancel();busy=false;
   }
   function resume(){ if(signed && !document.hidden) refresh(); }
-  panel.ontoggle=()=>{if(panel.open){suggest();refresh();}else if(!busy) cancel();};
+  panel.ontoggle=()=>{if(panel.open){suggest();refresh();}else if(!busy && data) cancel();};
   window.addEventListener('tolf:account-state',e=>account(e.detail));
   window.addEventListener('vpnplatformchange',()=>{
     clearPrepared();
