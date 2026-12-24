@@ -7,7 +7,7 @@
   panel.hidden = true;
   panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small data-w="subtitle"></small></span></summary>
     <div class="wg-select wg-variant" hidden><label for="wgVariantSelect" data-w="variant"></label><select id="wgVariantSelect" class="wg-mode">
-      <option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
+      <option value="" data-w="chooseVariant" disabled selected></option><option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
     </select></div>
     <div class="vpn-client-install-row" hidden>
       <a class="button-link secondary" href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener noreferrer" data-w="getApp"></a>
@@ -22,7 +22,7 @@
     <div class="wg-name" hidden>
       <label for="wgDeviceName" data-w="deviceName"></label>
       <div class="wg-name-input">
-        <input id="wgDeviceName" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+        <input id="wgDeviceName" type="text" maxlength="64" required autocomplete="off" spellcheck="false">
         <button type="button" class="secondary" data-w="saveName" disabled></button>
       </div>
       <p class="wg-name-status" aria-live="polite"></p>
@@ -55,7 +55,7 @@
 
   const words={
     ru:{
-      variant:'Вариант WireGuard', obfuscated:'WireGuard с обфускацией', standard:'Стандартный WireGuard', native:'Скачать для WireGuard (4 сервера)', nativeHelp:'ZIP содержит четыре отдельных конфигурации для официального приложения WireGuard. Правила Clash для доменов здесь не применяются; туннель IPv4.', nativeApp:'Установить WireGuard',
+      variant:'Вариант WireGuard', chooseVariant:'Выберите вариант WireGuard', createNamed:'Создать доступ', obfuscated:'WireGuard с обфускацией', standard:'Стандартный WireGuard', native:'Скачать для WireGuard (4 сервера)', nativeHelp:'ZIP содержит четыре отдельных конфигурации для официального приложения WireGuard. Правила Clash для доменов здесь не применяются; туннель IPv4.', nativeApp:'Установить WireGuard',
       subtitle:'WireGuard · Гибкая маршрутизация', getApp:'Установить Clash', installed:'Clash установлен',
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
@@ -85,7 +85,7 @@
       newVariantHelp:'Будет создан отдельный профиль. Действующие профили сохранятся.', newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
-      variant:'WireGuard variant', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
+      variant:'WireGuard variant', chooseVariant:'Choose a WireGuard variant', createNamed:'Create access', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
       subtitle:'WireGuard · Flexible routing', getApp:'Install Clash', installed:'Clash installed',
       cities:{},
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
@@ -116,7 +116,7 @@
     }
   };
   words.lv={
-      variant:'WireGuard variants', obfuscated:'WireGuard ar obfuskāciju', standard:'Standarta WireGuard', native:'Lejupielādēt WireGuard (4 serveri)', nativeHelp:'ZIP satur četras atsevišķas konfigurācijas oficiālajai WireGuard lietotnei. Clash domēnu noteikumi netiek lietoti; IPv4 tunelis.', nativeApp:'Instalēt WireGuard',
+      variant:'WireGuard variants', chooseVariant:'Izvēlieties WireGuard variantu', createNamed:'Izveidot piekļuvi', obfuscated:'WireGuard ar obfuskāciju', standard:'Standarta WireGuard', native:'Lejupielādēt WireGuard (4 serveri)', nativeHelp:'ZIP satur četras atsevišķas konfigurācijas oficiālajai WireGuard lietotnei. Clash domēnu noteikumi netiek lietoti; IPv4 tunelis.', nativeApp:'Instalēt WireGuard',
       subtitle:'WireGuard · Elastīga maršrutēšana', getApp:'Instalēt Clash', installed:'Clash ir instalēts',
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
     summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
@@ -172,17 +172,24 @@
       button.disabled=select.disabled;
       const options=Array.from(select.options,o=>({value:o.value,label:o.textContent,disabled:select.disabled||o.disabled}));
       const signature=JSON.stringify([options,select.value]);
-      if(signature!==last){dropdown.render(options,select.value);last=signature;}
+      if(signature!==last){
+        dropdown.render(options,select.value);
+        if(!select.value) {
+          const placeholder=dropdown.field.querySelector('.vpn-dropdown-option[data-value=""]');
+          if(placeholder){placeholder.classList.remove('selected');placeholder.setAttribute('aria-selected','false');placeholder.querySelector('.vpn-dropdown-check').textContent='';}
+        }
+        last=signature;
+      }
       if(select.disabled || !panel.open || select.parentElement.closest('[hidden]'))dropdown.close();
     };
   }
   const syncMode=sharedSelector(mode,'variant'), syncDevice=sharedSelector(selector,'device');
   let confirmed=null;
   function showSetup(){
-    setup.hidden=!ios();
+    setup.hidden=!ios() || !mode.value;
     installed.checked=confirmed ?? subscriptions().length>0;
     installed.disabled=busy;
-    subscription.hidden=ios() && !installed.checked && variant()!=='standard';
+    subscription.hidden=!!mode.value && ios() && !installed.checked && variant()!=='standard';
   }
   installed.onchange=()=>{
     confirmed=installed.checked;
@@ -211,12 +218,15 @@
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
   const subscriptions=()=>data?.devices.filter(d=>valid(d.slot))||[];
-  const variant=()=>active()?.variant || mode.value || 'obfuscated';
-  const ready=()=>variant()==='standard'?data?.standardReady:data?.ready;
-  const eligible=()=>!!(signed && !android() && !subscription.hidden && slot && ready() && (active() || data.devices.length<10));
+  const variant=()=>mode.value;
+  const variantDevices=()=>subscriptions().filter(d=>(d.variant||'obfuscated')===variant());
+  const validName=value=>typeof value==='string' && value.trim().length>0 && Array.from(value.trim()).length<=64;
+  const namedDraft=()=>explicit && validName(pendingNames[slot]);
+  const ready=()=>!!variant() && (variant()==='standard'?data?.standardReady:data?.ready);
+  const eligible=()=>!!(signed && !android() && !subscription.hidden && slot && ready() && (active() || (namedDraft() && data.devices.length<10)));
   const open=()=>signed && !android() && panel.open && !document.hidden;
   function locked(){
-    return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now();
+    return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now() || (!active() && !validName(link.name));
   }
   const boxes=Array.from(panel.querySelectorAll('fieldset input'));
   let recommendation='', countryRun=0, pending=null;
@@ -274,26 +284,27 @@
     return active() || (link?.slot===slot?link:null);
   }
   function nameView(){
-    const target=nameTarget(), key=slot&&(target || nameState.key===slot)?slot:'', saved=target?(target.name||''):(key?nameState.saved:'');
+    const target=nameTarget(), key=slot&&(target || explicit)?slot:'', saved=target?(target.name||''):(key?pendingNames[key]||'':'');
     $('.wg-name').hidden=!key;
     if(nameState.key!==key || (!nameState.dirty && nameState.saved!==saved)){
       nameState={key,saved,dirty:false};nameInput.value=saved;nameStatus.textContent='';
     }else{
       nameState.saved=saved;nameState.dirty=nameInput.value.trim()!==saved;
     }
-    nameInput.disabled=busy||!target;
-    nameSave.disabled=busy||!target||!nameState.dirty||!nameInput.value.trim();
+    nameInput.disabled=busy||!key;
+    nameSave.textContent=t(explicit&&!target?'createNamed':'saveName');
+    nameSave.disabled=busy||!key||!nameState.dirty||!validName(nameInput.value)||(explicit&&!target&&!ready());
   }
   function nameDirty(){return !!slot && nameState.key===slot && nameState.dirty;}
   nameInput.oninput=()=>{
     nameState.dirty=nameInput.value.trim()!==nameState.saved;
-    nameStatus.textContent=nameDirty()?(nameInput.value.trim()?t('nameUnsaved'):t('nameInvalid')):'';
+    nameStatus.textContent=!validName(nameInput.value)?t('nameInvalid'):nameDirty()&&nameTarget()?t('nameUnsaved'):'';
     controls();
   };
   nameInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!nameSave.disabled)nameSave.click();}};
   async function saveDeviceName(target,value){
     const name=value.trim();
-    if(!name || Array.from(name).length>64){nameStatus.textContent=t('nameInvalid');return;}
+    if(!validName(name)){nameStatus.textContent=t('nameInvalid');return;}
     if(!signed||busy||!target?.id)return;
     const run=++seq;clearTimeout(timer);busy=true;controls();
     try{
@@ -318,7 +329,18 @@
       if(run===seq){busy=false;showDevices();refresh();}
     }
   }
-  nameSave.onclick=()=>saveDeviceName(nameTarget(),nameInput.value);
+  nameSave.onclick=()=>{
+    if(nameSave.disabled || !validName(nameInput.value))return;
+    const target=nameTarget();
+    if(target){saveDeviceName(target,nameInput.value);return;}
+    if(!explicit || !slot || !variant() || !ready() || data.devices.length>=10)return;
+    const name=nameInput.value.trim();
+    pendingNames[slot]=name;
+    nameState={key:slot,saved:name,dirty:false};
+    nameInput.value=name;
+    nameStatus.textContent='';
+    controls();refresh();
+  };
   function controls(){
     showSetup();
     directView();
@@ -328,13 +350,12 @@
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
-    selector.disabled=busy || !subscriptions().length;
-    $('.wg-device-picker').hidden=!data;
-    add.disabled=busy || !data || data.devices.length>=10 || !!(explicit && slot && !active());
+    selector.disabled=busy || !variantDevices().length;
+    $('.wg-device-picker').hidden=!data || !variant();
+    add.disabled=busy || !data || !ready() || data.devices.length>=10 || !!(explicit && slot && !active());
     $('.wg-variant').hidden=!data;
-    if(active()) mode.value=active().variant || 'obfuscated';
     mode.disabled=busy;
-    const hasAccess=!!(signed && data && slot && (active() || explicit));
+    const hasAccess=!!(signed && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked()||nameDirty();
@@ -369,9 +390,9 @@
     const names=cities.map(city=>t('cities')[city]||city);
     $('.wg-servers').textContent=names.length===1?t('single')(names[0]):
       t('summary')(new Intl.ListFormat(language()).format(names),names[0]);
-    const subs=subscriptions();
+    const subs=variantDevices();
     // An unrecognized browser must not silently reuse a different device's VPN key.
-    if (!active() && !explicit) slot='';
+    if (!variant() || (!active() && !explicit)) slot='';
     if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!active()) {
@@ -387,8 +408,8 @@
     }
     selector.value=next;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
-    status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
-      !slot || active()?'':t('newVariantHelp');
+    status.textContent=!variant()||hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
+      !slot || active() || !namedDraft()?'':t('newVariantHelp');
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');
@@ -465,20 +486,20 @@
     const selected=mode.value, previous=active();
     if(previous && (previous.variant||'obfuscated')===selected){controls();return;}
     if(previous)rememberVariant(previous.variant||'obfuscated',previous.slot);
-    // A profile of another variant is separate. Only reuse a subscription
-    // previously chosen on this browser, never an arbitrary device's key.
-    const saved=rememberedVariant(selected);
-    const known=subscriptions().find(d=>d.slot===saved && (d.variant||'obfuscated')===selected);
-    const creating=explicit && !previous;
-    slot=known?saved:creating && data.devices.length<10?(drafts[selected]||(drafts[selected]=randomSlot())):'';
-    explicit=!!slot&&!known;
-    pending=null;cancel();mode.value=selected;
+    const saved=rememberedVariant(selected)||remembered();
+    const known=variantDevices().find(d=>d.slot===saved);
+    // New profiles are never created by changing a variant.
+    if(explicit)delete pendingNames[slot];
+    slot=known?saved:'';
+    explicit=false;
+    pending=null;cancel();
     if(known)remember(slot);
     showDevices();refresh();
   };
   selector.onchange=()=>{
     const selected=selector.value;
-    if(busy || !subscriptions().some(d=>d.slot===selected))return;
+    if(busy || !variantDevices().some(d=>d.slot===selected))return;
+    if(explicit)delete pendingNames[slot];
     cancel();pending=null;explicit=false;slot=selected;
     remember(slot);
     showDevices();refresh();
@@ -486,14 +507,15 @@
   add.onclick=()=>{
     if(add.disabled)return;
     const kind=variant();
+    if(!kind || !ready())return;
     cancel();pending=null;explicit=true;
     slot=drafts[kind]=randomSlot();
-    mode.value=kind;
-    showDevices();refresh();
+    nameState={key:'',saved:'',dirty:false};
+    showDevices();nameInput.focus();
   };
   function action(){
     if(!open() || busy) return null;
-    if(nameDirty()){nameStatus.textContent=t('nameUnsaved');return null;}
+    if(nameDirty() || (!active() && !validName(link?.name))){nameStatus.textContent=t(nameInput.value.trim()?'nameUnsaved':'nameInvalid');return null;}
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
     revokedNotice.hidden=true;
     remember(slot);rememberVariant(link.variant||'obfuscated',slot);
@@ -592,9 +614,9 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=null;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='obfuscated';recommendation="";++countryRun;
+    confirmed=null;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
-    explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
+    explicit=false;slot='';panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
     status.textContent='';controls();if(signed) refresh();
   }
