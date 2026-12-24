@@ -366,7 +366,7 @@
       state.textContent=t(d.variant||'obfuscated')+' · '+t(d.slot?'active':'old')+' · '+(d.handshake?t('seen')+' '+new Date(d.handshake*1000).toLocaleString():t(d.synced?'ready':'wait'));
       label.append(state);
       const revoke=document.createElement('button');
-      revoke.type='button'; revoke.className='secondary'; revoke.textContent=t('revoke');
+      revoke.type='button'; revoke.className='danger'; revoke.textContent=t('revoke'); revoke.disabled=busy;
       revoke.onclick=()=>{if(confirm(profileName(d)+'\n'+t('ask'))) revokeDevice(d);};
       const rename=document.createElement('button');rename.type='button';rename.className='secondary';rename.textContent=t('rename');rename.disabled=busy;
       rename.onclick=()=>{const value=window.prompt(t('deviceName'),d.name||'');if(value!==null)saveDeviceName(d,value);};

@@ -19,7 +19,7 @@
 #wgRiga .wg-select{display:block;margin-bottom:12px}
 #wgRiga .wg-select span{display:block;margin-bottom:5px;font-size:14px;font-weight:600}
 #wgRiga .wg-select select{display:block;width:100%;max-width:100%;font-size:16px;box-sizing:border-box;min-height:44px;border-radius:10px;padding:8px 10px}
-#wgRiga .wg-list span{overflow-wrap:anywhere;min-width:0}
+#wgRiga .wg-list>div>span{overflow-wrap:anywhere;min-width:0;flex:1 1 140px}
 #wgRiga .wg-old{border-inline-start:3px solid #bc8927;padding-inline-start:10px}
 #wgRiga [role=status]{font-size:13px}
 #wgRiga>summary{display:flex;align-items:center;gap:10px;margin:0 -16px;padding:10px 14px;border-radius:inherit;line-height:1.25;min-height:68px;box-sizing:border-box;list-style:none;color:var(--tolf-action-text,var(--tolf-blue,#285885))}
@@ -59,7 +59,8 @@
 #wgRiga .wg-name-input button{flex:none;width:auto;margin:0;padding:8px 14px}
 #wgRiga .wg-name-status{font-size:13px;margin:6px 0 0}
 #wgRiga .wg-name-status:empty{display:none}
-#wgRiga .wg-device-actions{display:flex;gap:6px;flex-wrap:wrap}
+#wgRiga .wg-device-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;flex:0 1 auto;min-width:0;max-width:100%;margin-inline-start:auto}
+#wgRiga .wg-device-actions>button{width:100%;min-width:0;min-height:44px;margin:0;padding:8px 12px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
 
 /* Device selection and access creation are two distinct actions, on one row. */
 #wgRiga .wg-device-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin:0 0 16px}
