@@ -53,7 +53,7 @@
 @media(min-width:700px){#wgRiga .vpn-client-install-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #wgRiga .wg-name{margin:0 0 12px}
-#wgRiga .wg-name>label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+#wgRiga :is(.wg-name,.wg-new-name)>label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
 #wgRiga .wg-name-input{display:flex;align-items:stretch;gap:8px}
 #wgRiga .wg-name-input input{flex:1;min-width:0;width:100%;font-size:16px;box-sizing:border-box;min-height:44px;border-radius:10px;padding:8px 10px}
 #wgRiga .wg-name-input button{flex:none;width:auto;margin:0;padding:8px 14px}
@@ -64,6 +64,7 @@
 
 /* Device selection and access creation are two distinct actions, on one row. */
 #wgRiga .wg-device-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin:0 0 16px}
+#wgRiga .wg-device-picker .wg-new-name{grid-column:1/-1;min-width:0}
 #wgRiga .wg-device-picker .wg-device{min-width:0;margin:0}
 #wgRiga .wg-device-picker>button{width:100%;margin:0;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.25}
 #wgRiga .wg-native{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border,#9996)}

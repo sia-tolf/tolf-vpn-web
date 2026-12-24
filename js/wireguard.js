@@ -16,6 +16,10 @@
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <div class="wg-device-picker" hidden>
+      <div class="wg-new-name" hidden>
+        <label for="wgNewDeviceName" data-w="newDeviceName"></label>
+        <div class="wg-name-input"><input id="wgNewDeviceName" type="text" maxlength="64" required autocomplete="off" spellcheck="false"></div>
+      </div>
       <div class="wg-select wg-device"><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
       <button type="button" class="secondary" data-w="add" disabled></button>
     </div>
@@ -55,7 +59,7 @@
 
   const words={
     ru:{
-      variant:'Вариант WireGuard', chooseVariant:'Выберите вариант WireGuard', createNamed:'Создать доступ', obfuscated:'WireGuard с обфускацией', standard:'Стандартный WireGuard', native:'Скачать для WireGuard (4 сервера)', nativeHelp:'ZIP содержит четыре отдельных конфигурации для официального приложения WireGuard. Правила Clash для доменов здесь не применяются; туннель IPv4.', nativeApp:'Установить WireGuard',
+      variant:'Вариант WireGuard', chooseVariant:'Выберите вариант WireGuard', newDeviceName:'Имя нового устройства', obfuscated:'WireGuard с обфускацией', standard:'Стандартный WireGuard', native:'Скачать для WireGuard (4 сервера)', nativeHelp:'ZIP содержит четыре отдельных конфигурации для официального приложения WireGuard. Правила Clash для доменов здесь не применяются; туннель IPv4.', nativeApp:'Установить WireGuard',
       subtitle:'WireGuard · Гибкая маршрутизация', getApp:'Установить Clash', installed:'Clash установлен',
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
@@ -85,7 +89,7 @@
       newVariantHelp:'Будет создан отдельный профиль. Действующие профили сохранятся.', newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
-      variant:'WireGuard variant', chooseVariant:'Choose a WireGuard variant', createNamed:'Create access', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
+      variant:'WireGuard variant', chooseVariant:'Choose a WireGuard variant', newDeviceName:'New device name', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
       subtitle:'WireGuard · Flexible routing', getApp:'Install Clash', installed:'Clash installed',
       cities:{},
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
@@ -116,7 +120,7 @@
     }
   };
   words.lv={
-      variant:'WireGuard variants', chooseVariant:'Izvēlieties WireGuard variantu', createNamed:'Izveidot piekļuvi', obfuscated:'WireGuard ar obfuskāciju', standard:'Standarta WireGuard', native:'Lejupielādēt WireGuard (4 serveri)', nativeHelp:'ZIP satur četras atsevišķas konfigurācijas oficiālajai WireGuard lietotnei. Clash domēnu noteikumi netiek lietoti; IPv4 tunelis.', nativeApp:'Instalēt WireGuard',
+      variant:'WireGuard variants', chooseVariant:'Izvēlieties WireGuard variantu', newDeviceName:'Jaunās ierīces nosaukums', obfuscated:'WireGuard ar obfuskāciju', standard:'Standarta WireGuard', native:'Lejupielādēt WireGuard (4 serveri)', nativeHelp:'ZIP satur četras atsevišķas konfigurācijas oficiālajai WireGuard lietotnei. Clash domēnu noteikumi netiek lietoti; IPv4 tunelis.', nativeApp:'Instalēt WireGuard',
       subtitle:'WireGuard · Elastīga maršrutēšana', getApp:'Instalēt Clash', installed:'Clash ir instalēts',
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
     summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
@@ -147,6 +151,7 @@
     ? profileName(d)+' · '+t(d.variant||'obfuscated') : profileName(d);
   const $=q=>panel.querySelector(q);
   const mode=$('.wg-mode'), native=$('[data-w=native]');
+  const newNameInput=$('#wgNewDeviceName'), newNameField=$('.wg-new-name');
   const nameInput=$('#wgDeviceName'), nameSave=$('[data-w=saveName]'), nameStatus=$('.wg-name-status');
   const add=$('[data-w=add]'), selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
@@ -216,7 +221,7 @@
     if(!['standard','obfuscated'].includes(value) || !valid(key))return;
     try{localStorage.setItem(storage+'.'+value,key);}catch{}
   }
-  let drafts={}, pendingNames={};
+  let pendingNames={};
   let nameState={key:'',saved:'',dirty:false};
   const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
@@ -289,15 +294,14 @@
   }
   function nameView(){
     const target=nameTarget(), key=slot&&(target || explicit)?slot:'', saved=target?(target.name||''):(key?pendingNames[key]||'':'');
-    $('.wg-name').hidden=!key;
+    $('.wg-name').hidden=!key || !active();
     if(nameState.key!==key || (!nameState.dirty && nameState.saved!==saved)){
       nameState={key,saved,dirty:false};nameInput.value=saved;nameStatus.textContent='';
     }else{
       nameState.saved=saved;nameState.dirty=nameInput.value.trim()!==saved;
     }
-    nameInput.disabled=busy||!setupAllowed()||!key;
-    nameSave.textContent=t(explicit&&!target?'createNamed':'saveName');
-    nameSave.disabled=busy||!setupAllowed()||!key||!nameState.dirty||!validName(nameInput.value)||(explicit&&!target&&!ready());
+    nameInput.disabled=busy||!setupAllowed()||!key||!active();
+    nameSave.disabled=busy||!setupAllowed()||!key||!active()||!nameState.dirty||!validName(nameInput.value);
   }
   function nameDirty(){return !!slot && nameState.key===slot && nameState.dirty;}
   nameInput.oninput=()=>{
@@ -335,15 +339,12 @@
   }
   nameSave.onclick=()=>{
     if(!setupAllowed() || nameSave.disabled || !validName(nameInput.value))return;
-    const target=nameTarget();
-    if(target){saveDeviceName(target,nameInput.value);return;}
-    if(!explicit || !slot || !variant() || !ready() || data.devices.length>=10)return;
-    const name=nameInput.value.trim();
-    pendingNames[slot]=name;
-    nameState={key:slot,saved:name,dirty:false};
-    nameInput.value=name;
-    nameStatus.textContent='';
-    controls();refresh();
+    const target=active();
+    if(target)saveDeviceName(target,nameInput.value);
+  };
+  newNameInput.oninput=controls;
+  newNameInput.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();if(!add.disabled)add.click();}
   };
   function controls(){
     showSetup();
@@ -356,7 +357,11 @@
     install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
     selector.disabled=busy || !setupAllowed() || !variantDevices().length;
     $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed();
-    add.disabled=busy || !setupAllowed() || !data || !ready() || data.devices.length>=10 || !!(explicit && slot && !active());
+    const creating=!!(explicit && slot && !active());
+    const canCreate=!!(signed && setupAllowed() && data && ready() && data.devices.length<10 && !creating);
+    newNameField.hidden=!canCreate;
+    newNameInput.disabled=busy||!canCreate;
+    add.disabled=busy||!canCreate||!validName(newNameInput.value);
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
     const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));
@@ -370,6 +375,7 @@
       if(el!==install) el.textContent=t(el.dataset.w);
     });
     nameInput.placeholder=t('nameExample');
+    newNameInput.placeholder=t('nameExample');
     controls();
   }
   const revokedNotice=$('.wg-revoked');
@@ -400,7 +406,7 @@
     if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!active()) {
-      const placeholder=new Option(t(slot?'draft':'choose'),'');
+      const placeholder=new Option(namedDraft()?pendingNames[slot]:t(slot?'draft':'choose'),'');
       placeholder.disabled=true;choices.push(placeholder);
     }
     for (const d of subs) choices.push(new Option(selectorName(d),d.slot));
@@ -495,6 +501,7 @@
     // New profiles are never created by changing a variant.
     if(explicit)delete pendingNames[slot];
     slot=known?saved:'';
+    newNameInput.value='';
     explicit=false;
     pending=null;cancel();
     if(known)remember(slot);
@@ -504,18 +511,21 @@
     const selected=selector.value;
     if(busy || !setupAllowed() || !variantDevices().some(d=>d.slot===selected))return;
     if(explicit)delete pendingNames[slot];
-    cancel();pending=null;explicit=false;slot=selected;
+    cancel();pending=null;explicit=false;slot=selected;newNameInput.value='';
     remember(slot);
     showDevices();refresh();
   };
   add.onclick=()=>{
-    if(add.disabled || !setupAllowed())return;
-    const kind=variant();
-    if(!kind || !ready())return;
+    if(add.disabled || !setupAllowed() || !validName(newNameInput.value))return;
+    if(!signed || !variant() || !ready() || data.devices.length>=10 || (explicit && slot && !active()))return;
+    const name=newNameInput.value.trim();
     cancel();pending=null;explicit=true;
-    slot=drafts[kind]=randomSlot();
-    nameState={key:'',saved:'',dirty:false};
-    showDevices();nameInput.focus();
+    slot=randomSlot();
+    pendingNames[slot]=name;
+    newNameInput.value='';
+    nameState={key:slot,saved:name,dirty:false};
+    nameInput.value=name;
+    showDevices();refresh();
   };
   function action(){
     if(!open() || busy || !setupAllowed()) return null;
@@ -618,7 +628,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=false;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
+    confirmed=false;pending=null;pendingNames={};newNameInput.value='';nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot='';panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
