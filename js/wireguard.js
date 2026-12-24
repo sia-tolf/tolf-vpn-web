@@ -22,17 +22,21 @@
       </div>
       <div class="wg-select wg-device" hidden><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
       <button type="button" class="secondary" data-w="beginAdd" disabled hidden></button>
-      <button type="button" class="secondary" data-w="add" disabled hidden></button>
-      <button type="button" class="wg-copy wg-add-cancel" data-w="cancelAdd" hidden></button>
       <p class="wg-draft-name" hidden></p>
     </div>
 
-    <section class="wg-clash" hidden>
+    <div class="wg-routing" hidden>
     <fieldset hidden><legend data-w="domains"></legend>
       <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
       <label><input type="checkbox" value="LV"><span><span data-w="lv"></span> <small data-w="recommended" hidden></small><small>.lv</small></span></label>
     </fieldset>
     <p class="wg-route" aria-live="polite"></p>
+    </div>
+    <div class="wg-create-actions" hidden>
+      <button type="button" class="secondary" data-w="cancelAdd" hidden></button>
+      <button type="button" class="secondary" data-w="add" disabled hidden></button>
+    </div>
+    <section class="wg-clash" hidden>
     <details><summary data-w="info"></summary>
       <p data-w="geo" hidden></p><p data-w="intro"></p><p class="wg-servers"></p>
       <p data-w="help"></p><p data-w="static"></p>
@@ -197,7 +201,7 @@
   installed.onchange=()=>{
     if(installed.disabled || !ios() || !mode.value){controls();return;}
     confirmed=installed.checked;
-    if(!confirmed){addingDevice=false;newNameInput.value='';}
+    if(!confirmed){addingDevice=false;newNameInput.value='';newCountries=[];}
     cancel();
     if(confirmed && open()) refresh();
   };
@@ -217,7 +221,7 @@
     if(!['standard','obfuscated'].includes(value) || !valid(key))return;
     try{localStorage.setItem(storage+'.'+value,key);}catch{}
   }
-  let pendingNames={};
+  let pendingNames={}, pendingRoutes={}, newCountries=[];
   let addingDevice=false;
   const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
@@ -245,11 +249,13 @@
       controls();
     }catch{}
   }
-  function directView(){
-    const codes=active()?.directCountries ?? link?.directCountries;
-    const visible=!!slot && Array.isArray(codes);
+  const sameCountries=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every(code=>b.includes(code));
+  function directView(showNewForm,canCreate,hasAccess){
+    const codes=showNewForm?newCountries:hasAccess?active()?.directCountries:null;
+    const visible=(showNewForm||hasAccess) && Array.isArray(codes);
+    $('.wg-routing').hidden=!visible;
     $('fieldset').hidden=!visible;
-    $('fieldset').disabled=locked();
+    $('fieldset').disabled=showNewForm?busy||!canCreate:locked();
     $('[data-w=geo]').hidden=!visible || !boxes.some(b=>b.value===recommendation);
     for(const box of boxes){
       box.checked=visible && codes.includes(box.value);
@@ -282,6 +288,10 @@
     }
   }
   for(const box of boxes) box.onchange=()=>{
+    if(!newNameField.hidden && !subscription.hidden && !$('fieldset').disabled){
+      newCountries=boxes.filter(b=>b.checked).map(b=>b.value);
+      controls();return;
+    }
     if(locked()){controls();refresh();return;}
     saveRules(boxes.filter(b=>b.checked).map(b=>b.value));
   };
@@ -310,11 +320,12 @@
   }
   newNameInput.oninput=controls;
   newNameInput.onkeydown=e=>{
-    if(e.key==='Enter'){e.preventDefault();if(!add.disabled)add.click();}
+    // The creation button follows the routing choices, so Enter in the name
+    // field must not bypass that part of the form.
+    if(e.key==='Enter'){e.preventDefault();boxes[0].focus();}
   };
   function controls(){
     showSetup();
-    directView();
     install.hidden=!ios();
     copy.hidden=ios() || typeof navigator.clipboard?.writeText!=='function';
     issue.className=ios()?'secondary':'primary';
@@ -324,7 +335,7 @@
     const creating=!!(explicit && slot && !active());
     const canCreate=!!(signed && setupAllowed() && data && ready() && data.devices.length<10 && !creating);
     const showSelector=hasDevices && !addingDevice && !creating;
-    const showNewForm=!creating && (addingDevice || (!hasDevices && canCreate));
+    const showNewForm=!!(signed && setupAllowed() && data && variant() && !creating && (addingDevice || (!hasDevices && canCreate)));
     const showDraftName=namedDraft();
     selector.disabled=busy || !setupAllowed() || !showSelector;
     $('.wg-device').hidden=!showSelector;
@@ -333,6 +344,7 @@
     beginAdd.disabled=busy || beginAdd.hidden;
     newNameField.hidden=!showNewForm;
     newNameInput.disabled=busy||!showNewForm||!canCreate;
+    $('.wg-create-actions').hidden=!showNewForm;
     add.hidden=!showNewForm;
     add.disabled=busy||!showNewForm||!canCreate||!validName(newNameInput.value);
     cancelAdd.hidden=!showNewForm||!hasDevices;
@@ -343,6 +355,7 @@
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
     const hasAccess=!!(signed && setupAllowed() && !addingDevice && data && slot && variant() && active());
+    directView(showNewForm,canCreate,hasAccess);
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked();
@@ -380,7 +393,7 @@
     const subs=variantDevices();
     // An unrecognized browser must not silently reuse a different device's VPN key.
     if (!variant() || (!active() && !explicit)) slot='';
-    if (active()) {if(explicit)remember(slot);explicit=false;delete pendingNames[slot];rememberVariant(active().variant||'obfuscated',slot);}
+    if (active()) {if(explicit)remember(slot);explicit=false;delete pendingNames[slot];delete pendingRoutes[slot];rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!active()) {
       const placeholder=new Option(namedDraft()?pendingNames[slot]:t(slot?'draft':'choose'),'');
@@ -457,7 +470,17 @@
       // the subsequent Install or Download action. The existing API registers
       // the peer on the first configuration GET. Do not retain or show its file.
       if(!grant.subscription){
-        if(!namedDraft() || !validName(name) || name!==pendingNames[slot])throw Error();
+        if(!namedDraft() || !validName(name) || name!==pendingNames[slot] || !Array.isArray(pendingRoutes[slot]))throw Error();
+        // Persist the user's routing choices on the reservation before its
+        // first configuration GET registers the access. Reapply on a retry
+        // if the five-minute reservation has expired and been recreated.
+        const countries=pendingRoutes[slot];
+        if(!sameCountries(grant.directCountries,countries)){
+          const res=await request('direct/'+grant.id,'POST',{countries});
+          if(run!==seq || !open() || !setupAllowed())return;
+          if(!sameCountries(res.directCountries,countries))throw Error();
+          grant.directCountries=res.directCountries;
+        }
         const response=await fetch(url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
         if(!response.ok)throw response.status;
         try{await response.body?.cancel();}catch{}
@@ -469,13 +492,13 @@
         const result=await request('devices');
         if(run!==seq || !open() || !setupAllowed())return;
         const created=result.devices.find(d=>d.slot===slot && d.id===grant.id && (d.variant||'obfuscated')===selected);
-        if(!created || (namedDraft() && created.name!==pendingNames[slot]))throw Error();
+        if(!created || (namedDraft() && (created.name!==pendingNames[slot] || !sameCountries(created.directCountries,pendingRoutes[slot]))))throw Error();
         data=result;
         name=created.name;
         remember(slot);
         showDevices();
       }
-      delete pendingNames[slot];
+      delete pendingNames[slot];delete pendingRoutes[slot];
       link={slot,variant:grant.variant || 'obfuscated',id:grant.id,name,directCountries:active()?.directCountries??grant.directCountries,active:true,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       pending=null;
@@ -497,9 +520,9 @@
     const saved=rememberedVariant(selected)||remembered();
     const known=variantDevices().find(d=>d.slot===saved);
     // New profiles are never created by changing a variant.
-    if(explicit)delete pendingNames[slot];
+    if(explicit){delete pendingNames[slot];delete pendingRoutes[slot];}
     slot=known?saved:'';
-    addingDevice=false;newNameInput.value='';
+    addingDevice=false;newNameInput.value='';newCountries=[];
     explicit=false;
     pending=null;cancel();
     if(known)remember(slot);
@@ -508,29 +531,29 @@
   selector.onchange=()=>{
     const selected=selector.value;
     if(busy || addingDevice || !setupAllowed() || !variantDevices().some(d=>d.slot===selected))return;
-    if(explicit)delete pendingNames[slot];
-    cancel();pending=null;explicit=false;slot=selected;newNameInput.value='';
+    if(explicit){delete pendingNames[slot];delete pendingRoutes[slot];}
+    cancel();pending=null;explicit=false;slot=selected;newNameInput.value='';newCountries=[];
     remember(slot);
     showDevices();refresh();
   };
   beginAdd.onclick=()=>{
     if(beginAdd.disabled || !setupAllowed())return;
-    addingDevice=true;newNameInput.value='';
+    addingDevice=true;newNameInput.value='';newCountries=[];
     cancel();newNameInput.focus();
   };
   cancelAdd.onclick=()=>{
     if(cancelAdd.disabled)return;
-    addingDevice=false;newNameInput.value='';
+    addingDevice=false;newNameInput.value='';newCountries=[];
     cancel();refresh();
   };
   add.onclick=()=>{
     if(add.disabled || !setupAllowed() || !validName(newNameInput.value))return;
     if(!signed || !variant() || !ready() || data.devices.length>=10 || (explicit && slot && !active()))return;
-    const name=newNameInput.value.trim();
+    const name=newNameInput.value.trim(), countries=newCountries.slice();
     addingDevice=false;cancel();pending=null;explicit=true;
     slot=randomSlot();
-    pendingNames[slot]=name;
-    newNameInput.value='';
+    pendingNames[slot]=name;pendingRoutes[slot]=countries;
+    newNameInput.value='';newCountries=[];
     showDevices();refresh();
   };
   function action(){
@@ -633,7 +656,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=false;pending=null;pendingNames={};addingDevice=false;newNameInput.value='';mode.value='';recommendation="";++countryRun;
+    confirmed=false;pending=null;pendingNames={};pendingRoutes={};newCountries=[];addingDevice=false;newNameInput.value='';mode.value='';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot='';panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
@@ -649,7 +672,7 @@
   window.addEventListener('vpnplatformchange',()=>{
     if(lastPlatform!==currentPlatform){
       lastPlatform=currentPlatform;
-      confirmed=false;addingDevice=false;newNameInput.value='';cancel();busy=false;
+      confirmed=false;addingDevice=false;newNameInput.value='';newCountries=[];cancel();busy=false;
     }
     clearPrepared();
     if(android()){
@@ -664,7 +687,7 @@
     if(!data || open()) refresh();
   });
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
-  window.addEventListener('pagehide',()=>{confirmed=false;addingDevice=false;newNameInput.value='';suspend();});
+  window.addEventListener('pagehide',()=>{confirmed=false;addingDevice=false;newNameInput.value='';newCountries=[];suspend();});
   window.addEventListener('pageshow',resume);
   new MutationObserver(()=>{translate();if(data) showDevices();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   translate();

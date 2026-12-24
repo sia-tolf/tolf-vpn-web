@@ -60,14 +60,17 @@
 
 /* Device selection and access creation are two distinct actions, on one row. */
 #wgRiga .wg-device-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin:0 0 16px}
-#wgRiga .wg-device-picker .wg-new-name{grid-column:1;min-width:0}
+#wgRiga .wg-device-picker .wg-new-name{grid-column:1/-1;min-width:0}
 #wgRiga .wg-device-picker .wg-device{min-width:0;margin:0}
 /* Do not allocate a column to a device selector without selectable devices. */
 #wgRiga .wg-device-picker:has(>[data-w=beginAdd][hidden]) .wg-device{grid-column:1/-1}
 #wgRiga .wg-device-picker .wg-draft-name{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
 
 #wgRiga .wg-device-picker>button:not(.wg-copy){grid-column:2;width:100%;margin:0;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.25}
-#wgRiga .wg-device-picker .wg-add-cancel{grid-column:2;justify-self:end;margin:0;padding:5px 10px}
+/* New device: name, routing, then explicit confirmation. */
+#wgRiga .wg-create-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+#wgRiga .wg-create-actions>button{margin:0;width:100%;min-height:44px;min-width:0;white-space:normal;padding:8px 10px;line-height:1.25}
+#wgRiga .wg-create-actions:has(>[data-w=cancelAdd][hidden])>[data-w=add]{grid-column:1/-1}
 #wgRiga .wg-native{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border,#9996)}
 #wgRiga .wg-native button{width:100%;margin:0 0 10px;white-space:normal;min-height:44px}
 #wgRiga .wg-native p{margin:0 0 8px}
