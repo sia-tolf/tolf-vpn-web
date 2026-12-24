@@ -87,7 +87,7 @@
       active:'Подписка', old:'Без подписки', revoke:'Отозвать', ask:'Отключить VPN для выбранного профиля и отозвать его ссылку?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Лимит в 10 профилей. Для нового устройства отзовите ненужный профиль.',
       offline:'Выдача профиля временно недоступна. Повторите попытку позже.', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Доступ к серверам отключится в течение минуты. Удалите отозванный профиль из приложения Clash вручную.',
-      newVariantHelp:'Будет создан отдельный профиль. Действующие профили сохранятся.', newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
+      creatingAccess:'Создаём доступ…', newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
       variant:'WireGuard variant', chooseVariant:'Choose a WireGuard variant', newDeviceName:'New device name', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
@@ -117,7 +117,7 @@
       active:'Subscription', old:'No subscription', revoke:'Revoke', ask:'Disconnect this profile and revoke its link?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'10 profiles in use. Revoke an unused profile before adding a device.',
       offline:'Profiles are temporarily unavailable. Please try again later.', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Server access will end within a minute. Manually delete the revoked profile from Clash.',
-      newVariantHelp:'A separate profile will be created. Existing profiles are preserved.', newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
+      creatingAccess:'Creating access…', newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
   words.lv={
@@ -141,7 +141,7 @@
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
     active:'Abonements',old:'Bez abonementa',revoke:'Atsaukt',ask:'Atvienot profilu un atsaukt saiti?',wait:'Aktivizē…',ready:'Gatavs',seen:'Pēdējais savienojums',
     limit:'Sasniegts 10 profilu limits. Atsauciet nevajadzīgu profilu.',offline:'Profili īslaicīgi nav pieejami.',error:'Neizdevās ielādēt datus. Mēģiniet vēlreiz.',
-    revoked:'Profils atsaukts. Piekļuve serveriem tiks pārtraukta minūtes laikā. Manuāli izdzēsiet atsaukto profilu lietotnē Clash.',newVariantHelp:'Tiks izveidots atsevišķs profils. Esošie profili tiks saglabāti.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
+    revoked:'Profils atsaukts. Piekļuve serveriem tiks pārtraukta minūtes laikā. Manuāli izdzēsiet atsaukto profilu lietotnē Clash.',creatingAccess:'Izveido piekļuvi…',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
   };
   const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const android=()=>typeof currentPlatform!=='undefined' && currentPlatform==='android';
@@ -372,7 +372,7 @@
     draftName.textContent=showDraftName?t('deviceName')+': '+pendingNames[slot]:'';
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
-    const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));
+    const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && active());
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked()||nameDirty();
@@ -411,7 +411,7 @@
     const subs=variantDevices();
     // An unrecognized browser must not silently reuse a different device's VPN key.
     if (!variant() || (!active() && !explicit)) slot='';
-    if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
+    if (active()) {if(explicit)remember(slot);explicit=false;delete pendingNames[slot];rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!active()) {
       const placeholder=new Option(namedDraft()?pendingNames[slot]:t(slot?'draft':'choose'),'');
@@ -427,7 +427,7 @@
     selector.value=next;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
     status.textContent=!variant()||hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
-      !slot || active() || !namedDraft()?'':t('newVariantHelp');
+      !slot || active() || !namedDraft()?'':t('creatingAccess');
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');
@@ -484,11 +484,32 @@
         if(run!==seq || !open())return;
         name=res.name;
       }
-      if(grant.subscription)delete pendingNames[slot];
-      link={slot,variant:grant.variant || 'obfuscated',id:grant.id,name,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
+      // A new access must be registered by the explicit Create action, not by
+      // the subsequent Install or Download action. The existing API registers
+      // the peer on the first configuration GET. Do not retain or show its file.
+      if(!grant.subscription){
+        if(!namedDraft() || !validName(name) || name!==pendingNames[slot])throw Error();
+        const response=await fetch(url,{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw response.status;
+        try{await response.body?.cancel();}catch{}
+        if(run!==seq || !open() || !setupAllowed())return;
+      }
+      // Confirm creation using the authoritative device list before enabling
+      // delivery. A retry resolves the same reservation, not another device.
+      if(!active()){
+        const result=await request('devices');
+        if(run!==seq || !open() || !setupAllowed())return;
+        const created=result.devices.find(d=>d.slot===slot && d.id===grant.id && (d.variant||'obfuscated')===selected);
+        if(!created || (namedDraft() && created.name!==pendingNames[slot]))throw Error();
+        data=result;
+        name=created.name;
+        remember(slot);
+        showDevices();
+      }
+      delete pendingNames[slot];
+      link={slot,variant:grant.variant || 'obfuscated',id:grant.id,name,directCountries:active()?.directCountries??grant.directCountries,active:true,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
-      if(grant.subscription) pending=null;
-      else if(pending?.slot===slot && pending.id!==grant.id) return saveRules(pending.countries);
+      pending=null;
       controls();
     } catch(e){
       if(run!==seq) return;
@@ -584,7 +605,7 @@
     clearTimeout(timer);busy=true;controls();
     hint.textContent='';
     try {
-      // The first GET activates a subscription. Never prefetch on page load.
+      // Access is already registered. Only this action offers a file to the user.
       if(!file){
         const res=await fetch(target.url+(isZip?'&format=wireguard':''),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(15000)});
         if(!res.ok) throw Error();
