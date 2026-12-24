@@ -97,3 +97,6 @@
 
 #wgRiga .wg-native-status{font-size:13px;margin:0 0 10px;overflow-wrap:anywhere}
 #wgRiga .wg-native-status[hidden]{display:none!important}
+
+#wgRiga .wg-native-download{display:block;width:100%;margin:0 0 10px;text-align:center;box-sizing:border-box}
+#wgRiga .wg-native-download[hidden]{display:none!important}
