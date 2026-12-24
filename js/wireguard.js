@@ -13,6 +13,9 @@
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
     <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
+    <label class="wg-select wg-variant" hidden><span data-w="variant"></span><select class="wg-mode">
+      <option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
+    </select></label>
     <fieldset hidden><legend data-w="domains"></legend>
       <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
       <label><input type="checkbox" value="LV"><span><span data-w="lv"></span> <small data-w="recommended" hidden></small><small>.lv</small></span></label>
@@ -27,6 +30,8 @@
       <button type="button" class="secondary" data-w="create" disabled></button>
     </div>
     <button class="wg-copy" type="button" data-w="plain" disabled hidden></button>
+    <div class="wg-native" hidden><button type="button" class="secondary" data-w="native" disabled></button>
+    <p data-w="nativeHelp"></p><a href="https://www.wireguard.com/install/" target="_blank" rel="noopener noreferrer" data-w="nativeApp"></a></div>
     <p class="wg-hint" aria-live="polite"></p>
     <p role="status"></p>
     <details><summary data-w="manual"></summary><p data-w="steps"></p></details><div class="wg-list"></div></div>
@@ -35,6 +40,7 @@
 
   const words={
     ru:{
+      variant:'Вариант WireGuard', obfuscated:'WireGuard с обфускацией', standard:'Стандартный WireGuard', native:'Скачать для WireGuard (4 сервера)', nativeHelp:'ZIP содержит четыре отдельных конфигурации для официального приложения WireGuard. Правила Clash для доменов здесь не применяются; туннель IPv4.', nativeApp:'Установить WireGuard',
       subtitle:'WireGuard · Гибкая маршрутизация', getApp:'Установить Clash', installed:'Clash установлен',
       cities:{Riga:'Рига',Moscow:'Москва','Saint Petersburg':'Санкт-Петербург','New York':'Нью-Йорк'},
       summary:(names,first)=>'В одном профиле доступны '+names+'. По умолчанию выбран сервер «'+first+'». Сменить сервер можно в Clash → Proxies → TOLF.',
@@ -43,7 +49,7 @@
       info:'Дополнительная информация', manual:'Ручная установка файла',
       steps:'В Clash откройте Profiles → Add Profile → Import File и выберите скачанный YAML. Выберите профиль TOLF, затем Home → Rule → START.',
       geo:'Рекомендация основана на IP. При включённом VPN может определиться страна сервера. В поездках ваш выбор сохраняется.',
-      intro:'В режиме Rule действует выбор по окончанию домена, включая поддомены. Остальные сайты открываются через выбранный сервер (IPv4). Требуется клиент, поддерживающий используемый вариант обфускации WireGuard (формат 3.1).',
+      intro:'В режиме Rule действует выбор по окончанию домена, включая поддомены. Остальные сайты открываются через выбранный сервер (IPv4). Для варианта с обфускацией требуется клиент с поддержкой формата 3.1.',
       via:'В режиме Rule все сайты открываются через выбранный сервер.', bypass:'Ваш обычный IP видят сайты в зонах ',
       saved:'Сохранено. В Clash нажмите Profiles → Update All.', saving:'Сохраняем правила…', failed:'Не удалось подтвердить сохранение. Проверьте галочки и повторите выбор.',
       help:'Установите подписку один раз. Для обновления серверов и правил в Clash нажмите Profiles → Update All. Храните ссылку и файл в секрете. Каждый из них даёт доступ к VPN.',
@@ -63,6 +69,7 @@
       newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
+      variant:'WireGuard variant', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
       subtitle:'WireGuard · Flexible routing', getApp:'Install Clash', installed:'Clash installed',
       cities:{},
       summary:(names,first)=>'One profile includes '+names+'. The default server is '+first+'. To switch servers, open Clash → Proxies → TOLF.',
@@ -71,7 +78,7 @@
       info:'Additional information', manual:'Manual file installation',
       steps:'In Clash, use Profiles → Add Profile → Import File and select the downloaded YAML. Choose the TOLF profile, then Home → Rule → START.',
       geo:'The suggestion uses your IP, which may reflect your VPN server. Your choices stay the same when you travel.',
-      intro:'Rule mode matches domain suffixes and subdomains. Other sites use the selected server (IPv4). Requires a client supporting the obfuscated WireGuard variant used by this profile (format 3.1).',
+      intro:'Rule mode matches domain suffixes and subdomains. Other sites use the selected server (IPv4). Obfuscation requires a client supporting format 3.1.',
       via:'In Rule mode all sites use the selected server.', bypass:'Sites that see your regular IP include ',
       saved:'Saved. In Clash tap Profiles → Update All.', saving:'Saving rules…', failed:'Could not confirm the changes. Check the boxes and try again.',
       help:'Install the subscription once. Use Profiles → Update All in Clash to refresh the servers and rules. Keep the link and file private. Either grants VPN access.',
@@ -92,13 +99,14 @@
     }
   };
   words.lv={
+      variant:'WireGuard variants', obfuscated:'WireGuard ar obfuskāciju', standard:'Standarta WireGuard', native:'Lejupielādēt WireGuard (4 serveri)', nativeHelp:'ZIP satur četras atsevišķas konfigurācijas oficiālajai WireGuard lietotnei. Clash domēnu noteikumi netiek lietoti; IPv4 tunelis.', nativeApp:'Instalēt WireGuard',
       subtitle:'WireGuard · Elastīga maršrutēšana', getApp:'Instalēt Clash', installed:'Clash ir instalēts',
     cities:{Riga:'Rīga',Moscow:'Maskava','Saint Petersburg':'Sanktpēterburga','New York':'Ņujorka'},
     summary:(names,first)=>'Pieejamie serveri ir '+names+'. Noklusējuma serveris ir '+first+'. Serveri var mainīt Clash → Proxies → TOLF.',
     single:city=>'Izvēlētais serveris ir '+city+'.', domains:'Domēni bez VPN',ru:'Krievijas domēni',lv:'Latvijas domēni',recommended:'Ieteicams',
     info:'Papildu informācija',manual:'Manuāla faila instalēšana',steps:'Clash sadaļā Profiles → Add Profile → Import File izvēlieties lejupielādēto YAML failu. Izvēlieties TOLF profilu un Home → Rule → START.',
     geo:'Ieteikums balstās uz IP adresi. VPN var uzrādīt servera valsti. Ceļojot izvēle nemainās.',
-    intro:'Rule režīmā izvēle attiecas arī uz apakšdomēniem. Pārējās vietnes izmanto izvēlēto serveri (IPv4). Nepieciešams klients ar šajā profilā izmantotā WireGuard obfuskācijas varianta atbalstu (3.1 formāts).',
+    intro:'Rule režīmā izvēle attiecas arī uz apakšdomēniem. Pārējās vietnes izmanto izvēlēto serveri (IPv4). Obfuskācijai nepieciešams klients ar 3.1 formāta atbalstu.',
     via:'Rule režīmā visas vietnes izmanto izvēlēto serveri.',bypass:'Jūsu parasto IP adresi redzēs ',
     saved:'Saglabāts. Clash nospiediet Profiles → Update All.',saving:'Saglabā noteikumus…',failed:'Neizdevās apstiprināt izmaiņas. Pārbaudiet izvēli un mēģiniet vēlreiz.',
     help:'Instalējiet abonementu vienreiz. Atjauniniet ar Profiles → Update All. Saite un fails dod piekļuvi VPN. Neizpaudiet tos.',
@@ -117,13 +125,14 @@
   const t=k=>words[language()][k];
   // Keep the imported name short. Distinguish devices only in the management UI.
   const profileName=d=>{
-    if(data.devices.length===1) return 'TOLF';
+    if(data.devices.length===1) return 'TOLF · '+t(d.variant || 'obfuscated');
     const stamp=new Date(d.created*1000).toLocaleString(language());
     const same=data.devices.filter(x=>x.created===d.created);
-    return 'TOLF · '+stamp+(same.length>1?' ('+(same.indexOf(d)+1)+')':'');
+    return 'TOLF · '+t(d.variant || 'obfuscated')+' · '+stamp+(same.length>1?' ('+(same.indexOf(d)+1)+')':'');
   };
   const $=q=>panel.querySelector(q);
-  const selector=$('select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
+  const mode=$('.wg-mode'), native=$('[data-w=native]');
+  const selector=$('.wg-select select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
   const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
@@ -152,7 +161,9 @@
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
   const subscriptions=()=>data?.devices.filter(d=>valid(d.slot))||[];
-  const eligible=()=>!!(signed && !android() && !subscription.hidden && slot && data?.ready && (active() || data.devices.length<10));
+  const variant=()=>active()?.variant || mode.value || 'obfuscated';
+  const ready=()=>variant()==='standard'?data?.standardReady:data?.ready;
+  const eligible=()=>!!(signed && !android() && !subscription.hidden && slot && ready() && (active() || data.devices.length<10));
   const open=()=>signed && !android() && panel.open && !document.hidden;
   function locked(){
     return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now();
@@ -218,6 +229,12 @@
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked();
     selector.disabled=busy;
+    $('.wg-variant').hidden=!slot || !data;
+    if(active()) mode.value=active().variant || 'obfuscated';
+    mode.disabled=busy || !!active();
+    mode.querySelector('[value=standard]').disabled=!data?.standardReady;
+    $('.wg-native').hidden=variant()!=='standard' || !slot;
+    native.disabled=locked();
   }
   function translate(){
     panel.querySelectorAll('[data-w]').forEach(el=>{
@@ -267,7 +284,7 @@
     selector.value=next;
     $('.wg-select').hidden=!subs.length;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
-    status.textContent=hint.textContent===t('saved')?'':!data.ready?t('offline'):!active()&&data.devices.length>=10?t('limit'):
+    status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
       !slot?t('choose'):active()?t('existing'):subs.length?t('newHelp'):'';
     list.replaceChildren();
     for(const d of data.devices){
@@ -309,12 +326,13 @@
       if(link && link.slot===slot && link.until>Date.now()+20000 && link.active===!!active()) return;
       link=null; controls();
       const start=Date.now();
-      const grant=await request('clash-link?slot='+slot+(explicit?'&new=1':''),'POST');
+      const selected=variant();
+      const grant=await request('clash-link?slot='+slot+(explicit?'&new=1':'')+'&variant='+encodeURIComponent(selected),'POST');
       if(run!==seq || !open()) return;
       if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
-      link={slot,id:grant.id,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
+      link={slot,variant:grant.variant || 'obfuscated',id:grant.id,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
         uri:'clashmeta://install-config?rules=original&url='+encodeURIComponent(url)};
       if(grant.subscription) pending=null;
       else if(pending?.slot===slot && pending.id!==grant.id) return saveRules(pending.countries);
@@ -328,10 +346,15 @@
       if(run===seq && open() && !subscription.hidden) timer=setTimeout(refresh,10000);
     }
   }
+  mode.onchange=()=>{
+    if(active()) { controls(); return; }
+    cancel(); pending=null; showDevices(); refresh();
+  };
   selector.onchange=()=>{
     cancel();
     pending=null;
     explicit=selector.value==='new';
+    if(explicit) mode.value='obfuscated';
     slot=explicit?randomSlot():selector.value;
     if(slot && !explicit) remember(slot);
     showDevices();refresh();
@@ -343,6 +366,12 @@
     remember(slot);
     return link;
   }
+  native.onclick=()=>{
+    const target=action(); if(!target || target.variant!=='standard') return;
+    const a=document.createElement('a'); a.href=target.url+'&format=wireguard';
+    a.referrerPolicy='no-referrer'; a.download='TOLF-WireGuard.zip'; document.body.append(a); a.click(); a.remove();
+    setTimeout(refresh,2000);
+  };
   install.onclick=()=>{
     const target=action();
     if(!ios() || !target) return;
@@ -428,7 +457,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=null;pending=null;recommendation="";++countryRun;
+    confirmed=null;pending=null;mode.value='obfuscated';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;

@@ -697,7 +697,7 @@ function showVpnProbe(data,target){
    else{
     const variants=Array.isArray(r.variants)?r.variants:[r];
     for(const v of variants){
-     const label=v.variant==='shadow'?'Shadowrocket':v.variant==='certificate'?'Cisco':v.protocol==='IKEv2'?'IKEv2':v.protocol==='WireGuard'?'Clash':'';
+     const label=v.variant==='shadow'?'Shadowrocket':v.variant==='certificate'?'Cisco':v.protocol==='IKEv2'?'IKEv2':v.variant==='wg_standard'?'WireGuard (standard)':v.variant==='wg'?'WireGuard (obfuscated)':v.protocol==='WireGuard'?'Clash':'';
      const item=node('div');
      if(variants.length>1)item.style.marginBottom='.6rem';
      item.append(node('strong',(label?label+': ':'')+t(v.status==='ok'?'vpnProbeOk':'vpnProbeFail'),v.status==='ok'?'vpn-probe-ok':'admin-node-error'));
