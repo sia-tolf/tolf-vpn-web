@@ -6,16 +6,17 @@
   panel.id = 'wgRiga';
   panel.hidden = true;
   panel.innerHTML = `<summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="5"/><path d="M12 12l9 9m-3-3 3-3m-6 0 2-2"/></svg><span class="ios-manual-client-copy"><strong>Clash</strong> <small data-w="subtitle"></small></span></summary>
+    <label class="wg-select wg-variant" hidden><span data-w="variant"></span><select class="wg-mode">
+      <option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
+    </select></label>
     <div class="vpn-client-install-row" hidden>
       <a class="button-link secondary" href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener noreferrer" data-w="getApp"></a>
       <label class="sr-check"><input id="wgInstalled" type="checkbox" aria-controls="wgSubscription"><span data-w="installed"></span></label>
     </div>
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
-    <label class="wg-select" hidden><span data-w="device"></span><select></select></label>
-    <label class="wg-select wg-variant" hidden><span data-w="variant"></span><select class="wg-mode">
-      <option value="obfuscated" data-w="obfuscated"></option><option value="standard" data-w="standard"></option>
-    </select></label>
+    <label class="wg-select wg-device" hidden><span data-w="device"></span><select></select></label>
+
     <fieldset hidden><legend data-w="domains"></legend>
       <label><input type="checkbox" value="RU"><span><span data-w="ru"></span> <small data-w="recommended" hidden></small><small>.ru, .su, .рф</small></span></label>
       <label><input type="checkbox" value="LV"><span><span data-w="lv"></span> <small data-w="recommended" hidden></small><small>.lv</small></span></label>
@@ -132,7 +133,7 @@
   };
   const $=q=>panel.querySelector(q);
   const mode=$('.wg-mode'), native=$('[data-w=native]');
-  const selector=$('.wg-select select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
+  const selector=$('.wg-device select'), install=$('[data-w=install]'), issue=$('[data-w=create]');
   const copy=$('[data-w=plain]'), hint=$('.wg-hint'), status=$('[role=status]'), list=$('.wg-list');
   const ios=()=>typeof currentPlatform!=='undefined' && currentPlatform==='ios';
   const installed=$('#wgInstalled'), setup=$('.vpn-client-install-row'), subscription=$('#wgSubscription');
@@ -141,7 +142,7 @@
     setup.hidden=!ios();
     installed.checked=confirmed ?? subscriptions().length>0;
     installed.disabled=busy;
-    subscription.hidden=ios() && !installed.checked;
+    subscription.hidden=ios() && !installed.checked && variant()!=='standard';
   }
   installed.onchange=()=>{
     confirmed=installed.checked;
@@ -282,7 +283,7 @@
       selector.dataset.options=signature;
     }
     selector.value=next;
-    $('.wg-select').hidden=!subs.length;
+    $('.wg-device').hidden=!subs.length;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
     status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
       !slot?t('choose'):active()?t('existing'):subs.length?t('newHelp'):'';
