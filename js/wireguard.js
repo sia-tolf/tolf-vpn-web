@@ -20,8 +20,9 @@
         <label for="wgNewDeviceName" data-w="newDeviceName"></label>
         <div class="wg-name-input"><input id="wgNewDeviceName" type="text" maxlength="64" required autocomplete="off" spellcheck="false"></div>
       </div>
-      <div class="wg-select wg-device"><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
-      <button type="button" class="secondary" data-w="add" disabled></button>
+      <div class="wg-select wg-device" hidden><label for="wgDeviceSelect" data-w="device"></label><select id="wgDeviceSelect"></select></div>
+      <button type="button" class="secondary" data-w="add" disabled hidden></button>
+      <p class="wg-draft-name" hidden></p>
     </div>
     <div class="wg-name" hidden>
       <label for="wgDeviceName" data-w="deviceName"></label>
@@ -355,13 +356,20 @@
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
-    selector.disabled=busy || !setupAllowed() || !variantDevices().length;
-    $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed();
+    const hasDevices=variantDevices().length>0;
+    selector.disabled=busy || !setupAllowed() || !hasDevices;
+    $('.wg-device').hidden=!hasDevices;
     const creating=!!(explicit && slot && !active());
     const canCreate=!!(signed && setupAllowed() && data && ready() && data.devices.length<10 && !creating);
+    const showDraftName=!hasDevices && namedDraft();
+    $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed() || !(hasDevices || canCreate || showDraftName);
     newNameField.hidden=!canCreate;
     newNameInput.disabled=busy||!canCreate;
+    add.hidden=!canCreate;
     add.disabled=busy||!canCreate||!validName(newNameInput.value);
+    const draftName=$('.wg-draft-name');
+    draftName.hidden=!showDraftName;
+    draftName.textContent=showDraftName?t('deviceName')+': '+pendingNames[slot]:'';
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
     const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));

@@ -66,6 +66,11 @@
 #wgRiga .wg-device-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px;margin:0 0 16px}
 #wgRiga .wg-device-picker .wg-new-name{grid-column:1/-1;min-width:0}
 #wgRiga .wg-device-picker .wg-device{min-width:0;margin:0}
+/* Do not allocate a column to a device selector without selectable devices. */
+#wgRiga .wg-device-picker:has(.wg-device[hidden]) .wg-new-name{grid-column:1}
+#wgRiga .wg-device-picker:has(>button[hidden]) .wg-device{grid-column:1/-1}
+#wgRiga .wg-device-picker .wg-draft-name{grid-column:1/-1;margin:0;overflow-wrap:anywhere}
+
 #wgRiga .wg-device-picker>button{width:100%;margin:0;min-height:44px;padding:8px 10px;white-space:normal;line-height:1.25}
 #wgRiga .wg-native{margin:18px 0 12px;padding-top:14px;border-top:1px solid var(--border,#9996)}
 #wgRiga .wg-native button{width:100%;margin:0 0 10px;white-space:normal;min-height:44px}
