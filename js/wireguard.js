@@ -11,7 +11,7 @@
     </select></div>
     <div class="vpn-client-install-row" hidden>
       <a class="button-link secondary" href="https://apps.apple.com/app/id6794257189" target="_blank" rel="noopener noreferrer" data-w="getApp"></a>
-      <label class="sr-check"><input id="wgInstalled" type="checkbox" aria-controls="wgSubscription"><span data-w="installed"></span></label>
+      <label class="sr-check"><input id="wgInstalled" type="checkbox" autocomplete="off" aria-controls="wgSubscription"><span data-w="installed"></span></label>
     </div>
     <div id="wgSubscription" hidden>
     <p class="wg-old" data-w="legacyHelp" hidden></p>
@@ -184,17 +184,21 @@
     };
   }
   const syncMode=sharedSelector(mode,'variant'), syncDevice=sharedSelector(selector,'device');
-  let confirmed=null;
+  // Confirmation is local to this page and must be an explicit user action.
+  // Stored devices do not establish that Clash is installed on this device.
+  let confirmed=false;
+  const setupAllowed=()=>!ios() || confirmed;
   function showSetup(){
     setup.hidden=!ios() || !mode.value;
-    installed.checked=confirmed ?? subscriptions().length>0;
-    installed.disabled=busy;
-    subscription.hidden=!!mode.value && ios() && !installed.checked && variant()!=='standard';
+    installed.checked=confirmed;
+    installed.disabled=busy || setup.hidden;
+    subscription.hidden=ios() && (!mode.value || !confirmed);
   }
   installed.onchange=()=>{
+    if(installed.disabled || !ios() || !mode.value){controls();return;}
     confirmed=installed.checked;
     cancel();
-    if(installed.checked && open()) refresh();
+    if(confirmed && open()) refresh();
   };
   const storage='tolf.wg.device.v1';
   const valid=s=>typeof s==='string' && /^[a-f0-9]{32}$/.test(s);
@@ -223,7 +227,7 @@
   const validName=value=>typeof value==='string' && value.trim().length>0 && Array.from(value.trim()).length<=64;
   const namedDraft=()=>explicit && validName(pendingNames[slot]);
   const ready=()=>!!variant() && (variant()==='standard'?data?.standardReady:data?.ready);
-  const eligible=()=>!!(signed && !android() && !subscription.hidden && slot && ready() && (active() || (namedDraft() && data.devices.length<10)));
+  const eligible=()=>!!(signed && !android() && setupAllowed() && !subscription.hidden && slot && ready() && (active() || (namedDraft() && data.devices.length<10)));
   const open=()=>signed && !android() && panel.open && !document.hidden;
   function locked(){
     return busy || !eligible() || !link || link.slot!==slot || link.until<=Date.now() || (!active() && !validName(link.name));
@@ -291,9 +295,9 @@
     }else{
       nameState.saved=saved;nameState.dirty=nameInput.value.trim()!==saved;
     }
-    nameInput.disabled=busy||!key;
+    nameInput.disabled=busy||!setupAllowed()||!key;
     nameSave.textContent=t(explicit&&!target?'createNamed':'saveName');
-    nameSave.disabled=busy||!key||!nameState.dirty||!validName(nameInput.value)||(explicit&&!target&&!ready());
+    nameSave.disabled=busy||!setupAllowed()||!key||!nameState.dirty||!validName(nameInput.value)||(explicit&&!target&&!ready());
   }
   function nameDirty(){return !!slot && nameState.key===slot && nameState.dirty;}
   nameInput.oninput=()=>{
@@ -305,7 +309,7 @@
   async function saveDeviceName(target,value){
     const name=value.trim();
     if(!validName(name)){nameStatus.textContent=t('nameInvalid');return;}
-    if(!signed||busy||!target?.id)return;
+    if(!signed||busy||!setupAllowed()||!target?.id)return;
     const run=++seq;clearTimeout(timer);busy=true;controls();
     try{
       const res=await request('name/'+target.id,'POST',{name});
@@ -330,7 +334,7 @@
     }
   }
   nameSave.onclick=()=>{
-    if(nameSave.disabled || !validName(nameInput.value))return;
+    if(!setupAllowed() || nameSave.disabled || !validName(nameInput.value))return;
     const target=nameTarget();
     if(target){saveDeviceName(target,nameInput.value);return;}
     if(!explicit || !slot || !variant() || !ready() || data.devices.length>=10)return;
@@ -350,12 +354,12 @@
     issue.className=ios()?'secondary':'primary';
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked()||nameDirty();
-    selector.disabled=busy || !variantDevices().length;
-    $('.wg-device-picker').hidden=!data || !variant();
-    add.disabled=busy || !data || !ready() || data.devices.length>=10 || !!(explicit && slot && !active());
+    selector.disabled=busy || !setupAllowed() || !variantDevices().length;
+    $('.wg-device-picker').hidden=!data || !variant() || !setupAllowed();
+    add.disabled=busy || !setupAllowed() || !data || !ready() || data.devices.length>=10 || !!(explicit && slot && !active());
     $('.wg-variant').hidden=!data;
     mode.disabled=busy;
-    const hasAccess=!!(signed && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));
+    const hasAccess=!!(signed && setupAllowed() && data && slot && variant() && (active() || (namedDraft() && validName(link?.name))));
     $('.wg-clash').hidden=!hasAccess;
     $('.wg-native').hidden=!hasAccess || variant()!=='standard';
     native.disabled=locked()||nameDirty();
@@ -498,14 +502,14 @@
   };
   selector.onchange=()=>{
     const selected=selector.value;
-    if(busy || !variantDevices().some(d=>d.slot===selected))return;
+    if(busy || !setupAllowed() || !variantDevices().some(d=>d.slot===selected))return;
     if(explicit)delete pendingNames[slot];
     cancel();pending=null;explicit=false;slot=selected;
     remember(slot);
     showDevices();refresh();
   };
   add.onclick=()=>{
-    if(add.disabled)return;
+    if(add.disabled || !setupAllowed())return;
     const kind=variant();
     if(!kind || !ready())return;
     cancel();pending=null;explicit=true;
@@ -514,7 +518,7 @@
     showDevices();nameInput.focus();
   };
   function action(){
-    if(!open() || busy) return null;
+    if(!open() || busy || !setupAllowed()) return null;
     if(nameDirty() || (!active() && !validName(link?.name))){nameStatus.textContent=t(nameInput.value.trim()?'nameUnsaved':'nameInvalid');return null;}
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
     revokedNotice.hidden=true;
@@ -601,7 +605,7 @@
   issue.onclick=()=>shareConfig('yaml');
   native.onclick=()=>shareConfig('zip');
   async function revokeDevice(d){
-    if(!signed || busy || android()) return;
+    if(!signed || busy || android() || !setupAllowed()) return;
     cancel(); busy=true; controls();
     const run=seq;
     try {
@@ -614,7 +618,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=null;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
+    confirmed=false;pending=null;drafts={};pendingNames={};nameState={key:'',saved:'',dirty:false};mode.value='';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot='';panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
@@ -626,7 +630,12 @@
   function resume(){ if(signed && !document.hidden) refresh(); }
   panel.ontoggle=()=>{if(panel.open){suggest();refresh();}else if(!busy && data) cancel();};
   window.addEventListener('tolf:account-state',e=>account(e.detail));
+  let lastPlatform=typeof currentPlatform==='undefined'?null:currentPlatform;
   window.addEventListener('vpnplatformchange',()=>{
+    if(lastPlatform!==currentPlatform){
+      lastPlatform=currentPlatform;
+      confirmed=false;cancel();busy=false;
+    }
     clearPrepared();
     if(android()){
       panel.hidden=true;
@@ -640,7 +649,7 @@
     if(!data || open()) refresh();
   });
   document.addEventListener('visibilitychange',()=>document.hidden?suspend():resume());
-  window.addEventListener('pagehide',suspend);
+  window.addEventListener('pagehide',()=>{confirmed=false;suspend();});
   window.addEventListener('pageshow',resume);
   new MutationObserver(()=>{translate();if(data) showDevices();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   translate();
