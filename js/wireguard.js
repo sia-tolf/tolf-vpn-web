@@ -67,7 +67,7 @@
       active:'Подписка', old:'Без подписки', revoke:'Отозвать', ask:'Отключить VPN для выбранного профиля и отозвать его ссылку?',
       wait:'Активация…', ready:'Готов', seen:'Последнее подключение', limit:'Лимит в 10 профилей. Для нового устройства отзовите ненужный профиль.',
       offline:'Выдача профиля временно недоступна. Повторите попытку позже.', error:'Не удалось получить данные. Повторите попытку.', revoked:'Профиль отозван. Доступ к серверам отключится в течение минуты. Удалите отозванный профиль из приложения Clash вручную.',
-      newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
+      newVariantHelp:'Будет создан отдельный профиль. Действующие профили сохранятся.', newHelp:'Для другого устройства создайте отдельную подписку.', retry:'Ссылка обновляется. Повторите нажатие.'
     },
     en:{
       variant:'WireGuard variant', obfuscated:'WireGuard with obfuscation', standard:'Standard WireGuard', native:'Download for WireGuard (4 servers)', nativeHelp:'The ZIP contains four separate configurations for the official WireGuard app. Clash domain rules do not apply; IPv4 tunnel.', nativeApp:'Install WireGuard',
@@ -96,7 +96,7 @@
       active:'Subscription', old:'No subscription', revoke:'Revoke', ask:'Disconnect this profile and revoke its link?',
       wait:'Activating…', ready:'Ready', seen:'Last handshake', limit:'10 profiles in use. Revoke an unused profile before adding a device.',
       offline:'Profiles are temporarily unavailable. Please try again later.', error:'Unable to load data. Please try again.', revoked:'Profile revoked. Server access will end within a minute. Manually delete the revoked profile from Clash.',
-      newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
+      newVariantHelp:'A separate profile will be created. Existing profiles are preserved.', newHelp:'Use a separate subscription for each additional device.', retry:'Refreshing the link. Tap again in a moment.'
     }
   };
   words.lv={
@@ -119,7 +119,7 @@
     opening:'Atveriet tikai tad, ja Safari norāda Clash. Apstipriniet piecu minūšu laikā.',existing:'Saite saglabāta. Atjauniniet Clash sadaļā Profiles → Update All.',
     active:'Abonements',old:'Bez abonementa',revoke:'Atsaukt',ask:'Atvienot profilu un atsaukt saiti?',wait:'Aktivizē…',ready:'Gatavs',seen:'Pēdējais savienojums',
     limit:'Sasniegts 10 profilu limits. Atsauciet nevajadzīgu profilu.',offline:'Profili īslaicīgi nav pieejami.',error:'Neizdevās ielādēt datus. Mēģiniet vēlreiz.',
-    revoked:'Profils atsaukts. Piekļuve serveriem tiks pārtraukta minūtes laikā. Manuāli izdzēsiet atsaukto profilu lietotnē Clash.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
+    revoked:'Profils atsaukts. Piekļuve serveriem tiks pārtraukta minūtes laikā. Manuāli izdzēsiet atsaukto profilu lietotnē Clash.',newVariantHelp:'Tiks izveidots atsevišķs profils. Esošie profili tiks saglabāti.',newHelp:'Katrai ierīcei izmantojiet atsevišķu abonementu.',retry:'Saite tiek atjaunota. Mēģiniet vēlreiz.'
   };
   const language=()=>({ru:'ru',lv:'lv'})[document.documentElement.lang.slice(0,2)]||'en';
   const android=()=>typeof currentPlatform!=='undefined' && currentPlatform==='android';
@@ -158,6 +158,14 @@
     // Public, non-authorizing preference only. Never persist URLs or private keys.
     try {if(key) localStorage.setItem(storage,key); else localStorage.removeItem(storage);} catch {}
   }
+  function rememberedVariant(value){
+    try {const key=localStorage.getItem(storage+'.'+value);return valid(key)?key:'';} catch{return '';}
+  }
+  function rememberVariant(value,key){
+    if(!['standard','obfuscated'].includes(value) || !valid(key))return;
+    try{localStorage.setItem(storage+'.'+value,key);}catch{}
+  }
+  let drafts={};
   const randomSlot=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
   let signed=false, slot='', explicit=false, link=null, data=null, timer=0, seq=0, busy=false;
   const active=()=>data?.devices.find(d=>slot && d.slot===slot);
@@ -230,10 +238,9 @@
     install.textContent=t(active()?'again':'start');
     install.disabled=issue.disabled=copy.disabled=locked();
     selector.disabled=busy;
-    $('.wg-variant').hidden=!slot || !data;
+    $('.wg-variant').hidden=!data;
     if(active()) mode.value=active().variant || 'obfuscated';
-    mode.disabled=busy || !!active();
-    mode.querySelector('[value=standard]').disabled=!data?.standardReady;
+    mode.disabled=busy;
     $('.wg-native').hidden=variant()!=='standard' || !slot;
     native.disabled=locked();
   }
@@ -271,7 +278,7 @@
       if (subs.length) slot='';
       else if (!slot) { slot=remembered()||randomSlot(); remember(slot); }
     }
-    if (active()) explicit=false;
+    if (active()) {explicit=false;rememberVariant(active().variant||'obfuscated',slot);}
     const choices=[];
     if (!slot) choices.push(new Option(t('choose'),''));
     for (const d of subs) choices.push(new Option(profileName(d),d.slot));
@@ -286,7 +293,7 @@
     $('.wg-device').hidden=!subs.length;
     $('.wg-old').hidden=!data.devices.some(d=>!d.slot);
     status.textContent=hint.textContent===t('saved')?'':!ready()?t('offline'):!active()&&data.devices.length>=10?t('limit'):
-      !slot?t('choose'):active()?t('existing'):subs.length?t('newHelp'):'';
+      !slot?t('choose'):active()?t('existing'):subs.length?t('newVariantHelp'):'';
     list.replaceChildren();
     for(const d of data.devices){
       const row=document.createElement('div'), label=document.createElement('span');
@@ -330,7 +337,7 @@
       const selected=variant();
       const grant=await request('clash-link?slot='+slot+(explicit?'&new=1':'')+'&variant='+encodeURIComponent(selected),'POST');
       if(run!==seq || !open()) return;
-      if(grant.slot!==slot || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
+      if(grant.slot!==slot || (grant.variant||'obfuscated')!==selected || !/^[A-Za-z0-9_-]{43}$/.test(grant.ticket) ||
          !/^[a-f0-9]{16}$/.test(grant.id) || !Number.isInteger(grant.ttl) || grant.ttl<1 || grant.ttl>300) throw Error();
       const url=API+'/wireguard/TOLF-Riga.yaml?ticket='+grant.ticket;
       link={slot,variant:grant.variant || 'obfuscated',id:grant.id,directCountries:grant.directCountries,active:grant.subscription,url,until:start+grant.ttl*1000,
@@ -348,15 +355,26 @@
     }
   }
   mode.onchange=()=>{
-    if(active()) { controls(); return; }
-    cancel(); pending=null; showDevices(); refresh();
+    if(!data || busy)return;
+    const selected=mode.value, previous=active();
+    if(previous && (previous.variant||'obfuscated')===selected){controls();return;}
+    if(previous)rememberVariant(previous.variant||'obfuscated',previous.slot);
+    // A profile of another variant is separate. Only reuse a subscription
+    // previously chosen on this browser, never an arbitrary device's key.
+    const saved=rememberedVariant(selected);
+    const known=subscriptions().find(d=>d.slot===saved && (d.variant||'obfuscated')===selected);
+    slot=known?saved:data.devices.length<10?(drafts[selected]||(drafts[selected]=randomSlot())):'';
+    explicit=!!slot&&!known;
+    pending=null;cancel();mode.value=selected;
+    if(known)remember(slot);
+    showDevices();refresh();
   };
   selector.onchange=()=>{
+    const selected=selector.value, kind=variant();
     cancel();
     pending=null;
-    explicit=selector.value==='new';
-    if(explicit) mode.value='obfuscated';
-    slot=explicit?randomSlot():selector.value;
+    explicit=selected==='new';
+    slot=explicit?(drafts[kind]=randomSlot()):selected;
     if(slot && !explicit) remember(slot);
     showDevices();refresh();
   };
@@ -364,7 +382,7 @@
     if(!open() || busy) return null;
     if(locked()){ hint.textContent=t('retry'); refresh(); return null; }
     revokedNotice.hidden=true;
-    remember(slot);
+    remember(slot);rememberVariant(link.variant||'obfuscated',slot);
     return link;
   }
   native.onclick=()=>{
@@ -458,7 +476,7 @@
     finally { if(run===seq){busy=false;refresh();} }
   }
   function account(value){
-    confirmed=null;pending=null;mode.value='obfuscated';recommendation="";++countryRun;
+    confirmed=null;pending=null;drafts={};mode.value='obfuscated';recommendation="";++countryRun;
     busy=false;cancel();signed=!!value?.authenticated;data=null;
     explicit=false;slot=remembered();panel.hidden=true;panel.open=false;
     list.replaceChildren();selector.replaceChildren();delete selector.dataset.options;
