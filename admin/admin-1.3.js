@@ -103,6 +103,8 @@ async function api(path) {
  }finally{clearTimeout(timer);}
 }
 function clearResults(){
+ $('vpn-diagnostics')?.vpnProbeDispose?.();
+ vpnProbePinned=null;
  const form=$('searchForm');
  form.hidden=true;
  if(form.closest?.('#results'))$('status').before(form);
@@ -666,7 +668,124 @@ Object.assign(copy.lv,{vpnProbeTitle:'VPN darbības pārbaude',vpnProbeStart:'P�
 Object.assign(copy.ru,{vpnProbeNote:'Проверка из Лондона на штатных профилях TOLF. AnyConnect: Shadowrocket (пароль) и Cisco (сертификат); WireGuard: выданная конфигурация Clash; IKEv2: параметры действующего Android-профиля. Клиенты Linux, а не физический телефон. Проверяется 256 КиБ загрузки и 64 КиБ отправки, не максимальная скорость. Проверка Apple не заменяет проверку передачи данных.',vpnProbeApple:'HTTPS Apple',vpnProbeUnknown:'не подтверждено',vpnProbeError_profile_delivery_failed:'Не удалось получить штатный профиль',vpnProbeError_vpn_route_unconfirmed:'Передача через выбранный VPN не подтверждена',vpnProbeError_dns_not_advertised:'DNS не указан в профиле или ответе сервера',vpnProbeError_proxy_selection_failed:'Не удалось выбрать узел в профиле Clash',vpnProbeProfileMtu:'MTU профиля',vpnProbeTunnelMtu:'MTU туннеля',vpnProbeAppleRouteUnknown:'Маршрут Apple через VPN не подтверждён'});
 Object.assign(copy.en,{vpnProbeNote:'London probe using standard TOLF profiles. AnyConnect: Shadowrocket (password) and Cisco (certificate); WireGuard: issued Clash configuration; IKEv2: current Android profile parameters. Linux clients, not a physical phone. Transfers 256 KiB down and 64 KiB up, not a maximum speed test. Apple check does not replace the data-transfer test.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'not confirmed',vpnProbeError_profile_delivery_failed:'Could not obtain issued profile',vpnProbeError_vpn_route_unconfirmed:'Data through selected VPN not confirmed',vpnProbeError_dns_not_advertised:'No DNS in profile or gateway response',vpnProbeError_proxy_selection_failed:'Could not select node in Clash profile',vpnProbeProfileMtu:'Profile MTU',vpnProbeTunnelMtu:'Tunnel MTU',vpnProbeAppleRouteUnknown:'Apple route through VPN not confirmed'});
 Object.assign(copy.lv,{vpnProbeNote:'Pārbaude no Londonas ar standarta TOLF profiliem. AnyConnect: Shadowrocket (parole) un Cisco (sertifikāts); WireGuard: izsniegtā Clash konfigurācija; IKEv2: aktīvā Android profila parametri. Linux klienti, nevis fizisks tālrunis. 256 KiB lejupielāde un 64 KiB augšupielāde; netiek mērīts maksimālais ātrums. Apple pārbaude neaizstāj datu pārraides pārbaudi.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'nav apstiprināts',vpnProbeError_profile_delivery_failed:'Neizdevās iegūt izsniegto profilu',vpnProbeError_vpn_route_unconfirmed:'Datu pārraide caur izvēlēto VPN nav apstiprināta',vpnProbeError_dns_not_advertised:'DNS nav norādīts profilā vai vārtejas atbildē',vpnProbeError_proxy_selection_failed:'Neizdevās izvēlēties Clash mezglu',vpnProbeProfileMtu:'Profila MTU',vpnProbeTunnelMtu:'Tuneļa MTU',vpnProbeAppleRouteUnknown:'Apple maršruts caur VPN nav apstiprināts'});
-let vpnProbePoll, vpnProbeBusy=false;
+Object.assign(copy.ru,{vpnProbeObfuscated:'с обфускацией',vpnProbeStandard:'без обфускации',vpnProbeDetails:'Подробности проверки',vpnProbeHint:'Наведите на точку или нажмите её, чтобы увидеть подробности соединения.',vpnProbeTransport:'Транспорт',vpnProbeDown:'Загружено',vpnProbeUp:'Отправлено',vpnProbeElapsed:'Длительность проверки',vpnProbeChecked:'Время проверки',vpnProbeNotRun:'Ещё не проверено'});
+Object.assign(copy.en,{vpnProbeObfuscated:'obfuscated',vpnProbeStandard:'standard',vpnProbeDetails:'Connection test details',vpnProbeHint:'Hover over or tap a dot to see connection details.',vpnProbeTransport:'Transport',vpnProbeDown:'Downloaded',vpnProbeUp:'Uploaded',vpnProbeElapsed:'Test duration',vpnProbeChecked:'Test time',vpnProbeNotRun:'Not tested yet'});
+Object.assign(copy.lv,{vpnProbeObfuscated:'ar maskēšanu',vpnProbeStandard:'bez maskēšanas',vpnProbeDetails:'Savienojuma pārbaudes informācija',vpnProbeHint:'Novietojiet rādītāju uz punkta vai pieskarieties tam, lai skatītu savienojuma informāciju.',vpnProbeTransport:'Transports',vpnProbeDown:'Lejupielādēts',vpnProbeUp:'Augšupielādēts',vpnProbeElapsed:'Pārbaudes ilgums',vpnProbeChecked:'Pārbaudes laiks',vpnProbeNotRun:'Vēl nav pārbaudīts'});
+let vpnProbePoll, vpnProbeBusy=false, vpnProbePinned=null;
+const vpnProbeColumns=[
+ {variant:'shadow',protocol:'AnyConnect',label:'Shadowrocket'},
+ {variant:'certificate',protocol:'AnyConnect',label:'Cisco'},
+ {variant:'ike',protocol:'IKEv2',label:'IKEv2'},
+ {variant:'wg',protocol:'WireGuard',label:'WireGuard',detail:'vpnProbeObfuscated'},
+ {variant:'wg_standard',protocol:'WireGuard',label:'WireGuard',detail:'vpnProbeStandard'}
+];
+function vpnProbeMatrix(data,box){
+ const body=table(['serverName',...vpnProbeColumns.map(c=>c.label)],box);
+ const matrix=body.closest('table');matrix.classList.add('vpn-probe-matrix');
+ matrix.querySelectorAll('thead th').forEach((th,i)=>{
+  th.scope='col';
+  if(i&&vpnProbeColumns[i-1].detail)th.append(node('span',t(vpnProbeColumns[i-1].detail),'vpn-probe-column-detail'));
+ });
+ const panel=node('section',undefined,'vpn-probe-details');panel.id='vpn-probe-details';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','vpn-probe-details-title');
+ box.append(panel);
+ let anchor=null,closeTimer,suppressFocus=false;
+ const cells=new Map();
+ function position(){
+  if(!anchor?.isConnected||panel.hidden)return;
+  const rect=anchor.getBoundingClientRect(),width=panel.offsetWidth,height=panel.offsetHeight;
+  panel.style.left=Math.max(8,Math.min(innerWidth-width-8,rect.left+rect.width/2-width/2))+'px';
+  const top=rect.bottom+8+height>innerHeight-8&&rect.top>height+8?rect.top-height-8:rect.bottom+8;
+  panel.style.top=Math.max(8,Math.min(innerHeight-height-8,top))+'px';
+ }
+ function close(restoreFocus=false){
+  clearTimeout(closeTimer);vpnProbePinned=null;
+  if(anchor){anchor.setAttribute('aria-expanded','false');
+   if(restoreFocus&&anchor.isConnected){suppressFocus=true;anchor.focus({preventScroll:true});suppressFocus=false;}
+  }
+  panel.hidden=true;anchor=null;
+ }
+ function later(){
+  clearTimeout(closeTimer);
+  if(!vpnProbePinned)closeTimer=setTimeout(()=>{if(box.isConnected)close();},160);
+ }
+ function show(button,pin=false){
+  clearTimeout(closeTimer);
+  const key=button.dataset.probeKey;
+  if(vpnProbePinned&&vpnProbePinned!==key&&!pin)return;
+  if(pin)vpnProbePinned=key;
+  if(anchor&&anchor!==button)anchor.setAttribute('aria-expanded','false');
+  anchor=button;button.setAttribute('aria-expanded','true');
+  const {city,column,result}=cells.get(key);
+  const heading=node('div',undefined,'vpn-probe-details-heading');
+  const title=node('h3',serverName(city)+' · '+column.label+(column.detail?' '+t(column.detail):''));title.id='vpn-probe-details-title';
+  const dismiss=node('button','×','vpn-probe-close');dismiss.type='button';dismiss.setAttribute('aria-label',t('close'));
+  dismiss.addEventListener('click',()=>close(true));heading.append(title,dismiss);
+  const status=node('p',t(result.status==='ok'?'vpnProbeOk':'vpnProbeFail'),result.status==='ok'?'vpn-probe-ok':'admin-node-error');
+  panel.replaceChildren(heading,status);
+  if(result.error){const key='vpnProbeError_'+result.error;panel.append(node('p',t(key)===key?t('vpnProbeFail')+' ('+result.error+')':t(key),'admin-node-error'));}
+  const fields=node('dl');
+  function field(key,value){if(value!==undefined&&value!==null)fields.append(node('dt',t(key)),node('dd',value));}
+  function ms(value){return Number.isFinite(value)?value.toLocaleString(lang)+' '+t('vpnProbeMs'):undefined;}
+  field('protocol',column.protocol);
+  field('vpnProbeConnect',ms(result.connectMs));
+  if(result.transport)field('vpnProbeTransport',result.transport==='TCP/DTLS not confirmed'?t('vpnProbeDTLSUnknown'):result.transport);
+  if(Number.isFinite(result.tunMtu))field('vpnProbeTunnelMtu',result.tunMtu);
+  if(Number.isFinite(result.profileMtu))field('vpnProbeProfileMtu',result.profileMtu);
+  if(result.connectMs!==undefined||result.dns)field('vpnProbeDNS',t(result.dns===null?'vpnProbeUnknown':result.dns?'vpnProbeOk':'vpnProbeFail'));
+  if(result.fallbackHttp!==undefined)field('vpnProbeApple',t(result.fallbackHttp?'vpnProbeOk':'vpnProbeFail'));
+  if(Number.isFinite(result.latencyMs))field('HTTP TTFB',ms(result.latencyMs));
+  if(Number.isFinite(result.downloadBytes))field('vpnProbeDown',bytes(result.downloadBytes)+(Number.isFinite(result.downloadMbps)?' · '+result.downloadMbps.toLocaleString(lang)+' '+t('vpnProbeUnit'):''));
+  if(Number.isFinite(result.uploadBytes))field('vpnProbeUp',bytes(result.uploadBytes)+(Number.isFinite(result.uploadMbps)?' · '+result.uploadMbps.toLocaleString(lang)+' '+t('vpnProbeUnit'):''));
+  field('vpnProbeElapsed',ms(result.elapsedMs));
+  if(result.finishedAt)field('vpnProbeChecked',date(result.finishedAt));
+  panel.append(fields);
+  if(result.fallbackViaVpn===false)panel.append(node('p',t('vpnProbeAppleRouteUnknown'),'admin-muted'));
+  panel.hidden=false;position();requestAnimationFrame(position);
+ }
+ panel.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
+ panel.addEventListener('pointerleave',later);
+ panel.addEventListener('focusin',()=>clearTimeout(closeTimer));
+ box.vpnProbeClose=close;
+ box.vpnProbePosition=position;
+ box.vpnProbeDispose=()=>clearTimeout(closeTimer);
+ for(const city of ['moscow','spb','riga','us']){
+  const row=node('tr'),name=node('th',serverName(city));name.scope='row';row.append(name);
+  for(const column of vpnProbeColumns){
+   const cell=node('td'),parent=(data.results||[]).find(x=>x.node===city&&x.protocol===column.protocol);
+   // A missing variant is unknown, never a successful or failed connection.
+   const result=Array.isArray(parent?.variants)?parent.variants.find(x=>x.variant===column.variant):parent&&(column.variant==='ike'||parent.variant===column.variant)?parent:null;
+   if(!result||!['ok','failed'].includes(result.status)){
+    cell.append(node('span',t('vpnProbeNotRun'),'vpn-probe-sr-only'));row.append(cell);continue;
+   }
+   const key=city+':'+column.variant,button=node('button',undefined,'vpn-probe-dot '+(result.status==='ok'?'is-ok':'is-failed'));
+   button.type='button';button.dataset.probeKey=key;
+   button.setAttribute('aria-label',serverName(city)+' · '+column.label+(column.detail?' '+t(column.detail):'')+' · '+t(result.status==='ok'?'vpnProbeOk':'vpnProbeFail'));
+   button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
+   const dot=node('span');dot.setAttribute('aria-hidden','true');button.append(dot);
+   cells.set(key,{city,column,result,button});
+   button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&matchMedia('(hover: hover)').matches)show(button);});
+   button.addEventListener('pointerleave',later);
+   button.addEventListener('focus',()=>{if(!suppressFocus)show(button);});
+   button.addEventListener('blur',later);
+   button.addEventListener('click',()=>{if(vpnProbePinned===key)close();else show(button,true);});
+   cell.append(button);row.append(cell);
+  }
+  body.append(row);
+ }
+ if(vpnProbePinned){
+  const selected=cells.get(vpnProbePinned);
+  if(selected)show(selected.button,true);else vpnProbePinned=null;
+ }
+}
+document.addEventListener('pointerdown',event=>{
+ if(!event.target.closest?.('.vpn-probe-dot,.vpn-probe-details'))$('vpn-diagnostics')?.vpnProbeClose?.();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('vpn-probe-details')&&!$('vpn-probe-details').hidden){event.preventDefault();$('vpn-diagnostics')?.vpnProbeClose?.(true);}
+});
+window.addEventListener('resize',()=> $('vpn-diagnostics')?.vpnProbePosition?.());
+document.addEventListener('scroll',()=> $('vpn-diagnostics')?.vpnProbePosition?.(),true);
 const vpnProbeStates={idle:'vpnProbeIdle',queued:'vpnProbeQueued',running:'vpnProbeRunning',finished:'vpnProbeFinished',interrupted:'vpnProbeInterrupted'};
 function vpnProbeActive(){return allowed&&tab==='sessions';}
 function showVpnProbe(data,target){
@@ -687,37 +806,8 @@ function showVpnProbe(data,target){
   }catch(e){if(vpnProbeActive()){status.textContent=t('vpnProbeStartError');action.disabled=false;}}
   finally{vpnProbeBusy=false;}
  });
- const body=table(['serverName','AnyConnect','IKEv2','WireGuard'],box);
- for(const city of ['moscow','spb','riga','us']){
-  const row=node('tr');row.append(node('td',serverName(city)));
-  for(const protocol of ['AnyConnect','IKEv2','WireGuard']){
-   const cell=node('td');
-   const r=(data.results||[]).find(x=>x.node===city&&x.protocol===protocol);
-   if(!r)cell.append(node('span',busy?t('vpnProbeWaiting'):'—','admin-muted'));
-   else{
-    const variants=Array.isArray(r.variants)?r.variants:[r];
-    for(const v of variants){
-     const label=v.variant==='shadow'?'Shadowrocket':v.variant==='certificate'?'Cisco':v.protocol==='IKEv2'?'IKEv2':v.variant==='wg_standard'?'WireGuard (standard)':v.variant==='wg'?'WireGuard (obfuscated)':v.protocol==='WireGuard'?'Clash':'';
-     const item=node('div');
-     if(variants.length>1)item.style.marginBottom='.6rem';
-     item.append(node('strong',(label?label+': ':'')+t(v.status==='ok'?'vpnProbeOk':'vpnProbeFail'),v.status==='ok'?'vpn-probe-ok':'admin-node-error'));
-     if(v.error){const key='vpnProbeError_'+v.error;item.append(node('small',t(key)===key?t('vpnProbeFail')+' ('+v.error+')':t(key),'admin-node-error'));}
-     if(Number.isFinite(v.connectMs))item.append(node('small',t('vpnProbeConnect')+': '+v.connectMs+' '+t('vpnProbeMs')));
-     if(v.transport)item.append(node('small',v.transport==='TCP/DTLS not confirmed'?t('vpnProbeDTLSUnknown'):v.transport));
-     if(Number.isFinite(v.tunMtu))item.append(node('small',t('vpnProbeTunnelMtu')+': '+v.tunMtu));
-     if(Number.isFinite(v.profileMtu))item.append(node('small',t('vpnProbeProfileMtu')+': '+v.profileMtu));
-     if(v.connectMs!==undefined||v.dns) item.append(node('small',t('vpnProbeDNS')+': '+(v.dns===null?'?':v.dns?'✓':'✗')+(v.fallbackHttp===undefined?'':' · '+t('vpnProbeApple')+': '+(v.fallbackHttp?'✓':'✗'))));
-     if(v.fallbackViaVpn===false)item.append(node('small',t('vpnProbeAppleRouteUnknown'),'admin-muted'));
-     if(Number.isFinite(v.latencyMs))item.append(node('small','HTTP TTFB: '+v.latencyMs+' '+t('vpnProbeMs')));
-     if(Number.isFinite(v.downloadMbps))item.append(node('small','↓ '+v.downloadMbps+' '+t('vpnProbeUnit')));
-     if(Number.isFinite(v.uploadMbps))item.append(node('small','↑ '+v.uploadMbps+' '+t('vpnProbeUnit')));
-     cell.append(item);
-    }
-   }
-   row.append(cell);
-  }
-  body.append(row);
- }
+ box.append(node('p',t('vpnProbeHint'),'admin-muted vpn-probe-hint'));
+ vpnProbeMatrix(data,box);
  box.append(node('p',t('vpnProbeNote'),'admin-muted'));
  target.append(box);
  clearTimeout(vpnProbePoll);
@@ -729,6 +819,7 @@ function showVpnProbe(data,target){
 }
 function refreshVpnProbe(report){
  const old=$('vpn-diagnostics');if(!old)return;
+ old.vpnProbeDispose?.();
  const f=document.createDocumentFragment();showVpnProbe(report,f);old.replaceWith(f);
 }
 function showSessions(data){
@@ -1018,5 +1109,3 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenSinc
 window.addEventListener('pageshow',e=>{if(e.persisted){clearData();start();}});
 language();$('gateMessage').textContent=t('loading');start();
 })();
-
-
