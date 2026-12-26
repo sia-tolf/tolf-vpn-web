@@ -13,7 +13,7 @@ function fixture(){
 }
 async function setup(browser,options={}){
  const context=await browser.newContext({viewport:{width:1100,height:1000},...options});
- const page=await context.newPage(),errors=[];let report=fixture(),emptyNext=false;
+ const page=await context.newPage(),errors=[];let report=fixture(),emptyNext=false;const requests=[];
  page.on('pageerror',e=>errors.push(e.message));
  await context.addInitScript(()=>localStorage.setItem('tolfLanguage','ru'));
  await page.route('https://api.tolf.is/**',async route=>{
@@ -24,6 +24,8 @@ async function setup(browser,options={}){
   if(url.pathname==='/admin/me')value={isAdmin:true,features:{sessions:true}};
   else if(url.pathname==='/admin/sessions')value={nodes:['moscow','spb','riga','us'].map(node=>({node,status:'ok',sessions:[]})),vpnDiagnostics:report};
   else if(url.pathname==='/admin/vpn-diagnostics'){
+   const source=request.method()==='POST'?request.postDataJSON().source:url.searchParams.get('source')||'london';requests.push({source,method:request.method()});
+   if(source==='moscow'){const m=fixture();m.source='moscow';m.results[0].variants[0]={...m.results[0].variants[0],status:'failed',error:'connect_failed'};return route.fulfill({contentType:'application/json',headers,body:JSON.stringify(m)});}
    if(request.method()==='POST')report={...fixture(),state:emptyNext?'queued':'running',results:emptyNext?[]:fixture().results};
    value=report;
   }else if(url.pathname==='/admin/vpn-status')value={users:[],nodes:[],period:'24h'};
@@ -39,7 +41,7 @@ async function setup(browser,options={}){
  await page.goto('https://vpn.tolf.is/admin/');
  await page.locator('[data-tab="sessions"]').click();
  await page.locator('.vpn-probe-dot').first().waitFor();
- return {context,page,errors,setReport:value=>report=value,setEmptyNext:value=>emptyNext=value};
+ return {context,page,errors,requests,setReport:value=>report=value,setEmptyNext:value=>emptyNext=value};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}});
@@ -84,6 +86,18 @@ async function setup(browser,options={}){
   await page.waitForTimeout(3200);await page.locator('[data-probe-key="moscow:shadow"]').click();
   assert.equal(await panel.locator('img,script').count(),0);assert.match(await panel.innerText(),/<img src=x/);
   await page.keyboard.press('Escape');
+  await page.selectOption('#vpn-probe-source','moscow');
+  await page.waitForFunction(()=>document.querySelector('[data-probe-key="moscow:shadow"]')?.classList.contains('is-failed'));
+  assert.match(await page.locator('.vpn-probe-local').innerText(),/не подтверждает доступность/);
+  await page.locator('[data-probe-key="moscow:shadow"]').click();
+  assert.match(await panel.innerText(),/Проверять из.*Москва/s);
+  assert.match(await panel.innerText(),/не подтверждает доступность/);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Проверить VPN',exact:true}).click();
+  assert.ok(app.requests.some(r=>r.method==='POST'&&r.source==='moscow'));
+  await page.selectOption('#vpn-probe-source','london');
+  await page.waitForFunction(()=>document.querySelector('#vpn-probe-source').value==='london');
+  assert.equal(await page.locator('.vpn-probe-local').count(),0);
   assert.deepEqual(errors,[]);
   fs.mkdirSync(path.join(root,'screenshots'),{recursive:true});
   await page.locator('#vpn-diagnostics').screenshot({path:path.join(root,'screenshots/vpn-matrix-desktop.png')});

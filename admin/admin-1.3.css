@@ -350,3 +350,6 @@
  .vpn-probe .vpn-probe-matrix th:first-child { width: 21%; padding-left: 12px; }
  .vpn-probe-details { padding: 14px; }
 }
+
+
+.vpn-probe-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.vpn-probe-controls select{min-height:44px;padding:8px 12px;border:1px solid var(--border,#bbb);border-radius:8px;background:var(--panel,#fff);color:inherit;font:inherit}

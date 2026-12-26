@@ -665,15 +665,20 @@ function showServerSummary(data,target){
 Object.assign(copy.ru,{vpnProbeTitle:'Проверка работы VPN',vpnProbeStart:'Проверить VPN',vpnProbeQueued:'Ожидание запуска',vpnProbeRunning:'Выполняется',vpnProbeFinished:'Проверка завершена',vpnProbeInterrupted:'Проверка прервана',vpnProbeIdle:'Готово к проверке',vpnProbeOk:'Работает',vpnProbeFail:'Ошибка',vpnProbeWaiting:'Ожидание',vpnProbeConnect:'Подключение',vpnProbeDNS:'DNS',vpnProbeApple:'Тест Fallback',vpnProbeNote:'Из Лондона: реальные тестовые соединения на всех четырёх узлах. Передаётся 256 КиБ и 64 КиБ; это не измерение максимальной скорости. Значение проверки Apple и полной передачи данных могут различаться.',vpnProbeStartError:'Не удалось запустить проверку',vpnProbeRefreshError:'Не удалось получить результаты',vpnProbeDTLSUnknown:'DTLS не подтверждён',vpnProbeUnit:'Мбит/с',vpnProbeMs:'мс',vpnProbeError_connect_failed:'Не удалось подключиться',vpnProbeError_connect_timeout:'Тайм-аут подключения',vpnProbeError_dns_failed:'DNS не отвечает',vpnProbeError_download_failed:'Не удалось скачать данные',vpnProbeError_upload_failed:'Не удалось отправить данные',vpnProbeError_tunnel_data_failed:'Трафик через туннель не прошёл',vpnProbeError_tunnel_or_dns_failed:'Туннель или DNS не отвечает',vpnProbeError_ipsec_traffic_unconfirmed:'Передача через IPsec не подтверждена',vpnProbeError_client_config_failed:'Ошибка тестового клиента',vpnProbeError_client_start_failed:'Ошибка запуска тестового клиента',vpnProbeError_internal_error:'Ошибка теста',vpnProbeError_isolation_failed:'Ошибка изоляции теста',vpnProbeError_timeout:'Тайм-аут теста'});
 Object.assign(copy.en,{vpnProbeTitle:'VPN connectivity test',vpnProbeStart:'Test VPN',vpnProbeQueued:'Queued',vpnProbeRunning:'Running',vpnProbeFinished:'Test completed',vpnProbeInterrupted:'Test interrupted',vpnProbeIdle:'Ready to test',vpnProbeOk:'Working',vpnProbeFail:'Failed',vpnProbeWaiting:'Pending',vpnProbeConnect:'Connect',vpnProbeDNS:'DNS',vpnProbeApple:'Fallback test',vpnProbeNote:'From London: real VPN connections to all four nodes. Transfers 256 KiB down and 64 KiB up; not a maximum speed test. Apple check and full data transfer can differ.',vpnProbeStartError:'Could not start test',vpnProbeRefreshError:'Could not fetch results',vpnProbeDTLSUnknown:'DTLS not confirmed',vpnProbeUnit:'Mbps',vpnProbeMs:'ms',vpnProbeError_connect_failed:'Connection failed',vpnProbeError_connect_timeout:'Connection timeout',vpnProbeError_dns_failed:'DNS failed',vpnProbeError_download_failed:'Download failed',vpnProbeError_upload_failed:'Upload failed',vpnProbeError_tunnel_data_failed:'Tunnel did not pass traffic',vpnProbeError_tunnel_or_dns_failed:'Tunnel or DNS failed',vpnProbeError_ipsec_traffic_unconfirmed:'IPsec data transfer not confirmed',vpnProbeError_client_config_failed:'Test client configuration failed',vpnProbeError_client_start_failed:'Test client failed to start',vpnProbeError_internal_error:'Test error',vpnProbeError_isolation_failed:'Test isolation failed',vpnProbeError_timeout:'Test timed out'});
 Object.assign(copy.lv,{vpnProbeTitle:'VPN darbības pārbaude',vpnProbeStart:'Pārbaudīt VPN',vpnProbeQueued:'Gaida palaišanu',vpnProbeRunning:'Notiek pārbaude',vpnProbeFinished:'Pārbaude pabeigta',vpnProbeInterrupted:'Pārbaude pārtraukta',vpnProbeIdle:'Gatavs pārbaudei',vpnProbeOk:'Darbojas',vpnProbeFail:'Kļūda',vpnProbeWaiting:'Gaida',vpnProbeConnect:'Savienojums',vpnProbeDNS:'DNS',vpnProbeApple:'Rezerves maršruta pārbaude',vpnProbeNote:'No Londonas: īsti VPN savienojumi ar visiem četriem mezgliem. 256 KiB lejupielāde un 64 KiB augšupielāde; netiek mērīts maksimālais ātrums. Apple pārbaudes un datu pārraides rezultāti var atšķirties.',vpnProbeStartError:'Neizdevās sākt pārbaudi',vpnProbeRefreshError:'Neizdevās iegūt rezultātus',vpnProbeDTLSUnknown:'DTLS nav apstiprināts',vpnProbeUnit:'Mbit/s',vpnProbeMs:'ms'});
-Object.assign(copy.ru,{vpnProbeNote:'Проверка из Лондона на штатных профилях TOLF. AnyConnect: Shadowrocket (пароль) и Cisco (сертификат); WireGuard: выданная конфигурация Clash; IKEv2: параметры действующего Android-профиля. Клиенты Linux, а не физический телефон. Проверяется 256 КиБ загрузки и 64 КиБ отправки, не максимальная скорость. Проверка Apple не заменяет проверку передачи данных.',vpnProbeApple:'HTTPS Apple',vpnProbeUnknown:'не подтверждено',vpnProbeError_profile_delivery_failed:'Не удалось получить штатный профиль',vpnProbeError_vpn_route_unconfirmed:'Передача через выбранный VPN не подтверждена',vpnProbeError_dns_not_advertised:'DNS не указан в профиле или ответе сервера',vpnProbeError_proxy_selection_failed:'Не удалось выбрать узел в профиле Clash',vpnProbeProfileMtu:'MTU профиля',vpnProbeTunnelMtu:'MTU туннеля',vpnProbeAppleRouteUnknown:'Маршрут Apple через VPN не подтверждён'});
-Object.assign(copy.en,{vpnProbeNote:'London probe using standard TOLF profiles. AnyConnect: Shadowrocket (password) and Cisco (certificate); WireGuard: issued Clash configuration; IKEv2: current Android profile parameters. Linux clients, not a physical phone. Transfers 256 KiB down and 64 KiB up, not a maximum speed test. Apple check does not replace the data-transfer test.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'not confirmed',vpnProbeError_profile_delivery_failed:'Could not obtain issued profile',vpnProbeError_vpn_route_unconfirmed:'Data through selected VPN not confirmed',vpnProbeError_dns_not_advertised:'No DNS in profile or gateway response',vpnProbeError_proxy_selection_failed:'Could not select node in Clash profile',vpnProbeProfileMtu:'Profile MTU',vpnProbeTunnelMtu:'Tunnel MTU',vpnProbeAppleRouteUnknown:'Apple route through VPN not confirmed'});
-Object.assign(copy.lv,{vpnProbeNote:'Pārbaude no Londonas ar standarta TOLF profiliem. AnyConnect: Shadowrocket (parole) un Cisco (sertifikāts); WireGuard: izsniegtā Clash konfigurācija; IKEv2: aktīvā Android profila parametri. Linux klienti, nevis fizisks tālrunis. 256 KiB lejupielāde un 64 KiB augšupielāde; netiek mērīts maksimālais ātrums. Apple pārbaude neaizstāj datu pārraides pārbaudi.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'nav apstiprināts',vpnProbeError_profile_delivery_failed:'Neizdevās iegūt izsniegto profilu',vpnProbeError_vpn_route_unconfirmed:'Datu pārraide caur izvēlēto VPN nav apstiprināta',vpnProbeError_dns_not_advertised:'DNS nav norādīts profilā vai vārtejas atbildē',vpnProbeError_proxy_selection_failed:'Neizdevās izvēlēties Clash mezglu',vpnProbeProfileMtu:'Profila MTU',vpnProbeTunnelMtu:'Tuneļa MTU',vpnProbeAppleRouteUnknown:'Apple maršruts caur VPN nav apstiprināts'});
+Object.assign(copy.ru,{vpnProbeNote:'Проверка на штатных профилях TOLF. AnyConnect: Shadowrocket (пароль) и Cisco (сертификат); WireGuard: выданная конфигурация Clash; IKEv2: параметры действующего Android-профиля. Клиенты Linux, а не физический телефон. Проверяется 256 КиБ загрузки и 64 КиБ отправки, не максимальная скорость. Проверка Apple не заменяет проверку передачи данных.',vpnProbeApple:'HTTPS Apple',vpnProbeUnknown:'не подтверждено',vpnProbeError_profile_delivery_failed:'Не удалось получить штатный профиль',vpnProbeError_vpn_route_unconfirmed:'Передача через выбранный VPN не подтверждена',vpnProbeError_dns_not_advertised:'DNS не указан в профиле или ответе сервера',vpnProbeError_proxy_selection_failed:'Не удалось выбрать узел в профиле Clash',vpnProbeProfileMtu:'MTU профиля',vpnProbeTunnelMtu:'MTU туннеля',vpnProbeAppleRouteUnknown:'Маршрут Apple через VPN не подтверждён'});
+Object.assign(copy.en,{vpnProbeNote:'Probe using standard TOLF profiles. AnyConnect: Shadowrocket (password) and Cisco (certificate); WireGuard: issued Clash configuration; IKEv2: current Android profile parameters. Linux clients, not a physical phone. Transfers 256 KiB down and 64 KiB up, not a maximum speed test. Apple check does not replace the data-transfer test.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'not confirmed',vpnProbeError_profile_delivery_failed:'Could not obtain issued profile',vpnProbeError_vpn_route_unconfirmed:'Data through selected VPN not confirmed',vpnProbeError_dns_not_advertised:'No DNS in profile or gateway response',vpnProbeError_proxy_selection_failed:'Could not select node in Clash profile',vpnProbeProfileMtu:'Profile MTU',vpnProbeTunnelMtu:'Tunnel MTU',vpnProbeAppleRouteUnknown:'Apple route through VPN not confirmed'});
+Object.assign(copy.lv,{vpnProbeNote:'Pārbaude ar standarta TOLF profiliem. AnyConnect: Shadowrocket (parole) un Cisco (sertifikāts); WireGuard: izsniegtā Clash konfigurācija; IKEv2: aktīvā Android profila parametri. Linux klienti, nevis fizisks tālrunis. 256 KiB lejupielāde un 64 KiB augšupielāde; netiek mērīts maksimālais ātrums. Apple pārbaude neaizstāj datu pārraides pārbaudi.',vpnProbeApple:'Apple HTTPS',vpnProbeUnknown:'nav apstiprināts',vpnProbeError_profile_delivery_failed:'Neizdevās iegūt izsniegto profilu',vpnProbeError_vpn_route_unconfirmed:'Datu pārraide caur izvēlēto VPN nav apstiprināta',vpnProbeError_dns_not_advertised:'DNS nav norādīts profilā vai vārtejas atbildē',vpnProbeError_proxy_selection_failed:'Neizdevās izvēlēties Clash mezglu',vpnProbeProfileMtu:'Profila MTU',vpnProbeTunnelMtu:'Tuneļa MTU',vpnProbeAppleRouteUnknown:'Apple maršruts caur VPN nav apstiprināts'});
 Object.assign(copy.ru,{vpnProbeObfuscated:'с обфускацией',vpnProbeStandard:'без обфускации',vpnProbeDetails:'Подробности проверки',vpnProbeHint:'Наведите на точку или нажмите её, чтобы увидеть подробности соединения.',vpnProbeTransport:'Транспорт',vpnProbeDown:'Загружено',vpnProbeUp:'Отправлено',vpnProbeElapsed:'Длительность проверки',vpnProbeChecked:'Время проверки',vpnProbeNotRun:'Ещё не проверено'});
 Object.assign(copy.en,{vpnProbeObfuscated:'obfuscated',vpnProbeStandard:'standard',vpnProbeDetails:'Connection test details',vpnProbeHint:'Hover over or tap a dot to see connection details.',vpnProbeTransport:'Transport',vpnProbeDown:'Downloaded',vpnProbeUp:'Uploaded',vpnProbeElapsed:'Test duration',vpnProbeChecked:'Test time',vpnProbeNotRun:'Not tested yet'});
 Object.assign(copy.lv,{vpnProbeObfuscated:'ar maskēšanu',vpnProbeStandard:'bez maskēšanas',vpnProbeDetails:'Savienojuma pārbaudes informācija',vpnProbeHint:'Novietojiet rādītāju uz punkta vai pieskarieties tam, lai skatītu savienojuma informāciju.',vpnProbeTransport:'Transports',vpnProbeDown:'Lejupielādēts',vpnProbeUp:'Augšupielādēts',vpnProbeElapsed:'Pārbaudes ilgums',vpnProbeChecked:'Pārbaudes laiks',vpnProbeNotRun:'Vēl nav pārbaudīts'});
 Object.assign(copy.ru,{vpnProbeSchedule:'Автоматически каждый час. При ошибке повтор через 2 минуты.',vpnProbeRetryWait:'Повторная проверка в',vpnProbeRetrying:'Повторная проверка ошибок',vpnProbeAttempts:'Попытки подключения',vpnProbeAttempt:'Попытка',vpnProbeRecovered:'Первоначальная ошибка не повторилась'});
 Object.assign(copy.en,{vpnProbeSchedule:'Automatically every hour. Failed checks repeat after 2 minutes.',vpnProbeRetryWait:'Failed checks will repeat at',vpnProbeRetrying:'Rechecking failed connections',vpnProbeAttempts:'Connection attempts',vpnProbeAttempt:'Attempt',vpnProbeRecovered:'The initial error did not recur'});
 Object.assign(copy.lv,{vpnProbeSchedule:'Automātiski katru stundu. Kļūdas gadījumā atkārtoti pēc 2 minūtēm.',vpnProbeRetryWait:'Atkārtota pārbaude',vpnProbeRetrying:'Atkārtota kļūdaino savienojumu pārbaude',vpnProbeAttempts:'Savienojuma mēģinājumi',vpnProbeAttempt:'Mēģinājums',vpnProbeRecovered:'Sākotnējā kļūda neatkārtojās'});
+Object.assign(copy.ru,{vpnProbeSource:'Проверять из',london:'Лондон',vpnProbeLocal:'Проверка Москвы с самого московского сервера не подтверждает доступность этого узла извне.',vpnProbeMoscowSchedule:'Автоматически каждый час, через 5 минут после Лондона. При ошибке повтор через 2 минуты.',vpnProbeError_probe_unreachable:'Московский тестовый клиент недоступен',vpnProbeError_probe_timeout:'Тайм-аут московского тестового клиента',vpnProbeError_probe_invalid_response:'Некорректный ответ тестового клиента'});
+Object.assign(copy.en,{vpnProbeSource:'Test from',london:'London',vpnProbeLocal:'Testing Moscow from the Moscow server does not confirm external reachability of this node.',vpnProbeMoscowSchedule:'Every hour, 5 minutes after London. Failed checks repeat after 2 minutes.'});
+Object.assign(copy.lv,{vpnProbeSource:'Pārbaudīt no',london:'Londona',vpnProbeLocal:'Maskavas pārbaude no paša Maskavas servera neapstiprina mezgla pieejamību no ārpuses.',vpnProbeMoscowSchedule:'Katru stundu, 5 minūtes pēc Londonas. Kļūdas gadījumā atkārtoti pēc 2 minūtēm.'});
+let vpnProbeSource='london';
+const vpnProbeReports=new Map();
 let vpnProbePoll, vpnProbeBusy=false, vpnProbePinned=null;
 const vpnProbeColumns=[
  {variant:'shadow',protocol:'AnyConnect',label:'Shadowrocket'},
@@ -731,6 +736,8 @@ function vpnProbeMatrix(data,box){
   function field(key,value){if(value!==undefined&&value!==null)fields.append(node('dt',t(key)),node('dd',value));}
   function ms(value){return Number.isFinite(value)?value.toLocaleString(lang)+' '+t('vpnProbeMs'):undefined;}
   field('protocol',column.protocol);
+  field('vpnProbeSource',t(vpnProbeSource));
+  if(vpnProbeSource==='moscow'&&city==='moscow')panel.append(node('p',t('vpnProbeLocal'),'admin-muted'));
   field('vpnProbeConnect',ms(result.connectMs));
   if(result.transport)field('vpnProbeTransport',result.transport==='TCP/DTLS not confirmed'?t('vpnProbeDTLSUnknown'):result.transport);
   if(Number.isFinite(result.tunMtu))field('vpnProbeTunnelMtu',result.tunMtu);
@@ -805,6 +812,10 @@ const vpnProbeStates={idle:'vpnProbeIdle',queued:'vpnProbeQueued',running:'vpnPr
 function vpnProbeActive(){return allowed&&tab==='sessions';}
 function showVpnProbe(data,target){
  if(!data)return;
+ if(data.bySource){for(const [source,report] of Object.entries(data.bySource))vpnProbeReports.set(source,report);}
+ else vpnProbeReports.set(data.source||'london',data);
+ data=vpnProbeReports.get(vpnProbeSource)||{state:'idle',results:[],source:vpnProbeSource};
+ const source=vpnProbeSource;
  const box=node('section',undefined,'vpn-probe');box.id='vpn-diagnostics';
  const busy=data.state==='queued'||data.state==='running';
  const heading=node('h2',t('vpnProbeTitle'));
@@ -812,15 +823,29 @@ function showVpnProbe(data,target){
  const progress=data.phase==='retry_wait'?t('vpnProbeRetryWait')+' '+date(data.retryAt):data.phase==='retrying'?t('vpnProbeRetrying')+' · '+(data.retryCompleted||0)+' / '+data.retryTotal:t(vpnProbeStates[data.state]||'vpnProbeIdle')+(busy?' · '+(data.results?.length||0)+' / '+(data.total||12):data.finishedAt?' · '+date(data.finishedAt):'');
  const status=node('p',progress,'admin-muted');
  status.setAttribute('role','status');
- box.append(heading,action,status,node('p',t('vpnProbeSchedule'),'admin-muted vpn-probe-schedule'));
+ const controls=node('div',undefined,'vpn-probe-controls');
+ const label=node('label',t('vpnProbeSource'));label.htmlFor='vpn-probe-source';
+ const select=node('select');select.id='vpn-probe-source';select.disabled=vpnProbeBusy;
+ for(const source of ['london','moscow']){const option=node('option',t(source));option.value=source;select.append(option);}
+ select.value=source;
+ select.addEventListener('change',async()=>{
+  vpnProbeSource=select.value;vpnProbePinned=null;
+  refreshVpnProbe(vpnProbeReports.get(vpnProbeSource)||{source:vpnProbeSource,state:'idle',results:[]});
+  const selected=vpnProbeSource;
+  try{const report=await api('vpn-diagnostics?source='+selected);if(vpnProbeActive())refreshVpnProbe(report);}
+  catch(e){if(vpnProbeActive()&&vpnProbeSource===selected)$('vpn-diagnostics').querySelector('[role=status]').textContent=t('vpnProbeRefreshError');}
+ });
+ controls.append(label,select,action);
+ box.append(heading,controls,status,node('p',t(source==='moscow'?'vpnProbeMoscowSchedule':'vpnProbeSchedule'),'admin-muted vpn-probe-schedule'));
+ if(source==='moscow')box.append(node('p',t('vpnProbeLocal'),'admin-muted vpn-probe-local'));
  action.addEventListener('click',async()=>{
   if(vpnProbeBusy||!vpnProbeActive())return;
-  vpnProbeBusy=true;action.disabled=true;
+  vpnProbeBusy=true;action.disabled=true;select.disabled=true;
   try{
-   const report=await postControl('vpn-diagnostics',{});
+   const report=await postControl('vpn-diagnostics',{source});
    if(vpnProbeActive()){vpnProbeBusy=false;refreshVpnProbe(report);}
   }catch(e){if(vpnProbeActive()){status.textContent=t('vpnProbeStartError');action.disabled=false;}}
-  finally{vpnProbeBusy=false;}
+  finally{vpnProbeBusy=false;select.disabled=false;}
  });
  box.append(node('p',t('vpnProbeHint'),'admin-muted vpn-probe-hint'));
  vpnProbeMatrix(data,box);
@@ -829,11 +854,13 @@ function showVpnProbe(data,target){
  clearTimeout(vpnProbePoll);
  if(busy)vpnProbePoll=setTimeout(async()=>{
   if(!vpnProbeActive())return;
-  try{const next=await api('vpn-diagnostics');if(vpnProbeActive())refreshVpnProbe(next);}
+  try{const next=await api('vpn-diagnostics?source='+source);if(vpnProbeActive())refreshVpnProbe(next);}
   catch(e){if(vpnProbeActive()){const el=$('vpn-diagnostics');if(el)el.querySelector('[role=status]').textContent=t('vpnProbeRefreshError');}}
  },3000);
 }
 function refreshVpnProbe(report){
+ const source=report.source||'london';vpnProbeReports.set(source,report);
+ if(source!==vpnProbeSource)return;
  const old=$('vpn-diagnostics');if(!old)return;
  old.vpnProbeDispose?.();
  const f=document.createDocumentFragment();showVpnProbe(report,f);old.replaceWith(f);
