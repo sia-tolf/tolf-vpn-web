@@ -57,6 +57,32 @@ class PasswordTests(unittest.TestCase):
     def rows(self,sql,args=()):
         with sqlite3.connect(self.db) as con:return con.execute(sql,args).fetchall()
 
+    def test_shadowrocket_local_slots_and_direct_lists(self):
+        slots = ['# TOLF-PROXY BEGIN v1', '# TOLF-PROXY END v1',
+                 '# TOLF-LAN BEGIN v1', '# TOLF-LAN END v1']
+        ru_sets = [f'DOMAIN-SET,https://files.tolf.is/SR/RU-{i}.txt,DIRECT' for i in (1, 2, 3)]
+        for countries in ([], ['LV'], ['RU'], ['LV', 'RU']):
+            with self.subTest(countries=countries):
+                text = mod.shadowrocket_content('test-user', '', {
+                    'directCountries': countries, 'manualPassword': True})
+                lines = text.splitlines()
+                for marker in slots:
+                    self.assertEqual(lines.count(marker), 1)
+                for start, end in (slots[:2], slots[2:]):
+                    self.assertEqual(lines.index(start) + 1, lines.index(end))
+                order = ['[Proxy]', *slots[:2], '[Proxy Group]', '[Rule]',
+                         'IP-CIDR,10.254.0.53/32,TOLF,no-resolve', *slots[2:],
+                         'DOMAIN-SUFFIX,lan,DIRECT', 'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
+                         'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
+                         'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve']
+                selected = ru_sets if 'RU' in countries else []
+                self.assertEqual([x for x in lines if x.startswith('DOMAIN-SET,')], selected)
+                order.extend(selected + ['FINAL,TOLF', '[Host]'])
+                indices = [lines.index(item) for item in order]
+                self.assertEqual(indices, sorted(indices))
+                self.assertEqual(lines.count('FINAL,TOLF'), 1)
+                self.assertEqual('DOMAIN-SUFFIX,lv,DIRECT' in lines, 'LV' in countries)
+
     def test_shadowrocket_one_time_download(self):
         self.register()
         options = {'directCountries':['RU','LV'], 'manualPassword':False}

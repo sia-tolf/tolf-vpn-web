@@ -74,6 +74,8 @@ TOLF_Moscow = openconnect, oc.tolf.is, 4443, user=__TOLF_USERNAME__, password=__
 TOLF_Riga = openconnect, oc-riga.tolf.is, 443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
 TOLF_New_York = openconnect, oc-us-moscow.tolf.is, 4443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
 TOLF_Saint_Petersburg = openconnect, oc-spb.tolf.is, 4443, user=__TOLF_USERNAME__, password=__TOLF_PASSWORD__, udp=1
+# TOLF-PROXY BEGIN v1
+# TOLF-PROXY END v1
 
 [Proxy Group]
 Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8
@@ -83,6 +85,8 @@ TOLF = select, Moscow_First, Saint_Petersburg_First, TOLF_Riga, TOLF_New_York, s
 [Rule]
 DOMAIN-SUFFIX,tolf.is,DIRECT
 IP-CIDR,10.254.0.53/32,TOLF,no-resolve
+# TOLF-LAN BEGIN v1
+# TOLF-LAN END v1
 DOMAIN-SUFFIX,local,DIRECT
 DOMAIN-SUFFIX,lan,DIRECT
 DOMAIN-SUFFIX,home.arpa,DIRECT
@@ -117,6 +121,11 @@ def shadowrocket_content(name, value, options):
     direct = []
     if 'RU' in countries:
         direct.extend(('DOMAIN-SUFFIX,ru,DIRECT', 'DOMAIN-SUFFIX,su,DIRECT', 'DOMAIN-SUFFIX,xn--p1ai,DIRECT'))
+        direct.extend((
+            'DOMAIN-SET,https://files.tolf.is/SR/RU-1.txt,DIRECT',
+            'DOMAIN-SET,https://files.tolf.is/SR/RU-2.txt,DIRECT',
+            'DOMAIN-SET,https://files.tolf.is/SR/RU-3.txt,DIRECT',
+        ))
     if 'LV' in countries:
         direct.append('DOMAIN-SUFFIX,lv,DIRECT')
     values = {
