@@ -19,7 +19,12 @@
     if (!manualPassword && !supportsPassword(password)) throw new Error('manual_password_required');
     if (!Array.isArray(directCountries) || directCountries.some(country => !['RU','LV'].includes(country))) throw new Error('invalid_direct_country');
     const directRules = [];
-    if (directCountries.includes('RU')) directRules.push('DOMAIN-SUFFIX,ru,DIRECT', 'DOMAIN-SUFFIX,su,DIRECT', 'DOMAIN-SUFFIX,xn--p1ai,DIRECT');
+    if (directCountries.includes('RU')) directRules.push(
+      'DOMAIN-SUFFIX,ru,DIRECT', 'DOMAIN-SUFFIX,su,DIRECT', 'DOMAIN-SUFFIX,xn--p1ai,DIRECT',
+      'DOMAIN-SET,https://files.tolf.is/SR/RU-1.txt,DIRECT',
+      'DOMAIN-SET,https://files.tolf.is/SR/RU-2.txt,DIRECT',
+      'DOMAIN-SET,https://files.tolf.is/SR/RU-3.txt,DIRECT'
+    );
     if (directCountries.includes('LV')) directRules.push('DOMAIN-SUFFIX,lv,DIRECT');
     const lines = nodes.map(node => node.name+' = openconnect, '+node.host+', '+node.port+
       ', user='+username+', password='+(manualPassword?'':password)+', udp=1');
@@ -34,6 +39,8 @@
       'ipv6 = false', 'prefer-ipv6 = false', 'private-ip-answer = true',
       'icmp-auto-reply = true', 'udp-policy-not-supported-behaviour = REJECT',
       '', '[Proxy]', ...lines,
+      '# TOLF-PROXY BEGIN v1',
+      '# TOLF-PROXY END v1',
       '', '[Proxy Group]',
       'Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+healthCheck,
       'Saint_Petersburg_First = fallback, TOLF_Saint_Petersburg, TOLF_Moscow, '+healthCheck,
@@ -41,6 +48,8 @@
       '', '[Rule]',
       'DOMAIN-SUFFIX,tolf.is,DIRECT',
       'IP-CIDR,10.254.0.53/32,TOLF,no-resolve',
+      '# TOLF-LAN BEGIN v1',
+      '# TOLF-LAN END v1',
       'DOMAIN-SUFFIX,local,DIRECT', 'DOMAIN-SUFFIX,lan,DIRECT', 'DOMAIN-SUFFIX,home.arpa,DIRECT',
       'IP-CIDR,127.0.0.0/8,DIRECT,no-resolve', 'IP-CIDR,169.254.0.0/16,DIRECT,no-resolve',
       'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve', 'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
