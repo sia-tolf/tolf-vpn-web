@@ -25,7 +25,10 @@ function check(f,id,value) {f.q(id).checked=value;f.q(id).dispatchEvent(new f.w.
   f.q('srConfigForm').dispatchEvent(new f.w.Event('submit',{cancelable:true}));await f.settle();
   f.q('srShareConfig').click();const content=await f.files[0].text();
   for(const suffix of ['ru','su','xn--p1ai','lv'])assert(content.includes('DOMAIN-SUFFIX,'+suffix+',DIRECT'));
-  assert.equal(f.q('srDirectSummary').textContent,'Без VPN: .ru, .su, .рф, .lv');
+  assert.match(f.q('srDirectSettings').textContent,/RU-1.*RU-2.*RU-3/);
+  assert.deepEqual(content.split('\n').filter(l=>l.startsWith('DOMAIN-SET,')),
+    [1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,DIRECT'));
+  assert.equal(f.q('srDirectSummary').textContent,'Без VPN: .ru, .su, .рф, RU-1, RU-2, RU-3, .lv');
   assert(!stored.includes('Secret')&&!stored.includes('existing-user'),'Persistence contains only non-secret country choices');
   f.w.dispatchEvent(new f.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId:'account-two'}}));await f.settle();
   assert(!f.q('srDirectRu').checked&&!f.q('srDirectLv').checked,'Another account does not inherit consent');
