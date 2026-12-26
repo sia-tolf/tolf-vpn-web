@@ -671,6 +671,9 @@ Object.assign(copy.lv,{vpnProbeNote:'Pārbaude no Londonas ar standarta TOLF pro
 Object.assign(copy.ru,{vpnProbeObfuscated:'с обфускацией',vpnProbeStandard:'без обфускации',vpnProbeDetails:'Подробности проверки',vpnProbeHint:'Наведите на точку или нажмите её, чтобы увидеть подробности соединения.',vpnProbeTransport:'Транспорт',vpnProbeDown:'Загружено',vpnProbeUp:'Отправлено',vpnProbeElapsed:'Длительность проверки',vpnProbeChecked:'Время проверки',vpnProbeNotRun:'Ещё не проверено'});
 Object.assign(copy.en,{vpnProbeObfuscated:'obfuscated',vpnProbeStandard:'standard',vpnProbeDetails:'Connection test details',vpnProbeHint:'Hover over or tap a dot to see connection details.',vpnProbeTransport:'Transport',vpnProbeDown:'Downloaded',vpnProbeUp:'Uploaded',vpnProbeElapsed:'Test duration',vpnProbeChecked:'Test time',vpnProbeNotRun:'Not tested yet'});
 Object.assign(copy.lv,{vpnProbeObfuscated:'ar maskēšanu',vpnProbeStandard:'bez maskēšanas',vpnProbeDetails:'Savienojuma pārbaudes informācija',vpnProbeHint:'Novietojiet rādītāju uz punkta vai pieskarieties tam, lai skatītu savienojuma informāciju.',vpnProbeTransport:'Transports',vpnProbeDown:'Lejupielādēts',vpnProbeUp:'Augšupielādēts',vpnProbeElapsed:'Pārbaudes ilgums',vpnProbeChecked:'Pārbaudes laiks',vpnProbeNotRun:'Vēl nav pārbaudīts'});
+Object.assign(copy.ru,{vpnProbeSchedule:'Автоматически каждый час. При ошибке повтор через 2 минуты.',vpnProbeRetryWait:'Повторная проверка в',vpnProbeRetrying:'Повторная проверка ошибок',vpnProbeAttempts:'Попытки подключения',vpnProbeAttempt:'Попытка',vpnProbeRecovered:'Первоначальная ошибка не повторилась'});
+Object.assign(copy.en,{vpnProbeSchedule:'Automatically every hour. Failed checks repeat after 2 minutes.',vpnProbeRetryWait:'Failed checks will repeat at',vpnProbeRetrying:'Rechecking failed connections',vpnProbeAttempts:'Connection attempts',vpnProbeAttempt:'Attempt',vpnProbeRecovered:'The initial error did not recur'});
+Object.assign(copy.lv,{vpnProbeSchedule:'Automātiski katru stundu. Kļūdas gadījumā atkārtoti pēc 2 minūtēm.',vpnProbeRetryWait:'Atkārtota pārbaude',vpnProbeRetrying:'Atkārtota kļūdaino savienojumu pārbaude',vpnProbeAttempts:'Savienojuma mēģinājumi',vpnProbeAttempt:'Mēģinājums',vpnProbeRecovered:'Sākotnējā kļūda neatkārtojās'});
 let vpnProbePoll, vpnProbeBusy=false, vpnProbePinned=null;
 const vpnProbeColumns=[
  {variant:'shadow',protocol:'AnyConnect',label:'Shadowrocket'},
@@ -741,6 +744,18 @@ function vpnProbeMatrix(data,box){
   if(result.finishedAt)field('vpnProbeChecked',date(result.finishedAt));
   panel.append(fields);
   if(result.fallbackViaVpn===false)panel.append(node('p',t('vpnProbeAppleRouteUnknown'),'admin-muted'));
+  if(Array.isArray(result.attempts)&&result.attempts.length>1){
+   if(result.retryRecovered)panel.append(node('p',t('vpnProbeRecovered'),'vpn-probe-ok'));
+   panel.append(node('h4',t('vpnProbeAttempts')));
+   const attempts=node('ol',undefined,'vpn-probe-attempts');
+   result.attempts.forEach((attempt,index)=>{
+    const item=node('li');item.append(node('strong',t('vpnProbeAttempt')+' '+(index+1)+' · '+t(attempt.status==='ok'?'vpnProbeOk':'vpnProbeFail')));
+    if(attempt.finishedAt)item.append(node('small',date(attempt.finishedAt)));
+    if(attempt.error){const key='vpnProbeError_'+attempt.error;item.append(node('small',t(key)===key?t('vpnProbeFail')+' ('+attempt.error+')':t(key)));}
+    attempts.append(item);
+   });
+   panel.append(attempts);
+  }
   panel.hidden=false;position();requestAnimationFrame(position);
  }
  panel.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
@@ -794,9 +809,10 @@ function showVpnProbe(data,target){
  const busy=data.state==='queued'||data.state==='running';
  const heading=node('h2',t('vpnProbeTitle'));
  const action=node('button',t('vpnProbeStart'),'secondary');action.type='button';action.disabled=busy||vpnProbeBusy;
- const status=node('p',t(vpnProbeStates[data.state]||'vpnProbeIdle')+(busy?' · '+(data.results?.length||0)+' / 12':data.finishedAt?' · '+date(data.finishedAt):''),'admin-muted');
+ const progress=data.phase==='retry_wait'?t('vpnProbeRetryWait')+' '+date(data.retryAt):data.phase==='retrying'?t('vpnProbeRetrying')+' · '+(data.retryCompleted||0)+' / '+data.retryTotal:t(vpnProbeStates[data.state]||'vpnProbeIdle')+(busy?' · '+(data.results?.length||0)+' / '+(data.total||12):data.finishedAt?' · '+date(data.finishedAt):'');
+ const status=node('p',progress,'admin-muted');
  status.setAttribute('role','status');
- box.append(heading,action,status);
+ box.append(heading,action,status,node('p',t('vpnProbeSchedule'),'admin-muted vpn-probe-schedule'));
  action.addEventListener('click',async()=>{
   if(vpnProbeBusy||!vpnProbeActive())return;
   vpnProbeBusy=true;action.disabled=true;

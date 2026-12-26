@@ -339,6 +339,11 @@
 .vpn-probe-details dl { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 8px 14px; margin: 14px 0 0; font-size: 13px; line-height: 1.4; }
 .vpn-probe-details dt { color: var(--secondary); }
 .vpn-probe-details dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.vpn-probe-schedule { font-size: 13px; }
+.vpn-probe-details h4 { margin: 16px 0 8px; font-size: 14px; }
+.vpn-probe-attempts { padding-left: 20px; margin: 0; font-size: 13px; }
+.vpn-probe-attempts li { padding: 4px 0; }
+.vpn-probe-attempts small { display: block; margin-top: 3px; color: var(--secondary); }
 .vpn-probe-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media(max-width:700px) {
  .vpn-probe .vpn-probe-matrix { font-size: 13px; }

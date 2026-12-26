@@ -64,11 +64,14 @@ async function setup(browser,options={}){
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Проверить VPN',exact:true}).click();
   await page.locator('[data-probe-key="riga:shadow"]').click();
-  const updated=fixture();updated.results.find(r=>r.node==='riga'&&r.protocol==='AnyConnect').variants[0]={...common,node:'riga',protocol:'AnyConnect',variant:'shadow'};
+  const updated=fixture();updated.results.find(r=>r.node==='riga'&&r.protocol==='AnyConnect').variants[0]={...common,node:'riga',protocol:'AnyConnect',variant:'shadow',retryRecovered:true,attempts:[{status:'failed',error:'connect_timeout',finishedAt:'2026-12-26T20:16:00Z'},{...common}]};
   app.setReport(updated);
   await page.waitForFunction(()=>document.querySelector('[data-probe-key="riga:shadow"]').classList.contains('is-ok'));
   assert.equal(await panel.isVisible(),true);
   assert.match(await panel.innerText(),/Работает/);
+  assert.match(await panel.innerText(),/Первоначальная ошибка не повторилась/);
+  assert.match(await panel.innerText(),/Попытка 1.*Ошибка.*Тайм-аут подключения/s);
+  assert.match(await panel.innerText(),/Попытка 2.*Работает/s);
   await panel.getByRole('button',{name:'Закрыть',exact:true}).click();
   assert.equal(await panel.isVisible(),false);
   app.setEmptyNext(true);await page.getByRole('button',{name:'Проверить VPN',exact:true}).click();
