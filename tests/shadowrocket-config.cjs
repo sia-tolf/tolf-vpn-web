@@ -37,12 +37,16 @@ console.log('PASS: four endpoints, ordered regional failover, own DNS, direct pu
 
 for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  const output=config.build('test-user','Test_only-2026!@',false,countries);
- const sets=countries.includes('RU')?[1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,DIRECT'):[];
+ const policy=countries.includes('RU')?'DIRECT':'Moscow_First';
+ const sets=[1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,'+policy);
+ const suffixes=['ru','su','xn--p1ai'].map(tld=>'DOMAIN-SUFFIX,'+tld+','+policy);
  const lines=output.split('\n');
  assert.deepEqual(lines.filter(x=>x.startsWith('DOMAIN-SET,')),sets);
+ assert.deepEqual(lines.filter(x=>/^DOMAIN-SUFFIX,(ru|su|xn--p1ai),/.test(x)),suffixes);
+ assert.equal(lines.filter(x=>x==='Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+check).length,1);
  const order=['[Proxy]','# TOLF-PROXY BEGIN v1','# TOLF-PROXY END v1','[Proxy Group]','[Rule]',
    'IP-CIDR,10.254.0.53/32,TOLF,no-resolve','# TOLF-LAN BEGIN v1','# TOLF-LAN END v1',
-   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',...sets,'FINAL,TOLF','[Host]'];
+   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',...suffixes,...sets,'FINAL,TOLF','[Host]'];
  let previous=-1;
  for(const row of order) {
   assert.equal(lines.filter(l=>l===row).length,1);
@@ -51,12 +55,7 @@ for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  }
  for(const type of ['PROXY','LAN'])
   assert.equal(lines.indexOf('# TOLF-'+type+' BEGIN v1')+1,lines.indexOf('# TOLF-'+type+' END v1'));
- for(const suffix of ['ru','su','xn--p1ai','lv']) {
-  const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';
-  const enabled=countries.includes(suffix==='lv'?'LV':'RU');
-  assert.equal(output.includes(rule),enabled,rule+' / '+countries);
-  if(enabled) {assert.equal(output.split(rule).length-1,1);assert(output.indexOf(rule)<output.indexOf('FINAL,TOLF'));}
- }
+ assert.deepEqual(lines.filter(x=>x.startsWith('DOMAIN-SUFFIX,lv,')),countries.includes('LV')?['DOMAIN-SUFFIX,lv,DIRECT']:[]);
  assert.match(output,/dns-direct-system = true/);
  assert(output.indexOf('10.254.0.53/32,TOLF')<output.indexOf('10.0.0.0\/8,DIRECT'));
 }

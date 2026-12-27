@@ -1,13 +1,20 @@
-# Optional direct country domains
+# Shadowrocket country routing
 
-The iOS Shadowrocket form offers two independent, initially unchecked options:
-Russian domains (ru, su, xn--p1ai, displayed as .рф) and Latvian domains (lv).
-The generated domain rules precede FINAL,PROXY. All three Home server choices,
-the internal DNS exception and local network rules are preserved.
+The Russian and Latvian checkboxes start unchecked for a new account. The same
+settings apply to downloaded files and installation links.
+
+| Sites | Checked | Unchecked |
+| --- | --- | --- |
+| .ru, .su, .рф (xn--p1ai) and the RU-1, RU-2 and RU-3 domain sets | DIRECT | Moscow_First, with Moscow as primary and Saint Petersburg as the only backup |
+| .lv | DIRECT | Follows the main TOLF selection |
+
+The three domain sets are referenced in both modes. The Russian route is
+independent of the main server selection. These rules come after the DNS
+exception and local network rules and before FINAL,TOLF.
 
 Preferences contain only country codes and are stored under
 tolfShadowrocketDirect:v1:<encoded account id> in this browser's local storage.
-An explicitly empty choice is saved. Accounts have independent choices; unavailable
+An explicitly empty choice is saved. Accounts have independent choices. Unavailable
 storage falls back to per-page memory. Credentials and generated files are never stored.
 
 GET /client-country is an optional, private/no-store hint. It uses the request
@@ -16,8 +23,8 @@ It returns RU, LV, or null. Allocation country is approximate and a VPN can
 change the visible country. The hint never changes the user's choice or checks
 an option, including when it arrives late.
 
-Downloaded files keep their selected rules while travelling. Download a new file
-to change rules on a device; there is no automatic country switching.
+Installed profiles keep their selected rules while travelling. Generate and
+import a new configuration to change them on a device.
 
 ## Install the optional API hint
 

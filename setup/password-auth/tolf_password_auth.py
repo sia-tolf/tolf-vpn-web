@@ -118,21 +118,16 @@ def shadowrocket_content(name, value, options):
         raise HTTPException(400, 'invalid_username')
     if not manual and (not value or value != value.strip() or any(ch.isspace() or ord(ch) < 32 or ord(ch) in (34, 35, 39, 44, 59, 92, 127, 65279) for ch in value)):
         raise HTTPException(400, 'manual_password_required')
-    direct = []
-    if 'RU' in countries:
-        direct.extend(('DOMAIN-SUFFIX,ru,DIRECT', 'DOMAIN-SUFFIX,su,DIRECT', 'DOMAIN-SUFFIX,xn--p1ai,DIRECT'))
-        direct.extend((
-            'DOMAIN-SET,https://files.tolf.is/SR/RU-1.txt,DIRECT',
-            'DOMAIN-SET,https://files.tolf.is/SR/RU-2.txt,DIRECT',
-            'DOMAIN-SET,https://files.tolf.is/SR/RU-3.txt,DIRECT',
-        ))
+    ru_policy = 'DIRECT' if 'RU' in countries else 'Moscow_First'
+    country_rules = [f'DOMAIN-SUFFIX,{suffix},{ru_policy}' for suffix in ('ru', 'su', 'xn--p1ai')]
+    country_rules.extend(f'DOMAIN-SET,https://files.tolf.is/SR/RU-{i}.txt,{ru_policy}' for i in (1, 2, 3))
     if 'LV' in countries:
-        direct.append('DOMAIN-SUFFIX,lv,DIRECT')
+        country_rules.append('DOMAIN-SUFFIX,lv,DIRECT')
     values = {
         '__TOLF_HEADER__': '# Enter the account password in each server before connecting.' if manual else '# Contains your account password. Keep this file private.',
         '__TOLF_USERNAME__': name,
         '__TOLF_PASSWORD__': '' if manual else value,
-        '__TOLF_DIRECT__': ''.join(rule+'\n' for rule in direct),
+        '__TOLF_DIRECT__': ''.join(rule+'\n' for rule in country_rules),
     }
     return SHADOWROCKET_MARKERS.sub(lambda match: values[match.group()], SHADOWROCKET_TEMPLATE)
 

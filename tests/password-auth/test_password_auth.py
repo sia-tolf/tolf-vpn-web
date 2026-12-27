@@ -57,10 +57,9 @@ class PasswordTests(unittest.TestCase):
     def rows(self,sql,args=()):
         with sqlite3.connect(self.db) as con:return con.execute(sql,args).fetchall()
 
-    def test_shadowrocket_local_slots_and_direct_lists(self):
+    def test_shadowrocket_local_slots_and_country_routes(self):
         slots = ['# TOLF-PROXY BEGIN v1', '# TOLF-PROXY END v1',
                  '# TOLF-LAN BEGIN v1', '# TOLF-LAN END v1']
-        ru_sets = [f'DOMAIN-SET,https://files.tolf.is/SR/RU-{i}.txt,DIRECT' for i in (1, 2, 3)]
         for countries in ([], ['LV'], ['RU'], ['LV', 'RU']):
             with self.subTest(countries=countries):
                 text = mod.shadowrocket_content('test-user', '', {
@@ -75,9 +74,14 @@ class PasswordTests(unittest.TestCase):
                          'DOMAIN-SUFFIX,lan,DIRECT', 'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
                          'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
                          'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve']
-                selected = ru_sets if 'RU' in countries else []
-                self.assertEqual([x for x in lines if x.startswith('DOMAIN-SET,')], selected)
-                order.extend(selected + ['FINAL,TOLF', '[Host]'])
+                policy = 'DIRECT' if 'RU' in countries else 'Moscow_First'
+                suffixes = [f'DOMAIN-SUFFIX,{s},{policy}' for s in ('ru', 'su', 'xn--p1ai')]
+                sets = [f'DOMAIN-SET,https://files.tolf.is/SR/RU-{i}.txt,{policy}' for i in (1, 2, 3)]
+                self.assertEqual([x for x in lines if x.startswith('DOMAIN-SET,')], sets)
+                self.assertEqual([x for x in lines if x.startswith(('DOMAIN-SUFFIX,ru,', 'DOMAIN-SUFFIX,su,', 'DOMAIN-SUFFIX,xn--p1ai,'))], suffixes)
+                self.assertEqual([x.split(', url=')[0] for x in lines if x.startswith('Moscow_First = ')],
+                                 ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg'])
+                order.extend(suffixes + sets + ['FINAL,TOLF', '[Host]'])
                 indices = [lines.index(item) for item in order]
                 self.assertEqual(indices, sorted(indices))
                 self.assertEqual(lines.count('FINAL,TOLF'), 1)
