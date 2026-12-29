@@ -46,7 +46,7 @@ async function setup(browser,options={}){
   assert.match(await page.locator('.admin-payments-table').innerText(),/Возврат/);
   assert.equal(await page.locator('#results img,#results script').count(),0);
   await page.locator('#next').click();await page.waitForFunction(()=>document.querySelectorAll('.admin-payments-table tbody tr').length===5);
-  assert.deepEqual(app.requests.at(-1),{period:'month',offset:50});
+  assert.deepEqual(app.requests.at(-1),{period:'all',offset:50});
   await page.locator('[data-payment-period=today]').click();await page.waitForFunction(()=>document.querySelector('[data-payment-period=today]').getAttribute('aria-pressed')==='true');
   assert.deepEqual(app.requests.at(-1),{period:'today',offset:0});
   await page.locator('[data-lang=en]').click();await page.getByRole('heading',{name:'Confirmed payments',exact:true}).waitFor();
