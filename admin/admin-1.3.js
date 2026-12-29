@@ -79,6 +79,44 @@ Object.assign(copy.ru,{"trialAccount":"Пробная регистрация","t
 Object.assign(copy.en,{"trialAccount":"Trial registration","trialPaid":"Trial · paid traffic","trialDate":"Trial registered","accountKind":"Account type","allAccounts":"All accounts","trialOnly":"Trial registrations","deleteAccount":"Delete user","deleteWarning":"Sign-in credentials, Passkeys and the account password will be removed; device VPN access will be revoked. Payment history is retained.","deleteNumber":"To confirm, enter the account number","deleteConfirm":"Delete account","deleteWorking":"Deleting…","deleteDone":"Account deleted.","deletePending":"Account deleted. VPN revocation on the servers is still completing automatically.","deleteUnknown":"The request outcome is not yet known. Check deletion status.","deleteCheck":"Check deletion","deleteRunning":"Deletion is running. Check again in a few seconds.","deleteFailed":"Deletion is incomplete. Some access may already be revoked. Retry deletion.","deleteRetry":"Retry deletion","deleteBlocked":"Deletion is unavailable: the account is protected, is an administrator, or its details have changed.","deleteProtected":"Administrator and protected accounts cannot be deleted here.","account.delete.requested":"Account deletion requested","account.delete.completed":"Account deleted","account.delete.failed":"Account deletion incomplete"});
 Object.assign(copy.lv,{"trialAccount":"Izmēģinājuma reģistrācija","trialPaid":"Izmēģinājums · apmaksāti dati","trialDate":"Izmēģinājuma reģistrācijas datums","accountKind":"Konta veids","allAccounts":"Visi konti","trialOnly":"Izmēģinājuma reģistrācijas","deleteAccount":"Dzēst lietotāju","deleteWarning":"Tiks dzēsti piekļuves dati, Passkey un konta parole, un atsaukta ierīču VPN piekļuve. Maksājumu vēsture saglabājas.","deleteNumber":"Apstiprināšanai ievadiet konta numuru","deleteConfirm":"Dzēst kontu","deleteWorking":"Dzēšana…","deleteDone":"Konts dzēsts.","deletePending":"Konts dzēsts. VPN piekļuves atsaukšana serveros vēl tiek pabeigta automātiski.","deleteUnknown":"Pieprasījuma rezultāts vēl nav zināms. Pārbaudiet dzēšanas statusu.","deleteCheck":"Pārbaudīt dzēšanu","deleteRunning":"Notiek dzēšana. Pārbaudiet vēlreiz pēc dažām sekundēm.","deleteFailed":"Dzēšana nav pabeigta. Daļa piekļuves jau var būt atsaukta. Atkārtojiet dzēšanu.","deleteRetry":"Atkārtot dzēšanu","deleteBlocked":"Dzēšana nav pieejama: konts ir aizsargāts, ir administrators vai tā dati ir mainījušies.","deleteProtected":"Administratoru un aizsargātus kontus šeit nevar dzēst.","account.delete.requested":"Pieprasīta konta dzēšana","account.delete.completed":"Konts dzēsts","account.delete.failed":"Konta dzēšana nav pabeigta"});
 
+Object.assign(copy.ru,{paymentsTab:'Оплаты',paymentsTitle:'Подтверждённые оплаты',paymentToday:'Сегодня',paymentMonth:'Этот месяц',paymentAll:'Всё время',paymentCount:'оплат',paymentPackage:'Пакет трафика',paymentAmount:'Сумма',paymentMethod:'Способ оплаты',paymentState:'Статус',paymentReference:'Заказ / счёт',paymentPaid:'Оплачено',paymentRefunded:'Возврат',paymentPartial:'Частичный возврат',paymentCard:'Карта · Montonio',paymentBank:'Банковский платёж · Montonio',paymentTransfer:'Банковский перевод',paymentNote:'Итоги включают подтверждённые оплаты с зачисленным пакетом трафика. Возвращённые платежи исключены из итогов и показаны в списке. Даты и периоды по времени Риги.',paymentEmpty:'За этот период подтверждённых оплат нет.',paymentUpdated:'Обновлено'});
+Object.assign(copy.en,{paymentsTab:'Payments',paymentsTitle:'Confirmed payments',paymentToday:'Today',paymentMonth:'This month',paymentAll:'All time',paymentCount:'payments',paymentPackage:'Traffic package',paymentAmount:'Amount',paymentMethod:'Payment method',paymentState:'Status',paymentReference:'Order / invoice',paymentPaid:'Paid',paymentRefunded:'Refunded',paymentPartial:'Partially refunded',paymentCard:'Card · Montonio',paymentBank:'Bank payment · Montonio',paymentTransfer:'Bank transfer',paymentNote:'Totals include confirmed payments with credited traffic. Refunded payments are excluded from totals and remain in the list. Dates and periods use Riga time.',paymentEmpty:'No confirmed payments for this period.',paymentUpdated:'Updated'});
+Object.assign(copy.lv,{paymentsTab:'Maksājumi',paymentsTitle:'Apstiprinātie maksājumi',paymentToday:'Šodien',paymentMonth:'Šomēnes',paymentAll:'Viss periods',paymentCount:'maksājumi',paymentPackage:'Datu pakete',paymentAmount:'Summa',paymentMethod:'Maksājuma veids',paymentState:'Statuss',paymentReference:'Pasūtījums / rēķins',paymentPaid:'Apmaksāts',paymentRefunded:'Atmaksāts',paymentPartial:'Daļēji atmaksāts',paymentCard:'Karte · Montonio',paymentBank:'Bankas maksājums · Montonio',paymentTransfer:'Bankas pārskaitījums',paymentNote:'Kopsummās ietverti apstiprinātie maksājumi ar piešķirtu datu paketi. Atmaksātie maksājumi nav iekļauti kopsummās, bet paliek sarakstā. Datumi un periodi ir pēc Rīgas laika.',paymentEmpty:'Šajā periodā nav apstiprinātu maksājumu.',paymentUpdated:'Atjaunināts'});
+let paymentPeriod='month';
+function showPayments(data){
+ const target=$('results'),locale=lang==='ru'?'ru-RU':lang==='lv'?'lv-LV':'en-GB';
+ const money=cents=>new Intl.NumberFormat(locale,{style:'currency',currency:'EUR'}).format(cents/100);
+ const when=value=>new Date(value).toLocaleString(locale,{timeZone:'Europe/Riga'});
+ const heading=node('div',undefined,'admin-payment-heading'),refresh=node('button',t('refresh'),'secondary');
+ refresh.type='button';refresh.onclick=()=>load();heading.append(node('h2',t('paymentsTitle')),refresh);
+ target.append(heading,node('p',t('paymentNote'),'admin-note'));
+ const cards=node('div',undefined,'admin-payment-summary');
+ for(const [period,label] of [['today','paymentToday'],['month','paymentMonth'],['all','paymentAll']]){
+  const summary=data.summary[period],button=node('button',undefined,'admin-payment-total');button.type='button';
+  button.dataset.paymentPeriod=period;button.setAttribute('aria-pressed',String(period===paymentPeriod));
+  button.append(node('span',t(label)),node('strong',money(summary.amountCents)),node('span',summary.count+' '+t('paymentCount')+' · '+summary.packageGb+' GB'));
+  button.onclick=()=>{paymentPeriod=period;offset=0;load();};cards.append(button);
+ }
+ target.append(cards,node('p',t('paymentUpdated')+': '+when(data.updatedAt)+' (Riga)','admin-muted'));
+ if(!data.total){target.append(node('p',t('paymentEmpty')));return;}
+ const body=table(['when','account','nickname','paymentAmount','paymentPackage','paymentMethod','paymentState','paymentReference']);
+ body.closest('table').classList.add('admin-payments-table');
+ for(const payment of data.payments){
+  const row=node('tr'),account=node('td',payment.accountNumber==null?payment.accountId:'#'+payment.accountNumber);
+  account.title=payment.accountId;account.className='admin-id';
+  const reference=node('td',payment.reference,'admin-id');
+  if(payment.invoiceNumber)reference.append(node('div',payment.invoiceNumber));
+  row.append(node('td',when(payment.confirmedAt)),account,node('td',payment.nickname||'−'),
+   node('td',money(payment.amountCents)),node('td',payment.packageGb+' GB'),
+   node('td',t(({card:'paymentCard',paymentInitiation:'paymentBank',bankTransfer:'paymentTransfer'})[payment.method]||'paymentBank')),
+   node('td',t(({PAID:'paymentPaid',REFUNDED:'paymentRefunded',PARTIALLY_REFUNDED:'paymentPartial'})[payment.status])),reference);
+  body.append(row);
+ }
+ total=data.total;$('pageLabel').textContent=(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;
+ $('pagination').hidden=false;$('previous').hidden=false;$('next').hidden=false;
+ $('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
+}
+
 const $ = id => document.getElementById(id);
 let lang;
 try { lang=localStorage.getItem('tolfLanguage'); } catch {}
@@ -88,6 +126,7 @@ Object.assign(copy.en,{protocol:'Connection type',protocolUnavailable:'Could not
 Object.assign(copy.lv,{protocol:'Savienojuma veids',protocolUnavailable:'Neizdevās iegūt protokola sesijas',us:'Ņujorka',trafficNote:'Skaitītāji attiecas uz pašreizējo sesiju. IKEv2 skaitītāji var atiestatīties, atjauninot atslēgas. Kopējais patēriņš redzams sadaļā Datu apjoms.'});
 let tab='traffic',offset=0,total=0,epoch=0,detailEpoch=0,allowed=false,hiddenSince=0,trafficPeriod='24h';
 const initialQuery=new URL(location.href).searchParams;
+if(initialQuery.get('tab')==='payments')tab='payments';
 Object.assign(copy.ru,{flagYes:'Да',flagNo:'Нет',created:'Дата регистрации',searchLabel:'Номер, никнейм, ID, имя VPN или устройство Windows'});
 Object.assign(copy.en,{flagYes:'Yes',flagNo:'No',created:'Registered',searchLabel:'Number, nickname, ID, VPN username or Windows device'});
 Object.assign(copy.lv,{flagYes:'Jā',flagNo:'Nē',created:'Reģistrācijas datums',searchLabel:'Numurs, segvārds, ID, VPN lietotājvārds vai Windows ierīce'});
@@ -1026,8 +1065,8 @@ function showTelegramStats(data){
 }
 async function load(){if(!allowed)return;stopSessionRefresh();const own=++epoch;
  if(tab==='sessions')startSessionRefresh(own);
- detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();clearResults();$('status').textContent=t('loading');$('pagination').hidden=true;$('inventoryNote').hidden=tab==='traffic'||tab==='sessions'||tab==='telegram-stats';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
- try{const query=new URLSearchParams({offset:String(offset),limit:'50'});const path=tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions','telegram-stats'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='telegram-stats'){showTelegramStats(data);return;}if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
+ detailEpoch++;$('detail').hidden=true;$('detailContent').replaceChildren();clearResults();$('status').textContent=t('loading');$('pagination').hidden=true;$('inventoryNote').hidden=tab==='traffic'||tab==='sessions'||tab==='telegram-stats'||tab==='payments';$('inventoryNote').textContent=$('inventoryNote').hidden?'':t(tab==='limits'?'limitsNote':'inventoryNote');document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tab===tab)));
+ try{const query=new URLSearchParams({offset:String(offset),limit:'50'});const path=tab==='payments'?'payments?'+new URLSearchParams({period:paymentPeriod,offset:String(offset),limit:'50'}):tab==='limits'?'traffic-policy':tab==='traffic'?'vpn-status?period='+encodeURIComponent(trafficPeriod):tab+(['audit','sessions','telegram-stats'].includes(tab)?'':'?'+query);const data=await api(path);if(own!==epoch||!allowed)return;$('status').textContent='';if(tab==='payments'){showPayments(data);return;}if(tab==='telegram-stats'){showTelegramStats(data);return;}if(tab==='sessions'){showSessions(data);return;}if(tab==='traffic'){showTraffic(data);return;}if(tab==='limits'){showPolicies(data);return;}total=tab==='audit'?data.events.length:data.total;if(!total){$('results').append(node('p',t('empty')));return;}if(tab==='registry')showRegistry(data);else showAudit(data);$('pageLabel').textContent=tab==='audit'?t('total')+': '+total:(offset+1)+'–'+Math.min(offset+50,total)+' '+t('of')+' '+total;$('pagination').hidden=false;$('previous').hidden=tab==='audit';$('next').hidden=tab==='audit';$('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
  }catch(e){if(own===epoch)fail(e);}}
 
 function accountActions(u,content,own){
@@ -1152,3 +1191,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenSinc
 window.addEventListener('pageshow',e=>{if(e.persisted){clearData();start();}});
 language();$('gateMessage').textContent=t('loading');start();
 })();
+
