@@ -117,6 +117,10 @@ function showPayments(data){
  $('previous').disabled=offset===0;$('next').disabled=offset+50>=total;
 }
 
+Object.assign(copy.ru,{registrationIp:'IP при регистрации',registrationMethod:'Способ регистрации',registrationNotSaved:'Не сохранён',registrationIpUnavailable:'Адрес недоступен',registrationTelegramIp:'Telegram не передаёт IP пользователя',registrationPassword:'Логин и пароль',registrationPasskey:'Passkey',registrationTelegram:'Telegram'});
+Object.assign(copy.en,{registrationIp:'Registration IP',registrationMethod:'Registration method',registrationNotSaved:'Not recorded',registrationIpUnavailable:'Address unavailable',registrationTelegramIp:'Telegram does not provide the user IP',registrationPassword:'Username and password',registrationPasskey:'Passkey',registrationTelegram:'Telegram'});
+Object.assign(copy.lv,{registrationIp:'IP reģistrācijas brīdī',registrationMethod:'Reģistrācijas veids',registrationNotSaved:'Nav saglabāta',registrationIpUnavailable:'Adrese nav pieejama',registrationTelegramIp:'Telegram nenodod lietotāja IP adresi',registrationPassword:'Lietotājvārds un parole',registrationPasskey:'Passkey',registrationTelegram:'Telegram'});
+
 const $ = id => document.getElementById(id);
 let lang;
 try { lang=localStorage.getItem('tolfLanguage'); } catch {}
@@ -1173,6 +1177,10 @@ async function detail(id,selection=null){
                   identityField('devices',String(u.windowsDevices??u.devices.length)),
                   identityField('administrator',t(u.isAdmin?'flagYes':'flagNo')),
                   identityField('protected',t(u.protected?'flagYes':'flagNo')));
+  const registration=u.registration;
+  const ip=registration?.ip||t(registration?.ipState==='telegram'?'registrationTelegramIp':registration?.ipState==='unavailable'?'registrationIpUnavailable':'registrationNotSaved');
+  identity.append(identityField('registrationIp',ip));
+  if(registration?.method)identity.append(identityField('registrationMethod',t(({password:'registrationPassword',passkey:'registrationPasskey',telegram:'registrationTelegram'})[registration.method]||'registrationNotSaved')));
   if(access.length)identity.append(identityField('vpn',access.join(', ')));
   renderAccountDetails(u,content,own);
   panel.hidden=false;
@@ -1191,4 +1199,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenSinc
 window.addEventListener('pageshow',e=>{if(e.persisted){clearData();start();}});
 language();$('gateMessage').textContent=t('loading');start();
 })();
+
 
