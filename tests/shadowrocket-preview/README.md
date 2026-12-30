@@ -1,43 +1,68 @@
 # Shadowrocket US routing pilot
 
-The preview is standalone at `/shadowrocket-preview/?lang=ru`. It never issues
-a profile, edits a subscription or changes a user's account. Use only synthetic
-profiles in automated tests. The preview has no network access to the API.
+The standalone demo at `/shadowrocket-preview/?lang=ru&v=4` builds a separate
+copy of a TOLF profile. The profile, login, password and entered hostnames
+stay on the device. Only example names go into URL fragments. The page has
+no API access. The browser evaluates rules using both possible results of a
+GeoIP lookup. It cannot observe the active VPN or the client's GeoIP database.
 
-The initial screen compares example sites using the standard pilot. Visitors
-can also enter a hostname. No site is contacted. Riga is the initial example
-server. It is not inferred from the visitor's session and changing it does
-not modify exports. The preview evaluates both possible IP results through
-the profile's resolver and displays both cities if they differ. Explicit
-exceptions such as Google follow the selected example server. The explicit
-trial action creates a separate copy of the user's original TOLF profile on
-the device. It uses standard US rules with GeoIP enabled. The native share
-menu is optional and opens only when the user requests it.
+## Routing
 
-The full simulator and rule editor live at `/shadowrocket-preview/editor.html`.
-Saved edits apply to copies exported from that page only. The simple trial
-refuses previously modified pilot files to avoid replacing custom US rules.
+* The two-city default retains private networks and direct TOLF control traffic.
+  It points TOLF DNS at Riga and uses the direct New York OpenConnect endpoint
+  `oc-us.tolf.is:4443`. It suspends the original Russian and Latvian site rules
+  and Russian fallback groups in the copy. New York and Riga are individual
+  policies. An outage does not trigger a fallback to a Russian proxy.
+* Domain suffix rules for .gov, .mil and all four US lists always select New York.
+  Subdomains are included. Shared platforms, .us, .bank and .insurance as whole
+  zones have no fixed route. There is no exception list for Google or Zoom.
+* The editor at `/shadowrocket-preview/editor.html` permits additional New York
+  and Riga domain rules. Saved edits only affect copies built from that page.
+  An older local draft is retained. Only compatible rules migrate.
+* The optional country checkbox (`countries=keep`) preserves the six original
+  RU rules, the optional direct .lv rule and the original fallback groups.
+  The preview uses a snapshot of RU-1/2/3. In this mode the client fetches the
+  original TOLF lists. These also contain some shared services such as
+  storage.googleapis.com and firebaseinstallations.googleapis.com.
+* The last two active rules are `GEOIP,US,TOLF_New_York` and `FINAL,TOLF_Riga`.
+  Unmatched addresses, including database misses, use Riga. The IP country
+  comes from Shadowrocket at connection time. The chosen policy is independent
+  of the selected TOLF group in Config mode.
 
-## Rule sources and review
+The full profile export changes both rules and connection settings. The rules
+text is for review only. The simple demo requires an original TOLF profile
+to avoid overwriting existing personal edits. The editor supports updating
+and restoring v1 and v2 pilots. It validates the original TOLF sections and
+rejects additional public rules that could take priority. Restoration uses
+reversible comments, without copying credentials. Rebuild a copy to pick up
+list changes.
 
-The five files in `shadowrocket-preview/lists/` contain manually selected
-candidate domains, one lowercase ASCII name per line. Use punycode for IDNs.
-US-1 covers finance and insurance, US-2 retail and delivery, US-3 media and
-US-4 other services. US-EXCEPT keeps the selected TOLF group, including for
-Zoom under .us. Shared infrastructure and third-party authentication domains
-need separate review before changing routes. Inclusion does not establish
-availability, operator nationality or the location of a server.
+## Reviewing the lists
 
-The simulator checks the RU snapshot by literal hostname. Existing RU list
-references and any personal rules in the input keep their original positions.
-The new block immediately precedes `FINAL,TOLF`. It contains personal edits,
-US lists, exceptions, .gov/.mil/.us, then optional US GeoIP. The dropdown in
-the simulator supplies a hypothetical GeoIP result only. The profile uses the
-client's GeoIP data. Existing policy switches are never rewritten. The copied
-profile embeds the US rules. Updates require rebuilding the copy.
+The four files in `shadowrocket-preview/lists/` contain ASCII domains, one per
+line. Comments start with #. US-1 covers banks and insurers, US-2 shopping
+and delivery, US-3 news and entertainment and US-4 other services.
+These are explicit service lists, not an exhaustive directory. Some services
+also use third-party infrastructure that is evaluated independently.
 
-Run these commands from the repository root with Node 22 and Playwright
-Chromium installed.
+US-1 combines a curated selection with a frozen subset of FDIC BankFind
+[active insured institutions](https://api.fdic.gov/banks/docs/) from index
+`institutions_20261225100007`. The subset was prepared from the institutions
+endpoint with `filters=ACTIVE:1 AND INSFDIC:1`, fields WEBADDR, BKCLASS, NAME,
+CERT, STALP, ASSET and INSFDIC. Only classes N, NM, SM, SB, SI and SL were
+considered. We normalized the web host, stripped a leading www., kept
+two-label names ending in .bank, .com, .net, .org or .us with "bank" in the
+normalized name, and excluded citibank.com. This selection runs only when
+preparing the frozen list. No keywords in visitor requests are matched.
+Other selected US banking sites appear at the top. Insurance references
+include [California](https://www.insurance.ca.gov/01-consumers/105-type/1-auto/tollfreenbrs.cfm)
+and [Maryland](https://insurance.maryland.gov/Consumer/Pages/AutoRateGuide-InsurerContacts.aspx).
+Review new entries, global operators, aliases and discontinued domains before
+rebuilding. Never fetch a third-party catalog at profile creation time.
+
+## Tests
+
+Run with Node 22 or later, Playwright and Chromium.
 
 ```sh
 node tests/shadowrocket-preview/catalog.cjs --check
@@ -45,12 +70,11 @@ node tests/shadowrocket-preview/rules.cjs
 node tests/shadowrocket-preview/browser.cjs
 ```
 
-After editing a list, rebuild with `node tests/shadowrocket-preview/catalog.cjs`.
-Use `--refresh-ru` only for a reviewed update from the published TOLF RU lists.
-Validation rejects new overlaps and unexpected single-label entries. Review
-the two known Google API host exceptions when updating the catalog.
-
-Browser tests use isolated responses by default. Set `SR_LIVE=1` to verify
-the published preview with synthetic input. Before any general rollout, import
-a pilot copy on iOS, check matching policies and observed exit IPs, and test
-multi-domain services and New York availability on actual devices.
+Rebuild after reviewing lists with `node tests/shadowrocket-preview/catalog.cjs`.
+Use `--refresh-ru` to update the RU snapshot after review. Validation rejects
+overlaps and unexpected single-label entries. Use only synthetic credentials.
+To exercise server templates too, supply SR_MOCK_DIR with mock-0.conf through
+mock-3.conf for direct countries [], [RU], [LV], [RU,LV]. Browser tests use
+isolated responses by default. SR_LIVE=1 targets the published preview.
+Test the actual iOS import, policy log, DNS and exit IPs separately before
+changing account-issued profiles.

@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),shots=process.env.PREVIEW_SCREENSHOTS;
 require('../../js/shadowrocket-config.js');
-const pageUrl='https://vpn.tolf.is/shadowrocket-preview/?lang=ru&v=3';
+const pageUrl='https://vpn.tolf.is/shadowrocket-preview/?lang=ru&v=4';
 const live=process.env.SR_LIVE==='1';
 async function start(browser,width,height,colorScheme){
  const context=await browser.newContext({viewport:{width,height},colorScheme,hasTouch:width<=1366,acceptDownloads:true,serviceWorkers:'block'});
@@ -39,20 +39,26 @@ async function shot(page,name){
 }
 async function exercise(app){
  const {page,requests}=app,txt=id=>page.locator('#'+id).textContent();
+ assert.ok(await page.isHidden('#customize'));
+ assert.ok(await page.isHidden('#geo-settings'));
  await page.click('[data-host="zoom.us"]');
- assert.equal(await txt('origin'),'US-EXCEPT');
+ assert.equal(await txt('origin'),'GeoIP');
+ assert.equal(await page.locator('#geo').count(),0);
  await page.selectOption('#country','us');
- assert.equal(await txt('destination'),'Группа TOLF');
+ assert.equal(await txt('destination'),'Нью-Йорк');
  await page.click('[data-host="example.com"]');
  assert.equal(await txt('destination'),'Нью-Йорк');
  await page.selectOption('#country','other');
  assert.equal(await txt('origin'),'FINAL');
+ assert.equal(await txt('destination'),'Рига');
+ await page.selectOption('#country','missing');
+ assert.equal(await txt('destination'),'Рига');
  await page.selectOption('#country','unknown');
  assert.equal(await txt('destination'),'Зависит от GeoIP');
- await page.uncheck('#geo');
- assert.equal(await txt('origin'),'FINAL');
- await page.check('#geo');
  await page.click('[data-host="2gis.com"]');
+ assert.equal(await txt('origin'),'GeoIP');
+ assert.equal(await page.isVisible('#country-options'),false);
+ await page.check('#keep');
  assert.equal(await txt('origin'),'RU-1');
  await page.click('.options summary');
  await page.check('#directRU');
@@ -62,15 +68,18 @@ async function exercise(app){
  await page.fill('#host','www.example.lv');
  await page.check('#directLV');
  assert.equal(await txt('destination'),'Напрямую');
- await page.click('#tab-except');await page.fill('#filter','zoom.us');
+ await page.fill('#filter','chase.com');
  assert.equal(await page.locator('.domain').count(),1);
  await page.click('.domain button:first-child');
- assert.equal(await txt('host-result'),'zoom.us');
+ assert.equal(await txt('host-result'),'chase.com');
+ assert.ok(await page.isHidden('#customize'));
  await page.click('#tab-us');await page.click('#next');assert.match(await txt('range'),/^7/);
  await page.selectOption('#category','US-2');
  await page.fill('#filter','usps');assert.equal(await page.locator('.domain').count(),1);
  await page.click('#add');await page.fill('#name','tolf.is');await page.click('#save');
  assert.match(await txt('edit-error'),/защищён/);
+ assert.deepEqual(await page.locator('#route option').evaluateAll(ns=>ns.map(n=>n.value)),['TOLF_New_York','TOLF_Riga']);
+ await page.fill('#name','irs.gov');await page.click('#save');assert.match(await txt('edit-error'),/защищён/);
  await page.fill('#name','example.org');await page.selectOption('#route','TOLF_Riga');
  await page.check('#exact');await page.click('#save');
  assert.equal(await txt('destination'),'Рига');
@@ -96,6 +105,11 @@ async function exercise(app){
  assert.ok(conf.includes('GEOIP,US,TOLF_New_York\r\n'));
  assert.ok(conf.includes('DOMAIN-SUFFIX,lv,DIRECT\r\n'));
  assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('SyntheticExampleOnly')||document.body.innerText.includes('SyntheticExampleOnly')));
+ assert.ok(conf.includes('FINAL,TOLF_Riga\r\n'));
+ assert.ok(!conf.includes('oc-us-moscow.tolf.is'));
+ assert.ok(conf.includes('oc-us.tolf.is, 4443,'));
+ assert.ok(conf.includes('DOMAIN-SUFFIX,gov,TOLF_New_York\r\n'));
+ assert.ok(conf.includes('DOMAIN-SUFFIX,chase.com,TOLF_New_York\r\n'));
  await page.check('#restore');
  await page.waitForSelector('#file-error:not(:empty)');
  assert.ok(await page.isHidden('#download'));
@@ -106,12 +120,12 @@ async function exercise(app){
  assert.equal(requests.length,n,'File processing must not generate network requests');
  await page.click('#customize');await page.click('#delete');
  assert.equal(await txt('destination'),'Зависит от GeoIP');
- assert.equal(await page.evaluate(()=>localStorage.getItem('tolf.sr-pilot.v1')),null);
+ assert.equal(await page.evaluate(()=>localStorage.getItem('tolf.sr-pilot.v2')),null);
 }
 
 async function demo(app,width){
  const {page,requests}=app,txt=id=>page.locator('#'+id).textContent();
- assert.equal(await page.locator('input:visible,select:visible:not(#base)').count(),0);
+ assert.equal(await page.locator('input:visible:not(#keep),select:visible').count(),0);
  assert.equal(await page.locator('[data-example]').count(),5);
  assert.equal(await txt('site'),'usps.com');
  assert.equal(await txt('via'),'Нью-Йорк, США');
@@ -137,9 +151,11 @@ async function demo(app,width){
  const start=requests.length;
  await page.click('[data-example="google.com"]');
  assert.equal(await txt('site'),'google.com');
- assert.equal(await txt('via'),'Рига, Латвия');
- assert.match(await txt('why'),/отключено/);
- assert.equal(await page.isVisible('#alternatives'),false);
+ assert.equal(await txt('other-path'),'Рига, Латвия');
+ assert.equal(await txt('us-path'),'Нью-Йорк, США');
+ assert.match(await txt('why'),/автоматически/);
+ assert.equal(await page.isVisible('#alternatives'),true);
+ assert.equal(await page.locator('#base').count(),0);
  assert.ok(page.url().endsWith('#google.com'));
  if(width===1366||width===390)await shot(page,'google-'+width);
  await page.click('[data-example="bbc.com"]');
@@ -153,21 +169,17 @@ async function demo(app,width){
  if(width===1366||width===390||width===320)await shot(page,'bbc-'+width);
  assert.ok(!/Как обычно|При подключении|undefined/.test(await page.innerText('#example-result')));
  if(width!==1366&&width!==390)return;
- await page.selectOption('#base','moscow');
- assert.equal(await txt('other-path'),'Москва, Россия');
- assert.equal(await txt('us-path'),'Нью-Йорк, США');
- await page.selectOption('#base','ny');
- assert.equal(await page.isVisible('#alternatives'),false);
+ await page.click('[data-example="chase.com"]');
  assert.equal(await txt('via'),'Нью-Йорк, США');
- await page.click('[data-example="google.com"]');
- assert.match(await txt('why'),/выбран основным/);
- await page.selectOption('#base','spb');
- assert.equal(await txt('via'),'Санкт-Петербург, Россия');
- await page.selectOption('#base','riga');
  for(const [name,site,via,us,other] of [
-  ['Google.com','google.com','Рига, Латвия','',''],
+  ['irs.gov','irs.gov','Нью-Йорк, США','',''],
+  ['my.army.mil','my.army.mil','Нью-Йорк, США','',''],
+  ['secure.bankofamerica.com','secure.bankofamerica.com','Нью-Йорк, США','',''],
+  ['geico.com','geico.com','Нью-Йорк, США','',''],
+  ['zoom.us','zoom.us','','Нью-Йорк, США','Рига, Латвия'],
+  ['Google.com','google.com','','Нью-Йорк, США','Рига, Латвия'],
   ['BBC.com','bbc.com','','Нью-Йорк, США','Рига, Латвия'],
-  ['https://www.google.com/search?q=abc','www.google.com','Рига, Латвия','',''],
+  ['https://www.google.com/search?q=abc','www.google.com','','Нью-Йорк, США','Рига, Латвия'],
   ['www.bbc.com','www.bbc.com','','Нью-Йорк, США','Рига, Латвия']
  ]){
   await page.click('#other summary');await page.fill('#address',name);await page.click('#check');
@@ -177,9 +189,11 @@ async function demo(app,width){
   assert.doesNotMatch(await page.innerText('#example-result'),/Как обычно|При подключении|undefined/);
  }
  await page.click('[data-example="2gis.com"]');
- assert.equal(await txt('via'),'Москва, Россия');
- await page.click('[data-example="zoom.us"]');
- assert.equal(await txt('via'),'Рига, Латвия');
+ assert.equal(await txt('other-path'),'Рига, Латвия');
+ assert.equal(await txt('us-path'),'Нью-Йорк, США');
+ await page.check('#keep');assert.equal(await txt('via'),'Москва, Россия');
+ assert.match(await page.getAttribute('#rules','href'),/countries=keep/);
+ await page.uncheck('#keep');
  await page.click('#other summary');await page.fill('#address','192.168.10.1');
  await page.click('#check');
  assert.equal(await page.getAttribute('#address','aria-invalid'),'true');
@@ -188,12 +202,11 @@ async function demo(app,width){
  assert.equal(await txt('site'),'shop.walmart.com');
  assert.equal(await txt('via'),'Нью-Йорк, США');
  assert.ok(await page.isHidden('#address'));
- for(const [host,text] of [['example.org',''],['www.tolf.is','Без VPN'],['storage.googleapis.com','Москва, Россия']]){
+ for(const [host,text] of [['example.org',''],['www.tolf.is','Без VPN'],['storage.googleapis.com','']]){
   await page.click('#other summary');await page.fill('#address',host);await page.click('#check');
   assert.equal(await txt('via'),text);
  }
  await page.click('[data-example="usps.com"]');
- await page.selectOption('#base','spb');
  await page.click('#try');
  await shot(page,'choose-'+width);
  assert.ok(await page.isVisible('#choose'));
@@ -215,7 +228,8 @@ async function demo(app,width){
  const [download]=await Promise.all([page.waitForEvent('download'),page.click('#save-copy')]);
  assert.equal(download.suggestedFilename(),'TOLF-US-Pilot.conf');
  const exported=fs.readFileSync(await download.path(),'utf8');
- assert.equal(exported,await page.evaluate(src=>window.SRRules.patch(src,[],true),content));
+ assert.doesNotMatch(exported.split('[Rule]')[1].split('\n').filter(l=>!l.startsWith('#')).join('\n'),/Moscow|Petersburg|RU-[123]|,lv,|,ru,/);
+ assert.equal(exported,await page.evaluate(src=>window.SRRules.patch(src),content));
  await page.click('#close');
  await page.waitForSelector('#save-copy:not([href])',{state:'attached'});
  await page.click('#try');await select(exported);
@@ -253,12 +267,12 @@ async function demo(app,width){
    await shot(page,'demo-'+width);
    await demo(app,width);
    await page.click('#rules');await page.waitForSelector('#workspace:visible');
-   assert.ok(page.url().includes('editor.html?lang=ru&v=3'));
+   assert.ok(page.url().includes('editor.html?lang=ru&v=4'));
    await shot(page,String(width));
    assert.deepEqual(errors,[]);
    assert.equal(await page.textContent('#destination'),'Нью-Йорк');
    assert.equal(await page.textContent('#origin'),'US-2');
-   assert.equal(await page.locator('#downloads a').count(),5);
+   assert.equal(await page.locator('#downloads a').count(),4);
    for(const lang of ['en','lv','ru']){
     await page.click('[data-lang='+lang+']');
     assert.equal(await page.getAttribute('html','lang'),lang);

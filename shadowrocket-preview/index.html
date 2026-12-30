@@ -10,11 +10,11 @@
 <title>TOLF · Какой сервер выберет Shadowrocket?</title>
 <link rel="stylesheet" href="../welcome-preview/preview.css?v=20261230-11">
 <link rel="stylesheet" href="../welcome-preview/chrome.css?v=20261230-5">
-<link rel="stylesheet" href="demo.css?v=3">
-<script defer src="catalog.js?v=1"></script>
-<script defer src="engine.js?v=2"></script>
-<script defer src="demo-copy.js?v=3"></script>
-<script defer src="demo.js?v=3"></script>
+<link rel="stylesheet" href="demo.css?v=4">
+<script defer src="catalog.js?v=4"></script>
+<script defer src="engine.js?v=4"></script>
+<script defer src="demo-copy.js?v=4"></script>
+<script defer src="demo.js?v=4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -28,27 +28,16 @@
 </header>
 <main class="shell demo">
  <h1 data-t="heading">Какой сервер выберет Shadowrocket?</h1>
- <div class="lead" id="scenario" hidden>
-  <label for="base" data-t="lead">Основной сервер в примере</label>
-  <span class="base-picker">
-   <span id="base-text" aria-hidden="true"></span>
-   <select id="base" aria-describedby="scope">
-    <option value="riga" data-t="riga">Рига, Латвия</option>
-    <option value="moscow" data-t="moscow">Москва, Россия</option>
-    <option value="spb" data-t="spb">Санкт-Петербург, Россия</option>
-    <option value="ny" data-t="ny">Нью-Йорк, США</option>
-   </select>
-  </span>
- </div>
+ <p class="lead" data-t="lead">Shadowrocket выбирает маршрут по домену и IP-адресу сайта.</p>
  <noscript>Для показа маршрутов включите JavaScript в браузере.</noscript>
  <section id="demo" aria-labelledby="example-label" hidden>
   <h2 id="example-label" data-t="pick">Выберите сайт</h2>
   <div class="samples" role="group" aria-labelledby="example-label">
    <button data-example="usps.com" aria-pressed="true"><span data-t="post">Почта США</span><span class="compact">USPS</span></button>
-   <button data-example="2gis.com" data-t="maps" aria-pressed="false">2ГИС</button>
+   <button data-example="chase.com" aria-pressed="false">Chase</button>
    <button data-example="google.com" aria-pressed="false">Google</button>
    <button data-example="bbc.com" aria-pressed="false">BBC</button>
-   <button data-example="zoom.us" aria-pressed="false">Zoom</button>
+   <button data-example="2gis.com" data-t="maps" aria-pressed="false">2ГИС</button>
   </div>
   <div id="example-result" role="status" aria-atomic="true">
    <div class="pathline" id="main-path">
@@ -72,16 +61,17 @@
   </details>
  </section>
  <div id="actions" hidden>
-  <p class="note" id="scope" data-t="demoOnly">Пример по правилам профиля. Выбор города здесь не меняет ваш VPN.</p>
+  <label class="choice"><input type="checkbox" id="keep"><span data-t="keep">Сохранить отдельные правила России и Латвии</span></label>
   <button class="primary" id="try" data-t="try">Попробовать в Shadowrocket</button>
-  <a id="rules" href="editor.html?lang=ru&amp;v=3" data-t="rules">Редактор правил</a>
+  <p class="note" id="scope" data-t="demoOnly">На странице показаны правила пробного профиля.</p>
+  <a id="rules" href="editor.html?lang=ru&amp;v=4" data-t="rules">Редактор правил</a>
  </div>
 </main>
 <dialog id="trial" aria-labelledby="trial-heading">
  <button id="close" type="button" aria-label="Закрыть">×</button>
  <h2 id="trial-heading" tabindex="-1"></h2>
  <div id="start">
-  <p data-t="find">В «Файлах» выберите TOLF Shadowrocket.conf. Мы добавим маршруты для США в отдельную копию.</p>
+  <p id="find">В «Файлах» выберите TOLF Shadowrocket.conf. Мы создадим копию с автоматическим выбором маршрута.</p>
   <input id="profile" type="file" hidden>
   <button id="choose" class="primary" data-t="choose">Выбрать файл TOLF</button>
   <p id="error" role="alert"></p>

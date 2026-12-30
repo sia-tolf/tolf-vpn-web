@@ -10,11 +10,11 @@
 <title>TOLF · Маршруты Shadowrocket</title>
 <link rel="stylesheet" href="../welcome-preview/preview.css?v=20261230-11">
 <link rel="stylesheet" href="../welcome-preview/chrome.css?v=20261230-5">
-<link rel="stylesheet" href="pilot.css?v=2">
-<script defer src="catalog.js?v=1"></script>
-<script defer src="engine.js?v=2"></script>
-<script defer src="copy.js?v=2"></script>
-<script defer src="pilot.js?v=3"></script>
+<link rel="stylesheet" href="pilot.css?v=4">
+<script defer src="catalog.js?v=4"></script>
+<script defer src="engine.js?v=4"></script>
+<script defer src="copy.js?v=4"></script>
+<script defer src="pilot.js?v=4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -27,7 +27,7 @@
  </div>
 </header>
 <main class="shell">
- <a class="examples-link" id="back-demo" href="./?lang=ru&amp;v=3"><span aria-hidden="true">‹</span> <span data-t="backDemo">К примерам</span></a>
+ <a class="examples-link" id="back-demo" href="./?lang=ru&amp;v=4"><span aria-hidden="true">‹</span> <span data-t="backDemo">К примерам</span></a>
  <div class="head">
   <div>
    <h1 data-t="title">Маршруты Shadowrocket</h1>
@@ -59,13 +59,13 @@
    </div>
    <button class="text-button" id="customize" data-t="customize">Назначить маршрут</button>
    <div class="options">
-    <label class="switch"><input type="checkbox" role="switch" id="geo" checked><span data-t="geo">GeoIP для остальных сайтов</span></label>
     <div id="geo-settings">
      <label class="small" for="country" data-t="suppose">Для проверки предположим, что GeoIP определил</label>
-     <select id="country"><option value="unknown" data-t="unknown"></option><option value="us" data-t="us"></option><option value="other" data-t="other"></option></select>
+     <select id="country"><option value="unknown" data-t="unknown"></option><option value="us" data-t="us"></option><option value="other" data-t="other"></option><option value="missing" data-t="missing"></option></select>
     </div>
     <p class="small" data-t="dry"></p>
-    <details>
+    <label class="checkline"><input type="checkbox" id="keep"><span data-t="keep"></span></label>
+    <details id="country-options" hidden>
      <summary data-t="sim"></summary>
      <label class="checkline"><input type="checkbox" id="directRU"><span data-t="directRU"></span></label>
      <label class="checkline"><input type="checkbox" id="directLV"><span data-t="directLV"></span></label>
@@ -80,7 +80,6 @@
    </div>
    <div class="segments" role="group" aria-labelledby="library-title">
     <button id="tab-us" data-group="us" aria-pressed="true"></button>
-    <button id="tab-except" data-group="except" aria-pressed="false"></button>
     <button id="tab-user" data-group="user" aria-pressed="false"></button>
    </div>
    <div class="filters">
@@ -94,6 +93,7 @@
     <span class="small" id="range"></span>
     <button id="next" class="step"><span aria-hidden="true">›</span></button>
    </div>
+   <p id="migrated" class="small" data-t="migrated" hidden></p>
    <p id="storage" class="small" hidden></p>
   </section>
  </section>

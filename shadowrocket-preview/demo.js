@@ -7,32 +7,29 @@
  const t=id=>window.SRDemoText[id][langs.indexOf(lang)];
  const examples=[...document.querySelectorAll('[data-example]')];
  // This demo always models the stock pilot. Drafts in the editor belong to its own export.
- const exampleHost=()=>examples.find(b=>'#'+b.dataset.example===location.hash)?.dataset.example||examples[0].dataset.example;
+ const exampleHost=()=>examples.find(b=>'#'+b.dataset.example===location.hash)?.dataset.example||
+  (location.hash==='#zoom.us'?'zoom.us':examples[0].dataset.example);
+ $('keep').checked=url.searchParams.get('countries')==='keep';
+ const options=()=>({keepCountries:$('keep').checked});
  const initial=exampleHost();
  let host=initial, ticket=0, copy=null, link='';
  function showSite(name){
-  // Evaluate both possible results of the client's IP lookup. The comparison
-  // uses an example server only. Never infer the active VPN from a web request.
-  const resolve=country=>api.resolve(name,[],{geo:true,country,directRU:false,directLV:false});
-  const us=resolve('us'),other=resolve('other');
+  // Show the actual policy decision for each possible country result, with no DNS request.
+  const us=api.resolve(name,[],{...options(),country:'us'}),other=api.resolve(name,[],{...options(),country:'other'});
   host=other.host;
-  const main=$('base').value;
-  const places={TOLF_New_York:'ny',TOLF:main,ru:'moscow',DIRECT:'normal'};
+  const places={TOLF_New_York:'ny',TOLF_Riga:'riga',ru:'moscow',DIRECT:'normal'};
   const place=places[other.policy],different=places[us.policy]!==place;
-  let explanation=place+'Why';
-  if(us.policy!==other.policy)explanation=different?'unknownWhy':'sameWhy';
-  else if(other.policy==='TOLF')explanation=main==='ny'?'selectedWhy':'exceptionWhy';
+  const explanation=different?'unknownWhy':place+'Why';
   $('invalid').textContent='';
   $('address').removeAttribute('aria-invalid');
   examples.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.example===host)));
-  $('base-text').textContent=t(main);
   $('site').textContent=host;
   $('via').textContent=different?'':t(place);
   $('via').hidden=different;
   $('alternatives').hidden=!different;
   $('us-path').textContent=different?t(places[us.policy]):'';
   $('other-path').textContent=different?t(place):'';
-  $('why').textContent=t(explanation)+(host.endsWith('.lv')?' '+t('lvWhy'):'');
+  $('why').textContent=t(explanation)+($('keep').checked&&host.endsWith('.lv')?' '+t('lvWhy'):'');
   $('example-result').dataset.place=different?'split':place;
   if(different)return;
   // Restart a single short movement when switching examples. No layout reads.
@@ -59,13 +56,13 @@
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)));
   document.querySelector('.brand').href='https://tolf.is/'+lang+'/';
-  $('rules').href='editor.html?lang='+lang+'&v=3';
+  $('rules').href='editor.html?lang='+lang+'&v=4'+($('keep').checked?'&countries=keep':'');
   $('account').href='/?lang='+lang+'&platform=ios';
   $('close').setAttribute('aria-label',t('close'));
   $('address').setAttribute('aria-label',t('address'));
   $('address').placeholder=t('hint');
   showSite(host);
-  $('scenario').hidden=$('demo').hidden=$('actions').hidden=false;
+  $('demo').hidden=$('actions').hidden=false;
  }
  // Only the preset examples can become URL fragments. Never put visitor input in a URL.
  function setPreset(preset){
@@ -75,13 +72,17 @@
  examples.forEach(b=>b.onclick=()=>{
   $('other').open=false;$('address').value='';showSite(b.dataset.example);setPreset(b.dataset.example);
  });
- $('base').onchange=()=>showSite(host);
  window.addEventListener('hashchange',()=>{
   url.hash=location.hash;$('other').open=false;$('address').value='';showSite(exampleHost());
  });
  document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();
  });
+ $('keep').onchange=()=>{
+  if($('keep').checked)url.searchParams.set('countries','keep');
+  else url.searchParams.delete('countries');
+  history.replaceState(null,'',url);render();
+ };
  $('check').onclick=check;
  $('other').ontoggle=()=>{
   if($('other').open){$('address').focus();$('address').select()}
@@ -109,6 +110,7 @@
  }
  $('try').onclick=()=>{
   clear();
+  $('find').textContent=t($('keep').checked?'findKeep':'find');
   $('trial-heading').textContent=t('chooseTitle');
   $('trial').showModal();
   $('trial-heading').focus();
@@ -124,7 +126,7 @@
    const src=await api.readProfile(file);
    if(ticket!==id||!$('trial').open)return;
    if(src.includes('# TOLF-US-PILOT BEGIN'))throw Error('already');
-   const next=api.patch(src,[],true);
+   const next=api.patch(src,[],options());
    copy=new File([next],'TOLF-US-Pilot.conf',{type:'application/octet-stream'});
    link=URL.createObjectURL(copy);
    $('save-copy').href=link;
@@ -135,7 +137,7 @@
    present(share);
    $('trial').scrollTop=0;$('trial-heading').focus();
   }catch(err){
-   if(ticket===id)$('error').textContent=t(['already','priorUS'].includes(err.message)?'already':'badFile');
+   if(ticket===id)$('error').textContent=t(err.message==='priorRules'?'priorRules':['already','priorUS'].includes(err.message)?'already':'badFile');
   }finally{if(ticket===id)$('choose').disabled=false}
  };
  $('save-copy').onclick=()=>present(false);
