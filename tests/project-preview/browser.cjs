@@ -22,10 +22,18 @@ async function setup(browser,width,height=900,options={}){
    assert.equal(await page.locator('.product').count(),3);assert.equal(await page.locator('.features li').count(),9);
    assert.equal(await page.locator('.product-action').count(),3);assert.equal(await page.locator('form,input,iframe').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.equal(await page.locator('.footer-links a[data-link=vpn]').count(),0);
+   assert.equal(await page.locator('.footer-links a').count(),7);
+   await page.locator('.identity-emblem img').evaluate(image=>image.decode());
+   const borders=await page.locator('.product').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el);return [s.borderTopWidth,s.borderTopColor,s.borderRightColor]}));
+   for(const border of borders){assert.equal(border[0],'1px');assert.equal(border[1],border[2]);}
+   const slogans=['Internet on your terms','Internets pēc jūsu noteikumiem','Интернет по вашим правилам'];
    const titles=['TOLF Network Suite','TOLF Network Suite','TOLF Network Suite'];
    for(const [index,lang] of ['en','lv','ru'].entries()){
     await page.locator('[data-lang='+lang+']').click();assert.equal(await page.locator('h1').innerText(),titles[index]);
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    assert.equal(await page.locator('.lead').innerText(),slogans[index]);
+    assert.ok(await page.locator('.lead').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=26);
     assert.equal(await page.locator('[data-link=dns].product-action').getAttribute('href'),'https://smartdns.tolf.is/?lang='+lang);
     assert.equal(await page.locator('[data-link=config].product-action').getAttribute('href'),'https://configurator.tolf.is/?lang='+lang);
     assert.equal(await page.locator('[data-link=vpn].product-action').getAttribute('href'),'https://vpn.tolf.is/welcome-preview/?lang='+lang);
@@ -49,6 +57,6 @@ async function setup(browser,width,height=900,options={}){
    await app.context.close();
   }
   const dark=await setup(browser,1280,900,{colorScheme:'dark',reducedMotion:'reduce'});assert.equal(await dark.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.deepEqual(dark.errors,[]);assert.deepEqual(dark.unexpected,[]);await dark.context.close();
-  console.log('PASS project homepage sketch: all three components, accurate scope/conditions, service links, RU/EN/LV, desktop/iPad/mobile, fit on laptop screens, dark mode and zero API/external requests.');
+  console.log('PASS project homepage sketch: all three components, accurate scope/conditions, service links, RU/EN/LV, desktop/iPad/mobile, fit on laptop screens, typographic brand hero, uniform card borders, seven nonduplicating footer links, dark mode and zero API/external requests.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

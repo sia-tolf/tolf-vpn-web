@@ -18,3 +18,8 @@ Navigation: the VPN button opens `/welcome-preview/`, the separately prepared VP
 Validation: `node tests/project-preview/browser.cjs` with Playwright installed. Tests use local route fixtures for the sketch and existing brand assets, reject all other automatic requests, and cover all three components, nine benefits, accurate scope/conditions, service links, RU/EN/LV, desktop/iPad/mobile, laptop fit, dark mode and zero cookies/API traffic. No real account data is displayed.
 
 Integration into tolf.is is a separate future decision after review; no production homepage redirect, navigation or source file is modified here.
+
+
+## Identity refinement
+
+The project name remains TOLF Network Suite. A larger typographic slogan, “Интернет по вашим правилам”, and the existing TOLF star establish a project identity above the service choices. EN/LV versions are translated. The star is the existing approved vector brand asset; no new generated artwork or third-party resources are used. The empty colored top accents on the cards were removed, leaving uniform borders. The duplicate VPN link was removed from the footer while the main VPN service action remains. These changes apply only to this sketch.
