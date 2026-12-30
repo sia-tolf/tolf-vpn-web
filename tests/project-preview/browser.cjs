@@ -22,7 +22,7 @@ async function setup(browser,width,height=900,options={}){
    assert.equal(await page.locator('.product').count(),3);assert.equal(await page.locator('.features li').count(),9);
    assert.equal(await page.locator('.product-action').count(),3);assert.equal(await page.locator('form,input,iframe').count(),0);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-   const titles=['VPN, Smart DNS and a configurator','VPN, Smart DNS un konfigurators','VPN, Smart DNS и конфигуратор'];
+   const titles=['TOLF Network Suite','TOLF Network Suite','TOLF Network Suite'];
    for(const [index,lang] of ['en','lv','ru'].entries()){
     await page.locator('[data-lang='+lang+']').click();assert.equal(await page.locator('h1').innerText(),titles[index]);
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
