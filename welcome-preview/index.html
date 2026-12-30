@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
+<title>TOLF · Вариант главной страницы</title>
+<link rel="stylesheet" href="preview.css?v=20261230-1"><script defer src="preview.js?v=20261230-1"></script>
+</head>
+<body>
+<div class="shell">
+<header class="header">
+ <a class="brand" href="./?lang=ru" aria-label="TOLF"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/><path d="M50 8 57 34 80 20 66 43 92 50 66 57 80 80 57 66 50 92 43 66 20 80 34 57 8 50 34 43 20 20 43 34Z" fill="#fff"/></svg><span>TOLF</span></a>
+ <span class="preview-tag" data-copy="preview">Вариант главной</span>
+ <nav class="languages" aria-label="Язык"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="lv" lang="lv">LV</button></nav>
+</header>
+<main>
+ <section class="intro" aria-labelledby="page-title">
+  <p class="eyebrow" data-copy="eyebrow">ВАШ ИНТЕРНЕТ. ВАШ ВЫБОР.</p>
+  <h1 id="page-title" data-copy="title">VPN, который подстраивается под вас.</h1>
+  <p class="lead" data-copy="lead">Открывайте нужные сайты и сервисы. Подключайтесь за несколько шагов или выбирайте настройки сами.</p>
+  <div class="benefits"><p><span class="check" aria-hidden="true">✓</span><span data-copy="benefit1">Платите за гигабайты, а не за месяцы.</span></p><p><span class="check" aria-hidden="true">✓</span><span data-copy="benefit2">Трафик не сгорает. Один аккаунт для ваших устройств.</span></p></div>
+ </section>
+ <div class="workspace">
+  <section class="signin" aria-labelledby="signin-title">
+   <div class="section-heading"><h2 id="signin-title" tabindex="-1" data-copy="signIn">Войти</h2><span class="small-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></span></div>
+   <p class="signin-description" data-copy="signinDescription">Выберите удобный способ.</p>
+   <div class="methods">
+    <button class="method" type="button" data-method="password"><span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span data-copy="password">Логин и пароль</span><span class="chevron" aria-hidden="true">›</span></button>
+    <button class="method" type="button" data-method="passkey"><span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-3-3 3-3m-6 0 3-3"/></svg></span><span>Passkey</span><span class="chevron" aria-hidden="true">›</span></button>
+    <button class="method" type="button" data-method="telegram"><span class="method-icon telegram" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 18-7-4 17-6-5-4 3 1-6 9-6-11 5Z"/></svg></span><span>Telegram</span><span class="chevron" aria-hidden="true">›</span></button>
+    <button class="method proposed" type="button" data-method="google" aria-describedby="proposed-note"><span class="method-icon google" aria-hidden="true">G</span><span>Google</span><span class="method-status" data-copy="planned">Планируется</span></button>
+    <button class="method proposed" type="button" data-method="apple" aria-describedby="proposed-note"><span class="method-icon apple" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.8 12.6c0-2 1.7-3 1.8-3.1-1-1.5-2.7-1.7-3.3-1.7-1.4-.2-2.7.8-3.4.8-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.2-1.6 2.7-.4 6.7 1.1 8.9.7 1.1 1.6 2.2 2.8 2.1 1.1 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.3 0 2.1-1.1 2.8-2.1.8-1.2 1.1-2.3 1.2-2.4-.1 0-2.3-.9-2.3-3.9ZM14.6 6.4c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.3-.6.7-1.2 1.8-1.1 2.8 1 .1 2.1-.5 2.8-1.2Z"/></svg></span><span>Apple</span><span class="method-status" data-copy="planned">Планируется</span></button>
+   </div>
+   <p class="proposed-note" id="proposed-note" data-copy="proposedNote">Google и Apple показаны для оценки интерфейса.</p>
+   <div class="signup"><span data-copy="newHere">Впервые здесь?</span> <button type="button" class="text-button" data-action="signup" data-copy="create">Создать аккаунт</button></div>
+   <p id="chosen-mode" class="chosen-mode" hidden role="status"></p>
+  </section>
+  <section class="paths" aria-labelledby="paths-title">
+   <div class="paths-heading"><h2 id="paths-title" data-copy="pathsTitle">Как вам удобнее?</h2><p data-copy="pathsNote">Начните с простого. Настройки всегда можно изменить.</p></div>
+   <button type="button" class="path-card quick" data-path="quick">
+    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7Z"/></svg></span><span class="card-tag" data-copy="recommended">МИНИМУМ ВОПРОСОВ</span><span class="path-arrow" aria-hidden="true">↗</span></span>
+    <span class="path-title" data-copy="quickTitle">Быстро подключиться</span>
+    <span class="path-description" data-copy="quickDescription">Подберём подходящий способ для вашего устройства и проведём по шагам.</span>
+    <span class="card-bottom" data-copy="quickFoot">Просто следуйте подсказкам <span aria-hidden="true">→</span></span>
+   </button>
+   <button type="button" class="path-card manual" data-path="manual">
+    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></span><span class="card-tag" data-copy="yourRules">ВАШИ НАСТРОЙКИ</span><span class="path-arrow" aria-hidden="true">↗</span></span>
+    <span class="path-title" data-copy="manualTitle">Настроить самостоятельно</span>
+    <span class="path-description" data-copy="manualDescription">Выберите приложение, протокол и правила маршрутизации под свои задачи.</span>
+    <span class="card-bottom" data-copy="manualFoot">Для тех, кто хочет управлять деталями <span aria-hidden="true">→</span></span>
+   </button>
+  </section>
+ </div>
+ <p class="preview-note" data-copy="previewNote">Это отдельный макет для обсуждения. Кнопки показывают следующий шаг, без регистрации и установки VPN.</p>
+</main>
+<footer><span>© TOLF</span><a href="https://vpn.tolf.is/ru/" id="about-link" data-copy="more">Подробнее о TOLF</a><a href="https://vpn.tolf.is/" id="current-link" data-copy="current">Действующий сайт <span aria-hidden="true">↗</span></a></footer>
+</div>
+<dialog id="preview-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description"><div class="dialog-inner"><button type="button" class="dialog-close" id="dialog-close" aria-label="Закрыть">×</button><p class="eyebrow" data-copy="nextPreview">ПРЕДПРОСМОТР СЛЕДУЮЩЕГО ШАГА</p><h2 id="dialog-title"></h2><p id="dialog-description"></p><div id="dialog-content"></div><button type="button" class="dialog-primary" id="dialog-primary"></button><button type="button" class="dialog-back" id="dialog-back" data-copy="back">Вернуться к макету</button></div></dialog>
+<noscript><p class="noscript">Для переключения языка и просмотра вариантов включите JavaScript. Это макет, данные для входа здесь не вводятся.</p></noscript>
+</body></html>

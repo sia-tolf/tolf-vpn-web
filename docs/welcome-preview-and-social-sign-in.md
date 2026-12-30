@@ -1,0 +1,56 @@
+# TOLF welcome page preview and social sign-in plan
+
+Date: 2026-12-30. Preview: https://vpn.tolf.is/welcome-preview/?lang=ru
+
+## Scope
+
+Separate, unlinked preview page. The current homepage, authentication, account creation, balances and VPN settings are untouched. No API requests, analytics, authentication SDKs, registration, installation or downloads run from the preview. Only explicit footer links leave the preview. A `noindex,nofollow` meta tag keeps the prototype out of indexing. Local buttons show explanatory next-step dialogs. Google and Apple are visibly marked as planned. Language and the chosen quick/manual route persist only in the preview URL; no account or credential data is stored.
+
+The first screen presents a short service explanation, a left-hand sign-in card with five vertical methods and two setup choices on the right. On narrow screens the two columns stack. It supports Russian, English, Latvian, keyboard operation and light/dark appearance.
+
+## Proposed account behaviour
+
+- A first verified Google/Apple sign-in can create a TOLF account; a previously linked identity opens the same account.
+- Existing users can link another identity in their account after a fresh authentication. Linking keeps the account number, paid balance, trial state, devices, profiles and routing settings. It grants no additional trial package.
+- Do not silently link accounts by matching email addresses. Provider subjects, private relay emails and email changes make email unsuitable as the account key.
+- If a provider identity is new, offer a clear choice between creating a new account and signing into an existing TOLF account to link it. Do not create the new account until the user confirms.
+- Passkey, password and Telegram remain available. Unlinking the last usable sign-in method must be prevented.
+- Store provider, issuer and stable provider subject with the existing TOLF user ID. Enforce uniqueness for `(provider, issuer, subject)` and one identity per provider per TOLF account unless multiple are deliberately supported later. Never store provider passwords.
+
+## Google
+
+Required account setup: a project controlled by SIA Tolf in Google Cloud, consent/branding configuration, a Web OAuth client, approved site domains and an exact HTTPS callback URL. Proposed callback: `https://api.tolf.is/auth/google/callback` (not active in this preview). Keep the client secret on the London backend. Confirm ownership and existing project availability before creating new provider resources.
+
+Use Google Identity Services / OpenID Connect with an established backend library. Request only the identity scopes actually needed; email and display-name collection should be optional to the product, not the account key. Production publication of the consent configuration must be checked before release.
+
+Official documentation:
+- https://developers.google.com/identity/openid-connect/openid-connect
+- https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid
+
+## Apple
+
+Apple's documented website setup requires a Services ID associated with an existing primary Apple platform App ID that has Sign in with Apple enabled. A standalone web client needs this association; a Services ID by itself is insufficient. Verify the organisation's Apple Developer membership and whether a suitable primary App ID exists. This prerequisite must be resolved before promising an activation date. The documentation does not establish that publishing a native TOLF app in the App Store is required; do not assume that requirement or promise it can be bypassed.
+
+Configure the website domain and exact HTTPS return URL, Team ID, Services ID, Key ID and a Sign in with Apple private key. Proposed callback: `https://api.tolf.is/auth/apple/callback` (not active). Keep the `.p8` key in the backend's protected credential store, outside GitHub, frontend files, browser storage and logs. Plan key/token rotation and provider account-change handling.
+
+An Apple account identifier is the account key. If email is requested, private relay addresses must work and must not trigger automatic account merging. Name/email can be returned only on initial consent, so later logins must not depend on receiving them again.
+
+Official documentation:
+- https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/
+- https://developer.apple.com/help/account/capabilities/create-a-sign-in-with-apple-private-key/
+
+## Backend integration to implement after interface review
+
+1. Add provider capability discovery and sign-in/link transaction endpoints. Show active provider buttons only when their production configuration is complete.
+2. Use short-lived, single-use state and nonce values bound to browser, provider, operation (login/link), and the explicitly selected quick/manual route. Allow only known internal destinations. Account linking additionally binds to the authenticated TOLF account and recent authentication.
+3. Exchange codes and validate provider tokens using maintained libraries and trusted provider discovery/keys: signature, issuer, audience, expiry and nonce. Reject replay, wrong providers, wrong audience and expired transactions. Never treat a decoded token as proof of sign-in.
+4. Account for Apple's cross-site `form_post` callback: a dedicated short-lived Secure/HttpOnly/SameSite=None transaction cookie may be needed. Do not relax the main session cookie or remove existing CSRF checks from unrelated endpoints.
+5. Create or link identities transactionally, issue the existing TOLF session and preserve the selected setup route. Provider codes/tokens do not go into URLs, localStorage or logs. Store refresh tokens only if an identified feature needs them.
+6. Extend the existing registration event and origin method allow-lists/check constraints with `google` and `apple` through a reviewed database migration. Record the original browser initiation address, rather than a provider callback server address. Preserve existing notification deduplication and trial issuance.
+7. Update account settings and privacy text for the actual provider data collected. Account deletion must remove links and perform applicable provider revocation. Keep payment records under the existing retention process.
+
+Acceptance checks: first registration, repeated login to the same account, linking without duplicate balance/trial, conflicting links, cancellation, invalid/replayed state and tokens, Apple relay/returning users, deletion/unlinking, unavailable providers, Safari/iPhone/iPad and Google/Apple redirects from Russia. The preview does not exercise provider connectivity or claim it has been tested.
+
+## Validation for this preview
+
+`node tests/welcome-preview/browser.cjs` with Playwright installed. Tests use local route fixtures and deny unexpected network requests. Desktop/tablet/mobile layouts, translation, local dialogs, focus, keyboard dismissal, route persistence and honest planned-provider states are checked. Production publication should verify the served HTML/CSS/JS against the committed preview, and verify that the homepage blob is unchanged.
