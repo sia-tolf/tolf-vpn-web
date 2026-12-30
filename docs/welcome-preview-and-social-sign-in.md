@@ -4,7 +4,7 @@ Date: 2026-12-30. Preview: https://vpn.tolf.is/welcome-preview/?lang=ru
 
 ## Scope
 
-Separate, unlinked preview page. The current homepage, authentication, account creation, balances and VPN settings are untouched. No API requests, analytics, authentication SDKs, registration, installation or downloads run from the preview. Only explicit footer links leave the preview. A `noindex,nofollow` meta tag keeps the prototype out of indexing. Local buttons show explanatory next-step dialogs. Google and Apple are visibly marked as planned. Language and the chosen quick/manual route persist only in the preview URL; no account or credential data is stored.
+Separate, unlinked preview page. The current homepage, authentication, account creation, balances and VPN settings are untouched. No API requests, analytics, authentication SDKs, registration, installation or downloads run from the preview. Only explicit public header-brand and footer links leave the preview. A `noindex,nofollow` meta tag keeps the prototype out of indexing. Local buttons show explanatory next-step dialogs. Google and Apple are visibly marked as planned. Language and the chosen quick/manual route persist only in the preview URL; no account or credential data is stored.
 
 The first screen presents a short service explanation, a left-hand sign-in card with five vertical methods and two setup choices on the right. On narrow screens the two columns stack. It supports Russian, English, Latvian, keyboard operation and light/dark appearance.
 
@@ -54,3 +54,10 @@ Acceptance checks: first registration, repeated login to the same account, linki
 ## Validation for this preview
 
 `node tests/welcome-preview/browser.cjs` with Playwright installed. Tests use local route fixtures and deny unexpected network requests. Desktop/tablet/mobile layouts, translation, local dialogs, focus, keyboard dismissal, route persistence and honest planned-provider states are checked. Production publication should verify the served HTML/CSS/JS against the committed preview, and verify that the homepage blob is unchanged.
+
+
+## Interface revision 2
+
+Restores the existing public homepage header and footer: original TOLF star and approved “Tolf is freedom” asset, language controls, sign-in/sign-up controls, pink gradients, sticky top/bottom positioning and the mobile footer menu. Sign-in controls still show local preview dialogs; no live account/session scripts were added.
+
+Uses the original navy #0c3f85 for quick setup. The two setup cards have equal heights, and their outer top/bottom edges align with the sign-in card; the separate heading above the right-hand cards was removed. Three prominent benefits use headings of at least 20 px and body text of at least 16 px: gigabyte pricing, no balance expiry, and a one-time 1 GB trial. Benefits are concise, high-contrast and translated into RU/EN/LV. The main production homepage is unchanged.
