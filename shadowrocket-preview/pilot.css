@@ -5,6 +5,9 @@ svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke
 p,h2{margin:0}
 .head,.bar,.actions,.source-line,.dest{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .head{margin:21px 0 18px}
+.examples-link{color:var(--brand);display:inline-flex;align-items:center;font-size:16px;gap:6px;min-height:44px;font-weight:600}
+.examples-link span:first-child{font-size:23px}
+.examples-link+.head{margin-top:0}
 h2{font-size:23px;line-height:1.25;letter-spacing:-.026em}
 .muted,.small{color:var(--muted);line-height:1.4}.muted{font-size:16px;margin-top:6px}.small{font-size:14px}
 .primary{color:#fff;background:#0c3f85;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;gap:8px;padding:10px 18px;min-height:46px;font-size:16px;font-weight:600;flex-shrink:0}

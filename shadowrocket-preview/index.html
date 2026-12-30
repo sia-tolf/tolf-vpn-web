@@ -7,14 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
-<title>TOLF · Маршруты Shadowrocket</title>
+<title>TOLF · Американские сайты через Нью-Йорк</title>
 <link rel="stylesheet" href="../welcome-preview/preview.css?v=20261230-11">
 <link rel="stylesheet" href="../welcome-preview/chrome.css?v=20261230-5">
-<link rel="stylesheet" href="pilot.css?v=1">
+<link rel="stylesheet" href="demo.css?v=2">
 <script defer src="catalog.js?v=1"></script>
-<script defer src="engine.js?v=1"></script>
-<script defer src="copy.js?v=1"></script>
-<script defer src="pilot.js?v=1"></script>
+<script defer src="engine.js?v=2"></script>
+<script defer src="demo-copy.js?v=2"></script>
+<script defer src="demo.js?v=2"></script>
 </head>
 <body>
 <header class="topbar">
@@ -26,108 +26,67 @@
   </div>
  </div>
 </header>
-<main class="shell">
- <div class="head">
-  <div>
-   <h1 data-t="title">Маршруты Shadowrocket</h1>
-   <p class="muted" data-t="subtitle">Пробная версия. Изменения действуют только в вашей копии профиля.</p>
+<main class="shell demo">
+ <h1 data-t="heading">Американские сайты через Нью-Йорк</h1>
+ <p class="lead" data-t="lead">Shadowrocket сам выбирает сервер для каждого сайта.</p>
+ <noscript>Для показа маршрутов включите JavaScript в браузере.</noscript>
+ <section id="demo" aria-labelledby="example-label" hidden>
+  <h2 id="example-label" data-t="pick">Нажмите на сайт и сравните маршруты</h2>
+  <div class="samples" role="group" aria-labelledby="example-label">
+   <button data-example="usps.com" data-t="post" aria-pressed="true">Почта США</button>
+   <button data-example="2gis.com" data-t="maps" aria-pressed="false">2ГИС</button>
+   <button data-example="zoom.us" aria-pressed="false">Zoom</button>
   </div>
-  <button class="primary" id="prepare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span data-t="prepare">Собрать профиль</span></button>
- </div>
- <noscript>Для локальной проверки нужен JavaScript.</noscript>
- <section class="panels" hidden id="workspace">
-  <div class="panel check">
-   <h2><label for="host" data-t="test">Проверить домен</label></h2>
-   <div class="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
-    <input id="host" type="text" value="usps.com" dir="ltr" inputmode="url" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="example.com">
+  <div id="example-result" role="status" aria-atomic="true">
+   <div class="pathline">
+    <strong id="site" dir="ltr"></strong>
+    <div class="track" aria-hidden="true"><i></i></div>
+    <strong id="via"></strong>
    </div>
-   <div class="examples" id="examples">
-    <button data-host="usps.com">usps.com</button>
-    <button data-host="zoom.us">zoom.us</button>
-    <button data-host="2gis.com">2gis.com</button>
-    <button data-host="example.com">example.com</button>
-   </div>
-   <div class="result" aria-live="polite" aria-atomic="true">
-    <div class="source-line"><span id="host-result"></span><span id="origin"></span></div>
-    <div class="dest">
-     <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="7" cy="32" r="4"/><path d="M11 32h11a5 5 0 0 0 0-10h-7a5 5 0 0 1 0-10h21m-6-6 6 6-6 6"/></svg>
-     <strong id="destination"></strong>
-    </div>
-    <p id="reason"></p>
-   </div>
-   <button class="text-button" id="customize" data-t="customize">Назначить маршрут</button>
-   <div class="options">
-    <label class="switch"><input type="checkbox" role="switch" id="geo" checked><span data-t="geo">GeoIP для остальных сайтов</span></label>
-    <div id="geo-settings">
-     <label class="small" for="country" data-t="suppose">Для проверки предположим, что GeoIP определил</label>
-     <select id="country"><option value="unknown" data-t="unknown"></option><option value="us" data-t="us"></option><option value="other" data-t="other"></option></select>
-    </div>
-    <p class="small" data-t="dry"></p>
-    <details>
-     <summary data-t="sim"></summary>
-     <label class="checkline"><input type="checkbox" id="directRU"><span data-t="directRU"></span></label>
-     <label class="checkline"><input type="checkbox" id="directLV"><span data-t="directLV"></span></label>
-     <p class="small" data-t="simHelp"></p>
-    </details>
-   </div>
+   <p id="why"></p>
   </div>
-  <section class="panel library" aria-labelledby="library-title">
-   <div class="bar">
-    <h2 id="library-title" data-t="rules">Правила по доменам</h2>
-    <button class="text-button add" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg><span data-t="add">Добавить</span></button>
+  <details id="other">
+   <summary data-t="another">Проверить другой сайт</summary>
+   <div class="lookup">
+    <input id="address" type="text" inputmode="url" dir="ltr" spellcheck="false" autocorrect="off" autocapitalize="none" autocomplete="off" maxlength="2048" placeholder="Например, walmart.com" enterkeyhint="go" aria-describedby="invalid">
+    <button id="check" data-t="check">Проверить</button>
    </div>
-   <div class="segments" role="group" aria-labelledby="library-title">
-    <button id="tab-us" data-group="us" aria-pressed="true"></button>
-    <button id="tab-except" data-group="except" aria-pressed="false"></button>
-    <button id="tab-user" data-group="user" aria-pressed="false"></button>
-   </div>
-   <div class="filters">
-    <select id="category"></select>
-    <input type="search" id="filter" maxlength="255" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">
-   </div>
-   <div id="list-info" class="small"></div>
-   <div class="domains" id="domains"></div>
-   <div class="bar pagination">
-    <button id="previous" class="step"><span aria-hidden="true">‹</span></button>
-    <span class="small" id="range"></span>
-    <button id="next" class="step"><span aria-hidden="true">›</span></button>
-   </div>
-   <p id="storage" class="small" hidden></p>
-  </section>
+   <p id="invalid" role="alert"></p>
+  </details>
  </section>
- <details class="support">
-  <summary data-t="how">Как выбирается маршрут</summary>
-  <ol><li data-t="first"></li><li data-t="second"></li><li data-t="third"></li><li data-t="fourth"></li></ol>
-  <p class="small" id="snapshot"></p>
-  <div id="downloads"></div>
- </details>
+ <div id="actions" hidden>
+  <p class="note" data-t="demoOnly">Это пример. Настройки вашего VPN остаются прежними.</p>
+  <button class="primary" id="try" data-t="try">Попробовать в Shadowrocket</button>
+  <a id="rules" href="editor.html?lang=ru&amp;v=2" data-t="rules">Редактор правил</a>
+ </div>
 </main>
-<dialog id="editor" aria-labelledby="edit-title">
- <button class="close" data-close aria-label="Закрыть">×</button>
- <h2 id="edit-title" data-t="entry"></h2>
- <label for="name" data-t="domain"></label>
- <input type="text" id="name" dir="ltr" maxlength="253" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="example.com">
- <label for="route" data-t="policy"></label>
- <select id="route"></select>
- <label class="checkline"><input type="checkbox" id="exact"> <span data-t="exact"></span></label>
- <p class="small" data-t="saved"></p>
- <p id="edit-error" class="error" role="alert"></p>
- <div class="actions"><button id="delete" class="text-button danger" data-t="remove"></button><button id="save" class="primary" data-t="save"></button></div>
-</dialog>
-<dialog id="builder" aria-labelledby="profile-title">
- <button class="close" data-close aria-label="Закрыть">×</button>
- <h2 id="profile-title" data-t="prepare"></h2>
- <p data-t="localFile"></p>
- <div class="summary" id="build-summary"></div>
- <label for="file" data-t="choose"></label>
- <input id="file" type="file">
- <label class="checkline"><input type="checkbox" id="restore"> <span data-t="restore"></span></label>
- <p id="file-error" role="alert" class="error"></p>
- <a class="primary" id="download" hidden download="TOLF-US-Pilot.conf" data-t="get"></a>
- <p class="small" data-t="care"></p>
- <details id="snippet"><summary data-t="snippet"></summary>
-  <pre id="block"></pre><a id="save-block" class="text-button" download="TOLF-US-rules.txt" data-t="saveBlock"></a>
- </details>
+<dialog id="trial" aria-labelledby="trial-heading">
+ <button id="close" type="button" aria-label="Закрыть">×</button>
+ <h2 id="trial-heading" tabindex="-1"></h2>
+ <div id="start">
+  <p data-t="find">В «Файлах» выберите TOLF Shadowrocket.conf. Мы добавим маршруты для США в отдельную копию.</p>
+  <input id="profile" type="file" hidden>
+  <button id="choose" class="primary" data-t="choose">Выбрать файл TOLF</button>
+  <p id="error" role="alert"></p>
+  <p class="note" data-t="local">Файл обрабатывается на устройстве. Исходный профиль не изменится.</p>
+  <details id="missing">
+   <summary data-t="noFile">Где взять файл?</summary>
+   <p data-t="obtain"></p>
+   <a target="_blank" rel="noopener noreferrer" id="account" data-t="account" href="/?lang=ru"></a>
+  </details>
+ </div>
+ <div id="ready" hidden>
+  <p id="next"></p>
+  <button id="share" class="primary" hidden data-t="share"></button>
+  <a id="save-copy" class="primary" download="TOLF-US-Pilot.conf" data-t="download"></a>
+  <p class="note" data-t="private"></p>
+  <p id="share-status" role="status"></p>
+  <ol>
+   <li id="open-file" data-t="openFile"></li>
+   <li data-t="use"></li>
+   <li data-t="connect"></li>
+  </ol>
+  <p class="note" data-t="revert"></p>
+ </div>
 </dialog>
 </body></html>

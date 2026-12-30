@@ -145,8 +145,7 @@
   const file=$('file').files[0],ticket=sequence;
   if(!file)return;
   try{
-   if(!/\.conf$/i.test(file.name)||file.size>2097152)throw Error('badFile');
-   const contents=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+   const contents=await api.readProfile(file);
    if(ticket!==sequence||!$('builder').open)return;
    const remove=$('restore').checked;
    const copy=api.patch(contents,custom,$('geo').checked,remove);
@@ -160,6 +159,7 @@
  function render(){
   document.documentElement.lang=lang;
   document.title='TOLF · '+t('title');
+  $('back-demo').href='./?lang='+lang+'&v=2';
   document.querySelector('.brand').href='https://tolf.is/'+lang+'/';
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
   for(const el of document.querySelectorAll('[data-lang]'))el.setAttribute('aria-pressed',String(el.dataset.lang===lang));

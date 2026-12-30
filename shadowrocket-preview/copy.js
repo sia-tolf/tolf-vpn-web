@@ -1,7 +1,8 @@
 'use strict';
 globalThis.SRLabels={
- title:['Маршруты Shadowrocket','Shadowrocket routes','Shadowrocket maršruti'],
- subtitle:['Пробная версия. Изменения действуют только в вашей копии профиля.','Preview. Changes apply only to your copy of the profile.','Izmēģinājuma versija. Izmaiņas attiecas tikai uz jūsu profila kopiju.'],
+ title:['Редактор правил','Rule editor','Noteikumu redaktors'],
+ backDemo:['К примерам','Back to examples','Atpakaļ pie piemēriem'],
+ subtitle:['Чтобы применить свои правила, соберите копию профиля здесь.','Build your profile copy here to use your own rules.','Lai lietotu savus noteikumus, izveidojiet profila kopiju šeit.'],
  prepare:['Собрать профиль','Build profile','Izveidot profilu'],
  test:['Проверить домен','Check a domain','Pārbaudīt domēnu'],
  customize:['Назначить маршрут','Set route','Izvēlēties maršrutu'],

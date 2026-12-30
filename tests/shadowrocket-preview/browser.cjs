@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),shots=process.env.PREVIEW_SCREENSHOTS;
 require('../../js/shadowrocket-config.js');
-const pageUrl='https://vpn.tolf.is/shadowrocket-preview/?lang=ru&v=1';
+const pageUrl='https://vpn.tolf.is/shadowrocket-preview/?lang=ru&v=2';
 const live=process.env.SR_LIVE==='1';
 async function start(browser,width,height,colorScheme){
  const context=await browser.newContext({viewport:{width,height},colorScheme,hasTouch:width<=1366,acceptDownloads:true,serviceWorkers:'block'});
@@ -16,7 +16,7 @@ async function start(browser,width,height,colorScheme){
   if(url.protocol==='blob:')return route.continue();
   requests.push(request.url());
   if(request.method()!=='GET'||url.origin!=='https://vpn.tolf.is'||
-    !/^\/(?:shadowrocket-preview\/(?:index.html|[\w-]+\.(?:css|js)|lists\/[A-Za-z0-9-]+\.txt)?|welcome-preview\/(?:(?:preview|chrome)\.css|assets\/tolf-[\w-]+\.svg)|favicon\.ico)$/.test(url.pathname)){
+    !/^\/(?:shadowrocket-preview\/(?:(?:index|editor)\.html|[\w-]+\.(?:css|js)|lists\/[A-Za-z0-9-]+\.txt)?|welcome-preview\/(?:(?:preview|chrome)\.css|assets\/tolf-[\w-]+\.svg)|favicon\.ico)$/.test(url.pathname)){
    errors.push('Unexpected request '+url.pathname);
    return route.abort();
   }
@@ -28,7 +28,7 @@ async function start(browser,width,height,colorScheme){
  });
  const response=await page.goto(pageUrl,{timeout:15000});
  assert.equal(response.status(),200);
- await page.waitForSelector('#workspace:visible');
+ await page.waitForSelector('#demo:visible');
  await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
  return {context,page,errors,requests};
 }
@@ -108,12 +108,110 @@ async function exercise(app){
  assert.equal(await txt('destination'),'Зависит от GeoIP');
  assert.equal(await page.evaluate(()=>localStorage.getItem('tolf.sr-pilot.v1')),null);
 }
+
+async function demo(app,width){
+ const {page,requests}=app,txt=id=>page.locator('#'+id).textContent();
+ assert.equal(await page.locator('input:visible,select:visible').count(),0);
+ assert.equal(await page.locator('[data-example]').count(),3);
+ assert.equal(await txt('site'),'usps.com');
+ assert.equal(await txt('via'),'Нью-Йорк');
+ assert.doesNotMatch(await page.innerText('body'),/GeoIP|FINAL|US-[1-4]|\.conf|TOLF_New_York|US-EXCEPT/);
+ for(const [lang,city] of [['en','New York'],['lv','Ņujorka'],['ru','Нью-Йорк']]){
+  await page.click('[data-lang='+lang+']');
+  assert.equal(await txt('via'),city);
+  assert.equal(await txt('site'),'usps.com');
+  assert.ok((await page.getAttribute('#rules','href')).includes('lang='+lang));
+  const size=await page.evaluate(()=>[document.documentElement.scrollWidth,innerWidth,Math.ceil(document.getElementById('try').getBoundingClientRect().bottom),innerHeight]);
+  assert.ok(size[0]<=size[1],width+' demo overflow');
+  assert.ok(size[2]<=size[3],width+' '+lang+' button '+size[2]+' > '+size[3]);
+  if(lang==='ru')console.log(width+'x'+size[3]+' CTA bottom '+size[2]);
+ }
+ if(width===320||width===390){
+  await page.click('#other summary');await page.fill('#address','w'.repeat(60)+'.example.org');
+  await page.click('#check');
+  assert.equal(await txt('via'),'При подключении');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.click('[data-example="usps.com"]');
+ }
+ if(width!==1366&&width!==390)return;
+ const start=requests.length;
+ await page.click('[data-example="2gis.com"]');
+ assert.equal(await txt('via'),'Москва');
+ await page.click('[data-example="zoom.us"]');
+ assert.equal(await txt('via'),'Как обычно');
+ await page.click('#other summary');await page.fill('#address','192.168.10.1');
+ await page.click('#check');
+ assert.equal(await page.getAttribute('#address','aria-invalid'),'true');
+ await page.fill('#address','https://shop.walmart.com/cart?tmp=private');
+ await page.press('#address','Enter');
+ assert.equal(await txt('site'),'shop.walmart.com');
+ assert.equal(await txt('via'),'Нью-Йорк');
+ assert.ok(await page.isHidden('#address'));
+ for(const [host,text] of [['example.org','При подключении'],['www.tolf.is','Без VPN'],['storage.googleapis.com','Москва']]){
+  await page.click('#other summary');await page.fill('#address',host);await page.click('#check');
+  assert.equal(await txt('via'),text);
+ }
+ await page.click('[data-example="usps.com"]');
+ await page.click('#try');
+ await shot(page,'choose-'+width);
+ assert.ok(await page.isVisible('#choose'));
+ assert.ok(await page.isHidden('#ready'));
+ assert.equal(await page.locator('#trial input:visible,#trial select:visible').count(),0);
+ await page.click('#missing summary');
+ assert.ok((await page.getAttribute('#account','href')).startsWith('/?lang=ru'));
+ const content=TolfShadowrocketConfig.build('srdemo','SyntheticOnly2026',false,['RU','LV']);
+ const select=buffer=>page.setInputFiles('#profile',{name:'TOLF.conf',mimeType:'text/plain',buffer:Buffer.from(buffer)});
+ await select('invalid');
+ await page.waitForSelector('#error:not(:empty)');
+ assert.ok(await page.isHidden('#ready'));
+ const [picker]=await Promise.all([page.waitForEvent('filechooser'),page.click('#choose')]);
+ await picker.setFiles({name:'original.conf',mimeType:'text/plain',buffer:Buffer.from(content)});
+ await page.waitForSelector('#save-copy:visible');
+ assert.ok(await page.isHidden('#start'));
+ assert.doesNotMatch(await page.innerText('#trial'),/GEOIP|US-EXCEPT|SyntheticOnly2026/);
+ await shot(page,'save-'+width);
+ const [download]=await Promise.all([page.waitForEvent('download'),page.click('#save-copy')]);
+ assert.equal(download.suggestedFilename(),'TOLF-US-Pilot.conf');
+ const exported=fs.readFileSync(await download.path(),'utf8');
+ assert.equal(exported,await page.evaluate(src=>window.SRRules.patch(src,[],true),content));
+ await page.click('#close');
+ await page.waitForSelector('#save-copy:not([href])',{state:'attached'});
+ await page.click('#try');await select(exported);
+ await page.waitForSelector('#error:not(:empty)');
+ assert.match(await txt('error'),/уже есть/);
+ await page.click('#close');
+ // Synthetic share target. Exercise cancellation and fallback without sending files.
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'canShare',{value:data=>data.files.length===1});
+  Object.defineProperty(navigator,'share',{value:async data=>{
+   window.testName=data.files[0].name;
+   if(!window.cancelled){window.cancelled=true;throw new DOMException('cancel','AbortError')}
+   throw new Error('share unsupported');
+  }});
+ });
+ await page.click('#try');await select(content);
+ await page.waitForSelector('#share:visible');
+ await page.click('#share');
+ assert.equal(await page.evaluate(()=>window.testName),'TOLF-US-Pilot.conf');
+ assert.ok(await page.isVisible('#share'));
+ await page.click('#share');
+ assert.ok(await page.isHidden('#share'));
+ assert.ok(await page.isVisible('#open-file'));
+ await page.click('#close');
+ assert.ok(!await page.evaluate(()=>JSON.stringify(localStorage).includes('SyntheticOnly2026')));
+ assert.equal(requests.length,start,'Demo and export run locally');
+}
+
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
   for(const [width,height,theme] of [[1366,890,'light'],[1280,720,'light'],[1024,768,'light'],[768,1024,'dark'],[390,844,'light'],[320,568,'dark']]){
    const app=await start(browser,width,height,theme);
    const {page,context,errors}=app;
+   await shot(page,'demo-'+width);
+   await demo(app,width);
+   await page.click('#rules');await page.waitForSelector('#workspace:visible');
+   assert.ok(page.url().includes('editor.html?lang=ru&v=2'));
    await shot(page,String(width));
    assert.deepEqual(errors,[]);
    assert.equal(await page.textContent('#destination'),'Нью-Йорк');
@@ -127,7 +225,11 @@ async function exercise(app){
     assert.ok(dim.scroll<=dim.inner,width+' '+lang+' overflow '+dim.scroll);
     if(lang==='ru')console.log(width+'x'+height+' '+theme+' panel bottom '+dim.bottom);
    }
-   if(width===1366||width===390)await exercise(app);
+   if(width===1366||width===390){
+    await exercise(app);
+    await page.click('[data-lang=lv]');await page.click('#back-demo');await page.waitForSelector('#demo:visible');
+    assert.equal(await page.textContent('#via'),'Ņujorka');
+   }
    assert.deepEqual(errors,[]);
    await context.close();
   }

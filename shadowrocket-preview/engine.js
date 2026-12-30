@@ -120,5 +120,9 @@
   }
   return bom+lines.join(nl);
  }
- globalThis.SRRules=Object.freeze({hostname,resolve,edits,ordered,block,patch,builtins,policies,byDomain});
+ async function readProfile(file){
+  if(!file||!(/\.conf$/i.test(file.name))||file.size>2097152)invalid('badFile');
+  return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+ }
+ globalThis.SRRules=Object.freeze({hostname,resolve,edits,ordered,block,patch,readProfile,builtins,policies,byDomain});
 })();

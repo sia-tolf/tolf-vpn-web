@@ -4,6 +4,17 @@ The preview is standalone at `/shadowrocket-preview/?lang=ru`. It never issues
 a profile, edits a subscription or changes a user's account. Use only synthetic
 profiles in automated tests. The preview has no network access to the API.
 
+The initial screen compares example sites using the standard pilot. Visitors
+can also enter a hostname. No site is contacted. When its route depends on
+the IP, the page says that the app will decide on connection. The explicit
+trial action creates a separate copy of the user's original TOLF profile on
+the device. It uses standard US rules with GeoIP enabled. The native share
+menu is optional and opens only when the user requests it.
+
+The full simulator and rule editor live at `/shadowrocket-preview/editor.html`.
+Saved edits apply to copies exported from that page only. The simple trial
+refuses previously modified pilot files to avoid replacing custom US rules.
+
 ## Rule sources and review
 
 The five files in `shadowrocket-preview/lists/` contain manually selected
