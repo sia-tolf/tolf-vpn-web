@@ -49,7 +49,7 @@ async function setup(browser,width,height=900,options={}){
      const footer=await page.locator('.sticky-footer').boundingBox();assert.ok(Math.max(...boxes.map(b=>b.bottom))<=footer.y,'Footer does not cover cards');
     }
    }
-   assert.match(await page.locator('.vpn').innerText(),/маршрутизац/);assert.doesNotMatch(await page.locator('.vpn').innerText(),/защищённый туннель|любых сайтов/);
+   assert.match(await page.locator('.vpn').innerText(),/сам выбирает маршрут/);assert.doesNotMatch(await page.locator('.vpn').innerText(),/защищённый туннель|любых сайтов/);
    assert.match(await page.locator('.dns').innerText(),/Не заменяет VPN/);assert.match(await page.locator('.dns').innerText(),/оплаченный VPN-трафик/);
    assert.match(await page.locator('.configurator').innerText(),/Бесплатно, без регистрации/);
    for(const size of await page.locator('.features li').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize))))assert.ok(size>=16);

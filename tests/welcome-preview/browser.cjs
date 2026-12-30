@@ -49,7 +49,7 @@ async function setup(browser,width,height=1024,options={}){
    assert.equal(await page.locator('.topbar').evaluate(el=>getComputedStyle(el).position),'sticky');
    assert.equal(await page.locator('.sticky-footer').evaluate(el=>getComputedStyle(el).position),'sticky');
    if(width<=1100){await page.locator('.footer-menu-toggle').click();assert.equal(await page.locator('.footer-links').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('.footer-links').isVisible(),false);}
-   assert.equal(await page.locator('form,input,#account-screen,#setup-screen,dialog').count(),0);
+   assert.equal(await page.locator('form,input,#account-screen,#setup-screen,dialog[open]').count(),0);
    async function follow(selector,route,params){
     await Promise.all([page.waitForURL(u=>u.pathname===route,{timeout:5000}),page.locator(selector).click()]);
     assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),params);
@@ -84,9 +84,10 @@ async function setup(browser,width,height=1024,options={}){
    for(const [choice,pathname] of [['quick','/quick/'],['manual','/']]){
     await home();await page.locator('.member-card').waitFor({timeout:4000});
     assert.equal(await page.locator('#page-title').innerText(),'Мой VPN');
+    assert.equal(await page.locator('.member-card [data-prices]').getAttribute('href'),'/welcome-preview/prices/?lang=ru');
     assert.equal(await page.locator('.signin').isVisible(),false);
     assert.equal(await page.locator('.quick .path-title').innerText(),'Подключиться');
-    assert.equal(await page.getByRole('button',{name:/Попробовать бесплатно/}).count(),0);
+    assert.equal(await page.getByRole('button',{name:/Попробовать|1 ГБ/}).count(),0);
     if(process.env.PREVIEW_SCREENSHOTS&&choice==='quick'){
      const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});
      await page.screenshot({path:path.join(folder,'member-'+width+'.png'),fullPage:true});

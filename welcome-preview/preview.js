@@ -4,12 +4,12 @@ const copy = {
   "ru": {
     "telegramLogin": "Войти через Telegram",
     "title": "VPN без подписки и лишних переключений",
-    "benefit1Title": "Платите за гигабайты",
-    "benefit1Text": "Покупайте трафик, когда он нужен.",
-    "benefit2Title": "Остаток не сгорает",
-    "benefit2Text": "Оплаченные гигабайты остаются у вас.",
-    "benefit3Title": "Сначала попробуйте",
-    "benefit3Text": "1 ГБ без карты, один раз на аккаунт.",
+    "benefit1Title": "Автоматическая маршрутизация",
+    "benefit1Text": "Открывайте российские и зарубежные сайты без переключения VPN.",
+    "benefit2Title": "Оплата за гигабайты",
+    "benefit2Text": "Покупайте трафик, когда он нужен. Ежемесячной платы нет.",
+    "benefit3Title": "Остаток не сгорает",
+    "benefit3Text": "Даже через год вы сможете использовать оставшиеся гигабайты.",
     "signIn": "Войти",
     "password": "Логин и пароль",
     "signInNote": "Выберите способ входа, который вы уже используете в TOLF.",
@@ -21,38 +21,32 @@ const copy = {
     "myAccount": "Мой аккаунт →",
     "billing": "Трафик и оплата →",
     "recommended": "БЫСТРЫЙ СТАРТ",
-    "quickTitle": "Попробовать бесплатно",
-    "quickDescription": "Быстрое подключение: подберём настройки для вашего устройства.",
-    "quickFoot": "1 ГБ без банковской карты →",
+    "quickTitle": "Попробовать 1 ГБ бесплатно",
+    "quickDescription": "Подберём настройки для вашего устройства.",
+    "quickFoot": "Без карты, один раз на аккаунт →",
     "yourRules": "ВАШИ НАСТРОЙКИ",
     "manualTitle": "Настроить самостоятельно",
     "manualDescription": "Выберите приложение, протокол и правила маршрутизации под свои задачи.",
     "manualFoot": "Для тех, кто хочет управлять деталями →",
-    "footerMenu": "Меню",
-    "footerVpn": "VPN",
-    "footerPrivacy": "Конфиденциальность",
-    "footerTerms": "Пользовательское соглашение",
-    "footerContact": "Контакты",
-    "footerWhy": "Почему TOLF?",
-    "footerGuides": "Инструкции",
-    "footerArchitecture": "Архитектура",
-    "footerSitemap": "Карта сайта",
     "memberTitle": "Мой VPN",
     "connect": "Подключиться",
     "memberQuick": "Быстрая настройка на этом устройстве",
     "memberQuickFoot": "Использовать существующий аккаунт →",
     "pageTitle": "TOLF · Вариант главной страницы",
-    "pathsTitle": "Как вам удобнее?"
+    "pathsTitle": "Как вам удобнее?",
+    "benefit1Action": "Как это работает?",
+    "benefit2Action": "Цены и калькулятор",
+    "benefit3Action": "Пример расчёта"
   },
   "en": {
     "telegramLogin": "Sign in with Telegram",
     "title": "A VPN without subscriptions or constant switching",
-    "benefit1Title": "Pay for gigabytes",
-    "benefit1Text": "Buy traffic when you need it.",
-    "benefit2Title": "Your balance never expires",
-    "benefit2Text": "Unused paid gigabytes stay yours.",
-    "benefit3Title": "Try it first",
-    "benefit3Text": "1 GB, no card, once per account.",
+    "benefit1Title": "Automatic routing",
+    "benefit1Text": "Open Russian and international sites without switching VPN servers.",
+    "benefit2Title": "Pay by the gigabyte",
+    "benefit2Text": "Buy data when you need it. There is no monthly fee.",
+    "benefit3Title": "Your data never expires",
+    "benefit3Text": "Take a year off and your unused gigabytes will still be there.",
     "signIn": "Sign in",
     "password": "Username and password",
     "signInNote": "Choose the sign-in method you already use for TOLF.",
@@ -64,38 +58,32 @@ const copy = {
     "myAccount": "My account →",
     "billing": "Traffic and payments →",
     "recommended": "QUICK START",
-    "quickTitle": "Try it free",
-    "quickDescription": "Quick setup: we’ll find the right settings for your device.",
-    "quickFoot": "1 GB, no payment card needed →",
+    "quickTitle": "Try 1 GB for free",
+    "quickDescription": "We’ll choose the settings for your device.",
+    "quickFoot": "No card required, once per account →",
     "yourRules": "YOUR SETTINGS",
     "manualTitle": "Set it up yourself",
     "manualDescription": "Choose the app, protocol and routing rules that suit your needs.",
     "manualFoot": "For those who want control over the details →",
-    "footerMenu": "Menu",
-    "footerVpn": "VPN",
-    "footerPrivacy": "Privacy",
-    "footerTerms": "User agreement",
-    "footerContact": "Contact",
-    "footerWhy": "Why TOLF?",
-    "footerGuides": "Guides",
-    "footerArchitecture": "Architecture",
-    "footerSitemap": "Sitemap",
     "memberTitle": "My VPN",
     "connect": "Connect",
     "memberQuick": "Quick setup on this device",
     "memberQuickFoot": "Use your existing account →",
     "pageTitle": "TOLF · Homepage preview",
-    "pathsTitle": "How would you like to connect?"
+    "pathsTitle": "How would you like to connect?",
+    "benefit1Action": "How does it work?",
+    "benefit2Action": "Prices and calculator",
+    "benefit3Action": "See an example"
   },
   "lv": {
     "telegramLogin": "Pierakstīties ar Telegram",
     "title": "VPN bez abonēšanas un liekas pārslēgšanās",
-    "benefit1Title": "Maksājiet par gigabaitiem",
-    "benefit1Text": "Pērciet datus, kad tie nepieciešami.",
-    "benefit2Title": "Atlikumam nav termiņa",
-    "benefit2Text": "Neizmantotie gigabaiti paliek jums.",
-    "benefit3Title": "Vispirms izmēģiniet",
-    "benefit3Text": "1 GB bez kartes, vienu reizi kontam.",
+    "benefit1Title": "Automātiska maršrutēšana",
+    "benefit1Text": "Atveriet Krievijas un citu valstu vietnes, nepārslēdzot VPN serverus.",
+    "benefit2Title": "Maksa par gigabaitiem",
+    "benefit2Text": "Pērciet datus, kad tie ir vajadzīgi. Nav ikmēneša maksas.",
+    "benefit3Title": "Dati bez termiņa",
+    "benefit3Text": "Atlikušos gigabaitus varēsiet izmantot arī pēc gada.",
     "signIn": "Ienākt",
     "password": "Lietotājvārds un parole",
     "signInNote": "Izvēlieties veidu, kā parasti piesakāties TOLF.",
@@ -107,28 +95,22 @@ const copy = {
     "myAccount": "Mans konts →",
     "billing": "Dati un maksājumi →",
     "recommended": "ĀTRAIS STARTS",
-    "quickTitle": "Izmēģināt bez maksas",
-    "quickDescription": "Ātrā pieslēgšanās: piemeklēsim iestatījumus jūsu ierīcei.",
-    "quickFoot": "1 GB bez maksājumu kartes →",
+    "quickTitle": "Izmēģiniet 1 GB bez maksas",
+    "quickDescription": "Piemeklēsim iestatījumus jūsu ierīcei.",
+    "quickFoot": "Bez kartes, vienu reizi katram kontam →",
     "yourRules": "JŪSU IESTATĪJUMI",
     "manualTitle": "Iestatīt patstāvīgi",
     "manualDescription": "Izvēlieties savām vajadzībām atbilstošu lietotni, protokolu un maršrutēšanas noteikumus.",
     "manualFoot": "Tiem, kuri vēlas pārvaldīt detaļas →",
-    "footerMenu": "Izvēlne",
-    "footerVpn": "VPN",
-    "footerPrivacy": "Privātums",
-    "footerTerms": "Lietotāja līgums",
-    "footerContact": "Kontakti",
-    "footerWhy": "Kāpēc TOLF?",
-    "footerGuides": "Instrukcijas",
-    "footerArchitecture": "Arhitektūra",
-    "footerSitemap": "Vietnes karte",
     "memberTitle": "Mans VPN",
     "connect": "Pieslēgties",
     "memberQuick": "Ātrā iestatīšana šajā ierīcē",
     "memberQuickFoot": "Izmantot esošo kontu →",
     "pageTitle": "TOLF · Sākumlapas variants",
-    "pathsTitle": "Kā jums ērtāk?"
+    "pathsTitle": "Kā jums ērtāk?",
+    "benefit1Action": "Kā tas darbojas?",
+    "benefit2Action": "Cenas un kalkulators",
+    "benefit3Action": "Aprēķina piemērs"
   }
 };
 const $=id=>document.getElementById(id);
@@ -137,21 +119,14 @@ let lang=Object.hasOwn(copy,params.get('lang'))?params.get('lang'):'ru';
 let member=false;
 const t=key=>copy[lang][key];
 function render(){
- document.documentElement.lang=lang;document.title=t('pageTitle');
+ const chrome=window.welcomeChrome;
+ chrome.render(lang);
+ for(const a of document.querySelectorAll('[data-prices]'))a.href=chrome.link('/welcome-preview/prices/',lang);
+ document.title=t('pageTitle');
  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=t(node.dataset.copy));
- document.querySelectorAll('[data-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===lang)));
- document.querySelector('.languages').setAttribute('aria-label',({ru:'Язык',en:'Language',lv:'Valoda'})[lang]);
- document.querySelector('.brand').href='https://tolf.is/'+lang+'/';
- $('about-link').href='https://vpn.tolf.is/'+lang+'/';
- for(const link of document.querySelectorAll('[data-footer-route]')){
-  const route=link.dataset.footerRoute;link.href='https://vpn.tolf.is/'+(route==='terms'&&lang==='ru'?'lv':lang)+'/'+route+(route==='guides'?'/':'.html');
- }
- for(const link of document.querySelectorAll('[data-home-route]'))link.href='https://tolf.is/'+lang+'/'+link.dataset.homeRoute+'.html';
  $('member-account-link').href='https://vpn.tolf.is/account/?lang='+lang;$('member-billing-link').href='https://vpn.tolf.is/billing/?lang='+lang;
  document.querySelector('.benefits').setAttribute('aria-label',({ru:'Преимущества TOLF',en:'TOLF benefits',lv:'TOLF priekšrocības'})[lang]);
  document.querySelector('.paths').setAttribute('aria-label',t('pathsTitle'));
- document.querySelector('.footer-links').setAttribute('aria-label',({ru:'Ссылки',en:'Footer',lv:'Saites'})[lang]);
- $('year').textContent=String(new Date().getFullYear());
  document.querySelector('.signin').hidden=member;document.querySelector('.member-card').hidden=!member;
  document.querySelector('.benefits').hidden=member;
  $('page-title').textContent=t(member?'memberTitle':'title');
@@ -162,14 +137,8 @@ function render(){
  const url=new URL(location.href);
  url.searchParams.set('lang',lang);
  for(const name of ['state','screen','path','method'])url.searchParams.delete(name);
- history.replaceState(null,'',url.pathname+url.search);
+ history.replaceState(null,'',url.pathname+url.search+url.hash);
 }
-const footerMenu=document.querySelector('.footer-menu-toggle'),footerInner=document.querySelector('.footer-inner');
-function closeFooter(){footerInner.classList.remove('menu-open');footerMenu.setAttribute('aria-expanded','false');}
-footerMenu.onclick=()=>{const open=footerInner.classList.toggle('menu-open');footerMenu.setAttribute('aria-expanded',String(open));};
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&footerInner.classList.contains('menu-open')){closeFooter();footerMenu.focus();}});
-document.addEventListener('click',event=>{if(!footerInner.contains(event.target))closeFooter();});
-
 // Both previews use the site's account form. The Telegram shortcut opens the same
 // browser confirmation page as the Telegram link inside that form.
 function accountUrl(mode, method, path) {
