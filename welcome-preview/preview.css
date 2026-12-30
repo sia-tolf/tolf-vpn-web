@@ -26,7 +26,7 @@ h1{font-size:clamp(28px,2.9vw,38px);line-height:1.15;letter-spacing:-.035em;font
 .method-icon{width:19px;height:19px;flex:0 0 19px;display:flex;align-items:center;justify-content:center}
 .method-icon.telegram{color:#229ed9}.method-icon.telegram svg{stroke-width:1.3}
 .chevron{margin-left:auto;font-size:20px;font-weight:400;color:#797e88;line-height:1}
-.proposed-note,.chosen-mode{font-size:12px;line-height:18px;margin:10px 0;color:var(--muted)}.chosen-mode{color:var(--brand);font-weight:600}
+.proposed-note{font-size:12px;line-height:18px;margin:10px 0;color:var(--muted)}
 .signup{border-top:1px solid var(--line);padding-top:12px;margin-top:auto;font-size:13px;line-height:1.5;display:flex;gap:5px;flex-wrap:wrap;color:var(--muted)}
 .text-button{border:0;background:none;color:var(--brand);padding:0;font-size:inherit;font-weight:650}.text-button:hover{text-decoration:underline}
 .paths{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
@@ -47,7 +47,7 @@ h1{font-size:clamp(28px,2.9vw,38px);line-height:1.15;letter-spacing:-.035em;font
  .shell{padding-inline:20px}.intro{padding:24px 0}.intro h1{font-size:34px}
  .benefits{grid-template-columns:1fr;gap:16px;margin-top:22px}.benefit{padding-top:12px}.benefit h2{font-size:21px}
  .workspace{grid-template-columns:1fr;gap:22px;min-height:0}.signin{padding:22px}.section-heading{margin-bottom:18px}.methods{gap:8px}.method{min-height:48px}
- .paths{gap:16px}.path-card{min-height:220px;padding:24px}.path-title{font-size:27px}.proposed-note,.chosen-mode{margin-block:12px}.signup{padding-top:14px}
+ .paths{gap:16px}.path-card{min-height:220px;padding:24px}.path-title{font-size:27px}.proposed-note{margin-block:12px}.signup{padding-top:14px}
  
 }
 @media(prefers-color-scheme:dark){
@@ -55,25 +55,4 @@ h1{font-size:clamp(28px,2.9vw,38px);line-height:1.15;letter-spacing:-.035em;font
  .benefit{border-top-color:#49627e}.benefit p,.manual .path-description{color:#e0e3e9}.manual .card-tag,.manual .card-bottom{color:#d2d7df}.quick{background:#0c3f85;border-color:#2865b0}.quick:hover{background:#0a3673;border-color:#4683cb}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-.member-card{padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-width:0}.member-badge{font-size:12px;color:var(--brand);margin:0 0 22px}.balance-label{font-size:14px;color:var(--muted);margin:0}.balance-placeholder{font-size:32px;font-weight:650;margin:5px 0}.member-note{font-size:14px;margin:0 0 20px;color:var(--muted)}.member-link{padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--brand)}.member-card .proposed-note{margin-top:auto}
-.account-screen,.setup-screen{padding:14px 0 18px}.screen-back{display:inline-block;font-size:13px;margin:0 0 10px}.account-card,.setup-card{max-width:510px;margin-inline:auto;padding:22px 26px;background:var(--surface);border:1px solid var(--line);border-radius:18px}.route-caption{font-size:12px;font-weight:650;color:var(--brand);margin:0 0 8px}.account-card h1,.setup-card h1{font-size:28px;line-height:1.15;letter-spacing:-.025em;margin:0 0 8px}.account-subtitle{font-size:14px;margin:0 0 14px;color:var(--muted)}.account-methods{display:flex;gap:6px;margin-bottom:15px}.account-methods button{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px;flex:1;white-space:nowrap}.account-methods button[aria-pressed=true]{color:var(--brand);background:var(--tint);border-color:var(--brand)}.account-fields{display:grid;gap:6px}.account-fields label,.setup-fields label{font-size:14px;font-weight:600}.account-fields input,.setup-fields select{width:100%;height:44px;padding:9px 11px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit}.account-fields input+label{margin-top:5px}.account-fields input[readonly]{cursor:default}.account-fields input::placeholder{color:var(--muted)}.account-method-help{font-size:14px;color:var(--muted);margin:6px 0 18px}.account-agreement{display:flex;align-items:center;gap:8px;font-size:12px;margin:14px 0}.account-agreement input{width:18px;height:18px;flex:0 0 18px;accent-color:#0c3f85}.account-card .dialog-primary{margin-top:14px;min-height:44px;padding:10px 14px}.account-switch{font-size:13px;margin:14px 0 0}.account-demo-note{font-size:11px;line-height:1.4;margin:13px 0 0;color:var(--muted)}.setup-fields{display:grid;gap:7px;margin-top:20px}.setup-fields #manual-fields{display:grid;gap:7px}.setup-fields label:not(:first-child){margin-top:10px}.setup-card .dialog-primary{margin-top:20px}@media(max-width:700px){.account-screen,.setup-screen{padding-top:18px}.account-card,.setup-card{padding:22px 18px}.account-methods{gap:4px}.account-methods button{font-size:12px;padding-inline:7px}.account-card h1,.setup-card h1{font-size:27px}}
-/* Keep the account form readable without the sticky footer covering its controls. */
-.account-screen,.setup-screen{padding:8px 0 12px}.screen-back{margin-bottom:6px}.account-card,.setup-card{padding:18px 24px}.route-caption{margin-bottom:6px}.account-card h1,.setup-card h1{margin-bottom:6px}.account-subtitle{margin-bottom:10px}.account-methods{margin-bottom:10px}.account-agreement{margin-block:10px}.account-card .dialog-primary{margin-top:10px}.account-switch{margin-top:10px}.account-demo-note{margin-top:9px}@media(max-width:700px){.account-screen,.setup-screen{padding-top:14px}.account-card,.setup-card{padding:20px 18px}}
-
-#login-case-note{font-size:12px;line-height:1.4;color:var(--muted);margin:0 0 3px}
-.account-fields label{line-height:1.35}
-.account-agreement{align-items:flex-start;line-height:1.5}
-.account-agreement label{cursor:pointer}
-.account-agreement a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
-
-/* Telegram handoff: a real bot link and locally generated, scannable QR. */
-.account-card.telegram-active{max-width:760px}
-.telegram-connect h2{font-size:21px;line-height:1.25;margin:14px 0 16px}
-.telegram-connect-layout{display:grid;grid-template-columns:192px minmax(0,1fr);gap:24px;align-items:start}
-.telegram-qr-block{text-align:center}.telegram-qr-block>a{display:inline-block;background:#fff;border:1px solid #8294ae;border-radius:12px;padding:8px;line-height:0}
-#telegram-qr{display:block;width:176px;height:176px;background:#fff}
-.telegram-qr-caption{font-size:12px;line-height:1.4;margin:8px 0 0;color:var(--muted)}
-.telegram-instructions p,.telegram-instructions ol{font-size:16px;line-height:1.45;margin:0 0 12px}.telegram-instructions ol{padding-left:22px}.telegram-instructions li+li{margin-top:8px}
-.telegram-open{display:block;text-align:center;min-height:44px;margin-top:12px!important;font-size:16px}
-.telegram-terms{font-size:13px;line-height:1.45;margin:16px 0 0}.telegram-terms a{color:var(--brand);text-decoration:underline}
-@media(max-width:600px){.telegram-connect-layout{grid-template-columns:1fr;gap:18px}.telegram-instructions{grid-row:1}.telegram-qr-block{grid-row:2}.telegram-connect h2{font-size:20px}.telegram-terms{margin-top:18px}}
+.member-card{padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;min-width:0}.member-badge{font-size:12px;color:var(--brand);margin:0 0 22px}.member-note{font-size:14px;margin:0 0 20px;color:var(--muted)}.member-link{padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--brand)}

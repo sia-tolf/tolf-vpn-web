@@ -4,10 +4,14 @@ const root=path.resolve(__dirname,'../..');
 async function setup(browser,width,height=1024,options={}){
  const context=await browser.newContext({viewport:{width,height},hasTouch:width<1000,...options});
  const page=await context.newPage(),errors=[],unexpected=[];
+ let signedIn=false;
  page.on('pageerror',e=>errors.push(String(e)));
  await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url());
-  if(url.origin==='https://vpn.tolf.is'&&url.pathname==='/telegram/connect/')return route.fulfill({contentType:'text/html',body:'<h1>Telegram browser sign-in fixture</h1>'});
+  if(request.method()==='GET' && url.href==='https://api.tolf.is/me')
+   return route.fulfill({status:signedIn?200:401,headers:{'Access-Control-Allow-Origin':'https://vpn.tolf.is','Access-Control-Allow-Credentials':'true'},json:{}});
+  if(request.method()==='GET' && url.origin==='https://vpn.tolf.is' && ['/welcome-preview/auth/','/telegram/connect/','/quick/','/'].includes(url.pathname))
+   return route.fulfill({contentType:'text/html',body:'<h1>Destination fixture</h1>'});
   if(url.origin!=='https://vpn.tolf.is'||!url.pathname.startsWith('/welcome-preview/')||request.method()!=='GET'){
    unexpected.push(request.method()+' '+request.url());return route.abort();
   }
@@ -16,7 +20,7 @@ async function setup(browser,width,height=1024,options={}){
   await route.fulfill({contentType:target.endsWith('.js')?'text/javascript':target.endsWith('.css')?'text/css':target.endsWith('.svg')?'image/svg+xml':'text/html',body:fs.readFileSync(target)});
  });
  await page.goto('https://vpn.tolf.is/welcome-preview/?lang=ru');
- return {context,page,errors,unexpected};
+ return {context,page,errors,unexpected,signIn(){signedIn=true;}};
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}});
@@ -45,81 +49,53 @@ async function setup(browser,width,height=1024,options={}){
    assert.equal(await page.locator('.topbar').evaluate(el=>getComputedStyle(el).position),'sticky');
    assert.equal(await page.locator('.sticky-footer').evaluate(el=>getComputedStyle(el).position),'sticky');
    if(width<=1100){await page.locator('.footer-menu-toggle').click();assert.equal(await page.locator('.footer-links').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('.footer-links').isVisible(),false);}
-   for(const route of ['quick','manual']){
-    await home();await page.locator('[data-path='+route+']').click();
-    assert.equal(await page.locator('#account-screen').isVisible(),true);assert.equal(await page.locator('dialog').isVisible(),false);
-    assert.equal(await page.locator('#account-screen-title').innerText(),'Создать аккаунт TOLF');
-    if(width===1366&&height===768){const card=await page.locator('.account-card').boundingBox(),footer=await page.locator('.sticky-footer').boundingBox();assert.ok(card.y+card.height<=footer.y,'Registration card is not covered by the footer');assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);}
-    assert.match(page.url(),new RegExp('path='+route));assert.match(page.url(),/screen=signup/);
-    assert.equal(await page.locator('.dialog-step').count(),0);
-    assert.equal(await page.locator('#account-route').innerText(),route==='quick'?'Быстрое подключение':'Ручная настройка');
-    assert.equal(await page.locator('#preview-login').getAttribute('readonly'),'');
-    assert.equal(await page.locator('#preview-login').getAttribute('minlength'),'4');
-    assert.equal(await page.locator('#preview-login').getAttribute('maxlength'),null);
-    assert.match(await page.locator('label[for=preview-login]').innerText(),/латинские буквы и цифры/);
-    assert.equal(await page.locator('#login-case-note').innerText(),'Регистр не учитывается');
-    assert.equal(await page.locator('#preview-password').getAttribute('minlength'),'8');assert.equal(await page.locator('#preview-password').getAttribute('maxlength'),'16');
-    assert.match(await page.locator('label[for=preview-password]').innerText(),/с учётом регистра/);
-    assert.equal(await page.locator('#agreement-link').getAttribute('href'),'https://vpn.tolf.is/lv/terms.html');
-    assert.equal(await page.locator('#agreement-link').getAttribute('target'),'_blank');
-    if(width===1366&&route==='quick'){
-     await app.context.route('https://vpn.tolf.is/lv/terms.html',route=>route.fulfill({contentType:'text/html',body:'<h1>User agreement fixture</h1>'}));
-     const before=page.url(),checked=await page.locator('#preview-agree').isChecked(),pending=app.context.waitForEvent('page');
-     await page.locator('#agreement-link').click();const popup=await pending;await popup.waitForLoadState('domcontentloaded');
-     assert.equal(popup.url(),'https://vpn.tolf.is/lv/terms.html');await popup.close();
-     assert.equal(page.url(),before);assert.equal(await page.locator('#preview-agree').isChecked(),checked);
-    }
-    assert.equal(await page.locator('#preview-password').inputValue(),'');
-    assert.equal(await page.locator('.account-other button:disabled').count(),0);
-    await page.reload();assert.equal(await page.locator('#account-screen-title').innerText(),'Создать аккаунт TOLF');
-    await page.locator('#account-switch').click();assert.equal(await page.locator('#account-screen-title').innerText(),'Войти в TOLF');
-    assert.match(page.url(),new RegExp('path='+route));await page.locator('#account-switch').click();
-    await page.locator('[data-account-method=passkey]').click();assert.equal(await page.locator('#account-passkey-fields').isVisible(),true);
-    await page.locator('[data-account-method=telegram]').click();
-    await page.waitForURL('**/telegram/connect/**');
-    const handoff=new URL(page.url());assert.equal(handoff.searchParams.get('mode'),'signup');assert.equal(handoff.searchParams.get('next'),route);
-    await page.goto('https://vpn.tolf.is/welcome-preview/?lang=ru&screen=signup&path='+route);
-    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-    if(process.env.PREVIEW_SCREENSHOTS&&width===1366){const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,'registration-'+route+'.png'),fullPage:true});}
-    await page.locator('#account-submit').click();
-    assert.equal(await page.locator('#setup-screen').isVisible(),true);assert.equal(await page.locator('#manual-fields').isVisible(),route==='manual');
-    assert.match(page.url(),/state=member/);await page.locator('#setup-install').click();
-    assert.match(await page.locator('#setup-message').innerText(),/не создаются и не устанавливаются/);
-    await page.locator('#setup-screen [data-screen-back]').click();
-    assert.equal(await page.locator('.member-card').isVisible(),true);assert.equal(await page.locator('.signin').isVisible(),false);
-    assert.equal(await page.locator('.quick .path-title').innerText(),'Подключиться');
-    assert.equal(await page.getByRole('button',{name:/Попробовать бесплатно/}).count(),0);
-    await page.locator('[data-path='+route+']').click();assert.equal(await page.locator('#setup-screen').isVisible(),true);assert.equal(await page.locator('#account-screen').isVisible(),false);
-   }
-   await home();await page.locator('[data-method=password]').click();assert.equal(await page.locator('#account-screen-title').innerText(),'Войти в TOLF');
-   await page.locator('#account-screen [data-screen-back]').click();
-   for(const method of ['password','passkey','telegram']){
-    await page.locator('[data-method='+method+']').click();
-    if(method==='telegram'){
-     await page.waitForURL('**/telegram/connect/**');assert.equal(new URL(page.url()).searchParams.get('mode'),'signin');await home();continue;
-    }
-    assert.equal(await page.locator('[data-account-method='+method+']').getAttribute('aria-pressed'),'true');
-    assert.equal(await page.locator('[data-method=google],[data-method=apple],.account-other,dialog').count(),0);
-    assert.equal(await page.locator('.account-methods button').count(),3);
-    await page.locator('#account-screen [data-screen-back]').click();
+   assert.equal(await page.locator('form,input,#account-screen,#setup-screen,dialog').count(),0);
+   async function follow(selector,route,params){
+    await Promise.all([page.waitForURL(u=>u.pathname===route,{timeout:5000}),page.locator(selector).click()]);
+    assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),params);
    }
    for(const [lang,title] of [['en','A VPN without subscriptions or constant switching'],['lv','VPN bez abonēšanas un liekas pārslēgšanās'],['ru','VPN без подписки и лишних переключений']]){
-    await page.locator('[data-lang='+lang+']').click();assert.doesNotMatch(await page.locator('body').innerText(),/Google|Apple|Планируется|Planned|Plānots/);assert.equal(await page.locator('#page-title').innerText(),title);
+    await home();
+    await page.locator('[data-lang='+lang+']').click();
+    assert.doesNotMatch(await page.locator('body').innerText(),/Google|Apple|Планируется|Planned|Plānots/);
+    assert.equal(await page.locator('#page-title').innerText(),title);
     if(width>=1200)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
-    await page.locator('[data-path=manual]').click();assert.equal(await page.locator('#account-screen').isVisible(),true);
     assert.equal(await page.locator('#about-link').innerText(),'VPN');
-    assert.equal(await page.locator('#agreement-link').getAttribute('hreflang'),lang==='en'?'en':'lv');
-    await page.locator('[data-account-method=telegram]').click();await page.waitForURL('**/telegram/connect/**');
-    assert.equal(new URL(page.url()).searchParams.get('lang'),lang);assert.equal(new URL(page.url()).searchParams.get('next'),'manual');
-    await page.goto('https://vpn.tolf.is/welcome-preview/?lang='+lang);
+    await follow('[data-path=manual]','/welcome-preview/auth/',{lang,mode:'signup',method:'password',next:'vpn',purpose:'trial'});
    }
+   for(const method of ['password','passkey','telegram']){
+    await home();
+    const telegram=method==='telegram';
+    await follow('[data-method='+method+']',telegram?'/telegram/connect/':'/welcome-preview/auth/',{
+     lang:'ru',mode:'signin',next:'account',...(telegram?{}:{method})
+    });
+   }
+   for(const [selector,next] of [['[data-path=quick]','quick'],['[data-action=signup]','account']]){
+    await home();
+    await follow(selector,'/welcome-preview/auth/',{mode:'signup',method:'password',next,purpose:'trial',lang:'ru'});
+   }
+   await page.goto('https://vpn.tolf.is/welcome-preview/?lang=lv&screen=signup&method=telegram&path=manual');
+   await page.waitForURL('**/telegram/connect/**');
+   assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),{lang:'lv',mode:'signup',next:'manual',purpose:'trial'});
    await page.goto('https://vpn.tolf.is/welcome-preview/?lang=ru&state=member');
-   assert.equal(await page.locator('#page-title').innerText(),'Мой VPN');assert.equal(await page.locator('.member-card').isVisible(),true);
-   assert.equal(await page.getByRole('button',{name:/Попробовать бесплатно/}).count(),0);
-   if(process.env.PREVIEW_SCREENSHOTS){const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,'member-'+width+'.png'),fullPage:true});}
+   assert.equal(await page.locator('.member-card').isVisible(),false);
+   assert.equal(await page.locator('.signin').isVisible(),true);
+   app.signIn();
+   for(const [choice,pathname] of [['quick','/quick/'],['manual','/']]){
+    await home();await page.locator('.member-card').waitFor({timeout:4000});
+    assert.equal(await page.locator('#page-title').innerText(),'Мой VPN');
+    assert.equal(await page.locator('.signin').isVisible(),false);
+    assert.equal(await page.locator('.quick .path-title').innerText(),'Подключиться');
+    assert.equal(await page.getByRole('button',{name:/Попробовать бесплатно/}).count(),0);
+    if(process.env.PREVIEW_SCREENSHOTS&&choice==='quick'){
+     const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});
+     await page.screenshot({path:path.join(folder,'member-'+width+'.png'),fullPage:true});
+    }
+    await follow('[data-path='+choice+']',pathname,{lang:'ru'});
+   }
    assert.deepEqual(await app.context.cookies(),[]);assert.deepEqual(app.errors,[]);assert.deepEqual(app.unexpected,[]);
    await app.context.close();
   }
-  console.log('PASS account-screen preview: exactly password/Passkey/Telegram; same-tab Telegram handoff with language and chosen setup path; preserved setup paths, desktop/iPad/mobile, compact footer and zero authentication/API requests.');
+  console.log('PASS VPN preview, three sign-in paths, shared registration, session, layout and languages');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

@@ -12,7 +12,7 @@ function render(){
  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=text[node.dataset.copy]);
  document.querySelectorAll('[data-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===lang)));
  document.querySelector('.languages').setAttribute('aria-label',text.language);document.querySelector('.products').setAttribute('aria-label',text.components);document.querySelector('.footer-links').setAttribute('aria-label',text.footer);
- const links={account:'https://vpn.tolf.is/account/?lang='+lang,vpn:'https://vpn.tolf.is/welcome-preview/?lang='+lang,dns:'https://smartdns.tolf.is/?lang='+lang,config:'https://configurator.tolf.is/?lang='+lang};
+ const links={account:'https://vpn.tolf.is/welcome-preview/auth/?mode=signin&next=account&from=project&lang='+lang,vpn:'https://vpn.tolf.is/welcome-preview/?lang='+lang,dns:'https://smartdns.tolf.is/?lang='+lang,config:'https://configurator.tolf.is/?lang='+lang};
  for(const link of document.querySelectorAll('[data-link]'))link.href=links[link.dataset.link];
  for(const link of document.querySelectorAll('[data-footer]')){const route=link.dataset.footer;link.href='https://vpn.tolf.is/'+(route==='terms'&&lang==='ru'?'lv':lang)+'/'+route+(route==='guides'?'/':'.html');}
  for(const link of document.querySelectorAll('[data-home]'))link.href='https://tolf.is/'+lang+'/'+link.dataset.home+'.html';

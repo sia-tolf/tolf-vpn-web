@@ -1,0 +1,13 @@
+---
+layout: null
+permalink: /welcome-preview/auth/
+---
+{% capture account %}{% include_relative auth/index.html %}{% endcapture %}
+{% capture preview_head %}<head>
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; form-action 'none'">
+  <base href="/auth/">{% endcapture %}
+{% capture preview_assets %}
+  <link rel="stylesheet" href="/welcome-preview/signin.css?v=1">
+  <script defer src="/welcome-preview/signin.js?v=1"></script>
+</head>{% endcapture %}
+{{ account | replace_first: '<head>', preview_head | replace_first: '</head>', preview_assets }}

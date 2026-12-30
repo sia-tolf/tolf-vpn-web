@@ -4,11 +4,15 @@
 
 Date: 2026-12-30. Preview: https://vpn.tolf.is/welcome-preview/?lang=ru
 
-## Scope
+## Homepage previews and the shared account form
 
-Separate, unlinked preview page. The current homepage, authentication, account creation, balances and VPN settings are untouched. No API requests, analytics, authentication SDKs, registration, installation or downloads run from the preview. Only explicit public header-brand and footer links leave the preview. A `noindex,nofollow` meta tag keeps the prototype out of indexing. Local buttons show explanatory next-step dialogs. Google and Apple are visibly marked as planned. Language and the chosen quick/manual route persist only in the preview URL; no account or credential data is stored.
+The separate project and VPN previews link to `/welcome-preview/auth/`. GitHub Pages builds this route from the existing `auth/index.html` through `welcome-auth-preview.html`. The usual account scripts, styles and sign-in handlers are used. Only the preview moves the Telegram sign-in link into the method selector and allows a wider sign-in card. Registration and recovery retain the standard panels. The return link remembers the originating preview and language.
 
-The first screen presents a short service explanation, a left-hand sign-in card with five vertical methods and two setup choices on the right. On narrow screens the two columns stack. It supports Russian, English, Latvian, keyboard operation and light/dark appearance.
+The VPN preview checks the session status with `GET /me`. A signed-in user can continue to quick or manual setup. Guests can sign in or start the standard registration flow. The Telegram shortcut opens the existing browser confirmation page. The preview no longer simulates accounts or stores credentials. Submitting the account form has the same effect as on the live site.
+
+Run `node tests/welcome-preview/browser.cjs` and `node tests/welcome-preview/signin.cjs` with Playwright for isolated browser checks. The tests intercept network traffic, including sign-in requests.
+
+## Historical proposals
 
 ## Proposed account behaviour
 

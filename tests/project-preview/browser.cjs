@@ -34,6 +34,9 @@ async function setup(browser,width,height=900,options={}){
     assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.equal(await page.locator('.lead').innerText(),slogans[index]);
     assert.ok(await page.locator('.lead').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))>=26);
+    const account=new URL(await page.locator('[data-link=account]').getAttribute('href'));
+    assert.equal(account.origin+account.pathname,'https://vpn.tolf.is/welcome-preview/auth/');
+    assert.deepEqual(Object.fromEntries(account.searchParams),{mode:'signin',next:'account',from:'project',lang});
     assert.equal(await page.locator('[data-link=dns].product-action').getAttribute('href'),'https://smartdns.tolf.is/?lang='+lang);
     assert.equal(await page.locator('[data-link=config].product-action').getAttribute('href'),'https://configurator.tolf.is/?lang='+lang);
     assert.equal(await page.locator('[data-link=vpn].product-action').getAttribute('href'),'https://vpn.tolf.is/welcome-preview/?lang='+lang);

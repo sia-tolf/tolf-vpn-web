@@ -1,35 +1,139 @@
 (() => {
 'use strict';
-const copy={
-ru:{preview:'Вариант главной',eyebrow:'ВАШ ИНТЕРНЕТ. ВАШ ВЫБОР.',title:'VPN, который подстраивается под вас.',lead:'Открывайте нужные сайты и сервисы. Подключайтесь за несколько шагов или выбирайте настройки сами.',benefit1:'Платите за гигабайты, а не за месяцы.',benefit2:'Трафик не сгорает. Один аккаунт для ваших устройств.',signIn:'Войти',signinDescription:'Выберите удобный способ.',password:'Логин и пароль',proposedNote:'Макет. Без регистрации и установки.',newHere:'Впервые здесь?',create:'Создать аккаунт',pathsTitle:'Как вам удобнее?',pathsNote:'Начните с простого. Настройки всегда можно изменить.',recommended:'МИНИМУМ ВОПРОСОВ',yourRules:'ВАШИ НАСТРОЙКИ',quickTitle:'Быстро подключиться',quickDescription:'Подберём подходящий способ для вашего устройства и проведём по шагам.',quickFoot:'Просто следуйте подсказкам →',manualTitle:'Настроить самостоятельно',manualDescription:'Выберите приложение, протокол и правила маршрутизации под свои задачи.',manualFoot:'Для тех, кто хочет управлять деталями →',previewNote:'Это отдельный макет для обсуждения. Кнопки показывают следующий шаг, без регистрации и установки VPN.',more:'Подробнее о TOLF',current:'Действующий сайт ↗',nextPreview:'ПРЕДПРОСМОТР СЛЕДУЮЩЕГО ШАГА',back:'Вернуться к макету',close:'Закрыть',chooseLogin:'Выбрать способ входа',understood:'Понятно',choice:'Выбрано: ',quickDialog:'Пошаговое подключение',quickDialogText:'В готовом варианте проведём вас от входа в аккаунт до подключения. Технические параметры предложим автоматически.',quickSteps:['Войти или создать аккаунт','Подобрать подключение для устройства','Установить настройки и подключиться'],manualDialog:'Настройка под ваши задачи',manualDialogText:'В готовом варианте после входа вы сможете выбрать приложение, протокол и маршрут трафика. Все устройства и оплаченный трафик останутся в одном аккаунте.',manualSteps:['Войти или создать аккаунт','Выбрать приложение и протокол','Настроить маршруты и установить профиль'],signupDialog:'Создать аккаунт',signupText:'Выберите логин и пароль, Passkey или Telegram.',passwordTitle:'Вход по логину и паролю',passwordText:'Следующий экран предложит ввести логин и пароль TOLF. В этом макете поля не открываются и данные не отправляются.',passkeyTitle:'Вход с Passkey',passkeyText:'В готовом варианте устройство предложит подтвердить вход через Face ID, Touch ID, Windows Hello или менеджер ключей. Этот макет не запускает проверку.',telegramTitle:'Вход через Telegram',telegramText:'В готовом варианте откроется бот TOLF. После подтверждения входа пользователь вернётся в свой аккаунт на сайте. Этот макет не открывает бота.',pageTitle:'TOLF · Вариант главной страницы'},
-en:{preview:'Homepage preview',eyebrow:'YOUR INTERNET. YOUR CHOICE.',title:'A VPN that works your way.',lead:'Access the sites and services you need. Connect in a few steps or choose the settings yourself.',benefit1:'Pay for gigabytes, not months.',benefit2:'Your traffic balance stays yours. One account for your devices.',signIn:'Sign in',signinDescription:'Choose the way that suits you.',password:'Username and password',proposedNote:'Preview only. No registration or installation.',newHere:'New here?',create:'Create an account',pathsTitle:'How would you like to connect?',pathsNote:'Start simple. You can change the settings later.',recommended:'FEWER DECISIONS',yourRules:'YOUR SETTINGS',quickTitle:'Connect quickly',quickDescription:'We’ll find a suitable connection for your device and guide you through each step.',quickFoot:'Just follow the instructions →',manualTitle:'Set it up yourself',manualDescription:'Choose the app, protocol and routing rules that suit your needs.',manualFoot:'For those who want control over the details →',previewNote:'This is a separate design preview. Buttons show the next step without creating accounts or installing a VPN.',more:'More about TOLF',current:'Current website ↗',nextPreview:'NEXT STEP PREVIEW',back:'Back to the preview',close:'Close',chooseLogin:'Choose how to sign in',understood:'Got it',choice:'Selected: ',quickDialog:'Connect step by step',quickDialogText:'The finished flow will guide you from signing in to connecting. We’ll suggest the technical settings.',quickSteps:['Sign in or create an account','Find a connection for your device','Install the settings and connect'],manualDialog:'Set up your connection',manualDialogText:'After signing in, the finished flow will let you choose the app, protocol and traffic routes. Your devices and paid traffic will remain in one account.',manualSteps:['Sign in or create an account','Choose an app and protocol','Set up routes and install the profile'],signupDialog:'Create an account',signupText:'Choose username and password, Passkey or Telegram.',passwordTitle:'Sign in with a password',passwordText:'The next screen will ask for your TOLF username and password. This preview does not open input fields or send sign-in data.',passkeyTitle:'Sign in with a Passkey',passkeyText:'The finished flow will offer Face ID, Touch ID, Windows Hello or a passkey manager. This preview does not start authentication.',telegramTitle:'Sign in with Telegram',telegramText:'The finished flow will open the TOLF bot. After confirming sign-in, users will return to their account on the website. This preview does not open the bot.',pageTitle:'TOLF · Homepage preview'},
-lv:{preview:'Sākumlapas variants',eyebrow:'JŪSU INTERNETS. JŪSU IZVĒLE.',title:'VPN, kas pielāgojas jums.',lead:'Atveriet vajadzīgās vietnes un pakalpojumus. Pieslēdzieties dažos soļos vai izvēlieties iestatījumus paši.',benefit1:'Maksājiet par gigabaitiem, nevis mēnešiem.',benefit2:'Datu atlikums nebeidzas. Viens konts jūsu ierīcēm.',signIn:'Ienākt',signinDescription:'Izvēlieties sev ērtāko veidu.',password:'Lietotājvārds un parole',proposedNote:'Tikai makets. Bez reģistrācijas un instalēšanas.',newHere:'Pirmo reizi šeit?',create:'Izveidot kontu',pathsTitle:'Kā jums ērtāk?',pathsNote:'Sāciet vienkārši. Iestatījumus varēsiet mainīt.',recommended:'MAZĀK JAUTĀJUMU',yourRules:'JŪSU IESTATĪJUMI',quickTitle:'Ātri pieslēgties',quickDescription:'Piemeklēsim jūsu ierīcei piemērotu savienojumu un palīdzēsim katrā solī.',quickFoot:'Vienkārši sekojiet norādēm →',manualTitle:'Iestatīt patstāvīgi',manualDescription:'Izvēlieties savām vajadzībām atbilstošu lietotni, protokolu un maršrutēšanas noteikumus.',manualFoot:'Tiem, kuri vēlas pārvaldīt detaļas →',previewNote:'Šis ir atsevišķs apspriešanai paredzēts makets. Pogas rāda nākamo soli, neveidojot kontu un neinstalējot VPN.',more:'Vairāk par TOLF',current:'Pašreizējā vietne ↗',nextPreview:'NĀKAMĀ SOĻA PRIEKŠSKATĪJUMS',back:'Atgriezties maketā',close:'Aizvērt',chooseLogin:'Izvēlēties pieteikšanās veidu',understood:'Sapratu',choice:'Izvēlēts: ',quickDialog:'Pieslēgšanās soli pa solim',quickDialogText:'Gatavajā variantā palīdzēsim no pieteikšanās kontā līdz savienojuma izveidei. Tehniskos iestatījumus piedāvāsim automātiski.',quickSteps:['Ienākt vai izveidot kontu','Izvēlēties savienojumu šai ierīcei','Instalēt iestatījumus un pieslēgties'],manualDialog:'Iestatījumi jūsu vajadzībām',manualDialogText:'Gatavajā variantā pēc pieteikšanās varēsiet izvēlēties lietotni, protokolu un datu maršrutus. Ierīces un apmaksātie dati paliks vienā kontā.',manualSteps:['Ienākt vai izveidot kontu','Izvēlēties lietotni un protokolu','Iestatīt maršrutus un instalēt profilu'],signupDialog:'Izveidot kontu',signupText:'Izvēlieties lietotājvārdu un paroli, Passkey vai Telegram.',passwordTitle:'Ienākt ar paroli',passwordText:'Nākamais ekrāns piedāvās ievadīt TOLF lietotājvārdu un paroli. Šajā maketā ievades lauki netiek atvērti un dati netiek nosūtīti.',passkeyTitle:'Ienākt ar Passkey',passkeyText:'Gatavajā variantā ierīce piedāvās Face ID, Touch ID, Windows Hello vai atslēgu pārvaldnieku. Šis makets neuzsāk autentifikāciju.',telegramTitle:'Ienākt ar Telegram',telegramText:'Gatavajā variantā atvērsies TOLF bots. Pēc pieteikšanās apstiprināšanas lietotājs atgriezīsies savā kontā vietnē. Šis makets neatver botu.',pageTitle:'TOLF · Sākumlapas variants'}
+const copy = {
+  "ru": {
+    "title": "VPN без подписки и лишних переключений",
+    "benefit1Title": "Платите за гигабайты",
+    "benefit1Text": "Покупайте трафик, когда он нужен.",
+    "benefit2Title": "Остаток не сгорает",
+    "benefit2Text": "Оплаченные гигабайты остаются у вас.",
+    "benefit3Title": "Сначала попробуйте",
+    "benefit3Text": "1 ГБ без карты, один раз на аккаунт.",
+    "signIn": "Войти",
+    "password": "Логин и пароль",
+    "signInNote": "Выберите способ входа, который вы уже используете в TOLF.",
+    "newHere": "Впервые здесь?",
+    "create": "Создать аккаунт",
+    "memberAccount": "Ваш аккаунт",
+    "signedIn": "Вы уже вошли в TOLF",
+    "memberNote": "Устройства и остаток трафика можно посмотреть в личном кабинете.",
+    "myAccount": "Мой аккаунт →",
+    "billing": "Трафик и оплата →",
+    "recommended": "БЫСТРЫЙ СТАРТ",
+    "quickTitle": "Попробовать бесплатно",
+    "quickDescription": "Быстрое подключение: подберём настройки для вашего устройства.",
+    "quickFoot": "1 ГБ без банковской карты →",
+    "yourRules": "ВАШИ НАСТРОЙКИ",
+    "manualTitle": "Настроить самостоятельно",
+    "manualDescription": "Выберите приложение, протокол и правила маршрутизации под свои задачи.",
+    "manualFoot": "Для тех, кто хочет управлять деталями →",
+    "footerMenu": "Меню",
+    "footerVpn": "VPN",
+    "footerPrivacy": "Конфиденциальность",
+    "footerTerms": "Пользовательское соглашение",
+    "footerContact": "Контакты",
+    "footerWhy": "Почему TOLF?",
+    "footerGuides": "Инструкции",
+    "footerArchitecture": "Архитектура",
+    "footerSitemap": "Карта сайта",
+    "memberTitle": "Мой VPN",
+    "connect": "Подключиться",
+    "memberQuick": "Быстрая настройка на этом устройстве",
+    "memberQuickFoot": "Использовать существующий аккаунт →",
+    "pageTitle": "TOLF · Вариант главной страницы",
+    "pathsTitle": "Как вам удобнее?"
+  },
+  "en": {
+    "title": "A VPN without subscriptions or constant switching",
+    "benefit1Title": "Pay for gigabytes",
+    "benefit1Text": "Buy traffic when you need it.",
+    "benefit2Title": "Your balance never expires",
+    "benefit2Text": "Unused paid gigabytes stay yours.",
+    "benefit3Title": "Try it first",
+    "benefit3Text": "1 GB, no card, once per account.",
+    "signIn": "Sign in",
+    "password": "Username and password",
+    "signInNote": "Choose the sign-in method you already use for TOLF.",
+    "newHere": "New here?",
+    "create": "Create an account",
+    "memberAccount": "Your account",
+    "signedIn": "You are signed in to TOLF",
+    "memberNote": "You can view your devices and remaining data in your account.",
+    "myAccount": "My account →",
+    "billing": "Traffic and payments →",
+    "recommended": "QUICK START",
+    "quickTitle": "Try it free",
+    "quickDescription": "Quick setup: we’ll find the right settings for your device.",
+    "quickFoot": "1 GB, no payment card needed →",
+    "yourRules": "YOUR SETTINGS",
+    "manualTitle": "Set it up yourself",
+    "manualDescription": "Choose the app, protocol and routing rules that suit your needs.",
+    "manualFoot": "For those who want control over the details →",
+    "footerMenu": "Menu",
+    "footerVpn": "VPN",
+    "footerPrivacy": "Privacy",
+    "footerTerms": "User agreement",
+    "footerContact": "Contact",
+    "footerWhy": "Why TOLF?",
+    "footerGuides": "Guides",
+    "footerArchitecture": "Architecture",
+    "footerSitemap": "Sitemap",
+    "memberTitle": "My VPN",
+    "connect": "Connect",
+    "memberQuick": "Quick setup on this device",
+    "memberQuickFoot": "Use your existing account →",
+    "pageTitle": "TOLF · Homepage preview",
+    "pathsTitle": "How would you like to connect?"
+  },
+  "lv": {
+    "title": "VPN bez abonēšanas un liekas pārslēgšanās",
+    "benefit1Title": "Maksājiet par gigabaitiem",
+    "benefit1Text": "Pērciet datus, kad tie nepieciešami.",
+    "benefit2Title": "Atlikumam nav termiņa",
+    "benefit2Text": "Neizmantotie gigabaiti paliek jums.",
+    "benefit3Title": "Vispirms izmēģiniet",
+    "benefit3Text": "1 GB bez kartes, vienu reizi kontam.",
+    "signIn": "Ienākt",
+    "password": "Lietotājvārds un parole",
+    "signInNote": "Izvēlieties veidu, kā parasti piesakāties TOLF.",
+    "newHere": "Pirmo reizi šeit?",
+    "create": "Izveidot kontu",
+    "memberAccount": "Jūsu konts",
+    "signedIn": "Jūs jau esat pieteicies TOLF",
+    "memberNote": "Ierīces un atlikušo datu apjomu varat apskatīt savā kontā.",
+    "myAccount": "Mans konts →",
+    "billing": "Dati un maksājumi →",
+    "recommended": "ĀTRAIS STARTS",
+    "quickTitle": "Izmēģināt bez maksas",
+    "quickDescription": "Ātrā pieslēgšanās: piemeklēsim iestatījumus jūsu ierīcei.",
+    "quickFoot": "1 GB bez maksājumu kartes →",
+    "yourRules": "JŪSU IESTATĪJUMI",
+    "manualTitle": "Iestatīt patstāvīgi",
+    "manualDescription": "Izvēlieties savām vajadzībām atbilstošu lietotni, protokolu un maršrutēšanas noteikumus.",
+    "manualFoot": "Tiem, kuri vēlas pārvaldīt detaļas →",
+    "footerMenu": "Izvēlne",
+    "footerVpn": "VPN",
+    "footerPrivacy": "Privātums",
+    "footerTerms": "Lietotāja līgums",
+    "footerContact": "Kontakti",
+    "footerWhy": "Kāpēc TOLF?",
+    "footerGuides": "Instrukcijas",
+    "footerArchitecture": "Arhitektūra",
+    "footerSitemap": "Vietnes karte",
+    "memberTitle": "Mans VPN",
+    "connect": "Pieslēgties",
+    "memberQuick": "Ātrā iestatīšana šajā ierīcē",
+    "memberQuickFoot": "Izmantot esošo kontu →",
+    "pageTitle": "TOLF · Sākumlapas variants",
+    "pathsTitle": "Kā jums ērtāk?"
+  }
 };
-Object.assign(copy.ru,{eyebrow:'ПОЧЕМУ TOLF?',title:'VPN без ежемесячной подписки.',lead:'Подключайтесь за несколько шагов или выбирайте настройки сами.',benefit1Title:'Платите за гигабайты',benefit1Text:'Покупайте трафик, когда нужно. Без подписки и ежемесячных списаний.',benefit2Title:'Остаток не сгорает',benefit2Text:'У оплаченных гигабайтов нет срока действия. Остаток сохраняется.',benefit3Title:'Сначала попробуйте',benefit3Text:'1 ГБ для проверки на своём устройстве. Бесплатно, без карты, один раз на аккаунт.',register:'Регистрация',footerMenu:'Меню',footerVpn:'VPN с оплатой за трафик',footerPrivacy:'Конфиденциальность',footerTerms:'Пользовательское соглашение',footerContact:'Контакты',footerWhy:'Почему TOLF?',footerGuides:'Инструкции',footerArchitecture:'Архитектура',footerSitemap:'Карта сайта'});
-Object.assign(copy.en,{eyebrow:'WHY TOLF?',title:'A VPN without a monthly subscription.',lead:'Connect in a few steps or choose the settings yourself.',benefit1Title:'Pay for gigabytes',benefit1Text:'Top up when you need to. No subscription or automatic monthly charges.',benefit2Title:'Your balance never expires',benefit2Text:'Paid traffic has no expiry date. Unused gigabytes stay in your account.',benefit3Title:'Try it first',benefit3Text:'Test your connection with 1 GB on your device. Free, no card, once per account.',register:'Sign up',footerMenu:'Menu',footerVpn:'VPN billed by traffic',footerPrivacy:'Privacy',footerTerms:'User agreement',footerContact:'Contact',footerWhy:'Why TOLF?',footerGuides:'Guides',footerArchitecture:'Architecture',footerSitemap:'Sitemap'});
-Object.assign(copy.lv,{eyebrow:'KĀPĒC TOLF?',title:'VPN bez ikmēneša abonēšanas.',lead:'Pieslēdzieties dažos soļos vai izvēlieties iestatījumus paši.',benefit1Title:'Maksājiet par gigabaitiem',benefit1Text:'Papildiniet atlikumu, kad nepieciešams. Bez abonēšanas un automātiskiem ikmēneša maksājumiem.',benefit2Title:'Atlikumam nav termiņa',benefit2Text:'Apmaksātajiem datiem nav derīguma termiņa. Neizmantotie gigabaiti paliek jūsu kontā.',benefit3Title:'Vispirms izmēģiniet',benefit3Text:'1 GB savienojuma pārbaudei savā ierīcē. Bez maksas un kartes, vienu reizi katram kontam.',register:'Reģistrēties',footerMenu:'Izvēlne',footerVpn:'VPN ar maksu par datiem',footerPrivacy:'Privātums',footerTerms:'Lietotāja līgums',footerContact:'Kontakti',footerWhy:'Kāpēc TOLF?',footerGuides:'Instrukcijas',footerArchitecture:'Arhitektūra',footerSitemap:'Vietnes karte'});
-Object.assign(copy.ru,{title:'VPN без подписки и лишних переключений.',benefit1Text:'Покупайте трафик, когда он нужен.',benefit2Text:'Оплаченные гигабайты остаются у вас.',benefit3Text:'1 ГБ без карты, один раз на аккаунт.',recommended:'БЫСТРЫЙ СТАРТ',quickTitle:'Попробовать бесплатно',quickDescription:'Быстрое подключение: подберём настройки для вашего устройства.',quickFoot:'1 ГБ без банковской карты →',proposedNote:'Макет. Без регистрации и установки.'});
-Object.assign(copy.en,{title:'A VPN without subscriptions or constant switching.',benefit1Text:'Buy traffic when you need it.',benefit2Text:'Unused paid gigabytes stay yours.',benefit3Text:'1 GB, no card, once per account.',recommended:'QUICK START',quickTitle:'Try it free',quickDescription:'Quick setup: we’ll find the right settings for your device.',quickFoot:'1 GB, no payment card needed →',proposedNote:'Preview only. No registration or installation.'});
-Object.assign(copy.lv,{title:'VPN bez abonēšanas un liekas pārslēgšanās.',benefit1Text:'Pērciet datus, kad tie nepieciešami.',benefit2Text:'Neizmantotie gigabaiti paliek jums.',benefit3Text:'1 GB bez kartes, vienu reizi kontam.',recommended:'ĀTRAIS STARTS',quickTitle:'Izmēģināt bez maksas',quickDescription:'Ātrā pieslēgšanās: piemeklēsim iestatījumus jūsu ierīcei.',quickFoot:'1 GB bez maksājumu kartes →',proposedNote:'Tikai makets. Bez reģistrācijas un instalēšanas.'});
-
-Object.assign(copy.ru,{createTitle:'Создать аккаунт TOLF',loginTitle:'Войти в TOLF',quickRoute:'Быстрое подключение',manualRoute:'Ручная настройка',signupQuick:'1 ГБ для проверки, без банковской карты',signupManual:'Один аккаунт для ваших устройств и настроек',loginSubtitle:'Используйте существующий аккаунт',loginLabel:'Логин',passwordLabel:'Пароль',keyName:'Название ключа',agreement:'Принимаю пользовательское соглашение',alreadyAccount:'Уже есть аккаунт?',noAccount:'Нет аккаунта?',accountDemo:'Макет: поля только для просмотра, регистрация и вход не выполняются',passkeyHelp:'Подтверждение на устройстве через Passkey',telegramHelp:'Подтверждение через бота TOLF в Telegram',passkeyCreate:'Создать Passkey',passkeyLogin:'Войти с Passkey',telegramCreate:'Создать через Telegram',telegramLogin:'Войти через Telegram',memberAccount:'Ваш аккаунт',memberDemo:'Макет: вход выполнен',memberTitle:'Мой VPN',balance:'Остаток трафика',gb:'ГБ',memberNote:'В рабочем варианте здесь будут ваш баланс и устройства',memberPrivacy:'Демонстрация, личные данные не загружаются',myAccount:'Мой аккаунт →',billing:'Трафик и оплата →',connect:'Подключиться',memberQuick:'Быстрая настройка на этом устройстве',memberQuickFoot:'Использовать существующий аккаунт →',screenBack:'← Назад',device:'Устройство',protocol:'Протокол',route:'Маршрутизация',routeDefault:'Рекомендуемые правила',routeOwn:'Собственные правила',installSettings:'Установить настройки',setupDemo:'Макет настройки: профили не создаются и не устанавливаются',fieldHint:'8–16 символов',thisDevice:'Это устройство'});
-Object.assign(copy.en,{createTitle:'Create a TOLF account',loginTitle:'Sign in to TOLF',quickRoute:'Quick setup',manualRoute:'Manual setup',signupQuick:'1 GB to try it, no payment card needed',signupManual:'One account for your devices and settings',loginSubtitle:'Use your existing account',loginLabel:'Username',passwordLabel:'Password',keyName:'Passkey name',agreement:'I accept the user agreement',alreadyAccount:'Already have an account?',noAccount:'No account yet?',accountDemo:'Preview: read-only fields; no account is created and no sign-in occurs',passkeyHelp:'Confirm on your device with a Passkey',telegramHelp:'Confirm with the TOLF bot in Telegram',passkeyCreate:'Create a Passkey',passkeyLogin:'Sign in with Passkey',telegramCreate:'Create with Telegram',telegramLogin:'Sign in with Telegram',memberAccount:'Your account',memberDemo:'Preview: signed in',memberTitle:'My VPN',balance:'Traffic balance',gb:'GB',memberNote:'Your balance and devices will appear here in the finished site',memberPrivacy:'Demonstration; no personal data is loaded',myAccount:'My account →',billing:'Traffic and payments →',connect:'Connect',memberQuick:'Quick setup on this device',memberQuickFoot:'Use your existing account →',screenBack:'← Back',device:'Device',protocol:'Protocol',route:'Routing',routeDefault:'Recommended rules',routeOwn:'Custom rules',installSettings:'Install settings',setupDemo:'Setup preview: no profiles are created or installed',fieldHint:'8–16 characters',thisDevice:'This device'});
-Object.assign(copy.lv,{createTitle:'Izveidot TOLF kontu',loginTitle:'Ienākt TOLF',quickRoute:'Ātrā pieslēgšanās',manualRoute:'Manuālā iestatīšana',signupQuick:'1 GB izmēģināšanai, bez maksājumu kartes',signupManual:'Viens konts jūsu ierīcēm un iestatījumiem',loginSubtitle:'Izmantojiet esošo kontu',loginLabel:'Lietotājvārds',passwordLabel:'Parole',keyName:'Passkey nosaukums',agreement:'Piekrītu lietotāja līgumam',alreadyAccount:'Jau ir konts?',noAccount:'Vēl nav konta?',accountDemo:'Makets: lauki tikai apskatei; reģistrācija un pieteikšanās nenotiek',passkeyHelp:'Apstipriniet savā ierīcē ar Passkey',telegramHelp:'Apstipriniet ar TOLF botu Telegram',passkeyCreate:'Izveidot Passkey',passkeyLogin:'Ienākt ar Passkey',telegramCreate:'Izveidot ar Telegram',telegramLogin:'Ienākt ar Telegram',memberAccount:'Jūsu konts',memberDemo:'Makets: pieteikšanās veikta',memberTitle:'Mans VPN',balance:'Datu atlikums',gb:'GB',memberNote:'Gatavajā vietnē šeit būs jūsu atlikums un ierīces',memberPrivacy:'Demonstrācija, personas dati netiek ielādēti',myAccount:'Mans konts →',billing:'Dati un maksājumi →',connect:'Pieslēgties',memberQuick:'Ātrā iestatīšana šajā ierīcē',memberQuickFoot:'Izmantot esošo kontu →',screenBack:'← Atpakaļ',device:'Ierīce',protocol:'Protokols',route:'Maršrutēšana',routeDefault:'Ieteicamie noteikumi',routeOwn:'Savi noteikumi',installSettings:'Instalēt iestatījumus',setupDemo:'Iestatīšanas makets: profili netiek izveidoti vai instalēti',fieldHint:'8–16 rakstzīmes',thisDevice:'Šī ierīce'});
-for(const lang of ['ru','en','lv'])copy[lang].title=copy[lang].title.replace(/[.!?]+$/u,'');
-Object.assign(copy.ru,{footerVpn:'VPN',loginLabel:'Логин (латинские буквы и цифры)',loginHint:'Не менее 4 символов',loginCase:'Регистр не учитывается',passwordLabel:'Пароль (латинские буквы и цифры, с учётом регистра)',agreementPrefix:'Принимаю',agreementName:'пользовательское соглашение',agreementTitle:'Открыть пользовательское соглашение в новой вкладке (LV)'});
-Object.assign(copy.en,{footerVpn:'VPN',loginLabel:'Username (Latin letters and digits)',loginHint:'At least 4 characters',loginCase:'Not case-sensitive',passwordLabel:'Password (Latin letters and digits, case-sensitive)',agreementPrefix:'I accept the',agreementName:'user agreement',agreementTitle:'Open the user agreement in a new tab (EN)'});
-Object.assign(copy.lv,{footerVpn:'VPN',loginLabel:'Lietotājvārds (latīņu burti un cipari)',loginHint:'Vismaz 4 rakstzīmes',loginCase:'Burtu reģistrs netiek ņemts vērā',passwordLabel:'Parole (latīņu burti un cipari, ievērojot burtu reģistru)',agreementPrefix:'Piekrītu',agreementName:'lietotāja līgumam',agreementTitle:'Atvērt lietotāja līgumu jaunā cilnē (LV)'});
 const $=id=>document.getElementById(id);
 const params=new URL(location.href).searchParams;
 let lang=Object.hasOwn(copy,params.get('lang'))?params.get('lang'):'ru';
-let selectedPath=['quick','manual'].includes(params.get('path'))?params.get('path'):null;
-let member=params.get('state')==='member';
-let screen=['signup','signin','setup'].includes(params.get('screen'))?params.get('screen'):'welcome';
-let accountMethod=['password','passkey','telegram'].includes(params.get('method'))?params.get('method'):'password';
+let member=false;
 const t=key=>copy[lang][key];
 function render(){
- if(screen==='setup'&&!member)screen='signup';
- if(member&&['signup','signin'].includes(screen))screen=selectedPath?'setup':'welcome';
  document.documentElement.lang=lang;document.title=t('pageTitle');
  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=t(node.dataset.copy));
  document.querySelectorAll('[data-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===lang)));
@@ -45,8 +149,6 @@ function render(){
  document.querySelector('.paths').setAttribute('aria-label',t('pathsTitle'));
  document.querySelector('.footer-links').setAttribute('aria-label',({ru:'Ссылки',en:'Footer',lv:'Saites'})[lang]);
  $('year').textContent=String(new Date().getFullYear());
- const welcome=screen==='welcome';$('welcome-intro').hidden=!welcome;$('welcome-workspace').hidden=!welcome;
- $('account-screen').hidden=!['signup','signin'].includes(screen);$('setup-screen').hidden=screen!=='setup';
  document.querySelector('.signin').hidden=member;document.querySelector('.member-card').hidden=!member;
  document.querySelector('.benefits').hidden=member;
  $('page-title').textContent=t(member?'memberTitle':'title');
@@ -54,58 +156,68 @@ function render(){
  quick.querySelector('.path-title').textContent=t(member?'connect':'quickTitle');
  quick.querySelector('.path-description').textContent=t(member?'memberQuick':'quickDescription');
  quick.querySelector('.card-bottom').textContent=t(member?'memberQuickFoot':'quickFoot');
- $('chosen-mode').hidden=true;$('proposed-note').hidden=false;
- const route=selectedPath||'quick';
- $('account-route').textContent=t(route==='manual'?'manualRoute':'quickRoute');
- const signup=screen==='signup';
- $('account-screen-title').textContent=t(signup?'createTitle':'loginTitle');
- $('account-subtitle').textContent=t(signup?(route==='quick'?'signupQuick':'signupManual'):'loginSubtitle');
- for(const button of document.querySelectorAll('[data-account-method]'))button.setAttribute('aria-pressed',String(button.dataset.accountMethod===accountMethod));
- document.querySelector('.account-methods').setAttribute('aria-label',t(signup?'createTitle':'loginTitle'));
- $('account-password-fields').hidden=accountMethod!=='password';$('account-passkey-fields').hidden=accountMethod!=='passkey';
- $('account-route').hidden=false;$('account-subtitle').hidden=false;
- $('account-method-help').hidden=accountMethod!=='passkey';$('account-method-help').textContent=t('passkeyHelp');
- $('account-submit').hidden=false;$('account-agreement').hidden=!signup;
- $('account-demo-note').textContent=t('accountDemo');
- $('preview-login').placeholder=t('loginHint');$('preview-password').placeholder=t('fieldHint');$('preview-key-name').placeholder=t('thisDevice');
- const termsLang=lang==='en'?'en':'lv';
- $('agreement-link').href='https://vpn.tolf.is/'+termsLang+'/terms.html';$('agreement-link').hreflang=termsLang;$('agreement-link').title=t('agreementTitle');
- $('account-submit').textContent=t(accountMethod==='password'?(signup?'create':'signIn'):accountMethod+(signup?'Create':'Login'));
- $('account-switch-label').textContent=t(signup?'alreadyAccount':'noAccount');$('account-switch').textContent=t(signup?'signIn':'create');
- $('setup-title').textContent=t(route==='manual'?'manualRoute':'quickRoute');$('manual-fields').hidden=route!=='manual';
- $('setup-message').textContent=t('setupDemo');
- const url=new URL(location.href);url.searchParams.set('lang',lang);
- for(const [key,value] of [['path',selectedPath],['screen',welcome?null:screen],['state',member?'member':null],['method',['signup','signin'].includes(screen)?accountMethod:null]]){
-  if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
- }
+ const url=new URL(location.href);
+ url.searchParams.set('lang',lang);
+ for(const name of ['state','screen','path','method'])url.searchParams.delete(name);
  history.replaceState(null,'',url.pathname+url.search);
 }
-function openTelegram(mode){
- const target=new URL('/telegram/connect/',location.origin);
- target.searchParams.set('mode',mode==='signup'?'signup':'signin');target.searchParams.set('lang',lang);
- target.searchParams.set('next',selectedPath||'account');if(mode==='signup')target.searchParams.set('purpose','trial');
- location.assign(target.pathname+target.search);
-}
-function openAccount(mode='signup',method='password'){
- if(method==='telegram'){openTelegram(mode);return;}
- accountMethod=method;screen=mode;render();window.scrollTo(0,0);$('account-screen-title').focus();
-}
-function choosePath(path){selectedPath=path;if(member){screen='setup';render();window.scrollTo(0,0);$('setup-title').focus();}else openAccount('signup');}
-for(const title of [$('account-screen-title'),$('setup-title')])title.tabIndex=-1;
-for(const button of document.querySelectorAll('[data-lang]'))button.onclick=event=>{event.preventDefault();lang=button.dataset.lang;render();};
-for(const button of document.querySelectorAll('[data-method]'))button.onclick=()=>openAccount('signin',button.dataset.method);
-for(const button of document.querySelectorAll('[data-path]'))button.onclick=()=>choosePath(button.dataset.path);
-for(const button of document.querySelectorAll('[data-action=signup]'))button.onclick=()=>openAccount('signup');
-for(const button of document.querySelectorAll('[data-account-method]'))button.onclick=()=>{if(button.dataset.accountMethod==='telegram'){openTelegram(screen);return;}accountMethod=button.dataset.accountMethod;render();};
-for(const button of document.querySelectorAll('[data-screen-back]'))button.onclick=()=>{screen='welcome';render();window.scrollTo(0,0);};
-$('account-switch').onclick=()=>openAccount(screen==='signup'?'signin':'signup',accountMethod);
-// This advances the prototype only. No account, password or session is sent or stored.
-$('account-submit').onclick=()=>{if(accountMethod==='telegram')return;member=true;screen=selectedPath?'setup':'welcome';render();window.scrollTo(0,0);if(screen==='setup')$('setup-title').focus();};
-$('setup-install').onclick=()=>{$('setup-message').textContent=t('setupDemo');};
 const footerMenu=document.querySelector('.footer-menu-toggle'),footerInner=document.querySelector('.footer-inner');
 function closeFooter(){footerInner.classList.remove('menu-open');footerMenu.setAttribute('aria-expanded','false');}
 footerMenu.onclick=()=>{const open=footerInner.classList.toggle('menu-open');footerMenu.setAttribute('aria-expanded',String(open));};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&footerInner.classList.contains('menu-open')){closeFooter();footerMenu.focus();}});
 document.addEventListener('click',event=>{if(!footerInner.contains(event.target))closeFooter();});
-if(accountMethod==='telegram'&&['signup','signin'].includes(screen))openTelegram(screen);else render();
+
+// Both previews use the site's account form. The Telegram shortcut opens the same
+// browser confirmation page as the Telegram link inside that form.
+function accountUrl(mode, method, path) {
+ const telegram = method === 'telegram';
+ const next = path === 'manual' ? (telegram ? 'manual' : 'vpn') : path === 'quick' ? 'quick' : 'account';
+ const query = new URLSearchParams({mode, lang, next});
+ if (!telegram && (method === 'password' || method === 'passkey')) query.set('method', method);
+ if (mode === 'signup') query.set('purpose', 'trial');
+ const ref = params.get('ref');
+ if (!telegram && /^[a-zA-Z0-9_-]{24}$/.test(ref || '')) query.set('ref', ref);
+ return (telegram ? '/telegram/connect/' : '/welcome-preview/auth/') + '?' + query;
+}
+function setupUrl(path) {
+ if (!member) return accountUrl('signup', 'password', path);
+ return (path === 'quick' ? '/quick/' : '/') + '?lang=' + lang;
+}
+
+// Re-use the session already present in Safari. The landing page only needs the
+// response status and never displays or saves the account data.
+async function refreshSession() {
+ let signedIn = false;
+ try {
+  const response = await fetch('https://api.tolf.is/me', {
+   credentials:'include', cache:'no-store', signal:AbortSignal.timeout(8000)
+  });
+  signedIn = response.ok;
+ } catch { /* The full account form also checks for an existing session. */ }
+ if (member !== signedIn) {
+  member = signedIn;
+  render();
+ }
+}
+for (const button of document.querySelectorAll('[data-lang]')) button.onclick=()=>{
+ lang=button.dataset.lang;
+ render();
+};
+for (const button of document.querySelectorAll('[data-method]')) button.onclick=()=>{
+ location.assign(accountUrl('signin',button.dataset.method));
+};
+for (const button of document.querySelectorAll('[data-path]')) button.onclick=()=>{
+ location.assign(setupUrl(button.dataset.path));
+};
+document.querySelector('[data-action=signup]').onclick=()=>location.assign(accountUrl('signup','password'));
+
+// Preserve links shared during the previous review, without using a URL flag as a login.
+const screen=params.get('screen');
+if (['signin','signup','setup'].includes(screen)) {
+ location.replace(accountUrl(screen==='signin'?'signin':'signup',params.get('method')||'password',params.get('path')));
+ return;
+}
+render();
+refreshSession();
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshSession();});
 })();
