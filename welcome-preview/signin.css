@@ -1,15 +1,15 @@
-/* Only the sign-in panel needs room for a third method. All colours come from /auth/. */
+/* Only the two preview panels with three methods need extra width. */
 @media (min-width: 521px) {
-  .page:has(#signInPanel:not(.hidden)) { width: min(600px, calc(100% - 32px)); }
+  .page:has(.panel:not(.hidden) > .with-telegram) { width: min(600px, calc(100% - 32px)); }
 }
 @media (min-width: 521px) and (max-height: 800px) {
-  .page:has(#signInPanel:not(.hidden)) { padding-block: 20px max(20px, env(safe-area-inset-bottom)); }
+  .page:has(.panel:not(.hidden) > .with-telegram) { padding-block: 20px max(20px, env(safe-area-inset-bottom)); }
 }
-#signInPanel .auth-methods {
+.auth-card .auth-methods.with-telegram {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   align-items: stretch;
 }
-#signInPanel .auth-methods > * {
+.auth-card .auth-methods.with-telegram > * {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -22,14 +22,43 @@
   text-decoration: none;
 }
 /* Passkey and Telegram remain available if password sign-in is unavailable. */
-#signInPanel .auth-methods.hidden {
+.auth-card .auth-methods.with-telegram.hidden {
   display: grid !important;
   grid-template-columns: 1fr 1fr;
 }
-#signInPanel .auth-methods.hidden [data-auth-method="password"] { display: none; }
+.auth-card .auth-methods.with-telegram.hidden [data-auth-method="password"] { display: none; }
 @media (max-width: 520px) {
-  #signInPanel .auth-methods > * { font-size: 14px; padding-inline: 3px; }
+  .auth-card .auth-methods.with-telegram > * { font-size: 14px; padding-inline: 3px; }
 }
 @media (max-width: 359px) {
-  #signInPanel .auth-methods > * { font-size: 13px; padding-inline: 2px; }
+  .auth-card .auth-methods.with-telegram > * { font-size: 13px; padding-inline: 2px; }
+}
+
+#signupPanel .existing-account {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: var(--form-gap);
+  border-bottom: 1px solid var(--line);
+}
+#signupPanel .existing-account > span {
+  align-self: center;
+  font-weight: 600;
+  font-size: 15px;
+}
+html[data-tolf-ui="auth"] #signupPanel .existing-account .button.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  padding: 6px;
+  font-size: 15px;
+  line-height: 1.25;
+  margin: 0;
+}
+@media (max-width: 609px) {
+  #signupPanel .existing-account { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  #signupPanel .existing-account > span { grid-column: 1 / -1; }
+  html[data-tolf-ui="auth"] #signupPanel .existing-account .button.secondary { font-size: 14px; }
 }

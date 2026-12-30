@@ -2,43 +2,100 @@
 (() => {
   'use strict';
   const query = new URLSearchParams(location.search);
-  const group = document.querySelector('#signInPanel [data-method-selector]');
-  const telegram = document.getElementById('telegramLogin');
+  const login = document.getElementById('signInPanel');
+  const signup = document.getElementById('signupPanel');
   const back = document.getElementById('backHome');
-  if (!group || !telegram) return;
+  const loginMethods = login.querySelector('[data-method-selector]');
+  const signupMethods = signup.querySelector('[data-method-selector]');
+  const loginLink = document.getElementById('telegramLogin');
+  const signupLink = document.getElementById('telegramSignup');
+  const otherMethods = document.getElementById('signupBackButton');
+  if (!loginMethods || !signupMethods || !loginLink || !signupLink || !otherMethods) return;
 
-  // Keep the live link, including the language, route and trial settings set by auth.js.
-  group.append(telegram);
-  telegram.removeAttribute('style');
-  telegram.classList.remove('button', 'secondary');
-  function shortenLabel() {
-    if (telegram.textContent === 'Telegram') return;
-    telegram.setAttribute('aria-label', telegram.textContent);
-    telegram.textContent = 'Telegram';
+  // Keep the two original actions distinct. An existing customer can sign in
+  // from the registration screen without submitting any registration fields.
+  const existing = document.createElement('div');
+  existing.className = 'existing-account';
+  const prompt = document.createElement('span');
+  const shortcut = document.createElement('a');
+  shortcut.id = 'existingTelegramLogin';
+  shortcut.className = 'button secondary';
+  shortcut.rel = 'noreferrer';
+  otherMethods.removeAttribute('data-i18n');
+  existing.append(prompt, shortcut, otherMethods);
+  signup.prepend(existing);
+
+  // auth.js owns the URLs, language, trial flag and destination. It refreshes
+  // both link labels on every mode and language change.
+  function placeTelegram(group, link, shortcut) {
+    group.append(link);
+    link.removeAttribute('style');
+    link.classList.remove('button', 'secondary');
+    group.classList.add('with-telegram');
+    function sync() {
+      if (link.textContent !== 'Telegram') {
+        link.setAttribute('aria-label', link.textContent);
+        link.textContent = 'Telegram';
+      }
+      if (shortcut) {
+        shortcut.href = link.href;
+        shortcut.textContent = link.getAttribute('aria-label') || 'Telegram';
+      }
+    }
+    sync();
+    new MutationObserver(sync).observe(link, {childList:true, attributes:true, attributeFilter:['href']});
   }
-  shortenLabel();
-  new MutationObserver(shortenLabel).observe(telegram, {childList:true});
+  placeTelegram(loginMethods, loginLink, shortcut);
+  placeTelegram(signupMethods, signupLink);
+  const agreement = document.getElementById('acceptAgreement').closest('label');
+  agreement.before(signupMethods);
+  agreement.after(document.getElementById('telegramSignupNote'));
 
+  // The shared page focuses a form field on the first frame. On small screens
+  // that can scroll both Telegram choices out of view before the user sees them.
+  signup.tabIndex = -1;
+  function showSignupChoices() {
+    if (signup.classList.contains('hidden')) return;
+    requestAnimationFrame(() => {
+      if (signup.classList.contains('hidden')) return;
+      const focused = document.activeElement;
+      if (focused !== document.body && !['passkeyName', 'signupUsername'].includes(focused.id)) return;
+      signup.focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    });
+  }
+  showSignupChoices();
+  new MutationObserver(showSignupChoices).observe(signup, {attributes:true, attributeFilter:['class']});
+
+  const labels = {
+    ru: ['Способ входа', 'Способ регистрации', 'Уже есть аккаунт?', 'Другой способ'],
+    en: ['Sign-in method', 'Registration method', 'Already have an account?', 'Other methods'],
+    lv: ['Pieteikšanās veids', 'Reģistrācijas veids', 'Jau ir konts?', 'Cits veids']
+  };
   function localize() {
     const lang = document.documentElement.lang;
     const home = query.get('from') === 'project' ? '/project-preview/' : '/welcome-preview/';
     back.href = home + '?lang=' + lang;
-    group.setAttribute('aria-label', ({ru:'Способ входа', en:'Sign-in method', lv:'Pieteikšanās veids'})[lang]);
+    const [signInLabel, signupLabel, question, other] = labels[lang] || labels.en;
+    loginMethods.setAttribute('aria-label', signInLabel);
+    signupMethods.setAttribute('aria-label', signupLabel);
+    prompt.textContent = question;
+    otherMethods.textContent = other;
   }
   localize();
   new MutationObserver(localize).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 
-  // Let the existing capability check and method handler decide whether password is available.
+  // Let the existing capability check and method handler select password.
   if (query.get('method') === 'password') {
-    const panel = document.getElementById(query.get('mode') === 'signup' ? 'signupPanel' : 'signInPanel');
+    const panel = query.get('mode') === 'signup' ? signup : login;
     const password = panel.querySelector('[data-auth-method="password"]');
     const observer = new MutationObserver(selectPassword);
     function selectPassword() {
-      if (group.classList.contains('hidden')) return;
+      if (loginMethods.classList.contains('hidden')) return;
       observer.disconnect();
       if (!panel.classList.contains('hidden')) password.click();
     }
-    observer.observe(group, {attributes:true, attributeFilter:['class']});
+    observer.observe(loginMethods, {attributes:true, attributeFilter:['class']});
     selectPassword();
   }
 })();

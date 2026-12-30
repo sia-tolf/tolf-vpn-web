@@ -87,14 +87,66 @@ assert.equal(html.slice(html.indexOf('<body>')), read('auth/index.html').split('
   await page.waitForURL('**/telegram/connect/**');
   assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),{mode:'signin',lang:'lv',next:'account'});
 
+  const existing = page.locator('#existingTelegramLogin');
+  const registration = page.locator('#signupPanel [data-method-selector] #telegramSignup');
+  const visibleWithoutScrolling = async link=>link.evaluate(el=>{
+   const rect=el.getBoundingClientRect(),bar=document.querySelector('.topbar').getBoundingClientRect();
+   return rect.top>=bar.bottom-1 && rect.bottom<=innerHeight && rect.width>0 && rect.height>=44 &&
+    rect.left>=0 && rect.right<=innerWidth && el.scrollWidth<=el.clientWidth+1;
+  });
+  // Start at the project sketch, follow the actual VPN card, then try each entry point.
+  for (const [width,height,lang,selector,next] of [
+   [1366,890,'ru','[data-path=quick]','quick'],
+   [1280,720,'en','[data-path=manual]','manual'],
+   [1024,768,'lv','[data-action=signup]','account'],
+   [390,844,'ru','[data-path=manual]','manual'],
+   [320,700,'lv','[data-path=quick]','quick']
+  ]) {
+   await page.setViewportSize({width,height});
+   await page.goto(origin+'/project-preview/?lang='+lang);
+   await page.locator('[data-link=vpn].product-action').click();
+   await page.waitForURL(u=>u.pathname==='/welcome-preview/');
+   assert.equal(await page.locator('[data-method=telegram]').isVisible(),true);
+   if(lang==='ru')assert.equal(await page.getByRole('button',{name:'Войти через Telegram'}).count(),1);
+   await page.locator(selector).click();
+   await page.locator('#passwordSignupForm').waitFor();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+   const url=page.url();
+   assert.equal(await page.evaluate(()=>scrollY),0,'Opening registration must keep the top actions in view');
+   assert.equal(await page.locator('#signupPanel [data-method-selector] > *').count(),3);
+   assert.equal(await registration.innerText(),'Telegram');
+   assert.equal(await page.locator('#telegramSignup').count(),1);
+   assert.equal(await page.locator('#acceptAgreement').isChecked(),false);
+   assert.equal(await visibleWithoutScrolling(existing),true,'Existing Telegram login '+width);
+   assert.equal(await visibleWithoutScrolling(registration),true,'Registration Telegram option '+width);
+   if(lang==='ru')assert.equal(await existing.innerText(),'Войти через Telegram');
+   assert.equal(await page.locator('#trialRegistrationNotice').isVisible(),true);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   if(width>=768)assert.equal((await page.locator('.page').boundingBox()).width,600);
+   if(process.env.PREVIEW_SCREENSHOTS){
+    const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});
+    await page.screenshot({path:path.join(folder,'signup-'+width+'.png'),fullPage:true});
+   }
+   await existing.click();
+   await page.waitForURL('**/telegram/connect/**');
+   assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),{mode:'signin',lang,next,purpose:'trial'});
+   await page.goto(url);
+   await registration.click();
+   await page.waitForURL('**/telegram/connect/**');
+   assert.deepEqual(Object.fromEntries(new URL(page.url()).searchParams),{mode:'signup',lang,next,purpose:'trial'});
+   assert.deepEqual(posts,[]);
+  }
+  await page.setViewportSize({width:1366,height:768});
   await open('mode=signup&lang=ru&next=vpn&purpose=trial&method=password');
+  await page.locator('#langEn').click();
+  assert.equal(await existing.innerText(),'Sign in with Telegram');
+  assert.equal(await registration.innerText(),'Telegram');
+  assert.equal(new URL(await existing.evaluate(a=>a.href)).searchParams.get('lang'),'en');
+  await page.locator('#signupPanel [data-auth-method=passkey]').click();
+  assert.equal(await page.locator('#signupButton').isVisible(),true);
+  assert.equal(await registration.isVisible(),true);
+  await page.locator('#signupPanel [data-auth-method=password]').click();
   assert.equal(await page.locator('#passwordSignupForm').isVisible(),true);
-  assert.equal((await page.locator('.page').boundingBox()).width,520);
-  assert.equal(await page.locator('#signupPanel [data-method-selector] > *').count(),2);
-  assert.equal(await page.locator('#signupPanel > #telegramSignup').isVisible(),true);
-  assert.equal(await page.locator('#trialRegistrationNotice').isVisible(),true);
-  const target=new URL(await page.locator('#telegramSignup').evaluate(a=>a.href));
-  assert.deepEqual(Object.fromEntries(target.searchParams),{mode:'signup',lang:'ru',next:'manual',purpose:'trial'});
   await page.locator('#signupBackButton').click();
   assert.equal((await page.locator('.page').boundingBox()).width,600);
   await page.locator('#goRecoverButton').click();
@@ -102,11 +154,20 @@ assert.equal(html.slice(html.indexOf('<body>')), read('auth/index.html').split('
   assert.equal(await page.locator('#recoverPanel [data-method-selector] > *').count(),2);
   await page.locator('#recoverBackButton').click();
   assert.equal(await group.locator('a').isVisible(),true);
+  await page.setViewportSize({width:320,height:640});
+  await page.locator('#goSignupButton').click();
+  await page.waitForFunction(()=>document.activeElement.id==='signupPanel' && scrollY===0);
+  assert.ok(await visibleWithoutScrolling(existing));
+  assert.ok(await visibleWithoutScrolling(registration));
   passwordAvailable=false;
   await open('mode=signin&lang=ru&method=password');
   assert.equal(await group.locator('[data-auth-method=password]').isVisible(),false);
   assert.equal(await group.locator('a').isVisible(),true);
   assert.equal(await page.locator('#signInButton').isVisible(),true);
+  await open('mode=signup&lang=ru&method=password&next=account');
+  assert.ok(await registration.isVisible());
+  assert.ok(await existing.isVisible());
+  assert.equal(await page.locator('#signupPanel [data-auth-method=password]').isVisible(),false);
   passwordAvailable=true;
   await open('mode=signin&next=account&lang=ru');
   await group.locator('[data-auth-method=password]').click();

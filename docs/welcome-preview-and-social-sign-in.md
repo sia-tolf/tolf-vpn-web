@@ -6,7 +6,7 @@ Date: 2026-12-30. Preview: https://vpn.tolf.is/welcome-preview/?lang=ru
 
 ## Homepage previews and the shared account form
 
-The separate project and VPN previews link to `/welcome-preview/auth/`. GitHub Pages builds this route from the existing `auth/index.html` through `welcome-auth-preview.html`. The usual account scripts, styles and sign-in handlers are used. Only the preview moves the Telegram sign-in link into the method selector and allows a wider sign-in card. Registration and recovery retain the standard panels. The return link remembers the originating preview and language.
+The separate project and VPN previews link to `/welcome-preview/auth/`. GitHub Pages builds this route from the existing `auth/index.html` through `welcome-auth-preview.html`. The usual account scripts, styles and sign-in handlers are used. In the previews, sign-in and registration each have a three-way selector with their own Telegram link. The registration screen also offers existing users a direct Telegram sign-in above the fields, preserving the chosen setup path. Recovery and the public account forms are unchanged. The return link remembers the originating preview and language.
 
 The VPN preview checks the session status with `GET /me`. A signed-in user can continue to quick or manual setup. Guests can sign in or start the standard registration flow. The Telegram shortcut opens the existing browser confirmation page. The preview no longer simulates accounts or stores credentials. Submitting the account form has the same effect as on the live site.
 

@@ -2,6 +2,7 @@
 'use strict';
 const copy = {
   "ru": {
+    "telegramLogin": "Войти через Telegram",
     "title": "VPN без подписки и лишних переключений",
     "benefit1Title": "Платите за гигабайты",
     "benefit1Text": "Покупайте трафик, когда он нужен.",
@@ -44,6 +45,7 @@ const copy = {
     "pathsTitle": "Как вам удобнее?"
   },
   "en": {
+    "telegramLogin": "Sign in with Telegram",
     "title": "A VPN without subscriptions or constant switching",
     "benefit1Title": "Pay for gigabytes",
     "benefit1Text": "Buy traffic when you need it.",
@@ -86,6 +88,7 @@ const copy = {
     "pathsTitle": "How would you like to connect?"
   },
   "lv": {
+    "telegramLogin": "Pierakstīties ar Telegram",
     "title": "VPN bez abonēšanas un liekas pārslēgšanās",
     "benefit1Title": "Maksājiet par gigabaitiem",
     "benefit1Text": "Pērciet datus, kad tie nepieciešami.",

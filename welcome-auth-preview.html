@@ -7,7 +7,7 @@ permalink: /welcome-preview/auth/
   <meta http-equiv="Content-Security-Policy" content="base-uri 'self'; form-action 'none'">
   <base href="/auth/">{% endcapture %}
 {% capture preview_assets %}
-  <link rel="stylesheet" href="/welcome-preview/signin.css?v=1">
-  <script defer src="/welcome-preview/signin.js?v=1"></script>
+  <link rel="stylesheet" href="/welcome-preview/signin.css?v=2">
+  <script defer src="/welcome-preview/signin.js?v=2"></script>
 </head>{% endcapture %}
 {{ account | replace_first: '<head>', preview_head | replace_first: '</head>', preview_assets }}
