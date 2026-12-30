@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
 <title>TOLF · Вариант главной страницы</title>
 <link rel="stylesheet" href="preview.css?v=20261230-11"><link rel="stylesheet" href="chrome.css?v=20261230-5">
-<link rel="stylesheet" href="examples.css?v=20261230-1">
+<link rel="stylesheet" href="examples.css?v=20261230-2">
 <script defer src="chrome.js?v=20261230-1"></script>
-<script defer src="preview.js?v=20261230-11"></script>
-<script defer src="examples.js?v=20261230-1"></script>
+<script defer src="preview.js?v=20261230-12"></script>
+<script defer src="examples.js?v=20261230-2"></script>
 </head>
 <body>
 <header class="topbar">
@@ -27,7 +27,7 @@
   <div class="benefits" aria-label="Преимущества TOLF">
    <article class="benefit">
     <h2 data-copy="benefit1Title">Автоматическая маршрутизация</h2>
-    <p data-copy="benefit1Text">Открывайте российские и зарубежные сайты без переключения VPN.</p>
+    <p data-copy="benefit1Text">Открывайте сайты разных стран без переключения VPN.</p>
     <a class="learn" href="#routing" aria-haspopup="dialog" aria-controls="routing-example" data-copy="benefit1Action">Как это работает?</a>
    </article>
    <article class="benefit">
@@ -95,57 +95,63 @@
 </footer>
 <dialog id="routing-example" class="example" aria-labelledby="routing-title" aria-describedby="routing-intro">
  <button class="dismiss" data-close type="button" aria-label="Закрыть" autofocus>×</button>
- <h2 id="routing-title" data-example="title">Один VPN, два маршрута</h2>
- <p class="example-intro" id="routing-intro" data-example="intro">Вы открываете два сайта одновременно. TOLF выбирает маршрут для каждого по правилам профиля.</p>
+ <h2 id="routing-title" data-example="title">Один VPN, три маршрута</h2>
+ <p class="example-intro" id="routing-intro" data-example="intro">Вы открываете три сайта одновременно. Каждый видит IP-адрес сервера, через который идёт запрос.</p>
  <div class="route-map">
   <div class="handset" aria-hidden="true">
    <img alt="" width="40" height="40" src="assets/tolf-logo-star.svg">
    <b>TOLF</b>
-   <div class="phone-line"></div><div class="phone-line"></div>
+   <div class="phone-line moscow"></div>
+   <div class="phone-line ny"></div>
+   <div class="phone-line riga"></div>
   </div>
   <div class="fork" aria-hidden="true">
-   <svg viewBox="0 0 200 200" preserveAspectRatio="none">
-    <path class="moscow" vector-effect="non-scaling-stroke" d="M0 100 C95 100 82 48 172 48 H200"/>
-    <path class="abroad" vector-effect="non-scaling-stroke" d="M0 100 C95 100 82 152 172 152 H200"/>
+   <svg viewBox="0 0 200 300" preserveAspectRatio="none">
+    <path class="moscow" vector-effect="non-scaling-stroke" d="M0 150 C80 150 78 50 164 50 H200"/>
+    <path class="ny" vector-effect="non-scaling-stroke" d="M0 150 H200"/>
+    <path class="riga" vector-effect="non-scaling-stroke" d="M0 150 C80 150 78 250 164 250 H200"/>
    </svg>
-   <i class="packet moscow"></i><i class="packet abroad"></i>
+   <i class="packet moscow"></i>
+   <i class="packet ny"></i>
+   <i class="packet riga"></i>
   </div>
   <div class="sites">
    <div class="site moscow">
     <svg class="skyline" aria-hidden="true" viewBox="0 0 68 60">
      <path d="M2 55h64M8 55V34h12v21M48 55V34h12v21M25 55V26h18v29M22 30h24M34 4V0m0 4c-2 9-17 11-9 22h18C51 15 36 13 34 4ZM14 18v-5m40 5v-5M8 34c-6-9 4-9 6-16 2 7 12 7 6 16M48 34c-6-9 4-9 6-16 2 7 12 7 6 16M14 41v6M54 41v6M30 55V42l4-5 4 5v13"/>
     </svg>
-    <div><span class="site-label" data-example="local">Российский сайт</span>
-     <strong data-example="moscow">Москва</strong>
-     <span class="seen-ip" data-example="russia">Сайт видит IP России</span>
+    <div>
+     <strong class="site-label" data-example="ruSites">Российские сайты</strong>
+     <span class="seen-ip"><b>IP</b> <span data-example="moscow">Москва, Россия</span></span>
     </div>
    </div>
-   <div class="site abroad">
+   <div class="site ny">
+    <svg class="skyline" id="ny-art" aria-hidden="true" viewBox="0 0 68 60">
+     <path d="M1 55h66M5 55V36h7V25h8v30m6 0V22h3v-6h3v-6h2V1v9h2v6h3v6h3v33m6 0V33l8-12 6 12v22M32 27v18m4-18v18M15 38v8m40-10v9"/>
+    </svg>
+    <div>
+     <strong class="site-label" data-example="usSites">Американские сайты</strong>
+     <span class="seen-ip"><b>IP</b> <span data-example="ny">Нью-Йорк, США</span></span>
+    </div>
+   </div>
+   <div class="site riga">
     <svg class="skyline" id="riga-art" aria-hidden="true" viewBox="0 0 68 60">
      <path d="M1 55h66M4 55V38l8-8 8 8v17M26 55V29l-3-3 5-6-2-3 5-5 3-10 3 10 5 5-2 3 5 6-3 3v26M26 29h16M31 12h6M29 20h10M34 46v9M48 55V36l4-4v-5l4-6 4 6v5l4 4v19M12 42v5m44-7v7"/>
      <circle cx="34" cy="36" r="3"/>
     </svg>
-    <svg class="skyline" id="ny-art" hidden aria-hidden="true" viewBox="0 0 68 60">
-     <path d="M1 55h66M5 55V36h7V25h8v30m6 0V22h3v-6h3v-6h2V1v9h2v6h3v6h3v33m6 0V33l8-12 6 12v22M32 27v18m4-18v18M15 38v8m40-10v9"/>
-    </svg>
-    <div aria-live="polite" aria-atomic="true"><span class="site-label" data-example="foreign">Зарубежный сайт</span>
-     <strong id="foreign-city">Рига</strong>
-     <span id="foreign-ip" class="seen-ip">Сайт видит IP Латвии</span>
+    <div>
+     <strong class="site-label" data-example="euSites">Европейские сайты</strong>
+     <span class="seen-ip"><b>IP</b> <span data-example="riga">Рига, Латвия</span></span>
     </div>
    </div>
   </div>
  </div>
  <div class="route-controls">
-  <span id="route-choice" data-example="via">Маршрут зарубежного сайта</span>
-  <div class="switch" role="group" aria-labelledby="route-choice">
-   <button type="button" data-city="riga" aria-pressed="true" data-example="riga">Рига</button>
-   <button type="button" data-city="ny" aria-pressed="false" data-example="ny">Нью-Йорк</button>
-  </div>
+  <p class="example-note" data-example="note">Это пример. Маршруты зависят от правил вашего профиля.</p>
   <button class="playback" id="motion" type="button" aria-label="Приостановить анимацию">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path class="play-icon" d="M6 3l15 9-15 9z"/></svg>
   </button>
  </div>
- <p class="example-note" data-example="note">Это пример. Ваши настройки VPN не изменятся.</p>
 </dialog>
 <dialog id="balance-example" class="example" aria-labelledby="balance-title">
  <button class="dismiss" type="button" data-close aria-label="Закрыть" autofocus>×</button>

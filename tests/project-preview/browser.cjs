@@ -39,7 +39,8 @@ async function setup(browser,width,height=900,options={}){
     assert.deepEqual(Object.fromEntries(account.searchParams),{mode:'signin',next:'account',from:'project',lang});
     assert.equal(await page.locator('[data-link=dns].product-action').getAttribute('href'),'https://smartdns.tolf.is/?lang='+lang);
     assert.equal(await page.locator('[data-link=config].product-action').getAttribute('href'),'https://configurator.tolf.is/?lang='+lang);
-    assert.equal(await page.locator('[data-link=vpn].product-action').getAttribute('href'),'https://vpn.tolf.is/welcome-preview/?lang='+lang);
+    assert.equal(await page.locator('[data-link=vpn].product-action').getAttribute('href'),'https://vpn.tolf.is/welcome-preview/?lang='+lang+'&v=12');
+    assert.doesNotMatch(await page.locator('.vpn .product-summary').innerText(),/зарубеж|international|citu valstu/i);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     const boxes=await page.locator('.product').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,bottom:r.bottom}}));
     if(width>700)assert.ok(Math.max(...boxes.map(b=>b.y))-Math.min(...boxes.map(b=>b.y))<2&&boxes[0].x<boxes[1].x&&boxes[1].x<boxes[2].x);

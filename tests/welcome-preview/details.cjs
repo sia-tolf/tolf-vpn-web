@@ -52,25 +52,57 @@ async function session(browser, width, height, options={}) {
  }};
 }
 
+const destinations={
+ ru:[['Российские сайты','Москва, Россия'],['Американские сайты','Нью-Йорк, США'],['Европейские сайты','Рига, Латвия']],
+ en:[['Russian websites','Moscow, Russia'],['US websites','New York, USA'],['European websites','Riga, Latvia']],
+ lv:[['Krievijas vietnes','Maskava, Krievija'],['ASV vietnes','Ņujorka, ASV'],['Eiropas vietnes','Rīga, Latvija']]
+};
+
 async function examples(browser){
  for(const [width,height] of [[1280,720],[1366,890],[1024,768],[768,1024],[390,844],[320,568]]){
   const app=await session(browser,width,height,{colorScheme:width===390?'dark':'light',reducedMotion:'reduce'});
   const {page,fit}=app;
   await page.goto(example+'?lang=ru&ref='+referral);
   assert.match(await page.locator('.quick .path-title').innerText(),/1 ГБ бесплатно/);
-  for(const [lang,city] of [['ru','Нью-Йорк'],['en','New York'],['lv','Ņujorka']]){
+  for(const lang of Object.keys(destinations)){
    await page.click('[data-lang='+lang+']');
    await page.click('a[href="#routing"]');
    await page.waitForSelector('#routing-example[open]');
    await fit('routing '+lang,width>=390);
    assert.equal(await page.locator('#motion.stopped').count(),1);
-   const unchanged=await page.locator('.site.moscow').innerText();
-   if(lang==='ru')await app.screenshot('routes');
-   await page.click('[data-city=ny]');
-   assert.equal(await page.locator('#foreign-city').innerText(),city);
-   assert.equal(await page.locator('.site.moscow').innerText(),unchanged);
-   assert.equal(await page.locator('#ny-art').isVisible(),width>530,'New York illustration on '+width);
-   assert.equal(await page.locator('#riga-art').isVisible(),false);
+   assert.doesNotMatch(await page.locator('.benefits').innerText(),/зарубеж|international|citu valstu/i);
+   assert.equal(await page.locator('[data-city]').count(),0);
+   assert.equal(await page.locator('.fork .packet').count(),3);
+   const routes=await page.locator('.sites .site').evaluateAll(sites=>sites.map(site=>[
+    site.querySelector('.site-label').innerText,site.querySelector('.seen-ip span').innerText
+   ]));
+   assert.deepEqual(routes,destinations[lang]);
+   // Check that each line ends in the centre of its own IP card after resizing.
+   const offsets=await page.evaluate(()=>[...document.querySelectorAll('.fork path')].map((path,i)=>{
+    const point=path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM());
+    const rect=document.querySelectorAll('.sites .site')[i].getBoundingClientRect();
+    return Math.hypot(point.x-rect.left,point.y-rect.top-rect.height/2);
+   }));
+   assert.ok(offsets.length===3&&offsets.every(x=>x<1.5),'IP card alignment '+lang+' '+width+' '+offsets);
+   assert.equal(await page.locator('.site .skyline:visible').count(),width>530?3:0);
+   if(lang==='ru'){
+    const contrast=await page.locator('.site').evaluateAll(cards=>{
+     function lightness(rgb){
+      const [r,g,b]=rgb.match(/[0-9]+/g).slice(0,3).map(channel=>{
+       const v=Number(channel)/255;
+       return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+      });
+      return .2126*r+.7152*g+.0722*b;
+     }
+     return cards.map(card=>{
+      const bg=lightness(getComputedStyle(card).backgroundColor);
+      const fg=lightness(getComputedStyle(card.querySelector('.seen-ip')).color);
+      return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+     });
+    });
+    assert.ok(contrast.every(ratio=>ratio>=4.5),'IP label contrast '+width+' '+contrast);
+    await app.screenshot('routes');
+   }
    await page.keyboard.press('Escape');
    await page.waitForSelector('dialog[open]',{state:'detached'});
    await page.click('a[href="#balance"]');
@@ -107,15 +139,17 @@ async function interactions(browser){
  const app=await session(browser,1280,720);
  const {page}=app;
  await page.goto(example+'?lang=ru#routing');
- const position=()=>page.locator('.packet.moscow').evaluate(el=>el.style.left);
- const start=await position();
- await page.waitForFunction(x=>document.querySelector('.packet.moscow').style.left!==x,start);
+ const positions=()=>page.locator('.fork .packet').evaluateAll(packets=>packets.map(el=>el.style.left));
+ const moved=old=>[...document.querySelectorAll('.fork .packet')].every((el,i)=>el.style.left!==old[i]);
+ const start=await positions();
+ assert.equal(start.length,3);
+ await page.waitForFunction(moved,start);
  await page.click('#motion');
- const still=await position();
+ const still=await positions();
  await page.waitForTimeout(140);
- assert.equal(await position(),still);
+ assert.deepEqual(await positions(),still);
  await page.click('#motion');
- await page.waitForFunction(x=>document.querySelector('.packet.moscow').style.left!==x,still);
+ await page.waitForFunction(moved,still);
  await page.mouse.click(15,15);
  assert.equal(await page.locator('dialog[open]').count(),0);
  await page.goto(example+'?lang=ru#balance');
