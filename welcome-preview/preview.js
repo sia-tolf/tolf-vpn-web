@@ -12,19 +12,13 @@ Object.assign(copy.ru,{title:'VPN без подписки и лишних пер
 Object.assign(copy.en,{title:'A VPN without subscriptions or constant switching.',benefit1Text:'Buy traffic when you need it.',benefit2Text:'Unused paid gigabytes stay yours.',benefit3Text:'1 GB, no card, once per account.',recommended:'QUICK START',quickTitle:'Try it free',quickDescription:'Quick setup: we’ll find the right settings for your device.',quickFoot:'1 GB, no payment card needed →',proposedNote:'Preview only. No registration or installation.'});
 Object.assign(copy.lv,{title:'VPN bez abonēšanas un liekas pārslēgšanās.',benefit1Text:'Pērciet datus, kad tie nepieciešami.',benefit2Text:'Neizmantotie gigabaiti paliek jums.',benefit3Text:'1 GB bez kartes, vienu reizi kontam.',recommended:'ĀTRAIS STARTS',quickTitle:'Izmēģināt bez maksas',quickDescription:'Ātrā pieslēgšanās: piemeklēsim iestatījumus jūsu ierīcei.',quickFoot:'1 GB bez maksājumu kartes →',proposedNote:'Tikai makets. Bez reģistrācijas un instalēšanas.'});
 
-for(const lang of ['ru','en','lv'])copy[lang].title=copy[lang].title.replace(/[.!?]+$/u,'');
 Object.assign(copy.ru,{createTitle:'Создать аккаунт TOLF',loginTitle:'Войти в TOLF',quickRoute:'Быстрое подключение',manualRoute:'Ручная настройка',signupQuick:'1 ГБ для проверки, без банковской карты',signupManual:'Один аккаунт для ваших устройств и настроек',loginSubtitle:'Используйте существующий аккаунт',loginLabel:'Логин',passwordLabel:'Пароль',keyName:'Название ключа',agreement:'Принимаю пользовательское соглашение',alreadyAccount:'Уже есть аккаунт?',noAccount:'Нет аккаунта?',accountDemo:'Макет: поля только для просмотра, регистрация и вход не выполняются',passkeyHelp:'Подтверждение на устройстве через Passkey',telegramHelp:'Подтверждение через бота TOLF в Telegram',passkeyCreate:'Создать Passkey',passkeyLogin:'Войти с Passkey',telegramCreate:'Создать через Telegram',telegramLogin:'Войти через Telegram',memberAccount:'Ваш аккаунт',memberDemo:'Макет: вход выполнен',memberTitle:'Мой VPN',balance:'Остаток трафика',gb:'ГБ',memberNote:'В рабочем варианте здесь будут ваш баланс и устройства',memberPrivacy:'Демонстрация, личные данные не загружаются',myAccount:'Мой аккаунт →',billing:'Трафик и оплата →',connect:'Подключиться',memberQuick:'Быстрая настройка на этом устройстве',memberQuickFoot:'Использовать существующий аккаунт →',screenBack:'← Назад',device:'Устройство',protocol:'Протокол',route:'Маршрутизация',routeDefault:'Рекомендуемые правила',routeOwn:'Собственные правила',installSettings:'Установить настройки',setupDemo:'Макет настройки: профили не создаются и не устанавливаются',fieldHint:'8–16 символов',thisDevice:'Это устройство'});
 Object.assign(copy.en,{createTitle:'Create a TOLF account',loginTitle:'Sign in to TOLF',quickRoute:'Quick setup',manualRoute:'Manual setup',signupQuick:'1 GB to try it, no payment card needed',signupManual:'One account for your devices and settings',loginSubtitle:'Use your existing account',loginLabel:'Username',passwordLabel:'Password',keyName:'Passkey name',agreement:'I accept the user agreement',alreadyAccount:'Already have an account?',noAccount:'No account yet?',accountDemo:'Preview: read-only fields; no account is created and no sign-in occurs',passkeyHelp:'Confirm on your device with a Passkey',telegramHelp:'Confirm with the TOLF bot in Telegram',passkeyCreate:'Create a Passkey',passkeyLogin:'Sign in with Passkey',telegramCreate:'Create with Telegram',telegramLogin:'Sign in with Telegram',memberAccount:'Your account',memberDemo:'Preview: signed in',memberTitle:'My VPN',balance:'Traffic balance',gb:'GB',memberNote:'Your balance and devices will appear here in the finished site',memberPrivacy:'Demonstration; no personal data is loaded',myAccount:'My account →',billing:'Traffic and payments →',connect:'Connect',memberQuick:'Quick setup on this device',memberQuickFoot:'Use your existing account →',screenBack:'← Back',device:'Device',protocol:'Protocol',route:'Routing',routeDefault:'Recommended rules',routeOwn:'Custom rules',installSettings:'Install settings',setupDemo:'Setup preview: no profiles are created or installed',fieldHint:'8–16 characters',thisDevice:'This device'});
 Object.assign(copy.lv,{createTitle:'Izveidot TOLF kontu',loginTitle:'Ienākt TOLF',quickRoute:'Ātrā pieslēgšanās',manualRoute:'Manuālā iestatīšana',signupQuick:'1 GB izmēģināšanai, bez maksājumu kartes',signupManual:'Viens konts jūsu ierīcēm un iestatījumiem',loginSubtitle:'Izmantojiet esošo kontu',loginLabel:'Lietotājvārds',passwordLabel:'Parole',keyName:'Passkey nosaukums',agreement:'Piekrītu lietotāja līgumam',alreadyAccount:'Jau ir konts?',noAccount:'Vēl nav konta?',accountDemo:'Makets: lauki tikai apskatei; reģistrācija un pieteikšanās nenotiek',passkeyHelp:'Apstipriniet savā ierīcē ar Passkey',telegramHelp:'Apstipriniet ar TOLF botu Telegram',passkeyCreate:'Izveidot Passkey',passkeyLogin:'Ienākt ar Passkey',telegramCreate:'Izveidot ar Telegram',telegramLogin:'Ienākt ar Telegram',memberAccount:'Jūsu konts',memberDemo:'Makets: pieteikšanās veikta',memberTitle:'Mans VPN',balance:'Datu atlikums',gb:'GB',memberNote:'Gatavajā vietnē šeit būs jūsu atlikums un ierīces',memberPrivacy:'Demonstrācija, personas dati netiek ielādēti',myAccount:'Mans konts →',billing:'Dati un maksājumi →',connect:'Pieslēgties',memberQuick:'Ātrā iestatīšana šajā ierīcē',memberQuickFoot:'Izmantot esošo kontu →',screenBack:'← Atpakaļ',device:'Ierīce',protocol:'Protokols',route:'Maršrutēšana',routeDefault:'Ieteicamie noteikumi',routeOwn:'Savi noteikumi',installSettings:'Instalēt iestatījumus',setupDemo:'Iestatīšanas makets: profili netiek izveidoti vai instalēti',fieldHint:'8–16 rakstzīmes',thisDevice:'Šī ierīce'});
+for(const lang of ['ru','en','lv'])copy[lang].title=copy[lang].title.replace(/[.!?]+$/u,'');
 Object.assign(copy.ru,{footerVpn:'VPN',loginLabel:'Логин (латинские буквы и цифры)',loginHint:'Не менее 4 символов',loginCase:'Регистр не учитывается',passwordLabel:'Пароль (латинские буквы и цифры, с учётом регистра)',agreementPrefix:'Принимаю',agreementName:'пользовательское соглашение',agreementTitle:'Открыть пользовательское соглашение в новой вкладке (LV)'});
 Object.assign(copy.en,{footerVpn:'VPN',loginLabel:'Username (Latin letters and digits)',loginHint:'At least 4 characters',loginCase:'Not case-sensitive',passwordLabel:'Password (Latin letters and digits, case-sensitive)',agreementPrefix:'I accept the',agreementName:'user agreement',agreementTitle:'Open the user agreement in a new tab (EN)'});
 Object.assign(copy.lv,{footerVpn:'VPN',loginLabel:'Lietotājvārds (latīņu burti un cipari)',loginHint:'Vismaz 4 rakstzīmes',loginCase:'Burtu reģistrs netiek ņemts vērā',passwordLabel:'Parole (latīņu burti un cipari, ievērojot burtu reģistru)',agreementPrefix:'Piekrītu',agreementName:'lietotāja līgumam',agreementTitle:'Atvērt lietotāja līgumu jaunā cilnē (LV)'});
-Object.assign(copy.ru,{telegramPanelTitle:'Продолжите в Telegram',telegramQrCaption:'Отсканируйте камерой телефона',telegramQrAlt:'QR-код: открыть бота TOLF в Telegram',telegramIntro:'Откройте бота TOLF кнопкой ниже или отсканируйте QR-код другим устройством.',telegramStart:'В Telegram нажмите «Начать» (Start).',telegramSignupStep:'Выберите «Быстрая установка VPN» и следуйте подсказкам бота для создания аккаунта.',telegramSigninStep:'Бот пришлёт личную ссылку для входа в ваш аккаунт TOLF.',telegramFinish:'В боте выберите «Личный кабинет TOLF» и откройте полученную ссылку на сайт.',telegramOpen:'Открыть Telegram',telegramTerms:'При создании аккаунта бот предложит принять',telegramHandoff:'QR-код и кнопка открывают действующего бота TOLF. Регистрация и вход продолжаются в Telegram.'});
-Object.assign(copy.en,{telegramPanelTitle:'Continue in Telegram',telegramQrCaption:'Scan with your phone camera',telegramQrAlt:'QR code: open the TOLF bot in Telegram',telegramIntro:'Open the TOLF bot with the button below, or scan the QR code with another device.',telegramStart:'In Telegram, tap Start.',telegramSignupStep:'Choose “Quick VPN setup” and follow the bot’s prompts to create an account.',telegramSigninStep:'The bot will send a personal sign-in link for your TOLF account.',telegramFinish:'In the bot, choose “My TOLF account” and open the website link you receive.',telegramOpen:'Open Telegram',telegramTerms:'When creating an account, the bot will ask you to accept the',telegramHandoff:'The QR code and button open the live TOLF bot. Registration and sign-in continue in Telegram.'});
-Object.assign(copy.lv,{telegramPanelTitle:'Turpiniet Telegram',telegramQrCaption:'Skenējiet ar tālruņa kameru',telegramQrAlt:'QR kods: atvērt TOLF botu Telegram',telegramIntro:'Atveriet TOLF botu ar pogu zemāk vai skenējiet QR kodu ar citu ierīci.',telegramStart:'Telegram nospiediet Start.',telegramSignupStep:'Izvēlieties “Ātrā VPN iestatīšana” un sekojiet bota norādēm, lai izveidotu kontu.',telegramSigninStep:'Bots nosūtīs personisku saiti, lai pieteiktos jūsu TOLF kontā.',telegramFinish:'Botā izvēlieties “Mans TOLF konts” un atveriet saņemto vietnes saiti.',telegramOpen:'Atvērt Telegram',telegramTerms:'Veidojot kontu, bots lūgs piekrist',telegramHandoff:'QR kods un poga atver īsto TOLF botu. Reģistrācija un pieteikšanās turpinās Telegram.'});
-Object.assign(copy.ru,{telegramSigninFinish:'Нажмите в боте «Открыть личный кабинет». Сайт откроется по этой ссылке.'});
-Object.assign(copy.en,{telegramSigninFinish:'In the bot, tap “Open my account”. The website will open from that link.'});
-Object.assign(copy.lv,{telegramSigninFinish:'Botā nospiediet “Atvērt manu kontu”. Vietne tiks atvērta no šīs saites.'});
 const $=id=>document.getElementById(id);
 const params=new URL(location.href).searchParams;
 let lang=Object.hasOwn(copy,params.get('lang'))?params.get('lang'):'ru';
@@ -69,23 +63,13 @@ function render(){
  for(const button of document.querySelectorAll('[data-account-method]'))button.setAttribute('aria-pressed',String(button.dataset.accountMethod===accountMethod));
  document.querySelector('.account-methods').setAttribute('aria-label',t(signup?'createTitle':'loginTitle'));
  $('account-password-fields').hidden=accountMethod!=='password';$('account-passkey-fields').hidden=accountMethod!=='passkey';
- const telegram=accountMethod==='telegram';
- $('account-route').hidden=telegram;$('account-subtitle').hidden=telegram;
+ $('account-route').hidden=false;$('account-subtitle').hidden=false;
  $('account-method-help').hidden=accountMethod!=='passkey';$('account-method-help').textContent=t('passkeyHelp');
- $('account-telegram').hidden=!telegram;document.querySelector('.account-card').classList.toggle('telegram-active',telegram);
- $('account-submit').hidden=telegram;$('account-agreement').hidden=!signup||telegram;
- $('account-demo-note').textContent=t(telegram?'telegramHandoff':'accountDemo');
- const telegramUrl='https://t.me/tolfVPNbot?start='+(signup?'site':'login');
- $('telegram-open').href=telegramUrl;$('telegram-qr-link').href=telegramUrl;
- $('telegram-qr').src='assets/telegram-'+(signup?'signup':'signin')+'-qr.svg';$('telegram-qr').alt=t('telegramQrAlt');
- $('telegram-account-step').textContent=t(signup?'telegramSignupStep':'telegramSigninStep');
- $('telegram-final-step').textContent=t(signup?'telegramFinish':'telegramSigninFinish');
- $('telegram-terms').hidden=!signup;
-
+ $('account-submit').hidden=false;$('account-agreement').hidden=!signup;
+ $('account-demo-note').textContent=t('accountDemo');
  $('preview-login').placeholder=t('loginHint');$('preview-password').placeholder=t('fieldHint');$('preview-key-name').placeholder=t('thisDevice');
  const termsLang=lang==='en'?'en':'lv';
  $('agreement-link').href='https://vpn.tolf.is/'+termsLang+'/terms.html';$('agreement-link').hreflang=termsLang;$('agreement-link').title=t('agreementTitle');
- $('telegram-agreement-link').href=$('agreement-link').href;$('telegram-agreement-link').hreflang=termsLang;
  $('account-submit').textContent=t(accountMethod==='password'?(signup?'create':'signIn'):accountMethod+(signup?'Create':'Login'));
  $('account-switch-label').textContent=t(signup?'alreadyAccount':'noAccount');$('account-switch').textContent=t(signup?'signIn':'create');
  $('setup-title').textContent=t(route==='manual'?'manualRoute':'quickRoute');$('manual-fields').hidden=route!=='manual';
@@ -96,7 +80,14 @@ function render(){
  }
  history.replaceState(null,'',url.pathname+url.search);
 }
+function openTelegram(mode){
+ const target=new URL('/telegram/connect/',location.origin);
+ target.searchParams.set('mode',mode==='signup'?'signup':'signin');target.searchParams.set('lang',lang);
+ target.searchParams.set('next',selectedPath||'account');if(mode==='signup')target.searchParams.set('purpose','trial');
+ location.assign(target.pathname+target.search);
+}
 function openAccount(mode='signup',method='password'){
+ if(method==='telegram'){openTelegram(mode);return;}
  accountMethod=method;screen=mode;render();window.scrollTo(0,0);$('account-screen-title').focus();
 }
 function choosePath(path){selectedPath=path;if(member){screen='setup';render();window.scrollTo(0,0);$('setup-title').focus();}else openAccount('signup');}
@@ -105,7 +96,7 @@ for(const button of document.querySelectorAll('[data-lang]'))button.onclick=even
 for(const button of document.querySelectorAll('[data-method]'))button.onclick=()=>openAccount('signin',button.dataset.method);
 for(const button of document.querySelectorAll('[data-path]'))button.onclick=()=>choosePath(button.dataset.path);
 for(const button of document.querySelectorAll('[data-action=signup]'))button.onclick=()=>openAccount('signup');
-for(const button of document.querySelectorAll('[data-account-method]'))button.onclick=()=>{accountMethod=button.dataset.accountMethod;render();};
+for(const button of document.querySelectorAll('[data-account-method]'))button.onclick=()=>{if(button.dataset.accountMethod==='telegram'){openTelegram(screen);return;}accountMethod=button.dataset.accountMethod;render();};
 for(const button of document.querySelectorAll('[data-screen-back]'))button.onclick=()=>{screen='welcome';render();window.scrollTo(0,0);};
 $('account-switch').onclick=()=>openAccount(screen==='signup'?'signin':'signup',accountMethod);
 // This advances the prototype only. No account, password or session is sent or stored.
@@ -116,5 +107,5 @@ function closeFooter(){footerInner.classList.remove('menu-open');footerMenu.setA
 footerMenu.onclick=()=>{const open=footerInner.classList.toggle('menu-open');footerMenu.setAttribute('aria-expanded',String(open));};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&footerInner.classList.contains('menu-open')){closeFooter();footerMenu.focus();}});
 document.addEventListener('click',event=>{if(!footerInner.contains(event.target))closeFooter();});
-render();
+if(accountMethod==='telegram'&&['signup','signin'].includes(screen))openTelegram(screen);else render();
 })();

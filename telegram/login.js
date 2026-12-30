@@ -1,7 +1,7 @@
 (async()=>{
  const token=location.hash.slice(1);
  const lang=new URLSearchParams(location.search).get('lang');
- const billing=new URLSearchParams(location.search).get('next')==='billing';
+ const next=new URLSearchParams(location.search).get('next');
  history.replaceState(null,'','/telegram/');
  if(window.top!==window.self)return;
  const l=['en','ru','lv'].includes(lang)?lang:'en';
@@ -57,5 +57,5 @@
   if(r.status===409){back.href='/account/?lang='+l;back.textContent='TOLF';}
  }catch{state.textContent=txt[3];}
  back.hidden=false;
- function enter(){location.replace((billing?'/billing/?lang=':'/account/?via=telegram&lang=')+l);}
+ function enter(){const path=({billing:'/billing/',quick:'/quick/',manual:'/'})[next]||'/account/';location.replace(path+'?via=telegram&lang='+l);}
 })();

@@ -11,7 +11,7 @@
   <script defer src="../passkey-session-label.20260917-1.js"></script>
   <script defer src="../js/webauthn.js?v=auth-20260917-1"></script>
   <meta name="referrer" content="no-referrer">
-  <script defer src="auth.js?v=invite-1214"></script>
+  <script defer src="auth.js?v=telegram-browser-20261230"></script>
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <script defer src="../tolf-wordmark.20260917-3.js"></script>
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
@@ -54,7 +54,7 @@
           
           <button class="button primary" type="submit" data-i18n="passwordSignIn">Sign in</button>
         </form>
-        <a id="telegramLogin" href="https://t.me/tolfVPNbot?start=login" class="button secondary" rel="noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Telegram</a>
+        <a id="telegramLogin" href="/telegram/connect/?mode=signin" class="button secondary" rel="noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Telegram</a>
         <div class="secondary-actions">
           <button id="goSignupButton" class="text-button" type="button" data-i18n="createAccount">Create account</button>
           <span aria-hidden="true">·</span>
@@ -94,6 +94,8 @@
           <p class="field-help" data-i18n="saveCredentialsHint"></p>
           <button class="button primary" type="submit" data-i18n="createAccount">Create account</button>
         </form>
+        <a id="telegramSignup" href="/telegram/connect/?mode=signup" class="button secondary" rel="noreferrer" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px">Telegram</a>
+        <p id="telegramSignupNote" class="field-help"></p>
         <button id="signupBackButton" class="button secondary" type="button" data-i18n="existingAccount">Already have an account? Sign in</button>
         <div class="secondary-actions">
           <button id="signupRecoverButton" class="text-button" type="button" data-i18n="recoverAccount">Recover account</button>

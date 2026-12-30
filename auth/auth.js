@@ -305,11 +305,26 @@ function destination() {
   return target.toString();
 }
 
+function updateTelegramLink() {
+  for(const id of ['telegramLogin','telegramSignup']){
+    const link=document.getElementById(id);if(!link)continue;
+    const mode=id==='telegramSignup'?'signup':'signin';
+    const target=new URL('/telegram/connect/',location.origin);
+    target.searchParams.set('mode',mode);target.searchParams.set('lang',language);
+    target.searchParams.set('next',next==='vpn'?'manual':['quick','billing'].includes(next)?next:'account');
+    if(trialRegistration)target.searchParams.set('purpose','trial');
+    link.href=target.pathname+target.search;
+    link.textContent=mode==='signup'?({ru:'Зарегистрироваться через Telegram',en:'Register with Telegram',lv:'Reģistrēties ar Telegram'})[language]:({ru:'Войти через Telegram',en:'Sign in with Telegram',lv:'Pierakstīties ar Telegram'})[language];
+  }
+  const note=document.getElementById('telegramSignupNote');if(note)note.textContent=({ru:'При регистрации через Telegram соглашение подтверждается в боте.',en:'For Telegram registration, accept the agreement in the bot.',lv:'Reģistrējoties ar Telegram, apstipriniet līgumu botā.'})[language];
+}
+
 const trialNoticeCopy = {ru:"После регистрации начислим 1 ГБ пробного трафика бесплатно, один раз на аккаунт.",en:"Registration includes 1 GB of free trial traffic, once per account.",lv:"Pēc reģistrācijas piešķirsim 1 GB bezmaksas izmēģinājuma datu, vienu reizi katram kontam."};
 function setLanguage(nextLanguage) {
   if (!["en", "ru", "lv"].includes(nextLanguage)) return;
   language = nextLanguage;
   document.documentElement.lang = language;
+  updateTelegramLink();
   const tg=document.getElementById('telegramLogin');
   if(tg)tg.textContent=({ru:'Войти через Telegram',en:'Sign in with Telegram',lv:'Pierakstīties ar Telegram'})[language];
   const trialNotice = document.getElementById("trialRegistrationNotice");
@@ -338,6 +353,7 @@ function setLanguage(nextLanguage) {
 
 function setMode(mode, updateUrl = true) {
   currentMode = mode;
+  updateTelegramLink();
   Object.entries(panels).forEach(([key, panel]) => {
     panel.classList.toggle("hidden", key !== mode);
   });

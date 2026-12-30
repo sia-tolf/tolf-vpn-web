@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
 <title>TOLF · Вариант главной страницы</title>
-<link rel="stylesheet" href="preview.css?v=20261230-7"><link rel="stylesheet" href="chrome.css?v=20261230-5"><script defer src="preview.js?v=20261230-7"></script>
+<link rel="stylesheet" href="preview.css?v=20261230-7"><link rel="stylesheet" href="chrome.css?v=20261230-5"><script defer src="preview.js?v=20261230-8"></script>
 </head>
 <body>
 <header class="topbar">
@@ -79,14 +79,6 @@
   </div>
   <div id="account-passkey-fields" class="account-fields" hidden><label for="preview-key-name" data-copy="keyName">Название ключа</label><input id="preview-key-name" type="text" readonly autocomplete="off" placeholder="Это устройство"></div>
   <p id="account-method-help" class="account-method-help" hidden></p>
-  <section id="account-telegram" class="telegram-connect" hidden aria-labelledby="telegram-connect-title">
-   <h2 id="telegram-connect-title" data-copy="telegramPanelTitle">Продолжите в Telegram</h2>
-   <div class="telegram-connect-layout">
-    <div class="telegram-qr-block"><a id="telegram-qr-link" href="https://t.me/tolfVPNbot?start=site" target="_blank" rel="noopener noreferrer"><img id="telegram-qr" src="assets/telegram-signup-qr.svg" width="192" height="192" alt="QR-код: открыть бота TOLF в Telegram"></a><p class="telegram-qr-caption" data-copy="telegramQrCaption">Отсканируйте камерой телефона</p></div>
-    <div class="telegram-instructions"><p data-copy="telegramIntro">Откройте бота TOLF кнопкой ниже или отсканируйте QR-код другим устройством.</p><ol><li data-copy="telegramStart">В Telegram нажмите «Начать» (Start).</li><li id="telegram-account-step"></li><li id="telegram-final-step">В боте выберите «Личный кабинет TOLF» и откройте полученную ссылку на сайт.</li></ol><a id="telegram-open" class="dialog-primary telegram-open" href="https://t.me/tolfVPNbot?start=site" target="_blank" rel="noopener noreferrer" data-copy="telegramOpen">Открыть Telegram</a></div>
-   </div>
-   <p class="telegram-terms" id="telegram-terms"><span data-copy="telegramTerms">При создании аккаунта бот предложит принять</span> <a id="telegram-agreement-link" href="https://vpn.tolf.is/lv/terms.html" target="_blank" rel="noopener noreferrer" data-copy="agreementName">пользовательское соглашение</a>.</p>
-  </section>
   <div class="account-agreement" id="account-agreement"><input id="preview-agree" type="checkbox"><span><label for="preview-agree" data-copy="agreementPrefix">Принимаю</label> <a id="agreement-link" href="https://vpn.tolf.is/lv/terms.html" target="_blank" rel="noopener noreferrer" hreflang="lv" data-copy="agreementName">пользовательское соглашение</a></span></div>
   <button type="button" id="account-submit" class="dialog-primary"></button>
   <p class="account-switch"><span id="account-switch-label"></span> <button type="button" class="text-button" id="account-switch"></button></p>
