@@ -82,3 +82,12 @@ Review URLs:
 - `/welcome-preview/?lang=ru&screen=signup&path=quick`
 - `/welcome-preview/?lang=ru&screen=signup&path=manual`
 - `/welcome-preview/?lang=ru&state=member`
+
+
+## Interface revision 5: footer and account field wording
+
+The preview footer now spans the viewport and uses the short VPN label. Wide screens keep all navigation links in one row with a compact height; smaller screens retain an accessible menu. Account fields describe a proposed minimum of four Latin letters/digits for the username, with case-insensitive comparison, and an 8–16-character case-sensitive Latin-letter/digit password. The separate username/password hints and field attributes agree; fields remain read-only and no real validation or registration requests run here.
+
+The agreement beside the checkbox is an actual link, opening the existing EN/LV legal document in a separate tab without changing the consent checkbox or discarding the form state. Russian UI uses the existing Latvian agreement, matching the current legal routing, and the link title names its language. No new legal document or translation was created.
+
+Production diagnostic check: the existing server already converts usernames to lowercase and preserves password case. Its new-registration username rule is still 8–16, and it currently accepts underscore/dot/hyphen in usernames and a broader password character set. This prototype does not change production authentication. Integration must explicitly reconcile the proposed minimum/character rules with server and actual auth UI, preserve access for existing credentials, and use one canonical username for uniqueness checks. No change to production login/password storage or algorithms was made.

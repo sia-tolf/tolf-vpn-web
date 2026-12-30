@@ -32,12 +32,18 @@ async function setup(browser,width,height=1024,options={}){
     const left=await page.locator('.signin').boundingBox(),quick=await page.locator('.quick').boundingBox(),manual=await page.locator('.manual').boundingBox();
     assert.ok(Math.abs(left.y-quick.y)<2);assert.ok(Math.abs(left.y+left.height-manual.y-manual.height)<2);
    }
+   assert.equal(await page.locator('#about-link').innerText(),'VPN');
+   if(width>=1200){
+    const footer=await page.locator('.sticky-footer').boundingBox(),inner=await page.locator('.footer-inner').boundingBox();
+    assert.ok(footer.height<=44,'Compact footer height');assert.ok(inner.x<1&&Math.abs(inner.width-width)<2,'Footer spans the viewport');
+    const tops=await page.locator('.footer-links a').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().top));assert.ok(Math.max(...tops)-Math.min(...tops)<2,'Footer links use one row');
+   }
    assert.equal(await page.locator('.quick').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(12, 63, 133)');
    for(const size of await page.locator('.benefit p').evaluateAll(nodes=>nodes.map(el=>parseFloat(getComputedStyle(el).fontSize))))assert.ok(size>=16);
    await page.locator('.freedom-motto img').evaluate(img=>img.decode());
    assert.equal(await page.locator('.topbar').evaluate(el=>getComputedStyle(el).position),'sticky');
    assert.equal(await page.locator('.sticky-footer').evaluate(el=>getComputedStyle(el).position),'sticky');
-   if(width<=800){await page.locator('.footer-menu-toggle').click();assert.equal(await page.locator('.footer-links').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('.footer-links').isVisible(),false);}
+   if(width<=1100){await page.locator('.footer-menu-toggle').click();assert.equal(await page.locator('.footer-links').isVisible(),true);await page.keyboard.press('Escape');assert.equal(await page.locator('.footer-links').isVisible(),false);}
    for(const route of ['quick','manual']){
     await home();await page.locator('[data-path='+route+']').click();
     assert.equal(await page.locator('#account-screen').isVisible(),true);assert.equal(await page.locator('dialog').isVisible(),false);
@@ -47,6 +53,21 @@ async function setup(browser,width,height=1024,options={}){
     assert.equal(await page.locator('.dialog-step').count(),0);
     assert.equal(await page.locator('#account-route').innerText(),route==='quick'?'Быстрое подключение':'Ручная настройка');
     assert.equal(await page.locator('#preview-login').getAttribute('readonly'),'');
+    assert.equal(await page.locator('#preview-login').getAttribute('minlength'),'4');
+    assert.equal(await page.locator('#preview-login').getAttribute('maxlength'),null);
+    assert.match(await page.locator('label[for=preview-login]').innerText(),/латинские буквы и цифры/);
+    assert.equal(await page.locator('#login-case-note').innerText(),'Регистр не учитывается');
+    assert.equal(await page.locator('#preview-password').getAttribute('minlength'),'8');assert.equal(await page.locator('#preview-password').getAttribute('maxlength'),'16');
+    assert.match(await page.locator('label[for=preview-password]').innerText(),/с учётом регистра/);
+    assert.equal(await page.locator('#agreement-link').getAttribute('href'),'https://vpn.tolf.is/lv/terms.html');
+    assert.equal(await page.locator('#agreement-link').getAttribute('target'),'_blank');
+    if(width===1366&&route==='quick'){
+     await app.context.route('https://vpn.tolf.is/lv/terms.html',route=>route.fulfill({contentType:'text/html',body:'<h1>User agreement fixture</h1>'}));
+     const before=page.url(),checked=await page.locator('#preview-agree').isChecked(),pending=app.context.waitForEvent('page');
+     await page.locator('#agreement-link').click();const popup=await pending;await popup.waitForLoadState('domcontentloaded');
+     assert.equal(popup.url(),'https://vpn.tolf.is/lv/terms.html');await popup.close();
+     assert.equal(page.url(),before);assert.equal(await page.locator('#preview-agree').isChecked(),checked);
+    }
     assert.equal(await page.locator('#preview-password').inputValue(),'');
     assert.equal(await page.locator('.account-other button:disabled').count(),2);
     await page.reload();assert.equal(await page.locator('#account-screen-title').innerText(),'Создать аккаунт TOLF');
@@ -77,6 +98,8 @@ async function setup(browser,width,height=1024,options={}){
     await page.locator('[data-lang='+lang+']').click();assert.equal(await page.locator('#page-title').innerText(),title);
     if(width>=1200)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
     await page.locator('[data-path=manual]').click();assert.equal(await page.locator('#account-screen').isVisible(),true);
+    assert.equal(await page.locator('#about-link').innerText(),'VPN');
+    assert.equal(await page.locator('#agreement-link').getAttribute('hreflang'),lang==='en'?'en':'lv');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.locator('#account-screen [data-screen-back]').click();
    }
@@ -87,6 +110,6 @@ async function setup(browser,width,height=1024,options={}){
    assert.deepEqual(await app.context.cookies(),[]);assert.deepEqual(app.errors,[]);assert.deepEqual(app.unexpected,[]);
    await app.context.close();
   }
-  console.log('PASS account-screen preview: no headline period, direct registration for both paths, preserved route, login alternative, read-only demo fields, planned providers, signed-in view without free-trial/signup prompts, local-only setup, RU/EN/LV, desktop/iPad/mobile and zero external/API requests.');
+  console.log('PASS account-screen preview: no headline period, direct registration for both paths, preserved route, login alternative, read-only demo fields, planned providers, signed-in view without free-trial/signup prompts, local-only setup, RU/EN/LV, desktop/iPad/mobile compact full-width footer, four-character username, explicit case rules, readable agreement in a separate tab and zero authentication/API requests.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});
