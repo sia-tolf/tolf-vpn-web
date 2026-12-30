@@ -1,0 +1,31 @@
+name: Project homepage sketch checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'project-preview/**'
+      - 'tests/project-preview/**'
+      - '.github/workflows/project-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --check project-preview/project.js && node tests/project-preview/browser.cjs
+        env:
+          PREVIEW_SCREENSHOTS: /tmp/tolf-project-preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: project-homepage-sketch
+          path: /tmp/tolf-project-preview
+          if-no-files-found: ignore
