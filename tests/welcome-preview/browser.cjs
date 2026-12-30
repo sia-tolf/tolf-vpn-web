@@ -20,9 +20,19 @@ async function setup(browser,width,height=1024,options={}){
 (async()=>{
  const browser=await chromium.launch({headless:true,...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}});
  try{
-  for(const [width,height] of [[1600,1000],[1280,1000],[1024,768],[768,1024],[390,844]]){
+  for(const [width,height] of [[1600,1000],[1440,900],[1366,768],[1280,720],[1024,768],[768,1024],[390,844]]){
    const app=await setup(browser,width,height),{page}=app;
    assert.equal(await page.locator('.methods > button').count(),5);
+   assert.equal(await page.locator('.top-actions [data-action]').count(),0);
+   assert.equal(await page.locator('.intro .eyebrow').count(),0);
+   assert.match(await page.locator('[data-path=quick]').innerText(),/Попробовать бесплатно/);
+   if(width>=1200&&height>=720){
+    const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollHeight,height:innerHeight,root:getComputedStyle(document.documentElement).overflowY,body:getComputedStyle(document.body).overflowY}));
+    assert.ok(layout.scroll<=height+1,'Whole page fits '+width+'x'+height+': '+JSON.stringify(layout));
+    assert.notEqual(layout.root,'hidden');assert.notEqual(layout.body,'hidden');
+    const workspace=await page.locator('.workspace').boundingBox(),bottom=await page.locator('.sticky-footer').boundingBox();
+    assert.ok(workspace.y+workspace.height<=bottom.y+1,'Footer does not cover setup cards');
+   }
    assert.equal(await page.locator('.path-card').count(),2);
    assert.equal(await page.locator('.method-status').count(),2);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -62,9 +72,9 @@ async function setup(browser,width,height=1024,options={}){
    assert.match(await page.locator('dialog').innerText(),/Пошаговое подключение/);
    assert.equal(await page.locator('dialog .dialog-step').count(),3);
    await page.locator('#dialog-primary').click();
-   assert.match(page.url(),/path=quick/);assert.match(await page.locator('#chosen-mode').innerText(),/Быстро подключиться/);
+   assert.match(page.url(),/path=quick/);assert.match(await page.locator('#chosen-mode').innerText(),/Попробовать бесплатно/);
    assert.equal(await page.evaluate(()=>document.activeElement.id),'signin-title');
-   await page.reload();assert.match(await page.locator('#chosen-mode').innerText(),/Быстро подключиться/);
+   await page.reload();assert.match(await page.locator('#chosen-mode').innerText(),/Попробовать бесплатно/);
    await page.locator('[data-method=google]').click();assert.match(await page.locator('dialog').innerText(),/пока не подключён/);
    assert.equal(await page.locator('input,form,iframe').count(),0);
    await page.keyboard.press('Escape');assert.equal(await page.locator('dialog').isVisible(),false);
@@ -74,14 +84,15 @@ async function setup(browser,width,height=1024,options={}){
    assert.equal(await page.evaluate(()=>Boolean(document.activeElement.closest('dialog'))),true);
    await page.keyboard.press('Escape');
    await page.locator('[data-path=manual]').click();await page.locator('#dialog-primary').click();assert.match(page.url(),/path=manual/);
-   for(const [lang,title] of [['en','A VPN without a monthly subscription.'],['lv','VPN bez ikmēneša abonēšanas.'],['ru','VPN без ежемесячной подписки.']]){
+   for(const [lang,title] of [['en','A VPN without subscriptions or constant switching.'],['lv','VPN bez abonēšanas un liekas pārslēgšanās.'],['ru','VPN без подписки и лишних переключений.']]){
     await page.locator('[data-lang='+lang+']').click();assert.equal(await page.locator('h1').innerText(),title);
     assert.match(page.url(),/path=manual/);assert.equal(await page.locator('html').getAttribute('lang'),lang);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    if(width>=1200&&height>=720)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'Full-page fit after '+lang+' and selected route');
    }
    await page.locator('.signin [data-action=signup]').click();assert.equal(await page.locator('.dialog-methods button').count(),5);
    await page.locator('.dialog-methods button').last().click();assert.match(await page.locator('dialog').innerText(),/Вход через Apple/);await page.locator('#dialog-close').click();
-   await page.locator('.account-link').click();assert.equal(await page.locator('.dialog-methods button').count(),5);await page.locator('#dialog-close').click();
+   assert.equal(await page.locator('.account-link,.signup-link').count(),0);
    assert.deepEqual(app.errors,[]);assert.deepEqual(app.unexpected,[]);
    if(process.env.PREVIEW_SCREENSHOTS){
     const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});
@@ -94,6 +105,6 @@ async function setup(browser,width,height=1024,options={}){
   assert.equal(await dark.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await dark.page.locator('[data-method=password]').click();assert.match(await dark.page.locator('dialog').innerText(),/Логин|логин/);await dark.page.keyboard.press('Escape');
   assert.deepEqual(dark.errors,[]);assert.deepEqual(dark.unexpected,[]);await dark.context.close();
-  console.log('PASS welcome preview: desktop/iPad/mobile, five methods, two routes, RU/EN/LV, focus/dialogs, route persistence, planned providers, aligned equal cards, restored sticky chrome, readable benefits, dark mode and zero external/API requests.');
+  console.log('PASS welcome preview: desktop/iPad/mobile, five methods, two routes, RU/EN/LV, focus/dialogs, route persistence, planned providers, aligned equal cards, restored sticky chrome, readable benefits, full-page fit at 1366x768 and 1280x720 in RU/EN/LV, no duplicate header login, visible free trial, dark mode and zero external/API requests.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

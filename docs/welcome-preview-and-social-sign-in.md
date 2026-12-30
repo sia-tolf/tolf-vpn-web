@@ -61,3 +61,10 @@ Acceptance checks: first registration, repeated login to the same account, linki
 Restores the existing public homepage header and footer: original TOLF star and approved “Tolf is freedom” asset, language controls, sign-in/sign-up controls, pink gradients, sticky top/bottom positioning and the mobile footer menu. Sign-in controls still show local preview dialogs; no live account/session scripts were added.
 
 Uses the original navy #0c3f85 for quick setup. The two setup cards have equal heights, and their outer top/bottom edges align with the sign-in card; the separate heading above the right-hand cards was removed. Three prominent benefits use headings of at least 20 px and body text of at least 16 px: gigabyte pricing, no balance expiry, and a one-time 1 GB trial. Benefits are concise, high-contrast and translated into RU/EN/LV. The main production homepage is unchanged.
+
+
+## Interface revision 3
+
+The guest header now contains only TOLF, the approved signature and language controls; sign-in/registration are in the left card. The redundant “Why TOLF?” eyebrow and introductory instruction were removed. The main message is “VPN без подписки и лишних переключений.” The primary navy card now says “Попробовать бесплатно”, with a quick-setup description and the 1 GB/no-card trial note. The manual path remains alongside it.
+
+The preview remains local and non-transactional. The trial is a proposed quick-setup entry point, not an actual new allocation. Google/Apple are still visibly planned. Benefit body text stays at least 16 px and headings at least 20 px. Compact spacing and concise descriptions make the page fit a standard laptop viewport. Tests assert the entire document fits 1366×768 and 1280×720 in all three languages, including after route selection, without hiding overflow; the footer must not cover the cards. Narrow screens and large browser zoom can naturally scroll.
