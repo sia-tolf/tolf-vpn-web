@@ -65,3 +65,15 @@ h1{font-size:clamp(28px,2.9vw,38px);line-height:1.15;letter-spacing:-.035em;font
 .account-agreement{align-items:flex-start;line-height:1.5}
 .account-agreement label{cursor:pointer}
 .account-agreement a{color:var(--brand);text-decoration:underline;text-underline-offset:2px}
+
+/* Telegram handoff: a real bot link and locally generated, scannable QR. */
+.account-card.telegram-active{max-width:760px}
+.telegram-connect h2{font-size:21px;line-height:1.25;margin:14px 0 16px}
+.telegram-connect-layout{display:grid;grid-template-columns:192px minmax(0,1fr);gap:24px;align-items:start}
+.telegram-qr-block{text-align:center}.telegram-qr-block>a{display:inline-block;background:#fff;border:1px solid #8294ae;border-radius:12px;padding:8px;line-height:0}
+#telegram-qr{display:block;width:176px;height:176px;background:#fff}
+.telegram-qr-caption{font-size:12px;line-height:1.4;margin:8px 0 0;color:var(--muted)}
+.telegram-instructions p,.telegram-instructions ol{font-size:16px;line-height:1.45;margin:0 0 12px}.telegram-instructions ol{padding-left:22px}.telegram-instructions li+li{margin-top:8px}
+.telegram-open{display:block;text-align:center;min-height:44px;margin-top:12px!important;font-size:16px}
+.telegram-terms{font-size:13px;line-height:1.45;margin:16px 0 0}.telegram-terms a{color:var(--brand);text-decoration:underline}
+@media(max-width:600px){.telegram-connect-layout{grid-template-columns:1fr;gap:18px}.telegram-instructions{grid-row:1}.telegram-qr-block{grid-row:2}.telegram-connect h2{font-size:20px}.telegram-terms{margin-top:18px}}

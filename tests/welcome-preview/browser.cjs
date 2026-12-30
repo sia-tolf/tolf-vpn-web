@@ -75,6 +75,16 @@ async function setup(browser,width,height=1024,options={}){
     assert.match(page.url(),new RegExp('path='+route));await page.locator('#account-switch').click();
     await page.locator('[data-account-method=passkey]').click();assert.equal(await page.locator('#account-passkey-fields').isVisible(),true);
     await page.locator('[data-account-method=telegram]').click();assert.equal(await page.locator('#account-password-fields').isVisible(),false);
+    assert.equal(await page.locator('#account-telegram').isVisible(),true);
+    assert.equal(await page.locator('#account-submit').isVisible(),false);
+    assert.equal(await page.locator('#account-agreement').isVisible(),false);
+    assert.equal(await page.locator('#telegram-open').getAttribute('href'),'https://t.me/tolfVPNbot?start=site');
+    assert.equal(await page.locator('#telegram-qr-link').getAttribute('href'),'https://t.me/tolfVPNbot?start=site');
+    await page.locator('#telegram-qr').evaluate(image=>image.decode());
+    assert.match(await page.locator('#telegram-account-step').innerText(),/Быстрая установка VPN/);
+    assert.equal(await page.locator('#telegram-agreement-link').getAttribute('href'),'https://vpn.tolf.is/lv/terms.html');
+    if(width>=1200){const card=await page.locator('.account-card').boundingBox(),footer=await page.locator('.sticky-footer').boundingBox();assert.ok(card.y+card.height<=footer.y,'Telegram signup card is not covered by footer');assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true,'Telegram signup fits laptop');}
+    if(process.env.PREVIEW_SCREENSHOTS&&width===1366){const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,'telegram-signup.png'),fullPage:true});}
     await page.locator('[data-account-method=password]').click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     if(process.env.PREVIEW_SCREENSHOTS&&width===1366){const folder=path.resolve(process.env.PREVIEW_SCREENSHOTS);fs.mkdirSync(folder,{recursive:true});await page.screenshot({path:path.join(folder,'registration-'+route+'.png'),fullPage:true});}
@@ -95,6 +105,14 @@ async function setup(browser,width,height=1024,options={}){
     assert.equal(await page.locator('[data-account-method='+method+']').getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('[data-method=google],[data-method=apple],.account-other,dialog').count(),0);
     assert.equal(await page.locator('.account-methods button').count(),3);
+    if(method==='telegram'){
+     assert.equal(await page.locator('#account-telegram').isVisible(),true);
+     assert.equal(await page.locator('#telegram-open').getAttribute('href'),'https://t.me/tolfVPNbot?start=login');
+     assert.equal(await page.locator('#telegram-open').getAttribute('target'),'_blank');
+     assert.match(await page.locator('#telegram-final-step').innerText(),/Открыть личный кабинет/);
+     assert.equal(await page.locator('#account-submit').isVisible(),false);
+     await page.locator('#telegram-qr').evaluate(image=>image.decode());
+    }
     await page.locator('#account-screen [data-screen-back]').click();
    }
    for(const [lang,title] of [['en','A VPN without subscriptions or constant switching'],['lv','VPN bez abonēšanas un liekas pārslēgšanās'],['ru','VPN без подписки и лишних переключений']]){
@@ -103,6 +121,11 @@ async function setup(browser,width,height=1024,options={}){
     await page.locator('[data-path=manual]').click();assert.equal(await page.locator('#account-screen').isVisible(),true);
     assert.equal(await page.locator('#about-link').innerText(),'VPN');
     assert.equal(await page.locator('#agreement-link').getAttribute('hreflang'),lang==='en'?'en':'lv');
+    await page.locator('[data-account-method=telegram]').click();
+    assert.equal(await page.locator('#account-telegram').isVisible(),true);
+    assert.equal(await page.locator('#telegram-agreement-link').getAttribute('hreflang'),lang==='en'?'en':'lv');
+    assert.ok((await page.locator('.telegram-instructions').innerText()).length>120);
+    if(width>=1200){const card=await page.locator('.account-card').boundingBox(),footer=await page.locator('.sticky-footer').boundingBox();assert.ok(card.y+card.height<=footer.y,'Telegram '+lang+' fits '+width+'x'+height);}
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.locator('#account-screen [data-screen-back]').click();
    }
@@ -113,6 +136,6 @@ async function setup(browser,width,height=1024,options={}){
    assert.deepEqual(await app.context.cookies(),[]);assert.deepEqual(app.errors,[]);assert.deepEqual(app.unexpected,[]);
    await app.context.close();
   }
-  console.log('PASS account-screen preview: no headline period, direct registration for both paths, preserved route, login alternative, read-only demo fields, exactly password/Passkey/Telegram with no retired providers, signed-in view without free-trial/signup prompts, local-only setup, RU/EN/LV, desktop/iPad/mobile compact full-width footer, four-character username, explicit case rules, readable agreement in a separate tab and zero authentication/API requests.');
+  console.log('PASS account-screen preview: exactly password/Passkey/Telegram; Telegram QR, real bot links, readable RU/EN/LV instructions, agreement and no simulated Telegram login; preserved setup paths, desktop/iPad/mobile, compact footer and zero authentication/API requests.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

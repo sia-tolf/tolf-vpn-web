@@ -93,3 +93,10 @@ The preview footer now spans the viewport and uses the short VPN label. Wide scr
 The agreement beside the checkbox is an actual link, opening the existing EN/LV legal document in a separate tab without changing the consent checkbox or discarding the form state. Russian UI uses the existing Latvian agreement, matching the current legal routing, and the link title names its language. No new legal document or translation was created.
 
 Production diagnostic check: the existing server already converts usernames to lowercase and preserves password case. Its new-registration username rule is still 8–16, and it currently accepts underscore/dot/hyphen in usernames and a broader password character set. This prototype does not change production authentication. Integration must explicitly reconcile the proposed minimum/character rules with server and actual auth UI, preserve access for existing credentials, and use one canonical username for uniqueness checks. No change to production login/password storage or algorithms was made.
+
+
+## Telegram handoff refinement, 2026-12-30
+
+The preview's Telegram sign-in and signup selection now shows a local SVG QR, an explicit Open Telegram link and concise RU/EN/LV instructions. Both targets use the existing production bot `tolfVPNbot`: signup uses `?start=site` (bot menu and Quick VPN setup), returning login uses `?start=login`. The wording follows the bot's actual menu labels. The page explains that the bot supplies a personal link to open the website; it does not claim that scanning the QR signs in the original browser automatically.
+
+This is a handoff to the current live bot, not a new browser-pairing protocol. No identity/token/polling/session APIs were added to the prototype. The simulated account-submit action is hidden and guarded for Telegram, avoiding a false signed-in state. The agreement link remains readable; actual Telegram account creation and acceptance occur in the bot. The existing production auth pages and bot/backend were not changed.
