@@ -1,0 +1,42 @@
+# Shadowrocket US routing pilot
+
+The preview is standalone at `/shadowrocket-preview/?lang=ru`. It never issues
+a profile, edits a subscription or changes a user's account. Use only synthetic
+profiles in automated tests. The preview has no network access to the API.
+
+## Rule sources and review
+
+The five files in `shadowrocket-preview/lists/` contain manually selected
+candidate domains, one lowercase ASCII name per line. Use punycode for IDNs.
+US-1 covers finance and insurance, US-2 retail and delivery, US-3 media and
+US-4 other services. US-EXCEPT keeps the selected TOLF group, including for
+Zoom under .us. Shared infrastructure and third-party authentication domains
+need separate review before changing routes. Inclusion does not establish
+availability, operator nationality or the location of a server.
+
+The simulator checks the RU snapshot by literal hostname. Existing RU list
+references and any personal rules in the input keep their original positions.
+The new block immediately precedes `FINAL,TOLF`. It contains personal edits,
+US lists, exceptions, .gov/.mil/.us, then optional US GeoIP. The dropdown in
+the simulator supplies a hypothetical GeoIP result only. The profile uses the
+client's GeoIP data. Existing policy switches are never rewritten. The copied
+profile embeds the US rules. Updates require rebuilding the copy.
+
+Run these commands from the repository root with Node 22 and Playwright
+Chromium installed.
+
+```sh
+node tests/shadowrocket-preview/catalog.cjs --check
+node tests/shadowrocket-preview/rules.cjs
+node tests/shadowrocket-preview/browser.cjs
+```
+
+After editing a list, rebuild with `node tests/shadowrocket-preview/catalog.cjs`.
+Use `--refresh-ru` only for a reviewed update from the published TOLF RU lists.
+Validation rejects new overlaps and unexpected single-label entries. Review
+the two known Google API host exceptions when updating the catalog.
+
+Browser tests use isolated responses by default. Set `SR_LIVE=1` to verify
+the published preview with synthetic input. Before any general rollout, import
+a pilot copy on iOS, check matching policies and observed exit IPs, and test
+multi-domain services and New York availability on actual devices.
