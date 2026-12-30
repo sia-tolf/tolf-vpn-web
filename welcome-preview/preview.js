@@ -11,15 +11,23 @@ Object.assign(copy.lv,{eyebrow:'KĀPĒC TOLF?',title:'VPN bez ikmēneša abonē�
 Object.assign(copy.ru,{title:'VPN без подписки и лишних переключений.',benefit1Text:'Покупайте трафик, когда он нужен.',benefit2Text:'Оплаченные гигабайты остаются у вас.',benefit3Text:'1 ГБ без карты, один раз на аккаунт.',recommended:'БЫСТРЫЙ СТАРТ',quickTitle:'Попробовать бесплатно',quickDescription:'Быстрое подключение: подберём настройки для вашего устройства.',quickFoot:'1 ГБ без банковской карты →',proposedNote:'Макет. Без регистрации и установки.'});
 Object.assign(copy.en,{title:'A VPN without subscriptions or constant switching.',benefit1Text:'Buy traffic when you need it.',benefit2Text:'Unused paid gigabytes stay yours.',benefit3Text:'1 GB, no card, once per account.',recommended:'QUICK START',quickTitle:'Try it free',quickDescription:'Quick setup: we’ll find the right settings for your device.',quickFoot:'1 GB, no payment card needed →',proposedNote:'Preview only. No registration or installation.'});
 Object.assign(copy.lv,{title:'VPN bez abonēšanas un liekas pārslēgšanās.',benefit1Text:'Pērciet datus, kad tie nepieciešami.',benefit2Text:'Neizmantotie gigabaiti paliek jums.',benefit3Text:'1 GB bez kartes, vienu reizi kontam.',recommended:'ĀTRAIS STARTS',quickTitle:'Izmēģināt bez maksas',quickDescription:'Ātrā pieslēgšanās: piemeklēsim iestatījumus jūsu ierīcei.',quickFoot:'1 GB bez maksājumu kartes →',proposedNote:'Tikai makets. Bez reģistrācijas un instalēšanas.'});
+
+for(const lang of ['ru','en','lv'])copy[lang].title=copy[lang].title.replace(/[.!?]+$/u,'');
+Object.assign(copy.ru,{createTitle:'Создать аккаунт TOLF',loginTitle:'Войти в TOLF',quickRoute:'Быстрое подключение',manualRoute:'Ручная настройка',signupQuick:'1 ГБ для проверки, без банковской карты',signupManual:'Один аккаунт для ваших устройств и настроек',loginSubtitle:'Используйте существующий аккаунт',loginLabel:'Логин',passwordLabel:'Пароль',keyName:'Название ключа',agreement:'Принимаю пользовательское соглашение',alreadyAccount:'Уже есть аккаунт?',noAccount:'Нет аккаунта?',accountDemo:'Макет: поля только для просмотра, регистрация и вход не выполняются',passkeyHelp:'Подтверждение на устройстве через Passkey',telegramHelp:'Подтверждение через бота TOLF в Telegram',passkeyCreate:'Создать Passkey',passkeyLogin:'Войти с Passkey',telegramCreate:'Создать через Telegram',telegramLogin:'Войти через Telegram',memberAccount:'Ваш аккаунт',memberDemo:'Макет: вход выполнен',memberTitle:'Мой VPN',balance:'Остаток трафика',gb:'ГБ',memberNote:'В рабочем варианте здесь будут ваш баланс и устройства',memberPrivacy:'Демонстрация, личные данные не загружаются',myAccount:'Мой аккаунт →',billing:'Трафик и оплата →',connect:'Подключиться',memberQuick:'Быстрая настройка на этом устройстве',memberQuickFoot:'Использовать существующий аккаунт →',screenBack:'← Назад',device:'Устройство',protocol:'Протокол',route:'Маршрутизация',routeDefault:'Рекомендуемые правила',routeOwn:'Собственные правила',installSettings:'Установить настройки',setupDemo:'Макет настройки: профили не создаются и не устанавливаются',fieldHint:'8–16 символов',thisDevice:'Это устройство'});
+Object.assign(copy.en,{createTitle:'Create a TOLF account',loginTitle:'Sign in to TOLF',quickRoute:'Quick setup',manualRoute:'Manual setup',signupQuick:'1 GB to try it, no payment card needed',signupManual:'One account for your devices and settings',loginSubtitle:'Use your existing account',loginLabel:'Username',passwordLabel:'Password',keyName:'Passkey name',agreement:'I accept the user agreement',alreadyAccount:'Already have an account?',noAccount:'No account yet?',accountDemo:'Preview: read-only fields; no account is created and no sign-in occurs',passkeyHelp:'Confirm on your device with a Passkey',telegramHelp:'Confirm with the TOLF bot in Telegram',passkeyCreate:'Create a Passkey',passkeyLogin:'Sign in with Passkey',telegramCreate:'Create with Telegram',telegramLogin:'Sign in with Telegram',memberAccount:'Your account',memberDemo:'Preview: signed in',memberTitle:'My VPN',balance:'Traffic balance',gb:'GB',memberNote:'Your balance and devices will appear here in the finished site',memberPrivacy:'Demonstration; no personal data is loaded',myAccount:'My account →',billing:'Traffic and payments →',connect:'Connect',memberQuick:'Quick setup on this device',memberQuickFoot:'Use your existing account →',screenBack:'← Back',device:'Device',protocol:'Protocol',route:'Routing',routeDefault:'Recommended rules',routeOwn:'Custom rules',installSettings:'Install settings',setupDemo:'Setup preview: no profiles are created or installed',fieldHint:'8–16 characters',thisDevice:'This device'});
+Object.assign(copy.lv,{createTitle:'Izveidot TOLF kontu',loginTitle:'Ienākt TOLF',quickRoute:'Ātrā pieslēgšanās',manualRoute:'Manuālā iestatīšana',signupQuick:'1 GB izmēģināšanai, bez maksājumu kartes',signupManual:'Viens konts jūsu ierīcēm un iestatījumiem',loginSubtitle:'Izmantojiet esošo kontu',loginLabel:'Lietotājvārds',passwordLabel:'Parole',keyName:'Passkey nosaukums',agreement:'Piekrītu lietotāja līgumam',alreadyAccount:'Jau ir konts?',noAccount:'Vēl nav konta?',accountDemo:'Makets: lauki tikai apskatei; reģistrācija un pieteikšanās nenotiek',passkeyHelp:'Apstipriniet savā ierīcē ar Passkey',telegramHelp:'Apstipriniet ar TOLF botu Telegram',passkeyCreate:'Izveidot Passkey',passkeyLogin:'Ienākt ar Passkey',telegramCreate:'Izveidot ar Telegram',telegramLogin:'Ienākt ar Telegram',memberAccount:'Jūsu konts',memberDemo:'Makets: pieteikšanās veikta',memberTitle:'Mans VPN',balance:'Datu atlikums',gb:'GB',memberNote:'Gatavajā vietnē šeit būs jūsu atlikums un ierīces',memberPrivacy:'Demonstrācija, personas dati netiek ielādēti',myAccount:'Mans konts →',billing:'Dati un maksājumi →',connect:'Pieslēgties',memberQuick:'Ātrā iestatīšana šajā ierīcē',memberQuickFoot:'Izmantot esošo kontu →',screenBack:'← Atpakaļ',device:'Ierīce',protocol:'Protokols',route:'Maršrutēšana',routeDefault:'Ieteicamie noteikumi',routeOwn:'Savi noteikumi',installSettings:'Instalēt iestatījumus',setupDemo:'Iestatīšanas makets: profili netiek izveidoti vai instalēti',fieldHint:'8–16 rakstzīmes',thisDevice:'Šī ierīce'});
 const $=id=>document.getElementById(id),dialog=$('preview-dialog');
 const params=new URL(location.href).searchParams;
 let lang=Object.hasOwn(copy,params.get('lang'))?params.get('lang'):'ru';
 let selectedPath=['quick','manual'].includes(params.get('path'))?params.get('path'):null;
-let dialogState=null,returnFocus=null;
+let member=params.get('state')==='member';
+let screen=['signup','signin','setup'].includes(params.get('screen'))?params.get('screen'):'welcome';
+let accountMethod=['password','passkey','telegram'].includes(params.get('method'))?params.get('method'):'password';
+let returnFocus=null;
 const t=key=>copy[lang][key];
-function element(tag,text,cls){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;}
-function choice(){const node=$('chosen-mode');node.hidden=!selectedPath;node.textContent=selectedPath?t('choice')+t(selectedPath+'Title'):'';$('proposed-note').hidden=Boolean(selectedPath);}
 function render(){
+ if(screen==='setup'&&!member)screen='signup';
+ if(member&&['signup','signin'].includes(screen))screen=selectedPath?'setup':'welcome';
  document.documentElement.lang=lang;document.title=t('pageTitle');
  document.querySelectorAll('[data-copy]').forEach(node=>node.textContent=t(node.dataset.copy));
  document.querySelectorAll('[data-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.lang===lang)));
@@ -31,49 +39,65 @@ function render(){
   const route=link.dataset.footerRoute;link.href='https://vpn.tolf.is/'+(route==='terms'&&lang==='ru'?'lv':lang)+'/'+route+(route==='guides'?'/':'.html');
  }
  for(const link of document.querySelectorAll('[data-home-route]'))link.href='https://tolf.is/'+lang+'/'+link.dataset.homeRoute+'.html';
+ $('member-account-link').href='https://vpn.tolf.is/account/?lang='+lang;$('member-billing-link').href='https://vpn.tolf.is/billing/?lang='+lang;
  document.querySelector('.benefits').setAttribute('aria-label',({ru:'Преимущества TOLF',en:'TOLF benefits',lv:'TOLF priekšrocības'})[lang]);
  document.querySelector('.paths').setAttribute('aria-label',t('pathsTitle'));
  document.querySelector('.footer-links').setAttribute('aria-label',({ru:'Ссылки',en:'Footer',lv:'Saites'})[lang]);
  $('year').textContent=String(new Date().getFullYear());
- const url=new URL(location.href);url.searchParams.set('lang',lang);if(selectedPath)url.searchParams.set('path',selectedPath);else url.searchParams.delete('path');history.replaceState(null,'',url.pathname+url.search);
- choice();
-}
-function show(kind){
- dialogState=kind;returnFocus=document.activeElement;
- const title=$('dialog-title'),body=$('dialog-description'),content=$('dialog-content'),primary=$('dialog-primary');content.replaceChildren();
- if(kind==='quick'||kind==='manual'){
-  title.textContent=t(kind+'Dialog');body.textContent=t(kind+'DialogText');
-  t(kind+'Steps').forEach((label,index)=>{const row=element('div','','dialog-step');row.append(element('span',String(index+1).padStart(2,'0')),element('span',label));content.append(row);});
-  primary.textContent=t('chooseLogin');primary.onclick=()=>{selectedPath=kind;render();close();$('signin-title').focus();document.querySelector('.signin').classList.add('attention');};
- }else if(kind==='signup'||kind==='signin'){
-  title.textContent=t(kind==='signup'?'signupDialog':'signIn');body.textContent=t(kind==='signup'?'signupText':'signinDescription');
-  const list=element('div','','dialog-methods');
-  for(const method of ['password','passkey','telegram','google','apple']){
-   const label=method==='password'?t('password'):method==='passkey'?'Passkey':method.charAt(0).toUpperCase()+method.slice(1);
-   const button=element('button',label+(['google','apple'].includes(method)?' · '+t('planned'):''),'method');button.type='button';button.onclick=()=>show(method);list.append(button);
-  }
-  content.append(list);primary.textContent=t('understood');primary.onclick=close;
- }else{
-  title.textContent=t(kind+'Title');body.textContent=t(kind+'Text');primary.textContent=t('understood');primary.onclick=close;
+ const welcome=screen==='welcome';$('welcome-intro').hidden=!welcome;$('welcome-workspace').hidden=!welcome;
+ $('account-screen').hidden=!['signup','signin'].includes(screen);$('setup-screen').hidden=screen!=='setup';
+ document.querySelector('.signin').hidden=member;document.querySelector('.member-card').hidden=!member;
+ document.querySelector('.benefits').hidden=member;
+ $('page-title').textContent=t(member?'memberTitle':'title');
+ const quick=document.querySelector('[data-path=quick]');
+ quick.querySelector('.path-title').textContent=t(member?'connect':'quickTitle');
+ quick.querySelector('.path-description').textContent=t(member?'memberQuick':'quickDescription');
+ quick.querySelector('.card-bottom').textContent=t(member?'memberQuickFoot':'quickFoot');
+ $('chosen-mode').hidden=true;$('proposed-note').hidden=false;
+ const route=selectedPath||'quick';
+ $('account-route').textContent=t(route==='manual'?'manualRoute':'quickRoute');
+ const signup=screen==='signup';
+ $('account-screen-title').textContent=t(signup?'createTitle':'loginTitle');
+ $('account-subtitle').textContent=t(signup?(route==='quick'?'signupQuick':'signupManual'):'loginSubtitle');
+ for(const button of document.querySelectorAll('[data-account-method]'))button.setAttribute('aria-pressed',String(button.dataset.accountMethod===accountMethod));
+ document.querySelector('.account-methods').setAttribute('aria-label',t(signup?'createTitle':'loginTitle'));
+ $('account-password-fields').hidden=accountMethod!=='password';$('account-passkey-fields').hidden=accountMethod!=='passkey';
+ $('account-method-help').hidden=accountMethod==='password';$('account-method-help').textContent=t(accountMethod==='telegram'?'telegramHelp':'passkeyHelp');
+ $('account-agreement').hidden=!signup;
+ $('preview-login').placeholder=t('fieldHint');$('preview-password').placeholder=t('fieldHint');$('preview-key-name').placeholder=t('thisDevice');
+ $('account-submit').textContent=t(accountMethod==='password'?(signup?'create':'signIn'):accountMethod+(signup?'Create':'Login'));
+ $('account-switch-label').textContent=t(signup?'alreadyAccount':'noAccount');$('account-switch').textContent=t(signup?'signIn':'create');
+ $('setup-title').textContent=t(route==='manual'?'manualRoute':'quickRoute');$('manual-fields').hidden=route!=='manual';
+ $('setup-message').textContent=t('setupDemo');
+ const url=new URL(location.href);url.searchParams.set('lang',lang);
+ for(const [key,value] of [['path',selectedPath],['screen',welcome?null:screen],['state',member?'member':null],['method',['signup','signin'].includes(screen)?accountMethod:null]]){
+  if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
  }
- if(!dialog.open)dialog.showModal();$('dialog-close').focus();
+ history.replaceState(null,'',url.pathname+url.search);
 }
-function close(){dialog.close();dialogState=null;if(returnFocus?.isConnected&&!returnFocus.closest('dialog'))returnFocus.focus();}
+function openAccount(mode='signup',method='password'){
+ accountMethod=method;screen=mode;render();window.scrollTo(0,0);$('account-screen-title').focus();
+}
+function choosePath(path){selectedPath=path;if(member){screen='setup';render();window.scrollTo(0,0);$('setup-title').focus();}else openAccount('signup');}
+function showPlanned(method){
+ returnFocus=document.activeElement;$('dialog-title').textContent=t(method+'Title');$('dialog-description').textContent=t(method+'Text');$('dialog-content').replaceChildren();$('dialog-primary').textContent=t('understood');$('dialog-primary').onclick=closeDialog;dialog.showModal();$('dialog-close').focus();
+}
+function closeDialog(){dialog.close();if(returnFocus?.isConnected)returnFocus.focus();}
+for(const title of [$('account-screen-title'),$('setup-title')])title.tabIndex=-1;
 for(const button of document.querySelectorAll('[data-lang]'))button.onclick=event=>{event.preventDefault();lang=button.dataset.lang;render();};
-for(const button of document.querySelectorAll('[data-method]'))button.onclick=()=>show(button.dataset.method);
-for(const button of document.querySelectorAll('[data-path]'))button.onclick=()=>show(button.dataset.path);
-for(const button of document.querySelectorAll('[data-action]'))button.onclick=event=>{event.preventDefault();show(button.dataset.action);};
-$('dialog-close').onclick=close;$('dialog-back').onclick=close;
-dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();}});
-dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
-dialog.addEventListener('keydown',event=>{
- if(event.key!=='Tab')return;
- const controls=[...dialog.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]')].filter(node=>node.getClientRects().length);
- const first=controls[0],last=controls.at(-1);
- if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
- else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-});
-document.querySelector('.methods').addEventListener('click',()=>document.querySelector('.signin').classList.remove('attention'));
+for(const button of document.querySelectorAll('[data-method]'))button.onclick=()=>{const method=button.dataset.method;if(['google','apple'].includes(method))showPlanned(method);else openAccount('signin',method);};
+for(const button of document.querySelectorAll('[data-path]'))button.onclick=()=>choosePath(button.dataset.path);
+for(const button of document.querySelectorAll('[data-action=signup]'))button.onclick=()=>openAccount('signup');
+for(const button of document.querySelectorAll('[data-account-method]'))button.onclick=()=>{accountMethod=button.dataset.accountMethod;render();};
+for(const button of document.querySelectorAll('[data-screen-back]'))button.onclick=()=>{screen='welcome';render();window.scrollTo(0,0);};
+$('account-switch').onclick=()=>openAccount(screen==='signup'?'signin':'signup',accountMethod);
+// This advances the prototype only. No account, password or session is sent or stored.
+$('account-submit').onclick=()=>{member=true;screen=selectedPath?'setup':'welcome';render();window.scrollTo(0,0);if(screen==='setup')$('setup-title').focus();};
+$('setup-install').onclick=()=>{$('setup-message').textContent=t('setupDemo');};
+$('dialog-close').onclick=closeDialog;$('dialog-back').onclick=closeDialog;
+dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog();});
+dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)closeDialog();}});
+dialog.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const controls=[...dialog.querySelectorAll('button:not([disabled]),a[href],[tabindex="0"]')].filter(node=>node.getClientRects().length),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}});
 const footerMenu=document.querySelector('.footer-menu-toggle'),footerInner=document.querySelector('.footer-inner');
 function closeFooter(){footerInner.classList.remove('menu-open');footerMenu.setAttribute('aria-expanded','false');}
 footerMenu.onclick=()=>{const open=footerInner.classList.toggle('menu-open');footerMenu.setAttribute('aria-expanded',String(open));};

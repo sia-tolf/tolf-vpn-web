@@ -68,3 +68,17 @@ Uses the original navy #0c3f85 for quick setup. The two setup cards have equal h
 The guest header now contains only TOLF, the approved signature and language controls; sign-in/registration are in the left card. The redundant “Why TOLF?” eyebrow and introductory instruction were removed. The main message is “VPN без подписки и лишних переключений.” The primary navy card now says “Попробовать бесплатно”, with a quick-setup description and the 1 GB/no-card trial note. The manual path remains alongside it.
 
 The preview remains local and non-transactional. The trial is a proposed quick-setup entry point, not an actual new allocation. Google/Apple are still visibly planned. Benefit body text stays at least 16 px and headings at least 20 px. Compact spacing and concise descriptions make the page fit a standard laptop viewport. Tests assert the entire document fits 1366×768 and 1280×720 in all three languages, including after route selection, without hiding overflow; the footer must not cover the cards. Narrow screens and large browser zoom can naturally scroll.
+
+
+## Interface revision 4: account screens
+
+Removed the trailing period from the homepage heading in RU/EN/LV. Both setup choices now open the account-creation screen immediately, retaining `path=quick` or `path=manual`; there is no intervening step-summary dialog. Users can switch to sign-in for an existing account without losing that route. The account screen shows the password option by default and Passkey/Telegram alternatives; Google/Apple remain disabled and marked planned.
+
+The account fields are deliberately read-only and empty, with an explicit prototype notice. Advancing the prototype only changes the local preview URL and screen state. It creates no real accounts, sessions, trials, credentials, profiles or installations. No external/API requests or browser credential storage were added.
+
+`?state=member` is an explicitly labelled demonstration of an active session, not a check of the actual visitor's session. It shows My VPN, a balance placeholder (no invented amount), account/payment links and a Connect action in place of Try it free. The sign-in card, free-trial marketing and registration prompts are hidden. Already-signed-in demo users go directly to the chosen setup screen. Real integration must detect the existing TOLF session and load the actual account balance before making these decisions; a registration in the past without a current session should lead to sign-in, not another registration.
+
+Review URLs:
+- `/welcome-preview/?lang=ru&screen=signup&path=quick`
+- `/welcome-preview/?lang=ru&screen=signup&path=manual`
+- `/welcome-preview/?lang=ru&state=member`

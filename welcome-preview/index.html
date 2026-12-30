@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
 <title>TOLF · Вариант главной страницы</title>
-<link rel="stylesheet" href="preview.css?v=20261230-3"><link rel="stylesheet" href="chrome.css?v=20261230-3"><script defer src="preview.js?v=20261230-3"></script>
+<link rel="stylesheet" href="preview.css?v=20261230-4"><link rel="stylesheet" href="chrome.css?v=20261230-4"><script defer src="preview.js?v=20261230-4"></script>
 </head>
 <body>
 <header class="topbar">
@@ -18,15 +18,15 @@
  </div>
 </header>
 <main class="shell preview-main">
- <section class="intro" aria-labelledby="page-title">
-  <h1 id="page-title" data-copy="title">VPN без подписки и лишних переключений.</h1>
+ <section id="welcome-intro" class="intro" aria-labelledby="page-title">
+  <h1 id="page-title" data-copy="title">VPN без подписки и лишних переключений</h1>
   <div class="benefits" aria-label="Преимущества TOLF">
    <article class="benefit"><h2 data-copy="benefit1Title">Платите за гигабайты</h2><p data-copy="benefit1Text">Покупайте трафик, когда он нужен.</p></article>
    <article class="benefit"><h2 data-copy="benefit2Title">Остаток не сгорает</h2><p data-copy="benefit2Text">Оплаченные гигабайты остаются у вас.</p></article>
    <article class="benefit"><h2 data-copy="benefit3Title">Сначала попробуйте</h2><p data-copy="benefit3Text">1 ГБ без карты, один раз на аккаунт.</p></article>
   </div>
  </section>
- <div class="workspace">
+ <div id="welcome-workspace" class="workspace">
   <section class="signin" aria-labelledby="signin-title">
    <div class="section-heading"><h2 id="signin-title" tabindex="-1" data-copy="signIn">Войти</h2><span class="small-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></span></div>
    <div class="methods">
@@ -39,6 +39,15 @@
    <p class="proposed-note" id="proposed-note" data-copy="proposedNote">Макет. Без регистрации и установки.</p>
    <div class="signup"><span data-copy="newHere">Впервые здесь?</span> <button type="button" class="text-button" data-action="signup" data-copy="create">Создать аккаунт</button></div>
    <p id="chosen-mode" class="chosen-mode" hidden role="status"></p>
+  </section>
+  <section class="member-card" hidden aria-labelledby="member-title">
+   <div class="section-heading"><h2 id="member-title" data-copy="memberAccount">Ваш аккаунт</h2></div>
+   <p class="member-badge" data-copy="memberDemo">Макет: вход выполнен</p>
+   <p class="balance-label" data-copy="balance">Остаток трафика</p><p class="balance-placeholder">— <span data-copy="gb">ГБ</span></p>
+   <p class="member-note" data-copy="memberNote">В рабочем варианте здесь будут ваш баланс и устройства</p>
+   <a class="member-link" id="member-account-link" href="https://vpn.tolf.is/account/" data-copy="myAccount">Мой аккаунт →</a>
+   <a class="member-link" id="member-billing-link" href="https://vpn.tolf.is/billing/" data-copy="billing">Трафик и оплата →</a>
+   <p class="proposed-note" data-copy="memberPrivacy">Это демонстрация, личные данные не загружаются</p>
   </section>
   <section class="paths" aria-label="Способ настройки">
    <button type="button" class="path-card quick" data-path="quick">
@@ -55,6 +64,41 @@
    </button>
   </section>
  </div>
+<section class="account-screen" id="account-screen" hidden aria-labelledby="account-screen-title">
+ <button class="text-button screen-back" type="button" data-screen-back data-copy="screenBack">← Назад</button>
+ <div class="account-card">
+  <p id="account-route" class="route-caption"></p>
+  <h1 id="account-screen-title" data-copy="createTitle">Создать аккаунт TOLF</h1>
+  <p id="account-subtitle" class="account-subtitle"></p>
+  <div class="account-methods" role="group" aria-label="Способ регистрации">
+   <button type="button" data-account-method="password" aria-pressed="true" data-copy="password">Логин и пароль</button>
+   <button type="button" data-account-method="passkey" aria-pressed="false">Passkey</button>
+   <button type="button" data-account-method="telegram" aria-pressed="false">Telegram</button>
+  </div>
+  <div id="account-password-fields" class="account-fields">
+   <label for="preview-login" data-copy="loginLabel">Логин</label><input id="preview-login" type="text" autocomplete="off" readonly placeholder="8–16 символов" aria-describedby="account-demo-note">
+   <label for="preview-password" data-copy="passwordLabel">Пароль</label><input id="preview-password" type="password" autocomplete="off" readonly placeholder="8–16 символов" aria-describedby="account-demo-note">
+  </div>
+  <div id="account-passkey-fields" class="account-fields" hidden><label for="preview-key-name" data-copy="keyName">Название ключа</label><input id="preview-key-name" type="text" readonly autocomplete="off" placeholder="Это устройство"></div>
+  <p id="account-method-help" class="account-method-help" hidden></p>
+  <label class="account-agreement" id="account-agreement"><input type="checkbox"><span data-copy="agreement">Принимаю пользовательское соглашение</span></label>
+  <button type="button" id="account-submit" class="dialog-primary"></button>
+  <div class="account-other"><button type="button" disabled>Google <span data-copy="planned">Планируется</span></button><button type="button" disabled>Apple <span data-copy="planned">Планируется</span></button></div>
+  <p class="account-switch"><span id="account-switch-label"></span> <button type="button" class="text-button" id="account-switch"></button></p>
+  <p class="account-demo-note" id="account-demo-note" data-copy="accountDemo">Макет экрана: поля только для просмотра, аккаунт не создаётся</p>
+ </div>
+</section>
+<section class="setup-screen" id="setup-screen" hidden aria-labelledby="setup-title">
+ <button type="button" class="text-button screen-back" data-screen-back data-copy="screenBack">← Назад</button>
+ <div class="setup-card">
+  <p class="route-caption" data-copy="memberDemo">Макет: вход выполнен</p><h1 id="setup-title"></h1>
+  <div class="setup-fields">
+   <label for="setup-device" data-copy="device">Устройство</label><select id="setup-device"><option>iPhone / iPad</option><option>Android</option><option>Windows</option></select>
+   <div id="manual-fields"><label for="setup-protocol" data-copy="protocol">Протокол</label><select id="setup-protocol"><option>IKEv2</option><option>AnyConnect</option><option>WireGuard</option></select><label for="setup-route" data-copy="route">Маршрутизация</label><select id="setup-route"><option data-copy="routeDefault">Рекомендуемые правила</option><option data-copy="routeOwn">Собственные правила</option></select></div>
+  </div>
+  <button type="button" class="dialog-primary" id="setup-install" data-copy="installSettings">Установить настройки</button><p class="account-demo-note" id="setup-message" role="status" data-copy="setupDemo">Макет настройки: профили не создаются и не устанавливаются</p>
+ </div>
+</section>
 </main>
 <footer class="sticky-footer">
  <div class="shell chrome-shell footer-inner has-footer-menu">
