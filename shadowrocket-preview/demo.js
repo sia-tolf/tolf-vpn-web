@@ -7,21 +7,34 @@
  const t=id=>window.SRDemoText[id][langs.indexOf(lang)];
  const examples=[...document.querySelectorAll('[data-example]')];
  // This demo always models the stock pilot. Drafts in the editor belong to its own export.
- const initial=examples[0].dataset.example;
+ const exampleHost=()=>examples.find(b=>'#'+b.dataset.example===location.hash)?.dataset.example||examples[0].dataset.example;
+ const initial=exampleHost();
  let host=initial, ticket=0, copy=null, link='';
  function showSite(name){
-  const route=api.resolve(name,[],{geo:true,country:'unknown',directRU:false,directLV:false});
-  host=route.host;
-  const place={TOLF_New_York:'ny',TOLF:'ordinary',ru:'moscow',DIRECT:'normal',conditional:'unknown'}[route.policy];
-  const zoom=host==='zoom.us'||host.endsWith('.zoom.us');
-  const explanation=zoom&&place==='ordinary'?'zoomWhy':place==='unknown'&&host.endsWith('.lv')?'lvWhy':place+'Why';
+  // Evaluate both possible results of the client's IP lookup. The comparison
+  // uses an example server only. Never infer the active VPN from a web request.
+  const resolve=country=>api.resolve(name,[],{geo:true,country,directRU:false,directLV:false});
+  const us=resolve('us'),other=resolve('other');
+  host=other.host;
+  const main=$('base').value;
+  const places={TOLF_New_York:'ny',TOLF:main,ru:'moscow',DIRECT:'normal'};
+  const place=places[other.policy],different=places[us.policy]!==place;
+  let explanation=place+'Why';
+  if(us.policy!==other.policy)explanation=different?'unknownWhy':'sameWhy';
+  else if(other.policy==='TOLF')explanation=main==='ny'?'selectedWhy':'exceptionWhy';
   $('invalid').textContent='';
   $('address').removeAttribute('aria-invalid');
   examples.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.example===host)));
+  $('base-text').textContent=t(main);
   $('site').textContent=host;
-  $('via').textContent=t(place);
-  $('why').textContent=t(explanation);
-  $('example-result').dataset.place=place;
+  $('via').textContent=different?'':t(place);
+  $('via').hidden=different;
+  $('alternatives').hidden=!different;
+  $('us-path').textContent=different?t(places[us.policy]):'';
+  $('other-path').textContent=different?t(place):'';
+  $('why').textContent=t(explanation)+(host.endsWith('.lv')?' '+t('lvWhy'):'');
+  $('example-result').dataset.place=different?'split':place;
+  if(different)return;
   // Restart a single short movement when switching examples. No layout reads.
   const trail=document.querySelector('.track i');
   trail.replaceWith(trail.cloneNode());
@@ -34,6 +47,7 @@
    $('address').focus();return;
   }
   $('address').value=host;
+  if(url.hash)setPreset('');
   $('address').blur();
   $('other').open=false;
   $('other').querySelector('summary').focus({preventScroll:true});
@@ -45,16 +59,25 @@
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-lang]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.lang===lang)));
   document.querySelector('.brand').href='https://tolf.is/'+lang+'/';
-  $('rules').href='editor.html?lang='+lang+'&v=2';
+  $('rules').href='editor.html?lang='+lang+'&v=3';
   $('account').href='/?lang='+lang+'&platform=ios';
   $('close').setAttribute('aria-label',t('close'));
   $('address').setAttribute('aria-label',t('address'));
   $('address').placeholder=t('hint');
   showSite(host);
-  $('demo').hidden=$('actions').hidden=false;
+  $('scenario').hidden=$('demo').hidden=$('actions').hidden=false;
+ }
+ // Only the preset examples can become URL fragments. Never put visitor input in a URL.
+ function setPreset(preset){
+  url.hash=preset;
+  history.replaceState(null,'',url);
  }
  examples.forEach(b=>b.onclick=()=>{
-  $('other').open=false;$('address').value='';showSite(b.dataset.example);
+  $('other').open=false;$('address').value='';showSite(b.dataset.example);setPreset(b.dataset.example);
+ });
+ $('base').onchange=()=>showSite(host);
+ window.addEventListener('hashchange',()=>{
+  url.hash=location.hash;$('other').open=false;$('address').value='';showSite(exampleHost());
  });
  document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{
   lang=b.dataset.lang;url.searchParams.set('lang',lang);history.replaceState(null,'',url);render();

@@ -159,7 +159,7 @@
  function render(){
   document.documentElement.lang=lang;
   document.title='TOLF · '+t('title');
-  $('back-demo').href='./?lang='+lang+'&v=2';
+  $('back-demo').href='./?lang='+lang+'&v=3';
   document.querySelector('.brand').href='https://tolf.is/'+lang+'/';
   for(const el of document.querySelectorAll('[data-t]'))el.textContent=t(el.dataset.t);
   for(const el of document.querySelectorAll('[data-lang]'))el.setAttribute('aria-pressed',String(el.dataset.lang===lang));
