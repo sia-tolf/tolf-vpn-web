@@ -24,7 +24,7 @@ async function setup(browser,width,height=1024,options={}){
    const app=await setup(browser,width,height),{page}=app;
    const home=()=>page.goto('https://vpn.tolf.is/welcome-preview/?lang=ru');
    assert.equal(await page.locator('#page-title').innerText(),'VPN без подписки и лишних переключений');
-   assert.equal(await page.locator('.methods > button').count(),5);assert.equal(await page.locator('.top-actions [data-action]').count(),0);
+   assert.equal(await page.locator('.methods > button').count(),3);assert.equal(await page.locator('.top-actions [data-action]').count(),0);
    assert.equal(await page.locator('.intro .eyebrow').count(),0);assert.equal(await page.locator('.path-card').count(),2);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
    if(width>=1200){
@@ -69,7 +69,7 @@ async function setup(browser,width,height=1024,options={}){
      assert.equal(page.url(),before);assert.equal(await page.locator('#preview-agree').isChecked(),checked);
     }
     assert.equal(await page.locator('#preview-password').inputValue(),'');
-    assert.equal(await page.locator('.account-other button:disabled').count(),2);
+    assert.equal(await page.locator('.account-other button:disabled').count(),0);
     await page.reload();assert.equal(await page.locator('#account-screen-title').innerText(),'Создать аккаунт TOLF');
     await page.locator('#account-switch').click();assert.equal(await page.locator('#account-screen-title').innerText(),'Войти в TOLF');
     assert.match(page.url(),new RegExp('path='+route));await page.locator('#account-switch').click();
@@ -89,13 +89,16 @@ async function setup(browser,width,height=1024,options={}){
     await page.locator('[data-path='+route+']').click();assert.equal(await page.locator('#setup-screen').isVisible(),true);assert.equal(await page.locator('#account-screen').isVisible(),false);
    }
    await home();await page.locator('[data-method=password]').click();assert.equal(await page.locator('#account-screen-title').innerText(),'Войти в TOLF');
-   await page.locator('#account-screen [data-screen-back]').click();await page.locator('[data-method=google]').click();
-   assert.match(await page.locator('dialog').innerText(),/пока не подключён/);await page.keyboard.press('Escape');
-   assert.equal(await page.evaluate(()=>document.activeElement.dataset.method),'google');
-   await page.locator('[data-method=apple]').click();for(let i=0;i<7;i++)await page.keyboard.press('Tab');
-   assert.equal(await page.evaluate(()=>Boolean(document.activeElement.closest('dialog'))),true);await page.keyboard.press('Escape');
+   await page.locator('#account-screen [data-screen-back]').click();
+   for(const method of ['password','passkey','telegram']){
+    await page.locator('[data-method='+method+']').click();
+    assert.equal(await page.locator('[data-account-method='+method+']').getAttribute('aria-pressed'),'true');
+    assert.equal(await page.locator('[data-method=google],[data-method=apple],.account-other,dialog').count(),0);
+    assert.equal(await page.locator('.account-methods button').count(),3);
+    await page.locator('#account-screen [data-screen-back]').click();
+   }
    for(const [lang,title] of [['en','A VPN without subscriptions or constant switching'],['lv','VPN bez abonēšanas un liekas pārslēgšanās'],['ru','VPN без подписки и лишних переключений']]){
-    await page.locator('[data-lang='+lang+']').click();assert.equal(await page.locator('#page-title').innerText(),title);
+    await page.locator('[data-lang='+lang+']').click();assert.doesNotMatch(await page.locator('body').innerText(),/Google|Apple|Планируется|Planned|Plānots/);assert.equal(await page.locator('#page-title').innerText(),title);
     if(width>=1200)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
     await page.locator('[data-path=manual]').click();assert.equal(await page.locator('#account-screen').isVisible(),true);
     assert.equal(await page.locator('#about-link').innerText(),'VPN');
@@ -110,6 +113,6 @@ async function setup(browser,width,height=1024,options={}){
    assert.deepEqual(await app.context.cookies(),[]);assert.deepEqual(app.errors,[]);assert.deepEqual(app.unexpected,[]);
    await app.context.close();
   }
-  console.log('PASS account-screen preview: no headline period, direct registration for both paths, preserved route, login alternative, read-only demo fields, planned providers, signed-in view without free-trial/signup prompts, local-only setup, RU/EN/LV, desktop/iPad/mobile compact full-width footer, four-character username, explicit case rules, readable agreement in a separate tab and zero authentication/API requests.');
+  console.log('PASS account-screen preview: no headline period, direct registration for both paths, preserved route, login alternative, read-only demo fields, exactly password/Passkey/Telegram with no retired providers, signed-in view without free-trial/signup prompts, local-only setup, RU/EN/LV, desktop/iPad/mobile compact full-width footer, four-character username, explicit case rules, readable agreement in a separate tab and zero authentication/API requests.');
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exit(1)});

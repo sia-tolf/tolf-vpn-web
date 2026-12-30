@@ -1,5 +1,7 @@
 # TOLF welcome page preview and social sign-in plan
 
+**Current decision, 2026-12-30:** Google and Apple sign-in are cancelled. All public sign-in and registration forms expose only username/password, Passkey and Telegram. Their buttons, planned labels, provider dialogs and unused strings/styles were removed from the welcome preview in RU/EN/LV. The historical design and integration proposals below are retained for reference and do not authorize deployment. The isolated Google implementation remains unpublished and disabled. A scan of the current TOLF homepage, VPN, Smart DNS and Configurator sources found no other Google/Apple authentication controls. Payment methods and platform/client help are unaffected.
+
 Date: 2026-12-30. Preview: https://vpn.tolf.is/welcome-preview/?lang=ru
 
 ## Scope
