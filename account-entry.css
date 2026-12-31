@@ -1,0 +1,46 @@
+/* Account button and session identity, shared by TOLF, VPN and Smart DNS. */
+[data-account-entry] {
+  display:flex; flex:0 0 auto; align-items:center; gap:8px;
+  --entry-ink:#17447d; --entry-bg:#fff; --entry-hover:#edf3fa; --entry-meta:#505e72;
+}
+[data-account-entry] [hidden] {display:none!important}
+html body [data-account-entry] :is(a.account-link,button.account-link) {
+  display:inline-flex; align-items:center; justify-content:center; flex-direction:column;
+  box-sizing:border-box; height:42px; min-height:42px; line-height:1.15;
+  width:auto; min-width:0; max-width:192px; margin:0; padding:0 12px;
+  gap:2px; border:1px solid var(--entry-ink); border-radius:10px;
+  text-decoration:none; white-space:nowrap; font:600 14px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:normal; color:var(--entry-ink); background:var(--entry-bg); cursor:pointer;
+}
+html body [data-account-entry]:not(.is-signed-in) a.account-link {
+  min-width:88px; color:white; background:#0c3f85; border-color:#0c3f85;
+}
+html body [data-account-entry] :is(a.account-link,button.account-link):hover {background:var(--entry-hover)}
+html body [data-account-entry]:not(.is-signed-in) a.account-link:hover {background:#0a3673}
+[data-account-entry] :is(a,button):focus-visible {outline:3px solid #4083ca;outline-offset:3px}
+[data-account-entry] #client {
+  display:flex; align-items:baseline; gap:4px; white-space:nowrap;
+  font-size:12px; line-height:1.1; font-weight:400; color:var(--entry-meta);
+}
+[data-account-entry] #client bdi {max-width:106px; overflow:hidden; text-overflow:ellipsis}
+@media (prefers-color-scheme:dark) {
+  [data-account-entry] {--entry-ink:#93c5fc;--entry-bg:#222428;--entry-hover:#29394d;--entry-meta:#c5cddd}
+}
+@media(max-width:900px) {
+  [data-account-entry] {gap:6px}
+  html body [data-account-entry] :is(a.account-link,button.account-link) {padding-inline:8px;font-size:13px}
+  [data-account-entry] #client bdi {max-width:103px}
+}
+@media(max-width:480px) {
+  [data-account-entry] {gap:5px}
+  [data-account-entry] #client {font-size:11px}
+  [data-account-entry] #client bdi {max-width:clamp(72px,calc(100vw - 291px),103px)}
+}
+@media(max-width:380px) {
+  html body [data-account-entry] :is(a.account-link,button.account-link) {padding-inline:5px;font-size:12px}
+  [data-account-entry] #client bdi {max-width:74px}
+}
+@media(max-width:350px) {
+  [data-account-entry] {gap:4px}
+  [data-account-entry] #client bdi {max-width:clamp(54px,calc(100vw - 266px),74px)}
+}

@@ -15,3 +15,33 @@
   .sticky-footer .footer-links { gap:8px }
   .sticky-footer .footer-links a,.sticky-footer .tolf-visits-settings { font-size:13px }
 }
+
+.topbar .top-actions{flex:0 0 auto}
+.top-actions .language a{text-decoration:none}
+@media(max-width:700px){
+ .topbar .topbar-inner{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 42px;row-gap:2px;padding-bottom:5px!important}
+ .topbar .top-actions{display:flex;grid-row:2;grid-column:1/-1;align-items:center;justify-content:space-between;gap:4px;width:100%}
+ .topbar .top-actions .language{order:0;margin:0}
+}
+@media(max-width:375px){
+ .topbar .top-actions .language :is(a,button){width:26px;min-width:26px;flex-basis:26px;padding-inline:3px}
+}
+
+#welcome-workspace{display:block;min-height:0}
+.workspace .paths{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:22px}
+.paths .path-card{min-height:clamp(245px,32svh,310px);padding:26px}
+.paths .path-title{margin-top:22px}
+.paths .card-bottom{margin-top:auto;padding-top:20px}
+#member-links:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 28px;margin-top:16px}
+#member-links .member-link{border:0;padding:12px 0}
+#member-links .member-link:hover{text-decoration:underline}
+@media(max-width:900px){
+ .workspace .paths{gap:16px}
+ .paths .path-card{padding:20px}
+}
+@media(max-width:700px){
+ .workspace .paths{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
+ .paths .path-card{min-height:210px}
+ .paths .path-title{margin-top:14px}
+ .paths .card-bottom{padding-top:14px}
+}

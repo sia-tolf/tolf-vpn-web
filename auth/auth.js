@@ -272,7 +272,9 @@ const requestedMode = url.searchParams.get("mode");
 const inviteCode = url.searchParams.get("ref") || "";
 const referralData = /^[a-zA-Z0-9_-]{24}$/.test(inviteCode) ? {inviteCode} : {};
 const trialRegistration = Boolean(referralData.inviteCode) || url.searchParams.get("purpose") === "trial";
-const next = ["vpn", "quick", "account", "billing"].includes(url.searchParams.get("next")) ? url.searchParams.get("next") : "home";
+const requestedNext = url.searchParams.get("next");
+const next = ["vpn", "quick", "account", "billing"].includes(requestedNext) ? requestedNext : "home";
+const landing = window.tolfLanding(requestedNext, requestedLang) ? requestedNext : "";
 
 function storedLanguage() {
   try { return localStorage.getItem("tolf-language") || localStorage.getItem("tolfLanguage"); } catch { return null; }
@@ -297,6 +299,7 @@ function text(key) {
 }
 
 function destination() {
+  if (landing) return window.tolfLanding(landing, language);
   const base = next === "billing" ? "https://vpn.tolf.is/billing/" : next === "account" ? "https://vpn.tolf.is/account/" : next === "quick" ? "https://vpn.tolf.is/quick/" : next === "vpn" ? "https://vpn.tolf.is/my-vpn/" : "https://tolf.is/";
   const target = new URL(base);
   target.searchParams.set("lang", language);
@@ -316,7 +319,7 @@ function updateTelegramLink() {
     const mode=id==='telegramSignup'?'signup':'signin';
     const target=new URL('/telegram/connect/',location.origin);
     target.searchParams.set('mode',mode);target.searchParams.set('lang',language);
-    target.searchParams.set('next',next==='vpn'?'manual':['quick','billing'].includes(next)?next:'account');
+    target.searchParams.set('next',landing || (next==='vpn'?'manual':next==='home'?'account':next));
     if (next === 'vpn' && url.searchParams.get('client') === 'shadowrocket') target.searchParams.set('client','shadowrocket');
     if(trialRegistration)target.searchParams.set('purpose','trial');
     link.href=target.pathname+target.search;

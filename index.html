@@ -18,11 +18,13 @@
 <link rel="stylesheet" href="/landing/welcome.css?v=1"><link rel="stylesheet" href="/landing/chrome.css?v=1">
 <link rel="stylesheet" href="/landing/examples.css?v=1">
 <script defer src="/landing/chrome.js?v=1"></script>
-<script defer src="/landing/welcome.js?v=1"></script>
+<script defer src="/account-entry.js?v=20261231-1"></script>
+<script defer src="/landing/welcome.js?v=2"></script>
 <script defer src="/landing/examples.js?v=1"></script>
 <script defer src="/search-metadata.js?v=20261109"></script>
 <link rel="stylesheet" href="/css/visits.css?v=20261026-2">
-<link rel="stylesheet" href="/landing/live.css?v=2">
+<link rel="stylesheet" href="/landing/live.css?v=3">
+<link rel="stylesheet" href="/account-entry.css?v=20261231-1">
 <script defer src="/js/visits.js?v=20261213-detail"></script>
 <script defer src="/landing/support.js?v=1"></script>
 </head>
@@ -33,6 +35,10 @@
   <p class="freedom-motto" lang="en"><img src="/landing/assets/tolf-freedom-signature.svg" alt="Tolf is freedom" width="2072" height="600"></p>
   <div class="top-actions">
    <nav class="languages tolf-language language" aria-label="Язык"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="lv" lang="lv">LV</button></nav>
+   <div data-account-entry="vpn">
+    <a class="account-link" data-route="account-signin" href="https://vpn.tolf.is/auth/?mode=signin&amp;method=password&amp;next=welcome&amp;from=vpn&amp;lang=ru"><span class="account-label">Войти</span><span id="client" hidden></span></a>
+    <button type="button" class="account-link" id="logout" hidden>Выйти</button>
+   </div>
   </div>
  </div>
 </header>
@@ -58,38 +64,24 @@
   </div>
  </section>
  <div id="welcome-workspace" class="workspace">
-  <section class="signin" aria-labelledby="signin-title">
-   <div class="section-heading"><h2 id="signin-title" tabindex="-1" data-copy="signIn">Войти</h2><span class="small-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg></span></div>
-   <div class="methods">
-    <button class="method" type="button" data-method="password"><span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><span data-copy="password">Логин и пароль</span><span class="chevron" aria-hidden="true">›</span></button>
-    <button class="method" type="button" data-method="passkey"><span class="method-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5"/><path d="m12 13 8 8m-3-3 3-3m-6 0 3-3"/></svg></span><span>Passkey</span><span class="chevron" aria-hidden="true">›</span></button>
-    <button class="method" type="button" data-method="telegram"><span class="method-icon telegram" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 18-7-4 17-6-5-4 3 1-6 9-6-11 5Z"/></svg></span><span data-copy="telegramLogin">Войти через Telegram</span><span class="chevron" aria-hidden="true">›</span></button>
-   </div>
-   <p class="proposed-note" data-copy="signInNote">Выберите способ входа, который вы уже используете в TOLF.</p>
-   <div class="signup"><span data-copy="newHere">Впервые здесь?</span> <button type="button" class="text-button" data-action="signup" data-copy="create">Создать аккаунт</button></div>
-  </section>
-  <section class="member-card" hidden aria-labelledby="member-title">
-   <div class="section-heading"><h2 id="member-title" data-copy="memberAccount">Ваш аккаунт</h2></div>
-   <p class="member-badge" data-copy="signedIn">Вы уже вошли в TOLF</p>
-   <p class="member-note" data-copy="memberNote">Устройства и остаток трафика можно посмотреть в личном кабинете.</p>
-   <a class="member-link" id="member-account-link" href="https://vpn.tolf.is/account/" data-copy="myAccount">Мой аккаунт →</a>
-   <a class="member-link" id="member-billing-link" href="https://vpn.tolf.is/billing/" data-copy="billing">Трафик и оплата →</a>
-   <a class="member-link learn" href="prices/?lang=ru" data-prices data-copy="benefit2Action">Цены и калькулятор</a>
-  </section>
   <section class="paths" aria-label="Способ настройки">
    <button type="button" class="path-card quick" data-path="quick">
-    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7Z"/></svg></span><span class="card-tag" data-copy="recommended">БЫСТРЫЙ СТАРТ</span><span class="path-arrow" aria-hidden="true">↗</span></span>
+    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7Z"/></svg></span><span class="card-tag" data-copy="recommended">БЫСТРАЯ НАСТРОЙКА</span><span class="path-arrow" aria-hidden="true">↗</span></span>
     <span class="path-title" data-copy="quickTitle">Попробовать 1 ГБ бесплатно</span>
     <span class="path-description" data-copy="quickDescription">Подберём настройки для вашего устройства.</span>
     <span class="card-bottom" data-copy="quickFoot">Без карты, один раз на аккаунт →</span>
    </button>
    <button type="button" class="path-card manual" data-path="manual">
-    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></span><span class="card-tag" data-copy="yourRules">ВАШИ НАСТРОЙКИ</span><span class="path-arrow" aria-hidden="true">↗</span></span>
+    <span class="card-top"><span class="path-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></span><span class="card-tag" data-copy="yourRules">РУЧНАЯ НАСТРОЙКА</span><span class="path-arrow" aria-hidden="true">↗</span></span>
     <span class="path-title" data-copy="manualTitle">Настроить самостоятельно</span>
     <span class="path-description" data-copy="manualDescription">Выберите приложение, протокол и правила маршрутизации под свои задачи.</span>
     <span class="card-bottom" data-copy="manualFoot">Для тех, кто хочет управлять деталями <span aria-hidden="true">→</span></span>
    </button>
   </section>
+  <nav id="member-links" hidden>
+   <a class="member-link" id="member-billing-link" href="https://vpn.tolf.is/billing/" data-copy="billing">Трафик и оплата →</a>
+   <a class="member-link learn" href="prices/?lang=ru" data-prices data-copy="benefit2Action">Цены и калькулятор</a>
+  </nav>
  </div>
 </main>
 <footer class="sticky-footer">

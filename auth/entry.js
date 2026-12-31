@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const query = new URLSearchParams(location.search);
-  if (!['vpn','project'].includes(query.get('from')) || location.pathname.includes('/welcome-preview/')) return;
+  if (!['vpn','project','dns'].includes(query.get('from')) || location.pathname.includes('/welcome-preview/')) return;
   const login = document.getElementById('signInPanel');
   const signup = document.getElementById('signupPanel');
   const back = document.getElementById('backHome');
@@ -75,9 +75,8 @@
   };
   function localize() {
     const lang = document.documentElement.lang;
-    const home = query.get('from') === 'project' ? 'https://tolf.is/' : '/';
-    const dest = new URL(home,location.origin);
-    dest.searchParams.set('lang',lang);
+    const page = query.get('from') === 'project' ? 'home' : query.get('from') === 'dns' ? 'dns' : 'welcome';
+    const dest = new URL(window.tolfLanding(page, lang));
     const ref = query.get('ref');
     if (/^[A-Za-z0-9_-]{24}$/.test(ref || '')) dest.searchParams.set('ref',ref);
     back.href = dest.href;

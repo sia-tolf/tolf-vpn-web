@@ -58,7 +58,10 @@
   if(r.status===409){back.href='/account/?lang='+l;back.textContent='TOLF';}
  }catch{state.textContent=txt[3];}
  back.hidden=false;
- function enter(){const path=({billing:'/billing/',quick:'/quick/',manual:'/my-vpn/'})[next]||'/account/';const params=new URLSearchParams({via:'telegram',lang:l});
+ function enter(){
+  const landing=window.tolfLanding(next,l);
+  if(landing){location.replace(landing);return;}
+  const path=({billing:'/billing/',quick:'/quick/',manual:'/my-vpn/'})[next]||'/account/';const params=new URLSearchParams({via:'telegram',lang:l});
   if(next==='manual'){
    params.set('mode','manual');
    if(shadowrocket)params.set('client','shadowrocket');

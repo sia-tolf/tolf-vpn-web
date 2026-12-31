@@ -61,6 +61,7 @@ try{
    if(u.origin==='https://api.tolf.is')return r.fulfill({status:u.pathname==='/me'?401:200,json:u.pathname==='/password/capabilities'?{version:1}:{}});
    if(u.origin!==origin)return r.abort();
    if(u.pathname==='/auth/')return r.fulfill({path:path.join(root,'auth/index.html')});
+   if(u.pathname==='/auth/return.js')return r.fulfill({path:path.join(root,'auth/return.js')});
    if(u.pathname==='/auth/auth.js')return r.fulfill({path:path.join(root,'auth/auth.js')});
    if(u.pathname.endsWith('.css'))return r.fulfill({contentType:'text/css',body:'.hidden{display:none!important}'});
    return r.fulfill({contentType:'text/javascript',body:''});
