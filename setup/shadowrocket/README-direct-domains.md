@@ -1,7 +1,10 @@
 # Shadowrocket site routing
 
 The My VPN form at `/?client=shadowrocket` creates a configuration locally or
-requests a single-use import link. Both use the same domain snapshot.
+requests a single-use import link. Both include a single RULE-SET reference to
+[US.list](https://files.tolf.is/SR/US.list). Shadowrocket fetches the list separately.
+Profiles with the old inline snapshot require a one-time reimport. Subsequent
+changes at this URL apply when the client refreshes its rule set.
 The old preview and editor URLs only redirect here.
 
 ## Order in Global Routing → Config
@@ -59,12 +62,32 @@ only used for snapshot preparation. There is no runtime keyword rule.
 Insurance references include [California](https://www.insurance.ca.gov/01-consumers/105-type/1-auto/tollfreenbrs.cfm)
 and [Maryland](https://insurance.maryland.gov/Consumer/Pages/AutoRateGuide-InsurerContacts.aspx).
 
-## Build and verification
+## Publishing a list update
 
-Run the following from the repository root after changing any domain file.
+Run the following from the repository root. Each output line has the form
+`DOMAIN-SUFFIX,domain`. The client profile assigns the policy once and
+keeps the US rule ahead of the optional regional rules and GeoIP.
 
 ```sh
-python3 setup/shadowrocket/build-routes.py
+python3 setup/shadowrocket/build-routes.py --output /tmp/US.list
+python3 setup/shadowrocket/build-routes.py --check --output /tmp/US.list
+```
+
+Upload that exact file to the TOLF public files bucket under `SR/US.list`
+as `text/plain` with `Cache-Control: public, max-age=300`. Retain the
+previous version until the public file has been compared with the build.
+
+```sh
+curl -fsS https://files.tolf.is/SR/US.list -o /tmp/tolf-live-US.list
+python3 setup/shadowrocket/build-routes.py --check --output /tmp/tolf-live-US.list
+```
+
+List-only updates require no API restart or website deployment. Verify that
+the client has refreshed its local copy before testing matching domains.
+
+## Profile generator verification
+
+```sh
 python3 setup/password-auth/build.py
 python3 setup/shadowrocket/build-routes.py --check
 python3 tests/password-auth/test_password_auth.py

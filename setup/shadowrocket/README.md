@@ -53,8 +53,9 @@ The verification shares login rate limits and rechecks the session after hashing
 Configuration downloads and optional sign-in text are assembled locally.
 The one-time import URL uses the same rules in the API and expires within
 five minutes. The API holds the file in memory during that interval.
-Profiles include four nodes. By default US-listed domains and US IPs use
-a direct New York connection. The remaining IPs and TOLF DNS use Riga.
+Profiles include four nodes and one external [US rule set](https://files.tolf.is/SR/US.list).
+Shadowrocket downloads the list separately. By default, listed domains and
+US IPs use a direct New York connection. Other public IPs and TOLF DNS use Riga.
 See [site routing](README-direct-domains.md) for optional regional settings.
 
 The tested unquoted node syntax is used without guessing password escaping.

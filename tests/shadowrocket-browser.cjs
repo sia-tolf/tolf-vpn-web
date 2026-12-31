@@ -202,6 +202,8 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    page.once('dialog',dialog=>dialog.accept());
    const downloadPromise=page.waitForEvent('download');await page.locator('#srShareConfig').click();const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'TOLF Shadowrocket.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
+   assert(content.includes('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York\nDOMAIN-SUFFIX,ru,DIRECT'));
+   assert(!content.includes('chase.com'));
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
     const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('GEOIP,US,TOLF_New_York'));assert(content.includes('FINAL,TOLF_Riga'));
    }
@@ -227,7 +229,8 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     await page.locator('#srDevices article .sr-actions:not(.sr-d-manage) button.secondary').click();
     const out=fs.readFileSync(await (await dl).path(),'utf8');
     assert.match(out,/oc-us\.tolf\.is, 4443/);
-    assert.match(out,/GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga/);
+    assert(out.includes('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York\nGEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga'));
+    assert(Buffer.byteLength(out)<4096);
     assert(!out.includes('Moscow_First')&&!out.includes('/RU-1.txt'));
     assert.equal(out.split('user=tolf-oc-'+'3'.repeat(32)+',').length,2);
     await page.locator('#srKeepCountries').check();

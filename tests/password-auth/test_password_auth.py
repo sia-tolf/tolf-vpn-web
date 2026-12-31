@@ -81,7 +81,7 @@ class PasswordTests(unittest.TestCase):
                 self.assertEqual([x for x in lines if x.startswith(('DOMAIN-SUFFIX,ru,', 'DOMAIN-SUFFIX,su,', 'DOMAIN-SUFFIX,xn--p1ai,'))], suffixes)
                 self.assertEqual([x.split(', url=')[0] for x in lines if x.startswith('Moscow_First = ')],
                                  [] if 'RU' in countries else ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg'])
-                order.extend(['DOMAIN-SUFFIX,gov,TOLF_New_York'] + suffixes + sets + ['GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga', '[Host]'])
+                order.extend(['RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York'] + suffixes + sets + ['GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga', '[Host]'])
                 indices = [lines.index(item) for item in order]
                 self.assertEqual(indices, sorted(indices))
                 self.assertEqual(lines.count('FINAL,TOLF_Riga'), 1)
@@ -93,9 +93,11 @@ class PasswordTests(unittest.TestCase):
             self.assertIn('oc-us.tolf.is, 4443,', text)
             self.assertNotIn('oc-us-moscow', text)
             rules = text.split('[Rule]')[1]
-            self.assertIn('DOMAIN-SUFFIX,chase.com,TOLF_New_York', rules)
-            self.assertIn('DOMAIN-SUFFIX,mil,TOLF_New_York', rules)
-            self.assertIn('GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga', rules)
+            us_set = 'RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York'
+            self.assertEqual([x for x in rules.splitlines() if x.startswith('RULE-SET,')], [us_set])
+            self.assertNotRegex(rules, r'DOMAIN-SUFFIX,[^,\n]+,TOLF_New_York')
+            self.assertIn(us_set + '\nGEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga', rules)
+            self.assertLess(len(text.encode('utf-8')), 4096)
             self.assertNotIn('Moscow',rules)
             self.assertNotIn('google.com,',rules)
             self.assertEqual(PASS in text, not manual)
@@ -118,6 +120,8 @@ class PasswordTests(unittest.TestCase):
         expected = subprocess.check_output(['node','-e',
             "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lena-work','Personal-Test42',false,['RU','LV'],true));"],cwd=ROOT,text=True)
         self.assertEqual(response.text,expected)
+        self.assertEqual(response.text.count('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York'), 1)
+        self.assertNotIn('chase.com', response.text)
         self.assertEqual(guest.get(url).status_code,404)
 
         options['manualPassword'] = True

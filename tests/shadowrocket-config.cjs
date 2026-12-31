@@ -16,10 +16,11 @@ assert.deepEqual(groups, ['TOLF = select, TOLF_Riga, TOLF_New_York, select=0']);
 const rules=content.split('[Rule]\n')[1].split('\n\n')[0].split('\n');
 assert.deepEqual(rules.slice(-2),['GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga']);
 assert(!rules.some(l=>/Moscow|Petersburg|RU-[123]|,TOLF$/.test(l)));
-const fixed=rules.filter(l=>l.endsWith(',TOLF_New_York')&&l.startsWith('DOMAIN-SUFFIX,'));
-assert.equal(fixed.length,new Set(fixed).size);
-assert(fixed.length>=2906);
-for(const d of ['gov','mil','chase.com','geico.com','statefarm.com','usps.com','53.com'])assert(fixed.includes('DOMAIN-SUFFIX,'+d+',TOLF_New_York'));
+const usSet='RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York';
+assert.deepEqual(rules.slice(-3),[usSet,'GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga']);
+assert.deepEqual(rules.filter(l=>l.startsWith('RULE-SET,')),[usSet]);
+assert(!rules.some(l=>l.startsWith('DOMAIN-SUFFIX,')&&l.endsWith(',TOLF_New_York')));
+assert(Buffer.byteLength(content,'utf8')<4096);
 for(const d of ['google.com','bbc.com','zoom.us','us','bank','insurance','citi.com','apple.com'])assert(!rules.some(l=>l.includes(','+d+',')));
 assert.throws(()=>config.build('test-user','secret',false,[],'true'));
 assert(!config.build('test-user','secret',false,['LV']).includes('Moscow_First'));
@@ -52,7 +53,7 @@ for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  assert.equal(lines.filter(x=>x==='Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+check).length,policy==='DIRECT'?0:1);
  const order=['[Proxy]','# TOLF-PROXY BEGIN v1','# TOLF-PROXY END v1','[Proxy Group]','[Rule]',
    'IP-CIDR,10.254.0.53/32,TOLF_Riga,no-resolve','# TOLF-LAN BEGIN v1','# TOLF-LAN END v1',
-   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve','DOMAIN-SUFFIX,gov,TOLF_New_York',...suffixes,...sets,'GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga','[Host]'];
+   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',usSet,...suffixes,...sets,'GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga','[Host]'];
  let previous=-1;
  for(const row of order) {
   assert.equal(lines.filter(l=>l===row).length,1);
