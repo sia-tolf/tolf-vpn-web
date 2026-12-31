@@ -2,6 +2,7 @@
  const token=location.hash.slice(1);
  const lang=new URLSearchParams(location.search).get('lang');
  const next=new URLSearchParams(location.search).get('next');
+ const shadowrocket=new URLSearchParams(location.search).get('client')==='shadowrocket';
  history.replaceState(null,'','/telegram/');
  if(window.top!==window.self)return;
  const l=['en','ru','lv'].includes(lang)?lang:'en';
@@ -57,5 +58,10 @@
   if(r.status===409){back.href='/account/?lang='+l;back.textContent='TOLF';}
  }catch{state.textContent=txt[3];}
  back.hidden=false;
- function enter(){const path=({billing:'/billing/',quick:'/quick/',manual:'/'})[next]||'/account/';location.replace(path+'?via=telegram&lang='+l);}
+ function enter(){const path=({billing:'/billing/',quick:'/quick/',manual:'/my-vpn/'})[next]||'/account/';const params=new URLSearchParams({via:'telegram',lang:l});
+  if(next==='manual'){
+   params.set('mode','manual');
+   if(shadowrocket)params.set('client','shadowrocket');
+  }
+  location.replace(path+'?'+params);}
 })();

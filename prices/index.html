@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru" data-tolf-ui="vpn-home">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="index,follow"><meta name="referrer" content="same-origin"><meta name="color-scheme" content="light dark">
+<title>TOLF · Цены и калькулятор VPN</title>
+<link rel="stylesheet" href="/landing/welcome.css?v=1"><link rel="stylesheet" href="/landing/chrome.css?v=1">
+<link rel="stylesheet" href="prices.css?v=20261230-1">
+<script defer src="/landing/chrome.js?v=1"></script>
+<script defer src="/billing/pricing-curve.js?v=log-scale-20261025-1"></script>
+<script defer src="prices.js?v=1"></script>
+<link rel="canonical" href="https://vpn.tolf.is/prices/">
+</head>
+<body>
+<header class="topbar">
+ <div class="shell chrome-shell topbar-inner">
+  <a class="brand" href="https://tolf.is/ru/" aria-label="Главная TOLF"><img class="brand-mark" src="/landing/assets/tolf-logo-star.svg" alt="" aria-hidden="true">TOLF</a>
+  <p class="freedom-motto" lang="en"><img src="/landing/assets/tolf-freedom-signature.svg" alt="Tolf is freedom" width="2072" height="600"></p>
+  <div class="top-actions">
+   <nav class="languages tolf-language language" aria-label="Язык"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="lv" lang="lv">LV</button></nav>
+  </div>
+ </div>
+</header>
+<main class="shell welcome-main calculator">
+ <div class="price-heading">
+  <h1 data-price="title">Цены и калькулятор VPN</h1>
+  <a class="price-back" href="../?lang=ru"><span aria-hidden="true">‹</span><span data-price="back">Назад к VPN</span></a>
+ </div>
+ <p hidden id="pricing-error" role="alert" data-price="error">Цены не загрузились. Обновите страницу.</p>
+ <div id="price-content" hidden>
+  <div class="packs" role="radiogroup" aria-label="Объём пакета" aria-describedby="price-help">
+   <label class="pack">
+    <input type="radio" name="pack" value="50">
+    <span class="pack-content">
+     <strong class="size">50 ГБ</strong>
+     <b class="amount"></b>
+     <span class="unit"></span>
+     <span class="saving"></span>
+    </span>
+   </label>
+   <label class="pack">
+    <input type="radio" name="pack" value="200" checked>
+    <span class="pack-content">
+     <strong class="size">200 ГБ</strong>
+     <b class="amount"></b>
+     <span class="unit"></span>
+     <span class="saving"></span>
+    </span>
+   </label>
+   <label class="pack">
+    <input type="radio" name="pack" value="500">
+    <span class="pack-content">
+     <strong class="size">500 ГБ</strong>
+     <b class="amount"></b>
+     <span class="unit"></span>
+     <span class="saving"></span>
+    </span>
+   </label>
+   <label class="pack">
+    <input type="radio" name="pack" value="1000">
+    <span class="pack-content">
+     <strong class="size">1000 ГБ</strong>
+     <b class="amount"></b>
+     <span class="unit"></span>
+     <span class="saving"></span>
+    </span>
+   </label>
+  </div>
+  <p class="price-note" id="price-help" data-price="packHelp">Выберите пакет для расчёта. Экономия указана по сравнению с покупкой того же объёма пакетами по 50 ГБ.</p>
+  <div class="estimate">
+   <section class="day" aria-labelledby="usage-title">
+    <h2 id="usage-title" data-price="usage">Ваш день с VPN</h2>
+    <div class="activity">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+     <label for="web" data-price="web">Сайты и переписка</label>
+     <span id="web-rate" class="rate"></span>
+     <select id="web" aria-describedby="web-rate"></select>
+    </div>
+    <div class="activity">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>
+     <label for="music" data-price="music">Музыка</label>
+     <span id="music-rate" class="rate"></span>
+     <select id="music" aria-describedby="music-rate"></select>
+    </div>
+    <div class="activity">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>
+     <label for="sd" data-price="sd">Видео SD</label>
+     <span id="sd-rate" class="rate"></span>
+     <select id="sd" aria-describedby="sd-rate"></select>
+    </div>
+    <div class="activity">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9v6m4-6v6m-4-3h4m4-3v6h1a3 3 0 0 0 0-6z"/></svg>
+     <label for="hd" data-price="hd">Видео HD</label>
+     <span id="hd-rate" class="rate"></span>
+     <select id="hd" aria-describedby="hd-rate"></select>
+    </div>
+    <div class="activity">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5.5" width="13.5" height="13" rx="3"/><path d="m15.5 10 6-3v10l-6-3"/></svg>
+     <label for="calls" data-price="calls">Видеозвонки</label>
+     <span id="calls-rate" class="rate"></span>
+     <select id="calls" aria-describedby="calls-rate"></select>
+    </div>
+    <p class="price-note" data-price="rates">Учитывайте только время с VPN. Расход примерный и зависит от качества связи, настроек приложений и фонового трафика.</p>
+   </section>
+   <section class="results" aria-labelledby="duration-title">
+    <div class="total" role="status" aria-atomic="true">
+     <h2 id="duration-title"></h2>
+     <strong id="duration"></strong>
+    </div>
+    <dl class="figures">
+     <div><dt data-price="monthly">За 30 дней</dt><dd id="usage"></dd></div>
+     <div><dt data-price="value">Стоимость расхода</dt><dd id="cost"></dd></div>
+     <div><dt data-price="once">Цена пакета</dt><dd id="once"></dd></div>
+    </dl>
+    <div class="compare">
+     <div class="comparison-field">
+      <label for="subscription" data-price="sub">Ваш нынешний VPN, € в месяц</label>
+      <input type="text" inputmode="decimal" autocomplete="off" id="subscription" placeholder="0,00" aria-describedby="compare-help" maxlength="12">
+     </div>
+     <p id="compare-help" class="price-note" data-price="compareHelp">Введите сумму, чтобы сравнить расходы за год. Это необязательно.</p>
+     <div id="comparison" aria-live="polite" aria-atomic="true">
+      <strong id="difference"></strong>
+      <p class="price-note" id="year-total"></p>
+      <p class="price-note" id="year-left"></p>
+     </div>
+    </div>
+    <a class="continue" href="../?lang=ru#welcome-workspace"><span data-price="connect">К выбору подключения</span><span aria-hidden="true">→</span></a>
+   </section>
+  </div>
+  <details class="assumptions">
+   <summary data-price="more">Как считаем расход и стоимость</summary>
+   <p data-price="math">За месяц принимаем 30 дней. Умножаем время на примерный расход в час и складываем результаты. Считаем входящий и исходящий трафик через VPN. 1 ГБ равен 1000 МБ.</p>
+   <p data-price="annual">Для сравнения берём 12 таких месяцев. Считаем целые пакеты выбранного размера с нулевого баланса, без пробного трафика. Неиспользованные гигабайты останутся на счёте.</p>
+  </details>
+ </div>
+</main>
+<footer class="sticky-footer">
+ <div class="shell chrome-shell footer-inner has-footer-menu">
+  <div class="copyright">© <span id="year">2026</span> TOLF SIA</div>
+  <button type="button" class="footer-menu-toggle" aria-expanded="false" aria-controls="footer-links" data-nav="footerMenu">Меню</button>
+  <nav class="footer-links" id="footer-links" aria-label="Ссылки">
+   <a href="../?lang=ru" id="about-link" data-nav="footerVpn">VPN</a>
+   <a href="https://vpn.tolf.is/ru/privacy.html" data-footer-route="privacy" data-nav="footerPrivacy">Конфиденциальность</a>
+   <a href="https://vpn.tolf.is/lv/terms.html" data-footer-route="terms" data-nav="footerTerms">Пользовательское соглашение</a>
+   <a href="https://vpn.tolf.is/ru/contact.html" data-footer-route="contact" data-nav="footerContact">Контакты</a>
+   <a href="https://tolf.is/ru/why-tolf.html" data-home-route="why-tolf" data-nav="footerWhy">Почему TOLF?</a>
+   <a href="https://vpn.tolf.is/ru/guides/" data-footer-route="guides" data-nav="footerGuides">Инструкции</a>
+   <a href="https://tolf.is/ru/architecture.html" data-home-route="architecture" data-nav="footerArchitecture">Архитектура</a>
+   <a href="https://tolf.is/ru/sitemap.html" data-home-route="sitemap" data-nav="footerSitemap">Карта сайта</a>
+  </nav>
+ </div>
+</footer>
+<noscript><p class="noscript">Для расчёта включите JavaScript.</p></noscript>
+</body></html>

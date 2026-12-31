@@ -81,7 +81,7 @@ test("routing preferences use their own API instead of the profile payload", () 
     path.join(root, "js/profile-settings.js"),
     "utf8"
   );
-  const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const index = fs.readFileSync(path.join(root, "my-vpn/index.html"), "utf8");
 
   assert.doesNotMatch(profileSettings, /routingRules\s*$/m);
   assert.match(index, /id="routingRulesSection"/);

@@ -92,7 +92,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     assert.ok(sizes.every(s=>s.height>0 && Math.abs(s.height-sizes[0].height)<1 && s.fits),
      'Client headers at '+width+'px ('+lang+'): '+JSON.stringify(sizes));
    }
-   await page.goto(origin+'/',{waitUntil:'networkidle'});
+   await page.goto(origin+'/my-vpn/',{waitUntil:'networkidle'});
    await page.waitForFunction(()=>window.tolfSetupMode&&window.tolfAccountState?.authenticated);
    assert.deepEqual(await appearance(page,'#manualSetupLink'),standard.inactive,'Outlined mode must match Smart DNS');
    assert.equal(await page.locator('#vpnProtocolDropdown').isVisible(),false,'No global protocol before mode selection');
@@ -214,7 +214,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
     await page.goto(origin+'/shadowrocket-preview/'+oldPath+'?lang=ru&v=4#google.com');
     await page.waitForURL(/client=shadowrocket/);
     await page.locator('#srDevices form input').first().waitFor({state:'visible',timeout:8500});
-    assert.equal(new URL(page.url()).pathname,'/');
+    assert.equal(new URL(page.url()).pathname,'/my-vpn/');
     assert.equal(await page.locator('#srKeepCountries').isChecked(),false);
     assert.equal(await page.locator('#srRegionOptions').isVisible(),false);
     assert.equal(await page.locator('#demo,#workspace').count(),0);

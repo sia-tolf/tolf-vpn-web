@@ -62,7 +62,7 @@ for(const lang of ['en','ru','lv']) {
  assert.ok(c.I18N[lang].measurementDirectHelp);
  assert.ok(!/VPN|OpenConnect|туннел/i.test(c.I18N[lang].measurementDirectHelp));
 }
-const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const index=fs.readFileSync(path.join(root,'my-vpn/index.html'),'utf8');
 for(const id of ['connectionTestCard','networkThroughputCard','connectionTestButton'])assert.ok(!index.includes('id="'+id+'"'),'measurement block removed from VPN setup');
 for(const name of ['connection-test','network-metrics','latency','librespeed','measurement-targets','confirmed-upload'])assert.ok(!index.includes('src="js/'+name+'.js'),'measurement engine removed from setup');
 assert.ok(index.includes('data-measurement-link'));

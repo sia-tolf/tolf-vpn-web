@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
 (async()=>{
-const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'outside-only',url:'https://vpn.tolf.is/'});
+const dom=new JSDOM(fs.readFileSync('my-vpn/index.html','utf8'),{runScripts:'outside-only',url:'https://vpn.tolf.is/'});
 const w=dom.window,d=w.document;
 try{
 d.documentElement.lang='ru';d.body.classList.add('manual-setup-open');

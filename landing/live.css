@@ -1,0 +1,14 @@
+/* Keep the statistics control in the same footer row as the legal links. */
+.sticky-footer .tolf-visits-settings {
+  display:inline-flex; align-items:center; min-height:36px; margin:0;
+  white-space:nowrap; padding:0; color:inherit; font:inherit; text-decoration:none; opacity:1;
+}
+.sticky-footer > .tolf-visits-settings { display:none }
+.sticky-footer .tolf-visits-settings:hover { text-decoration:underline }
+@media(max-width:1259px) {
+  .sticky-footer .tolf-visits-settings { min-height:40px }
+  .has-footer-menu.menu-open .footer-links { overflow-y:auto; max-height:72svh }
+}
+@media(max-width:700px) {
+  .woot-widget-bubble,.woot--bubble-holder { bottom:calc(58px + env(safe-area-inset-bottom))!important }
+}

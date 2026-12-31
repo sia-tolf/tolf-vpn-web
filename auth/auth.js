@@ -297,10 +297,15 @@ function text(key) {
 }
 
 function destination() {
-  const base = next === "billing" ? "https://vpn.tolf.is/billing/" : next === "account" ? "https://vpn.tolf.is/account/" : next === "quick" ? "https://vpn.tolf.is/quick/" : next === "vpn" ? "https://vpn.tolf.is/" : "https://tolf.is/";
+  const base = next === "billing" ? "https://vpn.tolf.is/billing/" : next === "account" ? "https://vpn.tolf.is/account/" : next === "quick" ? "https://vpn.tolf.is/quick/" : next === "vpn" ? "https://vpn.tolf.is/my-vpn/" : "https://tolf.is/";
   const target = new URL(base);
   target.searchParams.set("lang", language);
-  target.searchParams.set("ui", "20260918-1");
+  if (next === 'vpn') {
+    target.searchParams.set('mode','manual');
+    if (url.searchParams.get('client') === 'shadowrocket') target.searchParams.set('client','shadowrocket');
+    const device = url.searchParams.get('ocDevice');
+    if (/^[A-Za-z0-9_-]{1,128}$/.test(device || '')) target.searchParams.set('ocDevice',device);
+  } else target.searchParams.set("ui", "20260918-1");
   if (trialRegistration && next === "billing") target.searchParams.set("trial", "1");
   return target.toString();
 }
@@ -312,6 +317,7 @@ function updateTelegramLink() {
     const target=new URL('/telegram/connect/',location.origin);
     target.searchParams.set('mode',mode);target.searchParams.set('lang',language);
     target.searchParams.set('next',next==='vpn'?'manual':['quick','billing'].includes(next)?next:'account');
+    if (next === 'vpn' && url.searchParams.get('client') === 'shadowrocket') target.searchParams.set('client','shadowrocket');
     if(trialRegistration)target.searchParams.set('purpose','trial');
     link.href=target.pathname+target.search;
     link.textContent=mode==='signup'?({ru:'Зарегистрироваться через Telegram',en:'Register with Telegram',lv:'Reģistrēties ar Telegram'})[language]:({ru:'Войти через Telegram',en:'Sign in with Telegram',lv:'Pierakstīties ar Telegram'})[language];

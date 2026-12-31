@@ -2,7 +2,7 @@ const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('node:assert/stri
 const tick=()=>new Promise(r=>setTimeout(r,25));
 (async()=>{
  for(const lang of ['ru','en','lv']){
-  const w=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'}).window;
+  const w=new JSDOM(fs.readFileSync('my-vpn/index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'}).window;
   try{
    const d=w.document,get=id=>d.getElementById(id);
    const modes={riga:['sr','ru'],moscow:['','sr','ru','lv'],spb:['auto','ru','lv','yt'],us:['auto','ru','lv','yt']};

@@ -23,7 +23,7 @@ async function receive(files,options){
  }finally{w.close()}
 }
 async function test(quick){
-const w=new JSDOM(fs.readFileSync(quick?'quick/index.html':'index.html','utf8'),{url:'https://vpn.tolf.is/'+(quick?'quick/?platform=windows&protocol=anyconnect&lang=ru':'?ocDevice='+id),runScripts:'outside-only'}).window;
+const w=new JSDOM(fs.readFileSync(quick?'quick/index.html':'my-vpn/index.html','utf8'),{url:'https://vpn.tolf.is/'+(quick?'quick/?platform=windows&protocol=anyconnect&lang=ru':'?ocDevice='+id),runScripts:'outside-only'}).window;
 try{
 const d=w.document,get=id=>d.getElementById(id);
 Object.defineProperty(w.navigator,'userAgent',{value:quick?'Windows NT 10.0':'Macintosh; Intel Mac OS X'});

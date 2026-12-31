@@ -57,5 +57,5 @@ assert.equal(descendants(ids.ciscoClientInstall).find(n=>n.type==='checkbox').ch
 assert.equal(ids.manualSetupLink.attributes['aria-disabled'],'false');
 console.log('PASS client confirmation: old storage ignored, reload resets, scenario navigation allowed before installation, IKEv2 unaffected');
 
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');assert(html.indexOf('id=\"ciscoClientInstall\"')>html.indexOf('id=\"vpnCard\"'),'installation belongs to manual setup');
+const html=fs.readFileSync(path.join(root,'my-vpn/index.html'),'utf8');assert(html.indexOf('id=\"ciscoClientInstall\"')>html.indexOf('id=\"vpnCard\"'),'installation belongs to manual setup');
 

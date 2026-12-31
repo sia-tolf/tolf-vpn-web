@@ -25,7 +25,7 @@ async function run(engine){
     if(path.endsWith('/devices'))return json({devices:[]});
     return json({});
    }
-   if(path==='/')return route.fulfill({path:'index.html'});
+   if(path==='/')return route.fulfill({path:'my-vpn/index.html'});
    if(url.hostname==='vpn.test'&&/\.(css|js)$/.test(path)&&fs.existsSync(path.slice(1)))return route.fulfill({path:path.slice(1)});
    return route.abort();
   });

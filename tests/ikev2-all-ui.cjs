@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const { JSDOM } = require('jsdom');
 
 (async () => {
-  const dom = new JSDOM(fs.readFileSync('index.html', 'utf8'), {runScripts:'outside-only'});
+  const dom = new JSDOM(fs.readFileSync('my-vpn/index.html', 'utf8'), {runScripts:'outside-only'});
   const w = dom.window, d = w.document;
   try {
     d.documentElement.lang = 'ru';

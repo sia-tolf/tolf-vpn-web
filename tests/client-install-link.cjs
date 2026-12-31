@@ -1,7 +1,7 @@
 
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
-const html=fs.readFileSync('index.html','utf8'),source=fs.readFileSync('js/cisco-client-install.js','utf8');
+const html=fs.readFileSync('my-vpn/index.html','utf8'),source=fs.readFileSync('js/cisco-client-install.js','utf8');
 const devices=[
  {native:'ios',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)',platform:'iPhone',touch:5},
  {native:'ios',ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)',platform:'MacIntel',touch:5},

@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en" data-tolf-ui="vpn">
+<head>
+  <base href="/">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+<link rel="stylesheet" href="/css/operation-progress.css?v=20261212-instant">
+<script defer src="/js/operation-progress.js?v=20261216-ike-progress"></script>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+  <meta name="color-scheme" content="light dark">
+
+  <script id="tolf-static-ipad-detect">
+    (() => {
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      const isIPad =
+        /iPad/i.test(ua) ||
+        (
+          navigator.maxTouchPoints > 1 &&
+          (
+            /Macintosh|Mac OS X/i.test(ua) ||
+            /Mac/i.test(platform)
+          )
+        );
+
+      if (isIPad && !/Android|Windows/i.test(ua)) {
+        document.documentElement.classList.add("tolf-ipad");
+      }
+    })();
+  </script>
+
+  <title>TOLF · VPN setup</title>
+
+  <link
+    rel="stylesheet"
+    href="css/styles.css?v=20261130-platform-outer-height"
+  >
+  <link
+    rel="stylesheet"
+    href="css/info.css?v=entry-guidance-20260922"
+  >
+
+  <!-- Keep this order. Deferred scripts run after the HTML has been parsed. -->
+  <script defer src="passkey-session-label.20260917-1.js"></script>
+  <script defer src="js/config.js?v=20261127-spb1"></script>
+  <script defer src="js/locales/en.js?v=20261127-spb1"></script>
+  <script defer src="js/locales/ru.js?v=20261127-spb1"></script>
+  <script defer src="js/locales/lv.js?v=20261127-spb1"></script>
+  <script defer src="js/dom.js?v=recovery-file-20260925"></script>
+  <script defer src="js/platform.js?v=20261212-card"></script>
+  <script defer src="js/i18n.js?v=20261231-entry"></script>
+  <script defer src="js/webauthn.js?v=local-id-2"></script>
+  <script defer src="js/api.js?v=account-retry-20260922"></script>
+  <script defer src="js/ui.js?v=20261202-ike-four"></script>
+  <script defer src="js/passkeys.js?v=account-page-20260921"></script>
+  <script defer src="js/recovery.js?v=recovery-file-20260925"></script>
+  <script defer src="js/account.js?v=20261231-entry"></script>
+  <script defer src="js/chatwoot-support.js?v=persistent-notice-20261109"></script>
+  <script defer src="js/routing-rules.js?v=routing-groups-20260922"></script>
+  <script defer src="js/routing-policy.js?v=routing-groups-20260922"></script>
+  <script defer src="js/profile-settings.js?v=20261202-ike-four"></script>
+  <script defer src="js/vpn.js?v=20261218-ios-ike-all-users"></script>
+  <script defer src="js/setup-wait.js?v=20261212-instant"></script>
+  <script defer src="js/promo.js?v=20261212-instant"></script>
+  <script defer src="js/location.js?v=manual-entry-20261020"></script>
+  <script defer src="js/windows.js?v=20261212-route-head"></script>
+  <script defer src="js/invitations.js?v=account-page-20260921"></script>
+  <script defer src="js/cisco-client-install.js?v=20261212-platform"></script>
+  <script defer src="js/quick-entry.js?v=20261212-instant"></script>
+  <script defer src="js/measurement-link.js?v=20261212-billing"></script>
+  <script defer src="js/app.js?v=calm-layout-20260926"></script>
+  <script defer src="js/admin-entry.js?v=header-account-20261004-9"></script>
+  <script defer src="js/transport-selector.js?v=20261212-wait"></script>
+  <script defer src="js/vpn-compact-selectors.js?v=20261218-ios-ike-all-users"></script>
+  <script defer src="js/windows-dropdowns.js?v=20261212-routes"></script>
+  <link rel="stylesheet" href="css/windows-dropdowns.css?v=20261212-route-head">
+<script defer src="/js/openconnect-windows-setup.js?v=20261212-win4"></script>
+  <script defer src="/js/anyconnect-on-demand.js?v=20261223-od-control"></script><script defer src="js/anyconnect-access.js?v=20261223-share-link"></script>
+  <link rel="stylesheet" href="css/anyconnect-access.css?v=20261212-oc-summary">
+<link rel="stylesheet" href="tolf-buttons.20260917-3.css?v=blue-disabled-border-20261109">
+<script defer src="tolf-wordmark.20260917-3.js"></script>
+<link rel="stylesheet" href="tolf-header.20260919-1.css?v=languages-2">
+<link rel="stylesheet" href="css/compact-header.css?v=transport-selector-20261001-1">
+<link rel="stylesheet" href="css/vpn-layout-20261004.css?v=manual-entry-20261020">
+
+<style id="tolf-navigation-emblem">
+#homeNavigation .tolf-wordmark::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 8px;
+  vertical-align: -3px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20284%20284%22%20role%3D%22img%22%20aria-labelledby%3D%22title%20desc%22%3E%0A%20%20%3Ctitle%20id%3D%22title%22%3ETOLF%20logo%3C%2Ftitle%3E%0A%20%20%3Cdesc%20id%3D%22desc%22%3EA%20white%20eight-point%20star%20with%20equal%2C%20widened%20rays%20in%20a%20dark%20cherry%20circle.%3C%2Fdesc%3E%0A%20%20%3Ccircle%20cx%3D%22142%22%20cy%3D%22142%22%20r%3D%22142%22%20fill%3D%22%237D1534%22%2F%3E%0A%20%20%3Cpolygon%20points%3D%22142.0000%2C21.0000%20161.1342%2C95.8060%20227.5599%2C56.4401%20188.1940%2C122.8658%20263.0000%2C142.0000%20188.1940%2C161.1342%20227.5599%2C227.5599%20161.1342%2C188.1940%20142.0000%2C263.0000%20122.8658%2C188.1940%2056.4401%2C227.5599%2095.8060%2C161.1342%2021.0000%2C142.0000%2095.8060%2C122.8658%2056.4401%2C56.4401%20122.8658%2C95.8060%22%20fill%3D%22%23FFFFFF%22%2F%3E%0A%3C%2Fsvg%3E%0A") center / contain no-repeat;
+}
+
+/* Match the homepage wordmark on wide and narrow screens. */
+html[data-tolf-ui] #homeNavigation .tolf-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.47;
+  letter-spacing: .16em;
+  color: #1d1d1f;
+  -webkit-font-smoothing: antialiased;
+}
+html[data-tolf-ui] #homeNavigation .tolf-wordmark::before {
+  display: block;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  vertical-align: initial;
+}
+@media (max-width: 520px) {
+  html[data-tolf-ui] #homeNavigation .tolf-wordmark { font-size: 19px; }
+}
+@media (prefers-color-scheme: dark) {
+  html[data-tolf-ui] #homeNavigation .tolf-wordmark { color: #f5f5f7; }
+}
+</style>
+<link rel="stylesheet" href="/css/return-control.css?v=20261005-header-match"><script defer src="/js/return-control.js?v=20261005"></script><link rel="stylesheet" href="css/connection-page.css?v=connection-page-20261019">
+<link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261213-detail"></script>
+<link rel="stylesheet" href="css/ios-manual-clients.css?v=20261231-geo-1">
+<script defer src="js/shadowrocket-config.js?v=20261231-us-set-1"></script>
+<script defer src="js/shadowrocket-devices.js?v=20261231-geo-1"></script>
+<script defer src="js/ios-manual-clients.js?v=20261231-geo-1"></script>
+<link rel="stylesheet" href="css/vpn-setup-modes.css?v=20261206-client-heights">
+<link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"><script defer src="/js/agreement.js?v=lv-en"></script><link rel="stylesheet" href="css/wireguard.css?v=20261224-wireguard-download14">
+<script defer src="js/wireguard.js?v=20261224-wireguard-download14"></script>
+<script defer src="/my-vpn/mode.js?v=1"></script>
+</head>
+
+<body>
+  <main class="page">
+    <header class="brand">
+<div class="brand-top compact-header">
+<nav class="header-navigation" aria-label="Navigation"><a id="homeNavigation" data-return-control data-return-logo="yes" class="home-navigation" href="/?lang=en" aria-label="TOLF VPN">‹ <span class="tolf-wordmark">TOLF</span></a><div
+            class="language-switcher"
+            aria-label="Language"
+          >
+            <button
+              id="languageEn"
+              class="language-button"
+              type="button"
+             lang="en" aria-label="English">EN</button>
+
+            <button
+              id="languageRu"
+              class="language-button"
+              type="button"
+             lang="ru" aria-label="Русский">RU</button>
+
+            <button
+              id="languageLv"
+              class="language-button"
+              type="button"
+             lang="lv" aria-label="Latviešu">LV</button>
+          </div><a id="helpNavigation" class="home-navigation help-navigation" href="help.html?lang=en" aria-label="Help" title="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7.9 8a4.1 4.1 0 0 1 8.2 0c0 2.7-4.1 3-4.1 6"></path><circle cx="12" cy="18.5" r="1.15" fill="currentColor" stroke="none"></circle></svg></a></nav>
+
+
+</div>
+
+    </header>
+
+
+    <section id="loadingCard" class="card">
+      <div class="card-content">
+        <h2 data-i18n="loadingTitle">Loading</h2>
+        <p
+          id="accountLoadMessage"
+          class="card-description"
+          data-i18n="loadingDescription"
+        >Checking your account.</p>
+        <button id="accountRetry" class="secondary hidden" type="button" data-i18n="retryPromo">Retry</button>
+      </div>
+    </section>
+
+    <section id="existingVpnCard" class="card hidden">
+      <div class="card-content">
+        <details id="existingVpnDetails">
+          <summary data-i18n="existingVpnOpen">I already have VPN access</summary>
+          <p class="card-description" data-i18n="existingVpnHelp">Enter your existing VPN login and password. Then sign in or register to link your access.</p>
+          <form id="existingVpnForm" class="existing-vpn-form">
+            <label for="existingVpnUsername" data-i18n="existingVpnUsername">VPN login</label>
+            <input id="existingVpnUsername" class="settings-input" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="128" required>
+            <label for="existingVpnPassword" data-i18n="existingVpnPassword">VPN password</label>
+            <input id="existingVpnPassword" class="settings-input" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+            <button id="existingVpnSubmit" class="secondary" type="submit" data-i18n="existingVpnVerify">Verify VPN access</button>
+          </form>
+          <p id="existingVpnMessage" class="message" role="status" aria-live="polite"></p>
+        </details>
+      </div>
+    </section>
+
+    <section id="invitationCard" class="card hidden" aria-labelledby="invitationTitle">
+      <div class="card-content">
+      <h2 id="invitationTitle" data-i18n="inviteTitle">Existing VPN access</h2>
+      <p id="invitationText" role="status" aria-live="polite"></p>
+      <div class="invitation-actions">
+        <button id="invitationButton" class="primary hidden" type="button" data-i18n="inviteAccept">Link VPN access</button>
+        <button id="invitationDismiss" class="danger hidden" type="button" data-i18n="inviteDismiss">Cancel linking</button>
+      </div>
+      </div>
+    </section>
+
+    <section id="quickSetupCard" class="card quick-setup-card hidden">
+      <div class="card-content">
+        <h2 data-i18n="myVpn">My VPN</h2>
+        <p class="card-description" data-i18n="setupChoiceDescription">Quick setup for this device, or manual setup with your own settings.</p>
+        <div id="myVpnPlatforms" class="my-vpn-platforms three-platform-switchers"><div
+            class="platform-switcher"
+            aria-label="Device platform"
+          >
+            <button
+              id="platformIos"
+              class="platform-button active"
+              type="button"
+              aria-pressed="true"
+            >
+              <svg
+                class="platform-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path>
+              </svg>
+              <span>iOS</span>
+            </button>
+
+            <button
+              id="platformAndroid"
+              class="platform-button"
+              type="button"
+              aria-pressed="false"
+            >
+              <svg
+                class="platform-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"></path>
+              </svg>
+              <span>Android</span>
+            </button>
+            <button id="platformWindows" class="platform-button" type="button" aria-pressed="false"><svg class="platform-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h9v8H2zM13 3h9v8h-9zM2 13h9v8H2zM13 13h9v8h-9z"/></svg><span>Windows</span></button>
+          </div></div>
+        <div id="vpnSetupModes" class="vpn-setup-tabs" role="tablist" aria-label="Setup method">
+          <button id="quickSetupLink" class="vpn-setup-tab" type="button" role="tab" aria-selected="false" aria-controls="quickModePanel" data-i18n="quickSetupTitle">Quick setup</button>
+          <button id="manualSetupLink" class="vpn-setup-tab" type="button" role="tab" aria-selected="false" aria-controls="vpnCard" tabindex="-1" data-i18n="manualSetupTitle">Manual setup</button>
+        </div>
+        <section id="quickModePanel" class="vpn-setup-mode-panel" role="tabpanel" aria-labelledby="quickSetupLink" hidden>
+          <div id="myVpnProtocolField"></div>
+          <div class="vpn-protocol-explanation">
+            <p class="hidden" data-protocol-summary="ikev2" data-i18n="ikev2Summary">IKEv2 — built-in VPN on iPhone, iPad and Windows. Android uses the strongSwan VPN Client app.</p>
+            <p class="hidden" data-protocol-summary="anyconnect" data-i18n="anyConnectSummary">AnyConnect — VPN through Cisco Secure Client, using TLS/HTTPS.</p>
+          </div>
+          <p id="quickProtocolNote" class="card-description hidden" data-i18n="quickIkev2Only">Quick setup currently supports IKEv2. For AnyConnect, use manual setup.</p>
+          <p id="quickSetupHelp" class="card-description"></p>
+          <a id="quickStartLink" class="button-link primary vpn-setup-start" aria-disabled="true" inert tabindex="-1" aria-describedby="quickSetupHelp">Start quick setup</a>
+          <aside id="quickWindowsNotice" class="windows-setup-notice hidden" role="status"></aside>
+        </section>
+        <div id="setupWait" hidden><span role="status"></span><time aria-live="off"></time></div>
+        <div id="vpnPageTools" class="vpn-page-tools">
+<div class="connection-page-action"><a class="button-link secondary" data-measurement-link href="connection/" data-i18n="connectionCheckTitle">Check connection</a></div>
+<div class="connection-page-action"><a class="button-link secondary" data-billing-link href="billing/" data-i18n="trafficPaymentTitle">Traffic and payments</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="signedOutCard" class="card hidden">
+      <div class="card-content">
+        <h2 data-i18n="vpnAccessTitle">
+          VPN access
+        </h2>
+
+        <p
+          class="card-description"
+          data-i18n="vpnAccessDescription"
+        >
+          Sign in to manage your VPN access and devices.
+        </p>
+
+<div id="registerPanel" class="hidden">
+          <div class="passkey-label-field">
+            <label for="registerPasskeyName" data-i18n="passkeySignInName">Passkey name</label>
+            <input id="registerPasskeyName" class="settings-input" type="text" maxlength="80" autocomplete="off" aria-describedby="registerPasskeyHelp">
+ <label style="display:flex;align-items:center;gap:10px;margin:14px 0;font-size:15px"><input id="acceptAgreement" type="checkbox" required style="width:20px;height:20px;min-height:20px;flex:none;margin:0"><span id="agreementWords"></span></label>
+
+            <p id="registerPasskeyHelp" data-i18n="registerPasskeyHelp">Helps you recognize this key when signing in.</p>
+          </div>
+          <div class="actions">
+            <button id="submitRegisterButton" class="primary" type="button" data-i18n="createPasskeyAction">Create Passkey</button>
+            <button id="cancelRegisterButton" class="secondary" type="button" data-i18n="registerBack">Back</button>
+          </div>
+        </div>
+        <div
+          id="signedOutMainActions"
+          class="actions"
+        >
+          <button
+            id="signInButton"
+            class="primary"
+            type="button"
+            data-i18n="signInWithPasskey"
+          >Sign in</button>
+
+          <button
+            id="createAccountButton"
+            class="secondary"
+            type="button"
+            data-i18n="createNewAccount"
+          >Create new account</button>
+
+          <button
+            id="showRecoverButton"
+            class="warning"
+            type="button"
+            data-i18n="recoverAccount"
+          >Recover account</button>
+        </div>
+
+        <p id="inviteSetupHelp" class="card-description hidden" data-i18n="inviteSetupHelp">Create a Passkey to manage your existing VPN access. Your VPN login and password will be preserved.</p>
+
+        <div
+          id="recoverPanel"
+          class="recover-panel hidden"
+        >
+          <h3
+            class="section-title"
+            data-i18n="recoverAccount"
+          >Recover account</h3>
+
+          <p
+            class="section-description"
+            data-i18n="recoverDescription"
+          >
+            Enter your Recovery Code. If it is valid,
+            you will create a new Passkey for this account.
+          </p>
+
+          <input
+            id="recoveryInput"
+            class="recovery-input"
+            type="text"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            placeholder="TOLF-..."
+            aria-label="Recovery Code"
+          >
+
+          <div class="recover-actions">
+            <button
+              id="recoverAccountButton"
+              class="primary"
+              type="button"
+              data-i18n="continueButton"
+            >Continue</button>
+
+            <button
+              id="cancelRecoverButton"
+              class="secondary"
+              type="button"
+              data-i18n="cancelButton"
+            >Cancel</button>
+          </div>
+        </div>
+
+        <div
+          id="signedOutRecoveryBox"
+          class="recovery-code-box hidden"
+        >
+          <p
+            class="recovery-code-heading"
+            data-i18n="saveRecoveryCode"
+          >Save your Recovery Code</p>
+
+          <div
+            id="signedOutRecoveryCode"
+            class="recovery-code"
+          ></div>
+
+          <p
+            class="recovery-code-warning"
+            data-i18n="recoveryCodeInitialWarning"
+          >
+            This code can restore access if you lose all
+            Passkeys. TOLF cannot show this code again.
+          </p>
+
+          <button id="saveSignedOutRecoveryButton"
+            class="secondary recovery-file-button" type="button"
+            data-i18n="saveRecoveryFile">Save as text file</button>
+
+          <div class="recovery-code-actions">
+            <button
+              id="copySignedOutRecoveryButton"
+              class="primary"
+              type="button"
+              data-i18n="copyRecoveryCode"
+            >Copy Recovery Code</button>
+
+            <button
+              id="savedSignedOutRecoveryButton"
+              class="secondary"
+              type="button"
+              data-i18n="savedIt"
+            >I saved it</button>
+          </div>
+        </div>
+
+        <div
+          id="signedOutMessage"
+          class="message"
+        ></div>
+      </div>
+    </section>
+
+    <section id="vpnCard" class="account-page hidden" role="tabpanel" aria-labelledby="manualSetupLink">
+      <div class="card">
+        <div class="card-content">
+        <div class="card-topline">
+          <h2 data-i18n="manualSetupTitle">Manual setup</h2>
+          <div id="vpnTransportSelector" class="vpn-transport-selector" role="group" aria-label="Connection type">
+            <button id="vpnTransportIkev2" class="vpn-transport-button active" type="button" aria-pressed="true">IKEv2</button>
+            <button id="vpnTransportAnyConnect" class="vpn-transport-button" type="button" aria-pressed="false">AnyConnect</button>
+          </div>
+          <a id="accountNavigation" class="account-navigation" href="account/?lang=en">My account</a>
+
+          <button
+            id="signOutButton"
+            class="sign-out-button"
+            type="button"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M10 17v1a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v1"></path>
+              <path d="M14 12H4"></path>
+              <path d="M7 9l-3 3 3 3"></path>
+            </svg>
+            <span data-i18n="signOut">
+              Sign out
+            </span>
+          </button>
+        </div>
+
+
+
+        <div id="manualProtocolField"></div>
+        <section id="ciscoClientInstall" class="cisco-client-install hidden"></section>
+
+        <section id="windowsPanel" class="hidden" aria-labelledby="windowsTitle">
+          <h3 id="windowsTitle" data-i18n="windowsTitle">Windows devices</h3>
+          <p class="card-description" data-i18n="windowsDescription">Prepare a separate VPN connection for your Windows computer.</p>
+          <p class="card-description" data-i18n="windowsRoutingIntro">Choose the VPN location and routing for each Windows computer.</p>
+          <div id="windowsStartActions" class="windows-create-actions windows-start-actions">
+            <button id="windowsAddButton" class="primary" type="button" aria-expanded="false" aria-controls="windowsCreateForm" data-i18n="windowsAdd">Add Windows device</button>
+          </div>
+          <form id="windowsCreateForm" class="windows-create-form hidden">
+            <label for="windowsDeviceName" data-i18n="windowsName">Computer name</label>
+            <input id="windowsDeviceName" type="text" maxlength="64" required autocomplete="off">
+            <fieldset id="windowsPoints" hidden></fieldset>
+            <div id="windowsSinglePoint">
+            <label for="windowsDeviceServer" data-i18n="windowsServerLabel">VPN location</label>
+            <select id="windowsDeviceServer" aria-describedby="windowsServerHelp">
+              <option value="riga" data-i18n="windowsServerRiga">Riga</option>
+              <option value="moscow" disabled data-i18n="windowsServerMoscowUnavailable">Moscow — not available for Windows yet</option>
+              <option value="us" disabled data-i18n="windowsServerUsUnavailable">New York — not available for Windows yet</option>
+              <option value="spb" disabled data-i18n="windowsServerSpbUnavailable">Saint Petersburg — not available yet</option>
+            </select>
+            <p id="windowsServerHelp" class="card-description" data-i18n="windowsServerHelp">This location applies to this Windows computer. Windows currently supports Riga only.</p>
+            <label for="windowsDeviceMode" data-i18n="windowsRoutingLabel">Traffic routing</label>
+            <select id="windowsDeviceMode"></select>
+            </div>
+            <div class="windows-create-actions">
+              <button id="windowsCreateButton" class="primary" type="submit" data-i18n="windowsAdd">Add Windows device</button>
+              <button id="windowsCancelButton" class="secondary" type="button" data-i18n="cancelButton">Cancel</button>
+            </div>
+          </form>
+          <p id="windowsMessage" class="message" role="status" aria-live="polite"></p>
+          <h3 id="windowsDevicesHeading" class="hidden" data-i18n="windowsDevicesHeading">Added computers</h3>
+          <div id="windowsDeviceList" aria-labelledby="windowsDevicesHeading"></div>
+        </section>
+        <div id="legacyVpnPanel">
+        <div
+          id="serverSection"
+          class="server-section hidden"
+        >
+          <p
+            id="entryPointHeading"
+            class="server-heading"
+            data-i18n="vpnServer"
+          >VPN Entry Point</p>
+
+          <div id="serverRecommendations" class="server-recommendations hidden" aria-live="polite">
+
+
+            <span aria-hidden="true"></span>
+          </div>
+
+          <div
+            class="server-selector"
+            role="radiogroup"
+            aria-labelledby="entryPointHeading"
+          >
+            <div class="server-option">
+              <input
+                id="serverRiga"
+                type="radio"
+                name="vpnServer"
+                value="riga"
+                checked
+              >
+              <label for="serverRiga"><span id="serverRecommendationRiga" class="server-recommendation hidden"></span>
+                <span
+                  class="server-flag"
+                  aria-hidden="true"
+                >🇱🇻</span>
+                <span class="server-copy">
+                  <span
+                    class="server-city"
+                    data-i18n="cityRiga"
+                  >Riga</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="server-option">
+              <input
+                id="serverMoscow"
+                type="radio"
+                name="vpnServer"
+                value="moscow"
+              >
+              <label for="serverMoscow"><span id="serverRecommendationMoscow" class="server-recommendation hidden"></span>
+                <span
+                  class="server-flag"
+                  aria-hidden="true"
+                >🇷🇺</span>
+                <span class="server-copy">
+                  <span
+                    class="server-city"
+                    data-i18n="cityMoscow"
+                  >Moscow</span>
+                </span>
+                <span
+                  id="moscowAccessLabel"
+                  class="visually-hidden"
+                  data-i18n="promoRequired"
+                >Promo code</span>
+              </label>
+            </div>
+
+            <div class="server-option hidden">
+              <input
+                id="serverNewYork"
+                type="radio"
+                name="vpnServer"
+                value="us"
+                disabled
+              >
+              <label for="serverNewYork">
+                <span
+                  class="server-flag"
+                  aria-hidden="true"
+                >🇺🇸</span>
+                <span class="server-copy">
+                  <span
+                    class="server-city"
+                    data-i18n="cityNewYork"
+                  >New York</span>
+                </span>
+              </label>
+            </div>
+            <div class="server-option hidden">
+              <input
+                id="serverSaintPetersburg"
+                type="radio"
+                name="vpnServer"
+                value="spb"
+                disabled
+              >
+              <label for="serverSaintPetersburg">
+                <span
+                  class="server-flag"
+                  aria-hidden="true"
+                >🇷🇺</span>
+                <span class="server-copy">
+                  <span
+                    class="server-city"
+                    data-i18n="citySaintPetersburg"
+                  >Saint Petersburg</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+
+
+          <p
+            id="entryPointNote"
+            class="entry-point-note hidden"
+            role="status"
+          ></p>
+          <p id="rigaConnectionWarning" class="entry-point-note hidden"></p>
+
+
+
+        </div>
+
+        <div class="vpn-overview">
+          <div class="vpn-overview-top">
+            <section class="vpn-overview-card">
+            <div class="vpn-overview-header">
+              <div
+                id="vpnOverviewTitle"
+                class="vpn-overview-title"
+              >Protocol</div>
+
+              <div
+                id="vpnStatus"
+                class="vpn-overview-status"
+              >IKEv2</div>
+            </div>
+
+            <div class="status-table">
+              <div
+                id="serverRow"
+                class="row hidden"
+              >
+                <div
+                  class="row-label"
+                  data-i18n="server"
+                >Entry point</div>
+
+                <div class="row-value">
+                  <span
+                    id="vpnServerName"
+                    class="server-value-name"
+                  ></span>
+                  <span
+                    id="vpnServerHost"
+                    class="server-value-host hidden"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+              </div>
+
+              <div
+                id="usernameRow"
+                class="row hidden"
+              >
+                <div
+                  class="row-label"
+                  data-i18n="username"
+                >Username</div>
+                <div
+                  id="vpnUsername"
+                  class="row-value"
+                ></div>
+              </div>
+
+          <details
+            id="profileSettings"
+            class="profile-settings"
+          >
+            <summary data-i18n="vpnSettings">
+              Additional VPN settings
+            </summary>
+
+          <div class="server-address">
+            <span
+              class="server-address-label"
+              data-i18n="entryAddressCompact"
+            >Address:</span>
+
+            <span
+              id="selectedServerAddress"
+              class="server-address-value"
+            >ikev2-riga.tolf.is</span>
+          </div>
+
+
+            <div id="appleProfileNameSettings" class="hidden" style="margin-top:16px;margin-bottom:16px">
+              <label class="settings-label" for="profileNameInput">
+                <span data-i18n="profileNameLabel">Profile name</span>
+                <small class="section-description" style="font-size:12px;font-weight:400;margin-left:8px" data-i18n="profileNameHelp">Used for the installed profile and the downloaded file.</small>
+              </label>
+              <input id="profileNameInput" class="settings-input" type="text"
+                maxlength="80" autocomplete="off" spellcheck="false">
+            </div>
+
+            <label
+              class="local-id-label"
+              for="localIdInput"
+              data-i18n="localId"
+            >Local ID</label>
+
+            <input
+              id="localIdInput"
+              class="local-id-input"
+              type="text"
+              maxlength="32"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="sr (default)"
+              aria-describedby="localIdHelp localIdChoices localIdRoutingHint"
+            >
+
+            <p
+              id="localIdHelp"
+              class="section-description"
+              data-i18n="localIdHelp"
+            >
+              Local ID controls how the VPN server routes
+              traffic. Leave empty to use this server’s
+              default mode.
+            </p>
+
+            <p
+              id="localIdChoices"
+              class="section-description"
+            ></p>
+
+            <p
+              id="localIdRoutingHint"
+              class="local-id-routing"
+              role="status"
+            ></p>
+
+            <p
+              class="section-description"
+              data-i18n="localIdInstallNote"
+            >
+              After changing Local ID, generate and install
+              a new profile to apply the routing change.
+            </p>
+
+            <div class="settings-divider"></div>
+
+
+            <div id="appleConnectionSettings" class="hidden">
+
+
+              <label class="settings-label" for="dpdRate" data-i18n="dpdRateLabel">DPD check frequency</label>
+              <select id="dpdRate" class="settings-select">
+                <option value="Low" data-i18n="dpdLow">Low</option>
+                <option value="Medium" data-i18n="dpdMedium" selected>Medium</option>
+                <option value="High" data-i18n="dpdHigh">High</option>
+              </select>
+              <p class="section-description" data-i18n="dpdHelp">Checks whether the VPN server responds. High means more frequent checks.</p>
+              <label class="settings-switch-row" for="mobikeEnabled">
+                <span class="settings-label">MOBIKE</span>
+                <input id="mobikeEnabled" class="ios-switch" type="checkbox" checked>
+              </label>
+              <p class="section-description" data-i18n="mobikeHelp">Allows the tunnel to follow network or IP address changes when supported by the server.</p>
+              <p class="section-description" data-i18n="connectionSettingsApply">Changes take effect after you generate and install an updated profile.</p>
+              <div class="settings-divider"></div>
+            </div>
+
+            <div id="onDemandSection">
+              <div class="settings-title-row">
+                <span class="settings-title" data-i18n="onDemand">
+                  On Demand
+                </span>
+              </div>
+
+              <label class="settings-switch-row" for="onDemandEnabled">
+                <span data-i18n="enableOnDemand">Enable On Demand</span>
+                <input
+                  id="onDemandEnabled"
+                  class="ios-switch"
+                  type="checkbox"
+                >
+              </label>
+
+              <div id="onDemandOptions" class="hidden">
+                <label class="settings-switch-row" for="alwaysOn">
+                  <span data-i18n="alwaysOn">Always On</span>
+                  <input
+                    id="alwaysOn"
+                    class="ios-switch"
+                    type="checkbox"
+                  >
+                </label>
+
+                <p
+                  id="alwaysOnHint"
+                  class="section-description hidden"
+                  data-i18n="alwaysOnHint"
+                >
+                  Connect automatically on all networks.
+                </p>
+
+                <div id="manualOnDemandRules">
+                  <div class="settings-subtitle" data-i18n="defaultActions">
+                    Default Actions
+                  </div>
+
+                  <div class="settings-grid">
+                    <label for="wifiAction" data-i18n="wifi">Wi-Fi</label>
+                    <select id="wifiAction" class="settings-select">
+                      <option value="Connect" data-i18n="onDemandConnect">Connect</option>
+                      <option value="Disconnect" data-i18n="onDemandDisconnect">Disconnect</option>
+                      <option value="Ignore" data-i18n="onDemandIgnore">Ignore</option>
+                    </select>
+
+                    <label for="cellularAction" data-i18n="cellular">Cellular</label>
+                    <select id="cellularAction" class="settings-select">
+                      <option value="Connect" data-i18n="onDemandConnect">Connect</option>
+                      <option value="Disconnect" data-i18n="onDemandDisconnect">Disconnect</option>
+                      <option value="Ignore" data-i18n="onDemandIgnore">Ignore</option>
+                    </select>
+
+                    <label for="ethernetAction" data-i18n="ethernet">Ethernet</label>
+                    <select id="ethernetAction" class="settings-select">
+                      <option value="Connect" data-i18n="onDemandConnect">Connect</option>
+                      <option value="Disconnect" data-i18n="onDemandDisconnect">Disconnect</option>
+                      <option value="Ignore" data-i18n="onDemandIgnore">Ignore</option>
+                    </select>
+                  </div>
+
+                  <div class="settings-subtitle" data-i18n="additionalRules">
+                    Additional Rules
+                  </div>
+
+                  <div id="onDemandRules" class="on-demand-rules">
+                    <button
+                      id="addOnDemandRule"
+                      class="add-on-demand-rule"
+                      type="button"
+                      data-i18n="addRule"
+                    >+ Add Rule</button>
+                  </div>
+
+                  <p
+                    class="section-description"
+                    data-i18n="additionalRulesHint"
+                  >
+                    Wi-Fi network rules are checked before
+                    the default actions.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p
+              id="onDemandAndroidNote"
+              class="section-description hidden"
+              data-i18n="androidAlwaysOnNote"
+            >
+              On Android, Always-on VPN is configured
+              separately in system settings.
+            </p>
+            <section id="androidServerSettings" class="hidden" aria-labelledby="androidServerSettingsTitle">
+              <p id="androidServerSettingsTitle" class="section-description" data-i18n="androidServerSettingsTitle">strongSwan server settings</p>
+              <p class="section-description" data-i18n="androidServerDpd">DPD checks whether the VPN connection is alive. The server controls its interval and action when the connection is lost.</p>
+              <p class="section-description" data-i18n="androidServerMobike">MOBIKE supports network changes, such as Wi-Fi → mobile data. It is used when enabled on both the server and in strongSwan.</p>
+              <p class="section-description" data-i18n="androidServerSettingsNote">DPD is configured on the server; MOBIKE use is negotiated when connecting. These parameters are not configured on this page. Their current settings on the selected server are not displayed here.</p>
+            </section>
+            <div class="settings-divider"></div>
+
+            <label
+              class="settings-label"
+              for="dnsMode"
+              data-i18n="dns"
+            >DNS</label>
+
+            <select
+              id="dnsMode"
+              class="settings-select"
+              aria-describedby="dnsHelp dnsValidation"
+            >
+              <option value="automatic" data-i18n="dnsAutomatic">
+                Automatic (server default)
+              </option>
+              <option value="custom" data-i18n="dnsCustom">
+                Custom DNS servers
+              </option>
+            </select>
+
+            <p
+              id="dnsHelp"
+              class="section-description"
+              data-i18n="dnsHelp"
+            >
+              Automatic uses the DNS servers supplied by the
+              selected VPN entry point.
+            </p>
+
+            <div id="dnsCustomGroup" class="settings-subgroup hidden">
+              <label
+                class="settings-label"
+                for="dnsServersInput"
+                data-i18n="dnsServerAddresses"
+              >DNS server addresses</label>
+
+              <textarea
+                id="dnsServersInput"
+                class="settings-input settings-textarea"
+                rows="2"
+                maxlength="255"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                data-i18n-placeholder="dnsServersPlaceholder"
+                placeholder="9.9.9.9, 149.112.112.112"
+                aria-describedby="dnsCustomHelp dnsValidation"
+              ></textarea>
+
+              <p
+                id="dnsCustomHelp"
+                class="section-description"
+                data-i18n="dnsCustomHelp"
+              >
+                Enter IPv4 or IPv6 addresses separated by
+                commas or spaces.
+              </p>
+
+              <p
+                id="dnsValidation"
+                class="settings-validation"
+                role="status"
+              ></p>
+            </div>
+
+            <div class="settings-divider"></div>
+
+            <details
+              id="routingRulesSection"
+              class="routing-rules-section"
+              aria-labelledby="routingRulesTitle"
+            >
+              <summary class="routing-rules-summary">
+                <span
+                  id="routingRulesTitle"
+                  class="settings-title"
+                  data-i18n="routingRules"
+                >Routing Rules</span>
+              </summary>
+
+              <p
+                class="section-description"
+                data-i18n="routingRulesHelp"
+              >
+                Send selected websites through a specific exit.
+                These rules take priority over Local ID.
+              </p>
+
+              <div
+                id="routingRuleGroups"
+                class="routing-rule-groups"
+              ></div>
+
+              <p
+                id="routingRulesValidation"
+                class="settings-validation"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <div class="actions">
+                <button id="routingPolicySave" type="button" class="secondary" data-i18n="routingPolicySave" disabled>Save rules</button>
+                <button id="routingPolicyReload" type="button" class="secondary" data-i18n="routingPolicyReload" disabled>Reload saved rules</button>
+              </div>
+              <p id="routingPolicyStatus" class="settings-validation" role="status" aria-live="polite"></p>
+            </details>
+
+          </details>
+
+            </div>
+            </section>
+
+          </div>
+
+
+        </div>
+
+        <section id="anyConnectAccess" aria-label="AnyConnect">
+              <div id="anyConnectModeRow" class="row anyconnect-mode-row hidden">
+                <div id="anyConnectModeLabel" class="row-label">Mode</div>
+                <div class="row-value anyconnect-mode-value">
+                  <div class="anyconnect-mode-meta">
+                    <span id="anyConnectModeHelp"></span>
+                    <span id="anyConnectModeStatus" aria-live="polite"></span>
+                  </div>
+                  <div id="anyConnectModeSelector" class="anyconnect-mode-controls" role="radiogroup" aria-label="AnyConnect routing mode">
+                    <button id="anyConnectModeAuto" type="button" class="anyconnect-mode-button anyconnect-auto-button" data-mode="auto" role="radio" aria-checked="false">Auto</button>
+                    <div class="anyconnect-explicit-modes">
+                      <button type="button" class="anyconnect-mode-button" data-mode="ru" role="radio" aria-checked="false">Russia</button>
+                      <button type="button" class="anyconnect-mode-button" data-mode="lv" role="radio" aria-checked="false">Riga</button>
+                      <button type="button" class="anyconnect-mode-button hidden" data-mode="us" role="radio" aria-checked="false">New York</button>
+                      <button type="button" class="anyconnect-mode-button" data-mode="yt" role="radio" aria-checked="false">YouTube</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+        </section>
+
+        <div class="actions vpn-profile-actions">
+          <button
+            id="createVpnButton"
+            class="primary hidden"
+            type="button"
+            data-i18n="createVpnAccess"
+          >Create VPN Access</button>
+
+          <button
+            id="generateProfileButton"
+            class="primary hidden"
+            type="button"
+            data-i18n="generateAppleProfile"
+          >Create Profile</button>
+
+          <button
+            id="rotatePasswordButton"
+            class="danger hidden"
+            type="button"
+            data-i18n="changeVpnPassword"
+          >Change VPN Password</button>
+
+          <div
+            id="profileDeliveryActions"
+            class="profile-delivery-actions hidden"
+          >
+            <a
+              id="installProfileButton"
+              class="button-link primary"
+              href="#"
+              target="_self"
+              data-i18n="installAppleProfile"
+            >Install Profile</a>
+
+            <button
+              id="shareProfileButton"
+              class="button-link constructive"
+              type="button"
+              data-i18n="shareAppleProfile"
+            >Share .mobileconfig</button>
+          </div>
+
+          <p
+            id="rotatePasswordNote"
+            class="password-note hidden"
+            data-i18n="changePasswordNote"
+          >
+            Changing the VPN password creates a new
+            configuration profile. The new VPN password
+            is included in the new Mobile Config file.
+            You’ll need to install the new profile on your
+            Apple devices.
+          </p>
+        </div>
+
+        <div class="promo-section account-promo">
+          <p id="promoGranted" class="hidden"></p>
+          <details id="promoDetails">
+            <summary data-i18n="havePromo">Have a promo code?</summary>
+          <div id="promoForm">
+            <div class="promo-actions">
+              <input
+                id="promoInput"
+                class="promo-input"
+                type="text"
+                minlength="6"
+                maxlength="6"
+                pattern="[A-Za-z0-9]{6}"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-label="Promo code"
+              >
+
+              <button
+                id="redeemPromoButton"
+                class="secondary"
+                type="button"
+                data-i18n="applyPromo"
+              >Apply</button>
+            </div>
+          </div>
+
+          </details>
+          <div id="promoMessage" class="promo-message" role="status"></div>
+        </div>
+
+        <div
+          id="deleteSection"
+          class="delete-section hidden"
+        >
+          <button
+            id="deleteVpnButton"
+            class="delete-button"
+            type="button"
+            data-i18n="deleteVpnAccess"
+          >Delete VPN Access</button>
+        </div>
+
+        </div>
+
+        <div
+          id="vpnMessage"
+          class="message"
+        ></div>
+        </div>
+      </div>
+
+
+    </section>
+
+    <footer class="site-footer"><a href="https://vpn.tolf.is/en/" data-vpn-overview>About TOLF VPN</a>
+      <a href="help.html">
+        <span class="site-label" lang="en">
+          Help &amp; FAQ
+        </span>
+        <span class="site-label" lang="ru">
+          Помощь и FAQ
+        </span>
+        <span class="site-label" lang="lv">
+          Palīdzība un BUJ
+        </span>
+      </a>
+
+      <a href="privacy.html">
+        <span class="site-label" lang="en">
+          Privacy
+        </span>
+        <span class="site-label" lang="ru">
+          Приватность
+        </span>
+        <span class="site-label" lang="lv">
+          Privātums
+        </span>
+      </a>
+<a href="terms.html"><span class="site-label" lang="en">User agreement</span><span class="site-label" lang="ru">Пользовательское соглашение</span><span class="site-label" lang="lv">Lietotāja līgums</span></a>
+<a href="contact.html"><span class="site-label" lang="en">Company and contacts</span><span class="site-label" lang="ru">Компания и контакты</span><span class="site-label" lang="lv">Uzņēmums un kontakti</span></a>
+    </footer>
+  </main>
+</body>
+</html>

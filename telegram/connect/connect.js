@@ -19,7 +19,7 @@ function localize(){
  document.querySelectorAll('[data-copy]').forEach(node=>{node.textContent=t(node.dataset.copy);});
  el('title').textContent=t(mode==='signup'?'signupTitle':'title');
  document.querySelectorAll('[data-lang]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.lang===language)));
- el('qr').alt=t('qrAlt');el('other').href='/auth/?mode='+mode+'&lang='+language+'&next='+(destination==='manual'?'vpn':destination)+(mode==='signup'||params.get('purpose')==='trial'?'&purpose=trial':'');
+ el('qr').alt=t('qrAlt');el('other').href='/auth/?mode='+mode+'&lang='+language+'&next='+(destination==='manual'?'vpn':destination)+(mode==='signup'||params.get('purpose')==='trial'?'&purpose=trial':'')+'&from=vpn'+(params.get('client')==='shadowrocket'?'&client=shadowrocket':'');
  const legal=language==='en'?'en':'lv';el('terms').href='/'+legal+'/terms.html';
  for(const link of document.querySelectorAll('[data-footer-route]')){const route=link.dataset.footerRoute;link.href='/'+(route==='terms'?legal:language)+'/'+route+(route==='guides'?'/':'.html');}
  for(const link of document.querySelectorAll('[data-home-route]'))link.href='https://tolf.is/'+language+'/'+link.dataset.homeRoute+'.html';
@@ -30,7 +30,11 @@ async function api(action,payload){
  let data;try{data=await response.json();}catch{throw new Error('network');}
  if(!response.ok)throw new Error(typeof data.detail==='string'?data.detail:'network');return data;
 }
-function navigate(url){const target=new URL(url,location.origin);if(target.origin!=='https://vpn.tolf.is'||!['/telegram/','/account/','/quick/','/','/billing/'].includes(target.pathname))throw new Error('invalid_destination');location.replace(target.href);}
+function navigate(url){const target=new URL(url,location.origin);if(target.origin!=='https://vpn.tolf.is'||!['/telegram/','/account/','/quick/','/','/billing/'].includes(target.pathname))throw new Error('invalid_destination');if(destination==='manual'){
+  if (target.pathname==='/') {target.pathname='/my-vpn/';target.searchParams.set('mode','manual');}
+  if(params.get('client')==='shadowrocket')target.searchParams.set('client','shadowrocket');
+ }
+ location.replace(target.href);}
 function errorKey(error){return error.message==='too_many_attempts'?'busy':error.message==='another_account'?'conflict':['browser_request_expired','invalid_browser_request'].includes(error.message)?'expired':'failed';}
 function schedule(id,delay=2500){clearTimeout(pollTimer);if(!document.hidden&&challenge&&id===serial)pollTimer=setTimeout(()=>poll(id),delay);}
 async function poll(id=serial){

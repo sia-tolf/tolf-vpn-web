@@ -11,7 +11,7 @@ try{
   await page.route('**/*',async r=>{
    const q=r.request(),u=new URL(q.url());
    if(u.origin===origin){
-    if(['/account/','/quick/','/','/billing/'].includes(u.pathname))return r.fulfill({contentType:'text/html',body:'<h1 id="signed-in">Signed in in the original browser</h1>'});
+    if(['/account/','/quick/','/my-vpn/','/billing/'].includes(u.pathname))return r.fulfill({contentType:'text/html',body:'<h1 id="signed-in">Signed in in the original browser</h1>'});
     let target=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
     if(!target.startsWith(root+path.sep)||!fs.existsSync(target))return r.fulfill({status:404});
     return r.fulfill({path:target});
@@ -49,7 +49,7 @@ try{
   }
   approved=true;await page.locator('#gate').waitFor({state:'visible'});assert.equal(recovery,false);assert.equal(new URL(page.url()).hash,'');
   await page.locator('#entry').fill('TOLF-ABCD-EFGH-JKLM-NPQR-STUV-WXYZ');await page.locator('#submit').click();await page.locator('#signed-in').waitFor();
-  assert.equal(new URL(page.url()).pathname,({quick:'/quick/',manual:'/',billing:'/billing/'})[next]||'/account/');
+  assert.equal(new URL(page.url()).pathname,({quick:'/quick/',manual:'/my-vpn/',billing:'/billing/'})[next]||'/account/');
   assert.equal(context.pages().length,1);assert.equal(recovery,true);assert.ok((await context.cookies('https://api.tolf.is')).some(x=>x.name==='tolf_session'&&x.httpOnly&&x.secure));assert.deepEqual(errors,[]);
   await context.close();
  }

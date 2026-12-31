@@ -20,7 +20,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   }
   return route.abort();
  });
- await page.goto('https://vpn.tolf.is/');
+ await page.goto('https://vpn.tolf.is/my-vpn/index.html?link=existing');
  await page.evaluate(()=>setLanguage('ru'));
  await page.evaluate(()=>document.getElementById("registerPasskeyName").value="Ирина — iPad");
  assert.equal(await page.evaluate(()=>checkedPasskeyName("registerPasskeyName")),"Ирина — iPad");

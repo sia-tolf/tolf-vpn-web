@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 async function fixture({pilot=false,deviceState='pending',existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
- const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
+ const dom=new JSDOM(fs.readFileSync('my-vpn/index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
  const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='',issuedLinks=0;
  if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
  if(sessionResume)w.sessionStorage.setItem('tolfShadowrocketInstallResume',sessionResume);

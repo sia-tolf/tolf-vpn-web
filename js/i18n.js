@@ -28,7 +28,7 @@ function setLanguage(language) {
       ru: "На главную TOLF",
       lv: "Uz TOLF sākumlapu"
     }[language]);
-    homeNavigation.href = "https://tolf.is/?lang=" + language;
+    homeNavigation.href = (location.pathname.startsWith("/my-vpn/") ? "/?lang=" : "https://tolf.is/?lang=") + language;
   }
 
   const accountNavigation = document.getElementById("accountNavigation");

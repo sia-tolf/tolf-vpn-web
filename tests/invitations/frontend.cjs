@@ -14,6 +14,7 @@ const root=path.resolve(__dirname,'../..');
   }
   if(url.hostname==='api.tolf.is') {
     requests.push({url:route.request().url(),body:route.request().postData()});
+    if(url.pathname==='/wireguard/devices') return route.fulfill({json:{devices:[]}});
     if(url.pathname==='/vpn/invitations/capabilities') return route.fulfill({json:{version:2,passwordLinking:true}});
     if(url.pathname==='/vpn/invitations/verify') {
       const body=route.request().postDataJSON();
@@ -36,7 +37,7 @@ const root=path.resolve(__dirname,'../..');
  await page.waitForURL('**/auth/**');
  assert.equal(new URL(page.url()).searchParams.get('mode'),'signup');
  assert.equal(requests.filter(r=>r.url.endsWith('/passkey/register/begin')).length,beforeRegister);
- await page.goto('https://vpn.tolf.is/');
+ await page.goto('https://vpn.tolf.is/my-vpn/?link=existing');
  await page.locator('#signedOutMainActions').waitFor({state:'visible'});
 
  assert.equal(new URL(page.url()).hash,'');
@@ -50,7 +51,7 @@ const root=path.resolve(__dirname,'../..');
  assert.equal(await page.locator('#invitationButton').isVisible(),false);
  assert.equal(await page.locator('#deleteVpnButton').isVisible(),false);
  assert.equal(await page.locator('#deleteAccountButton').count(),0);
- await page.locator('#vpnCard .vpn-account-menu > summary').click();
+ assert.equal(new URL(await page.locator('.compact-header #accountNavigation').evaluate(a=>a.href)).pathname,'/account/');
  assert.equal(await page.locator('#accountNavigation').isVisible(),true);
  for(const lang of ['ru','lv','en']) {
   await page.evaluate(lang=>setLanguage(lang),lang);
@@ -61,7 +62,7 @@ const root=path.resolve(__dirname,'../..');
 
  logged=false; claimed=false; activeUsername='manual';
  await page.evaluate(()=>sessionStorage.clear());
- await page.goto('https://vpn.tolf.is/');
+ await page.goto('https://vpn.tolf.is/my-vpn/?link=existing');
  await page.waitForFunction(()=>!document.getElementById('existingVpnCard').classList.contains('hidden'));
 
  assert.equal(await page.locator('#registerPasskeyName').isVisible(),false);
@@ -70,7 +71,7 @@ const root=path.resolve(__dirname,'../..');
  await page.waitForURL('**/auth/**');
  assert.equal(new URL(page.url()).searchParams.get('mode'),'signup');
  assert.equal(requests.filter(r=>r.url.endsWith('/passkey/register/begin')).length,beforeRegister);
- await page.goto('https://vpn.tolf.is/');
+ await page.goto('https://vpn.tolf.is/my-vpn/?link=existing');
  await page.locator('#signedOutMainActions').waitFor({state:'visible'});
 
  await page.locator('#existingVpnDetails summary').click();

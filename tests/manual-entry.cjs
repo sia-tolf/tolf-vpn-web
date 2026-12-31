@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
-const html=fs.readFileSync('index.html','utf8'),source=fs.readFileSync('js/vpn-compact-selectors.js','utf8');
+const html=fs.readFileSync('my-vpn/index.html','utf8'),source=fs.readFileSync('js/vpn-compact-selectors.js','utf8');
 for(const language of ['ru','en','lv'])for(const platform of ['ios','android','windows'])for(const protocol of ['ikev2','anyconnect']){
  const dom=new JSDOM(html,{runScripts:'outside-only',url:'https://vpn.tolf.is/'}),w=dom.window,d=w.document;
  d.documentElement.lang=language;d.body.classList.add('manual-setup-open');

@@ -37,7 +37,7 @@ assert.equal(html.slice(html.indexOf('<body>')), read('auth/index.html').split('
    }
    if(url.origin===origin&&request.method()==='GET'){
     if(pathname==='/welcome-preview/auth/')return r.fulfill({contentType:'text/html',body:html});
-    if(['/account/','/quick/','/telegram/connect/','/'].includes(pathname))return r.fulfill({contentType:'text/html',body:'<p>Test destination</p>'});
+    if(['/account/','/quick/','/my-vpn/','/telegram/connect/','/'].includes(pathname))return r.fulfill({contentType:'text/html',body:'<p>Test destination</p>'});
     const file=path.resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
     if(file.startsWith(root+path.sep)&&fs.existsSync(file))return r.fulfill({path:file});
    }
@@ -177,7 +177,7 @@ assert.equal(html.slice(html.indexOf('<body>')), read('auth/index.html').split('
   await page.waitForURL('**/account/**');
   assert.deepEqual(posts,[{pathname:'/password/login',username:'testpreview'}]);
   signedIn=true;
-  for(const [next,expected] of [['quick','/quick/'],['vpn','/'],['account','/account/']]){
+  for(const [next,expected] of [['quick','/quick/'],['vpn','/my-vpn/'],['account','/account/']]){
    await open('mode=signin&lang=en&next='+next);
    await page.waitForURL(u=>u.pathname===expected&&u.searchParams.get('lang')==='en');
   }
