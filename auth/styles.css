@@ -372,22 +372,34 @@ html[data-tolf-ui="auth"] .auth-card .secondary-actions {
   min-height: 0;
 }
 
-/* Keep the password action inside the input without covering its text. */
+/* Keep the native field and the action in separate hit areas, even when
+   Safari or a password manager adds its own control to the input. */
 .auth-card .password-field {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
   min-width: 0;
+  background: var(--surface-solid);
+  border-radius: 11px;
+  outline: 1px solid var(--line-strong);
+  outline-offset: -1px;
 }
+.auth-card .password-field:focus-within { outline-color: var(--accent); }
 .auth-card .password-field input {
-  display: block;
-  width: 100%;
-  padding-inline-end: 50px;
+  min-width: 0;
+  padding-inline-end: 4px;
+  border: 0;
+  background: transparent;
+}
+.auth-card .password-field input[type="text"] {
+  -webkit-text-security: none;
+  -webkit-text-fill-color: currentColor;
 }
 .auth-card .password-eye {
   appearance: none;
   -webkit-appearance: none;
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   width: 44px;
   min-height: 44px;
   display: grid;
@@ -399,6 +411,7 @@ html[data-tolf-ui="auth"] .auth-card .secondary-actions {
   background: transparent;
   cursor: pointer;
 }
+.auth-card .password-eye svg { pointer-events: none; }
 .auth-card .password-eye:focus-visible { outline-offset: -4px; }
 .password-eye[aria-pressed="false"] .eye-slash { display: none; }
 .password-eye[aria-pressed="true"] .eye-slash {
@@ -412,4 +425,15 @@ html[data-tolf-ui="auth"] .auth-card .secondary-actions {
   margin-top: -3px;
   color: var(--text);
   font-size: 14px;
+}
+
+/* A first visit should not cover any account controls on a short viewport. */
+html[data-tolf-ui="auth"] .tolf-visits-panel {
+  position: static;
+  transform: none;
+  margin: 0 auto max(16px, env(safe-area-inset-bottom));
+  width: min(600px, calc(100% - 24px));
+}
+html[data-tolf-ui="auth"] main:has(+ .tolf-visits-panel:not([hidden])) {
+  padding-bottom: 12px;
 }

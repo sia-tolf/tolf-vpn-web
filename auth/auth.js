@@ -691,9 +691,13 @@ function concealPasswords() {
   passwordEyes.forEach(button => setPasswordVisibility(button, false));
 }
 passwordEyes.forEach(button => {
-  button.addEventListener('mousedown', event => event.preventDefault());
+  const input = document.getElementById(button.dataset.togglePassword);
+  // Keep the keyboard and caret in place through a tap. Let native click
+  // activate the button once for touch, mouse and keyboard alike.
+  button.addEventListener('pointerdown', event => {
+    if (event.button === 0 && document.activeElement === input) event.preventDefault();
+  });
   button.addEventListener('click', () => {
-    const input = document.getElementById(button.dataset.togglePassword);
     setPasswordVisibility(button, input.type === 'password');
   });
 });

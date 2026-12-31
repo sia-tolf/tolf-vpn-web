@@ -126,6 +126,53 @@ const root=path.resolve(__dirname,'../..');
    assert.equal(sent.at(-1).path,'/password/recover');assert.equal(sent.at(-1).data.recoveryCode,'TOLF-OLD-CODE');
    await page.close();
   }
+  // Use the canonical origin (served only from this test server) so the real
+  // first-visit notice is present when the visitor reaches the password field.
+  const touch=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const authOrigin='https://vpn.tolf.is';
+  const unexpected=[];
+  await touch.route('**/*',async r=>{
+   const request=r.request(),url=new URL(request.url());
+   if(url.origin===authOrigin&&request.method()==='GET'){
+    return r.fulfill({response:await touch.request.get(base+url.pathname+url.search)});
+   }
+   if(url.origin!=='https://api.tolf.is')return r.abort();
+   const headers={'Access-Control-Allow-Origin':authOrigin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'GET,POST'};
+   if(request.method()==='OPTIONS')return r.fulfill({status:204,headers});
+   if(request.method()!=='GET'&&url.pathname!=='/analytics/view')unexpected.push(url.pathname);
+   return r.fulfill({status:url.pathname==='/me'?401:200,headers,json:url.pathname==='/password/capabilities'?{version:1}:{}});
+  });
+  await touch.goto(authOrigin+'/auth/?mode=choose&method=password&next=home&from=project&lang=ru');
+  await touch.tap('[data-account-mode=signup]');
+  const notice=touch.locator('.tolf-visits-panel');
+  await notice.waitFor({state:'visible'});
+  for(const [id,next] of [['signupPassword','[data-account-mode=signin]'],['loginPassword','#goRecoverButton'],['resetPassword',null]]){
+   const input=touch.locator('#'+id),eye=touch.locator('[data-toggle-password='+id+']');
+   await input.fill('TestInput42');
+   for(const action of ['typed','generated']){
+    if(action==='generated'){
+     if(id==='loginPassword')continue;
+     await touch.tap('[data-generate-password='+id+']');
+    }
+    const original=await input.inputValue();
+    assert(original.length>=8);
+    await input.evaluate(e=>e.scrollIntoView({block:'center'}));
+    const a=await input.boundingBox(),b=await eye.boundingBox();
+    assert(a.x+a.width<=b.x+0.5&&b.width>=44&&b.height>=44);
+    const x=b.x+b.width/2,y=b.y+b.height/2;
+    assert.equal(await touch.evaluate(([x,y])=>document.elementFromPoint(x,y)?.dataset.togglePassword,[x,y]),id);
+    for(const mode of ['text','password']){
+     await touch.touchscreen.tap(x,y);
+     await touch.locator('#'+id+'[type='+mode+']').waitFor();
+     assert.equal(await eye.getAttribute('aria-pressed'),String(mode==='text'));
+     assert.equal(await input.inputValue(),original);
+     assert.equal(await input.evaluate(e=>getComputedStyle(e).webkitTextSecurity),mode==='text'?'none':'disc');
+    }
+   }
+   if(next)await touch.tap(next);
+  }
+  assert.deepEqual(unexpected,[]);
+  await touch.close();
   const page=await browser.newPage({viewport:{width:390,height:844}});
   await page.route('https://api.tolf.is/**',r=>r.fulfill({status:404,body:'{}'}));
   await page.goto(base+'/auth/?mode=signup&lang=ru');
