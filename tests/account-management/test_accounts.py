@@ -145,8 +145,8 @@ class AccountsTests(unittest.TestCase):
 
     def test_password_registration_marks_only_committed_trial_account(self):
         route=next(r.endpoint for r in self.app.routes if r.path=='/password/register')
-        test_password='Trial-Lime!86'
-        for name,purpose in [('trial-user','trial'),('ordinary-user',None)]:
+        test_password='TrialLime86'
+        for name,purpose in [('trialuser','trial'),('ordinaryuser',None)]:
             payload={'username':name,'password':test_password}
             if purpose:payload['registrationPurpose']=purpose
             route(self.request(),payload)
@@ -154,8 +154,8 @@ class AccountsTests(unittest.TestCase):
                 uid=c.execute('SELECT user_id FROM account_passwords WHERE username=?',(name,)).fetchone()[0]
                 marked=c.execute('SELECT 1 FROM account_trial_registrations WHERE user_id=?',(uid,)).fetchone()
                 self.assertEqual(bool(marked),purpose is not None)
-        self.status(400,lambda:route(self.request(),{'username':'invalid-purpose','password':test_password,'registrationPurpose':'anything'}))
-        with self.a.db() as c:self.assertIsNone(c.execute('SELECT 1 FROM account_passwords WHERE username=?',('invalid-purpose',)).fetchone())
+        self.status(400,lambda:route(self.request(),{'username':'invalidpurpose','password':test_password,'registrationPurpose':'anything'}))
+        with self.a.db() as c:self.assertIsNone(c.execute('SELECT 1 FROM account_passwords WHERE username=?',('invalidpurpose',)).fetchone())
 
     def test_deletion_guards_do_not_touch_any_users_or_nodes(self):
         tests=[(401,self.request(),self.target,self.payload()),(403,self.request(self.other),self.target,self.payload()),(403,self.request(self.owner,'https://evil.example'),self.target,self.payload()),(409,self.request(self.owner),self.owner,self.payload(1)),(409,self.request(self.owner),self.protected,self.payload(3)),(409,self.request(self.owner),self.target,self.payload(99)),(400,self.request(self.owner),self.target,self.payload(confirm='NO'))]
