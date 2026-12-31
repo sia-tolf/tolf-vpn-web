@@ -22,7 +22,7 @@ CREATE TABLE sessions(token_hash BLOB PRIMARY KEY,user_id TEXT NOT NULL,created_
 CREATE TABLE challenges(id TEXT PRIMARY KEY,user_id TEXT,kind TEXT,challenge BLOB,created_at TEXT,webauthn_user_id BLOB,passkey_name TEXT);
 CREATE TABLE passkeys(credential_id BLOB PRIMARY KEY,user_id TEXT,public_key BLOB,sign_count INTEGER,created_at TEXT,name TEXT);
 '''
-PASS='Personal-Test42'
+PASS='PersonalTest42'
 NEW='Personal-Test73'
 
 class PasswordTests(unittest.TestCase):
@@ -51,7 +51,7 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(r.status_code,status,r.text)
         return r
 
-    def register(self,name='lena-work'):
+    def register(self,name='lenawork'):
         return self.post('register',{'username':name,'password':PASS})
 
     def rows(self,sql,args=()):
@@ -118,7 +118,7 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store',response.headers['cache-control'])
         expected = subprocess.check_output(['node','-e',
-            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lena-work','Personal-Test42',false,['RU','LV'],true));"],cwd=ROOT,text=True)
+            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lenawork','PersonalTest42',false,['RU','LV'],true));"],cwd=ROOT,text=True)
         self.assertEqual(response.text,expected)
         self.assertEqual(response.text.count('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York'), 1)
         self.assertNotIn('chase.com', response.text)
@@ -138,20 +138,27 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(guest.get(revoked).status_code,404)
 
     def test_new_lengths_and_legacy_login(self):
-        for length in (7, 17):
-            self.post('register', {'username': 'a' * length, 'password': PASS}, 400)
-            self.post('register', {'username': 'test-user', 'password': ('Ab1_cd7!' * 3)[:length]}, 400)
-        for length in (8, 16):
-            self.post('register', {'username': 'b' * length, 'password': ('Ab1_cd7!' * 2)[:length]})
+        for name in ('abc', 'a' * 17, 'old-name', 'dot.name', 'under_score', 'new user', 'Логин'):
+            self.post('register', {'username':name, 'password':PASS}, 400)
+        for value in ('Ab34567', 'Ab345678901234567', 'Example!', 'With space', 'Пароль123'):
+            self.post('register', {'username':'testuser', 'password':value}, 400)
+        for name, value in [('1Abc','Ab1cd789'), ('b'*16,'Ab1234cd5678Ef90')]:
+            self.post('register', {'username':name, 'password':value})
+            self.post('login', {'username':name.swapcase(), 'password':value})
+            self.post('login', {'username':name, 'password':value.swapcase()}, 401)
+        self.post('register', {'username':'1ABC', 'password':PASS}, 409)
         legacy_password = 'Previously accepted long password'
         salt = secrets.token_bytes(16)
         with sqlite3.connect(self.db) as con:
             con.execute('UPDATE account_passwords SET username=?,salt=?,digest=? WHERE username=?',
-                        ('old', salt, mod.derive(legacy_password, salt), 'b' * 8))
-        self.post('login', {'username': 'old', 'password': legacy_password})
+                        ('old', salt, mod.derive(legacy_password, salt), 'b' * 16))
+        self.post('login', {'username':'old', 'password':legacy_password})
+        with sqlite3.connect(self.db) as con:
+            con.execute("UPDATE account_passwords SET username='old.name-test_1' WHERE username='old'")
+        self.post('login', {'username':'Old.Name-Test_1', 'password':legacy_password})
 
     def test_registration_login_cookie_and_no_plaintext(self):
-        r=self.register('Lena-Work');self.assertEqual(r.json()['username'],'lena-work')
+        r=self.register('LenaWork');self.assertEqual(r.json()['username'],'lenawork')
         self.assertEqual(r.headers['cache-control'],'no-store')
         for flag in ['HttpOnly','Secure','SameSite=lax']:self.assertIn(flag,r.headers['set-cookie'])
         uid=self.client.get('/me').json()['userId']
@@ -161,26 +168,26 @@ class PasswordTests(unittest.TestCase):
         self.assertNotIn(r.json()['recoveryCode'].encode(),Path(self.db).read_bytes())
         self.assertEqual(self.rows('SELECT length(webauthn_user_id) FROM users'),[(32,)])
         self.client.cookies.clear()
-        self.post('login',{'username':'LENA-work','password':PASS[0].swapcase()+PASS[1:]},401)
-        self.post('login',{'username':'LENA-work','password':PASS})
+        self.post('login',{'username':'LENAwork','password':PASS[0].swapcase()+PASS[1:]},401)
+        self.post('login',{'username':'LENAwork','password':PASS})
         self.assertEqual(self.client.get('/me').json()['userId'],uid)
-        self.post('login',{'username':'lena-work','password':'incorrect'},401)
+        self.post('login',{'username':'lenawork','password':'incorrect'},401)
         self.post('login',{'username':'unknown','password':'incorrect'},401)
 
     def test_duplicate_and_unique_salts(self):
-        self.register();self.register('another-user')
-        self.post('register',{'username':'LENA-WORK','password':PASS},409)
+        self.register();self.register('anotheruser')
+        self.post('register',{'username':'LENAWORK','password':PASS},409)
         self.assertEqual(len(self.rows('SELECT id FROM users')),2)
         rows=self.rows('SELECT salt,digest FROM account_passwords')
         self.assertNotEqual(rows[0][0],rows[1][0]);self.assertNotEqual(rows[0][1],rows[1][1])
 
     def test_verify_own_password_without_changing_sessions(self):
-        self.register('owner-one')
+        self.register('ownerone')
         token=self.client.cookies.get('tolf_session')
         sessions=self.rows('SELECT * FROM sessions')
         credentials=self.rows('SELECT * FROM account_passwords')
         response=self.post('verify',{'password':PASS,'username':'somebody-else'})
-        self.assertEqual(response.json(),{'username':'owner-one'})
+        self.assertEqual(response.json(),{'username':'ownerone'})
         self.assertNotIn('set-cookie',response.headers)
         self.assertEqual(response.headers['cache-control'],'no-store')
         self.assertEqual(self.client.cookies.get('tolf_session'),token)
@@ -197,7 +204,7 @@ class PasswordTests(unittest.TestCase):
             with sqlite3.connect(self.db) as con:con.execute('DELETE FROM sessions')
             return result
         with patch.object(mod,'derive',revoke):self.post('verify',{'password':PASS},401)
-        self.post('login',{'username':'lena-work','password':PASS})
+        self.post('login',{'username':'lenawork','password':PASS})
         def reset(value,salt):
             result=real(value,salt)
             with sqlite3.connect(self.db) as con:con.execute('UPDATE account_passwords SET digest=?',(b'x'*32,))
@@ -228,7 +235,7 @@ class PasswordTests(unittest.TestCase):
         with sqlite3.connect(self.db) as con:
             con.execute("INSERT INTO challenges(id,user_id,kind) VALUES ('pending',?,'passkey_add')",(uid,))
             con.execute("INSERT INTO passkeys(credential_id,user_id) VALUES (?,?)",(b'existing-key',uid))
-        body={'username':'lena-work','password':NEW,'recoveryCode':code}
+        body={'username':'lenawork','password':NEW,'recoveryCode':code}
         r=self.post('recover',body);self.assertNotEqual(r.json()['recoveryCode'],code)
         self.post('recover',body,401)
         self.assertEqual(self.rows('SELECT count(*) FROM sessions'),[(1,)])
@@ -236,19 +243,19 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(self.rows('SELECT count(*) FROM passkeys'),[(1,)])
         other=TestClient(self.app,base_url='https://api.tolf.is');other.cookies.set('tolf_session',old)
         self.assertEqual(other.get('/me').status_code,401)
-        self.post('login',{'username':'lena-work','password':PASS},401)
-        self.post('login',{'username':'lena-work','password':NEW})
+        self.post('login',{'username':'lenawork','password':PASS},401)
+        self.post('login',{'username':'lenawork','password':NEW})
 
     def test_recovery_cannot_change_other_user(self):
-        code=self.register().json()['recoveryCode'];self.register('other-user')
-        self.post('recover',{'username':'other-user','password':NEW,'recoveryCode':code},401)
-        self.post('login',{'username':'other-user','password':PASS})
+        code=self.register().json()['recoveryCode'];self.register('otheruser')
+        self.post('recover',{'username':'otheruser','password':NEW,'recoveryCode':code},401)
+        self.post('login',{'username':'otheruser','password':PASS})
 
     def test_concurrent_reset_only_one_wins(self):
         code=self.register().json()['recoveryCode']
         def run(_):
             c=TestClient(self.app,base_url='https://api.tolf.is',headers={'Origin':'https://vpn.tolf.is'})
-            return c.post('/password/recover',json={'username':'lena-work','password':NEW,'recoveryCode':code}).status_code
+            return c.post('/password/recover',json={'username':'lenawork','password':NEW,'recoveryCode':code}).status_code
         with ThreadPoolExecutor(2) as pool:codes=list(pool.map(run,range(2)))
         self.assertEqual(sorted(codes),[200,401])
 
@@ -265,14 +272,14 @@ class PasswordTests(unittest.TestCase):
         for name in ['', 'ab', '../root', 'юзер', 'a'*33]:
             self.post('register',{'username':name,'password':PASS},400)
         for value in ['short','a'*129,'passwordpassword']:
-            self.post('register',{'username':'test-user','password':value},400)
+            self.post('register',{'username':'testuser','password':value},400)
         for path in ['register','login','recover']:
-            r=self.client.post('/password/'+path,json={'username':'test-user','password':PASS},headers={'Origin':'https://evil.example'})
+            r=self.client.post('/password/'+path,json={'username':'testuser','password':PASS},headers={'Origin':'https://evil.example'})
             self.assertEqual(r.status_code,403)
         self.register()
         with sqlite3.connect(self.db) as con:con.execute('DELETE FROM users')
         self.assertEqual(self.rows('SELECT count(*) FROM account_passwords'),[(0,)])
-        self.post('login',{'username':'lena-work','password':PASS},401)
+        self.post('login',{'username':'lenawork','password':PASS},401)
 
     def test_reset_during_login_cannot_issue_old_session(self):
         code=self.register().json()['recoveryCode'];real=mod.derive
@@ -280,7 +287,7 @@ class PasswordTests(unittest.TestCase):
             result=real(value,salt)
             with sqlite3.connect(self.db) as con:con.execute('UPDATE account_passwords SET digest=?',(b'x'*32,))
             return result
-        with patch.object(mod,'derive',interleave):self.post('login',{'username':'lena-work','password':PASS},401)
+        with patch.object(mod,'derive',interleave):self.post('login',{'username':'lenawork','password':PASS},401)
 
     def test_manage_password_after_passkey_session(self):
         original=self.register().json()['recoveryCode']
@@ -294,27 +301,27 @@ class PasswordTests(unittest.TestCase):
             con.execute('INSERT INTO passkeys(credential_id,user_id) VALUES (?,?)',(b'passkey',uid))
         self.client.cookies.clear();self.client.cookies.set('tolf_session',passkey_token)
         metadata=self.client.get('/password/account')
-        self.assertEqual(metadata.json(),{'enabled':True,'username':'lena-work'})
+        self.assertEqual(metadata.json(),{'enabled':True,'username':'lenawork'})
         self.assertEqual(metadata.headers['cache-control'],'no-store')
         self.assertNotIn('digest',metadata.text);self.assertNotIn(PASS,metadata.text)
         self.post('set',{'password':NEW,'username':'ignored-rename','userId':'someone-else'})
         self.assertEqual(self.client.get('/me').json()['userId'],uid)
-        self.assertEqual(self.rows('SELECT username FROM account_passwords'),[('lena-work',)])
+        self.assertEqual(self.rows('SELECT username FROM account_passwords'),[('lenawork',)])
         self.assertEqual(self.rows('SELECT count(*) FROM passkeys'),[(1,)])
         self.assertEqual(self.rows('SELECT recovery_code_hash FROM users'),[(hashlib.sha256(original.encode()).digest(),)])
         self.assertEqual(self.rows('SELECT count(*) FROM sessions'),[(1,)])
-        self.post('login',{'username':'lena-work','password':PASS},401)
-        self.post('login',{'username':'lena-work','password':NEW})
+        self.post('login',{'username':'lenawork','password':PASS},401)
+        self.post('login',{'username':'lenawork','password':NEW})
 
     def test_add_password_to_passkey_only_account_and_isolation(self):
-        self.register('owner-one');uid=self.client.get('/me').json()['userId']
+        self.register('ownerone');uid=self.client.get('/me').json()['userId']
         with sqlite3.connect(self.db) as con:con.execute('DELETE FROM account_passwords WHERE user_id=?',(uid,))
         self.assertEqual(self.client.get('/password/account').json(),{'enabled':False,'username':None})
         self.post('set',{'username':'new-login','password':NEW})
         self.assertEqual(self.rows('SELECT id FROM users'),[(uid,)])
         self.post('login',{'username':'new-login','password':NEW})
         other=TestClient(self.app,base_url='https://api.tolf.is',headers={'Origin':'https://vpn.tolf.is'})
-        self.register('owner-two')
+        self.register('ownertwo')
         self.post('set',{'password':PASS,'userId':uid})
         self.assertEqual(self.rows('SELECT username FROM account_passwords WHERE user_id=?',(uid,)),[('new-login',)])
         self.assertEqual(other.get('/password/account').status_code,401)
@@ -328,7 +335,7 @@ class PasswordTests(unittest.TestCase):
             with sqlite3.connect(self.db) as con:con.execute('DELETE FROM sessions')
             return result
         with patch.object(mod,'derive',revoke):self.post('set',{'password':NEW},401)
-        self.post('login',{'username':'lena-work','password':PASS})
+        self.post('login',{'username':'lenawork','password':PASS})
 
     def test_installer_is_additive_and_idempotent(self):
         spec=importlib.util.spec_from_file_location('installer',ROOT/'setup/password-auth/install-template.py')

@@ -7,12 +7,12 @@
   <meta name="theme-color" content="#f5f5f7">
   <title>My account</title>
   <meta name="robots" content="noindex,follow">
-  <link rel="stylesheet" href="styles.css?v=auth-spacing-20261119">
+  <link rel="stylesheet" href="styles.css?v=signup-fields-20261231">
   <script defer src="../passkey-session-label.20260917-1.js"></script>
   <script defer src="../js/webauthn.js?v=auth-20260917-1"></script>
   <meta name="referrer" content="no-referrer">
   <script defer src="/auth/return.js?v=20261231-1"></script>
-<script defer src="auth.js?v=20261231-choice"></script>
+<script defer src="auth.js?v=20261231-fields"></script>
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <script defer src="../tolf-wordmark.20260917-3.js"></script>
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
@@ -57,10 +57,15 @@
           <input id="loginUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,31}" required>
           
           <label for="loginPassword" data-i18n="passwordLabel">Password</label>
-          <input id="loginPassword" name="password" type="password" autocomplete="current-password"  maxlength="128" required>
-          <div class="password-tools">
-            <button class="text-button" type="button" data-toggle-password="loginPassword" aria-pressed="false" data-i18n="showPassword">Show password</button>
-            
+          <div class="password-field">
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password"  maxlength="128" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+            <button type="button" class="password-eye" data-toggle-password="loginPassword" aria-controls="loginPassword" aria-pressed="false" aria-label="Show password" title="Show password">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="eye-slash" d="M3 3l18 18"/>
+              </svg>
+            </button>
           </div>
           
           <button class="button primary" type="submit" data-i18n="passwordSignIn">Sign in</button>
@@ -93,15 +98,23 @@
         </div>
         <form id="passwordSignupForm" data-for-method="password" class="hidden">
           <label for="signupUsername" data-i18n="usernameLabel">Username</label>
-          <input id="signupUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="8" maxlength="16" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{7,15}" required>
-          <p class="field-help" data-i18n="usernameHelp"></p>
+          <input id="signupUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="4" maxlength="16" pattern="[A-Za-z0-9]{4,16}" aria-describedby="signupUsernameHelp" autocorrect="off" required>
+          <p id="signupUsernameHelp" class="field-help" data-i18n="usernameHelp"></p>
           <label for="signupPassword" data-i18n="passwordLabel">Password</label>
-          <input id="signupPassword" name="password" type="password" autocomplete="new-password" pattern=".{8,16}" required>
+          <div class="password-field">
+            <input id="signupPassword" name="password" type="password" autocomplete="new-password" minlength="8" pattern="[A-Za-z0-9]{8,16}" aria-describedby="signupPasswordHelp" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+            <button type="button" class="password-eye" data-toggle-password="signupPassword" aria-controls="signupPassword" aria-pressed="false" aria-label="Show password" title="Show password">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="eye-slash" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
+          <p id="signupPasswordHelp" class="field-help" data-i18n="registrationPasswordHelp"></p>
           <div class="password-tools">
-            <button class="text-button" type="button" data-toggle-password="signupPassword" aria-pressed="false" data-i18n="showPassword">Show password</button>
             <button class="text-button" type="button" data-generate-password="signupPassword" data-i18n="generatePassword">Generate</button>
           </div>
-          <p class="field-help" data-i18n="passwordHelp"></p>
           <p class="field-help" data-i18n="saveCredentialsHint"></p>
           <button class="button primary" type="submit" data-i18n="createAccount">Create account</button>
         </form>
@@ -128,9 +141,17 @@
           <label for="resetUsername" data-i18n="usernameLabel">Username</label>
           <input id="resetUsername" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{2,31}" required>
           <label for="resetPassword" data-i18n="newPassword">Password</label>
-          <input id="resetPassword" name="password" type="password" autocomplete="new-password" pattern=".{8,16}" required>
+          <div class="password-field">
+            <input id="resetPassword" name="password" type="password" autocomplete="new-password" pattern=".{8,16}" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+            <button type="button" class="password-eye" data-toggle-password="resetPassword" aria-controls="resetPassword" aria-pressed="false" aria-label="Show password" title="Show password">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path class="eye-slash" d="M3 3l18 18"/>
+              </svg>
+            </button>
+          </div>
           <div class="password-tools">
-            <button class="text-button" type="button" data-toggle-password="resetPassword" aria-pressed="false" data-i18n="showPassword">Show password</button>
             <button class="text-button" type="button" data-generate-password="resetPassword" data-i18n="generatePassword">Generate</button>
           </div>
           <p class="field-help" data-i18n="passwordHelp"></p>

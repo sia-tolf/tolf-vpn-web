@@ -371,3 +371,45 @@ html[data-tolf-ui="auth"] .auth-card .secondary-actions {
   position: absolute;
   min-height: 0;
 }
+
+/* Keep the password action inside the input without covering its text. */
+.auth-card .password-field {
+  position: relative;
+  min-width: 0;
+}
+.auth-card .password-field input {
+  display: block;
+  width: 100%;
+  padding-inline-end: 50px;
+}
+.auth-card .password-eye {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  color: var(--tolf-action-text, var(--text));
+  background: transparent;
+  cursor: pointer;
+}
+.auth-card .password-eye:focus-visible { outline-offset: -4px; }
+.password-eye[aria-pressed="false"] .eye-slash { display: none; }
+.password-eye[aria-pressed="true"] .eye-slash {
+  filter: drop-shadow(0 1px var(--surface-solid)) drop-shadow(0 -1px var(--surface-solid));
+}
+@media (hover: hover) {
+  .password-eye:hover:not(:disabled) { background: var(--soft); }
+}
+.auth-card .password-field input::-ms-reveal { display: none; }
+.auth-card #passwordSignupForm .field-help:is(#signupUsernameHelp,#signupPasswordHelp) {
+  margin-top: -3px;
+  color: var(--text);
+  font-size: 14px;
+}

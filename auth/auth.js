@@ -132,7 +132,8 @@ const passwordCopy = {
     "usernameLabel": "Username",
     "passwordLabel": "Account password",
     "newPassword": "New account password",
-    "usernameHelp": "Choose your own username: 8–16 Latin letters, numbers, dots, hyphens or underscores. Start with a letter or number. Usernames are case-insensitive. Example: lena-work.",
+    "usernameHelp": "4–16 Latin letters or digits. Case-insensitive.",
+    "registrationPasswordHelp": "8–16 Latin letters or digits. Case-sensitive.",
     "passwordHelp": "Use 8–16 characters. Passwords are case-sensitive.",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -149,7 +150,7 @@ const passwordCopy = {
     "savingAccount": "Creating account…",
     "signingIn": "Signing in…",
     "savedRequired": "Save your sign-in details and code, then tick the checkbox.",
-    "invalid_username": "Use 8–16 Latin letters, numbers, dots, hyphens or underscores, starting with a letter or number.",
+    "invalid_username": "Check your username.",
     "invalid_password": "Use a password of 8–16 characters.",
     "weak_password": "Choose a less predictable password or generate one.",
     "username_taken": "This username is already taken. Choose another.",
@@ -170,7 +171,8 @@ const passwordCopy = {
     "usernameLabel": "Логин",
     "passwordLabel": "Пароль аккаунта",
     "newPassword": "Новый пароль аккаунта",
-    "usernameHelp": "Придумайте логин: 8–16 латинские буквы, цифры, точки, дефисы или подчёркивания. Первый символ — буква или цифра. В логине регистр букв не учитывается. Например: lena-work.",
+    "usernameHelp": "4–16 латинских букв или цифр. Регистр не учитывается.",
+    "registrationPasswordHelp": "8–16 латинских букв или цифр. Регистр учитывается.",
     "passwordHelp": "От 8 до 16 символов. В пароле регистр букв важен.",
     "showPassword": "Показать пароль",
     "hidePassword": "Скрыть пароль",
@@ -187,7 +189,7 @@ const passwordCopy = {
     "savingAccount": "Создание аккаунта…",
     "signingIn": "Вход…",
     "savedRequired": "Сохраните данные для входа и код, затем отметьте это галочкой.",
-    "invalid_username": "Используйте 8–16 латинские буквы, цифры, точки, дефисы или подчёркивания. Начните с буквы или цифры.",
+    "invalid_username": "Проверьте логин.",
     "invalid_password": "Длина пароля — от 8 до 16 символов.",
     "weak_password": "Выберите менее предсказуемый пароль или сгенерируйте его.",
     "username_taken": "Этот логин уже занят. Выберите другой.",
@@ -208,7 +210,8 @@ const passwordCopy = {
     "usernameLabel": "Lietotājvārds",
     "passwordLabel": "Konta parole",
     "newPassword": "Jaunā konta parole",
-    "usernameHelp": "Izvēlieties savu lietotājvārdu: 8–16 latīņu burti, cipari, punkti, defises vai pasvītrojumi. Sāciet ar burtu vai ciparu. Lietotājvārdā lielos un mazos burtus neatšķir. Piemēram: lena-work.",
+    "usernameHelp": "4–16 latīņu burti vai cipari. Lielos un mazos burtus neatšķir.",
+    "registrationPasswordHelp": "8–16 latīņu burti vai cipari. Lielos un mazos burtus atšķir.",
     "passwordHelp": "Izmantojiet 8–16 rakstzīmes. Parolē lielos un mazos burtus atšķir.",
     "showPassword": "Rādīt paroli",
     "hidePassword": "Paslēpt paroli",
@@ -225,7 +228,7 @@ const passwordCopy = {
     "savingAccount": "Veido kontu…",
     "signingIn": "Piesakās…",
     "savedRequired": "Saglabājiet piekļuves datus un kodu, pēc tam atzīmējiet izvēles rūtiņu.",
-    "invalid_username": "Izmantojiet 8–16 latīņu burtus, ciparus, punktus, defises vai pasvītrojumus. Sāciet ar burtu vai ciparu.",
+    "invalid_username": "Pārbaudiet lietotājvārdu.",
     "invalid_password": "Parolei jābūt 8–16 rakstzīmes garai.",
     "weak_password": "Izvēlieties grūtāk uzminamu paroli vai ģenerējiet to.",
     "username_taken": "Šis lietotājvārds jau ir aizņemts. Izvēlieties citu.",
@@ -359,6 +362,11 @@ function setLanguage(nextLanguage) {
     element.textContent = text(element.dataset.i18n);
   });
 
+  passwordEyes.forEach(button => {
+    setPasswordVisibility(button, document.getElementById(button.dataset.togglePassword).type === 'text');
+  });
+  for (const id of Object.keys(registrationHints)) document.getElementById(id).setCustomValidity('');
+
   Object.entries(langButtons).forEach(([key, button]) => {
     button.classList.toggle("active", key === language);
     button.setAttribute("aria-pressed", key === language ? "true" : "false");
@@ -373,6 +381,7 @@ function setLanguage(nextLanguage) {
 }
 
 function setMode(mode, updateUrl = true) {
+  concealPasswords();
   currentMode = mode;
   if (accountChoice) {
     accountChoice.hidden = mode === "recover" || mode === "recovery";
@@ -643,6 +652,7 @@ let savedCredentials = null;
 const credentialsSaved = document.getElementById('credentialsSaved');
 const savedUsername = document.getElementById('savedUsername');
 function updateMethod() {
+  concealPasswords();
   document.querySelectorAll('[data-auth-method]').forEach(button => {
     button.setAttribute('aria-pressed', String(button.dataset.authMethod === authMethod));
   });
@@ -663,26 +673,60 @@ document.querySelectorAll('[data-auth-method]').forEach(button => {
     ['signInMessage','signupMessage','recoverMessage'].forEach(id => setMessage(id));
   });
 });
-document.querySelectorAll('[data-toggle-password]').forEach(button => {
+const passwordEyes = document.querySelectorAll('[data-toggle-password]');
+function setPasswordVisibility(button, visible) {
+  const input = document.getElementById(button.dataset.togglePassword);
+  const position = input.selectionStart, end = input.selectionEnd;
+  const type = visible ? 'text' : 'password';
+  if (input.type !== type) {
+    input.type = type;
+    if (document.activeElement === input && position !== null) input.setSelectionRange(position, end);
+  }
+  const action = text(visible ? 'hidePassword' : 'showPassword');
+  button.setAttribute('aria-label', action);
+  button.title = action;
+  button.setAttribute('aria-pressed', String(visible));
+}
+function concealPasswords() {
+  passwordEyes.forEach(button => setPasswordVisibility(button, false));
+}
+passwordEyes.forEach(button => {
+  button.addEventListener('mousedown', event => event.preventDefault());
   button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.togglePassword);
-    input.type = input.type === 'password' ? 'text' : 'password';
-    button.dataset.i18n = input.type === 'password' ? 'showPassword' : 'hidePassword';
-    button.textContent = text(button.dataset.i18n);
-    button.setAttribute('aria-pressed', String(input.type === 'text'));
+    setPasswordVisibility(button, input.type === 'password');
   });
 });
+window.addEventListener('pagehide', concealPasswords);
+document.addEventListener('visibilitychange', () => { if (document.hidden) concealPasswords(); });
+
+const registrationHints = {signupUsername:'usernameHelp', signupPassword:'registrationPasswordHelp'};
+for (const [id, key] of Object.entries(registrationHints)) {
+  const field = document.getElementById(id);
+  field.addEventListener('invalid', () => field.setCustomValidity(text(key)));
+  field.addEventListener('input', () => field.setCustomValidity(''));
+}
+
+function generatePassword(registration) {
+  const lettersAndDigits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const alphabet = registration ? lettersAndDigits : lettersAndDigits + '-_';
+  const limit = 256 - (256 % alphabet.length);
+  let result;
+  do {
+    result = '';
+    while (result.length < 16) {
+      for (const byte of crypto.getRandomValues(new Uint8Array(24))) {
+        if (byte < limit) result += alphabet[byte % alphabet.length];
+        if (result.length === 16) break;
+      }
+    }
+  } while (new Set(result).size < 5);
+  return result;
+}
 document.querySelectorAll('[data-generate-password]').forEach(button => {
   button.addEventListener('click', () => {
     const input = document.getElementById(button.dataset.generatePassword);
-    // 64-symbol alphabet, uniform selection, 96 bits from Web Crypto.
-    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-    input.value = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => alphabet[n & 63]).join('');
-    input.type = 'text';
-    const toggle = document.querySelector('[data-toggle-password="'+input.id+'"]');
-    toggle.dataset.i18n = 'hidePassword';
-    toggle.textContent = text('hidePassword');
-    toggle.setAttribute('aria-pressed', 'true');
+    input.value = generatePassword(input.id === 'signupPassword');
     input.dispatchEvent(new Event('input', {bubbles:true}));
     input.focus();
   });
@@ -747,7 +791,11 @@ for (const [formId, prefix, action, message] of [
         showRecovery(result, {username:result.username || name, password:value});
         input.value = ''; recoveryCode.value = '';
       }
-    } catch (error) { setMessage(message, text(error.message), 'error'); }
+    } catch (error) {
+      const field = action === 'register' && error.message === 'invalid_username' ? 'signupUsername'
+        : action === 'register' && error.message === 'invalid_password' ? 'signupPassword' : null;
+      setMessage(message, text(field ? registrationHints[field] : error.message), 'error');
+    }
     finally { setBusy(false); }
   });
 }

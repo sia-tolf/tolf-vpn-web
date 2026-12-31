@@ -1,8 +1,10 @@
 # Optional account passwords
 
 Adds a second sign-in method to the same TOLF users and sessions. No email or
-phone number is collected. User-chosen usernames are case-insensitive ASCII,
-3–32 characters. Internal account UUIDs and VPN credentials remain independent.
+phone number is collected. Registration accepts 4–16 ASCII letters or digits for the case-insensitive username
+and 8–16 ASCII letters or digits for the case-sensitive password. The existing
+password strength checks still apply. Login and recovery accept older username
+formats. Internal account UUIDs and VPN credentials remain independent.
 
 The shared `/auth/` screen provides EN/RU/LV registration, login, recovery,
 Web Crypto password generation, editable passwords, password-manager autocomplete,

@@ -26,6 +26,20 @@ def username(value):
     return value.lower()
 
 
+# Registration has its own format. Keep accepting existing credentials on login,
+# recovery and when managing an already-created account.
+def registration_username(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9]{4,16}', value):
+        raise HTTPException(400, 'invalid_username')
+    return value.lower()
+
+
+def registration_password(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9]{8,16}', value):
+        raise HTTPException(400, 'invalid_password')
+    return password(value)
+
+
 def new_username(value):
     name = username(value)
     if not 8 <= len(name) <= 16:
@@ -257,13 +271,15 @@ def install(app, ns):
     @app.get('/password/capabilities')
     def capabilities():
         return JSONResponse({'version':VERSION, 'accountManagement':True, 'verifyAccountPassword':True,
-                             'createOnly':True, 'shadowrocketInstall':True, 'minPasswordLength':8, 'maxPasswordLength':16}, headers=HEADERS)
+                             'createOnly':True, 'shadowrocketInstall':True, 'minPasswordLength':8, 'maxPasswordLength':16,
+                             'minRegistrationUsernameLength':4, 'maxRegistrationUsernameLength':16,
+                             'registrationAlphanumeric':True}, headers=HEADERS)
 
     @app.post('/password/register')
     def register(request: Request, payload: dict):
-        login = new_username(payload.get('username'))
+        login = registration_username(payload.get('username'))
         guard(request, 'register', login)
-        value = password(payload.get('password'))
+        value = registration_password(payload.get('password'))
         salt = secrets.token_bytes(16)
         digest = derive(value, salt)
         uid = str(uuid.uuid4())

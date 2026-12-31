@@ -68,28 +68,50 @@ const root=path.resolve(__dirname,'../..');
    assert.equal(await page.locator('.auth-mark,.back-home').count(),0);
    assert.equal(await page.locator('#backHome .brand-emblem').count(),1);
    await page.locator('#signupPanel [data-auth-method="password"]').click();
-   await page.locator('#signupUsername').fill('Lena-Work');
+   const name=page.locator('#signupUsername'), password=page.locator('#signupPassword');
+   for(const [field,good,bad] of [
+    [name,['Ab12','1234','A'.repeat(16)],['abc','user.name','a-bc','a_12','Логин','a'.repeat(17)]],
+    [password,['A1bc5678','aB9d'.repeat(4)],['Abc1234','Abc12345!','A1bc'.repeat(5)]]
+   ]) {
+    for(const value of [...good,...bad]){
+     const valid=await field.evaluate((input,value)=>{
+      input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));return input.checkValidity();
+     },value);
+     assert.equal(valid,good.includes(value));
+    }
+   }
+   await name.fill('Ab12');
+   await password.fill('AbCd5678');
+   const eye=page.locator('[data-toggle-password="signupPassword"]');
+   assert.equal(await eye.innerText(),'');
+   assert.equal(await eye.locator('svg').isVisible(),true);
+   for(const expected of ['text','password']){
+    await eye.click();
+    assert.equal(await password.getAttribute('type'),expected);
+    assert.equal(await password.inputValue(),'AbCd5678');
+    assert.equal(await eye.getAttribute('aria-pressed'),String(expected==='text'));
+   }
    await page.locator('[data-generate-password="signupPassword"]').click();
-   const generated=await page.locator('#signupPassword').inputValue();assert.equal(generated.length,16);
-   await page.locator('#signupPassword').fill('My edited Pw1234');
+   const generated=await page.locator('#signupPassword').inputValue();assert.match(generated,/^[A-Za-z0-9]{16}$/);
+   await page.locator('#signupPassword').fill('MyEditedPw1234');
    assert.equal(await page.locator('#signupPassword').getAttribute('autocomplete'),'new-password');
    await page.locator("#passwordSignupForm button[type=submit]").click();assert.equal(sent.length,0);
    await page.locator("#acceptAgreement").check();
    await page.locator('#passwordSignupForm button[type=submit]').click();
    await page.locator('#newRecoveryCode').waitFor({state:'visible'});
    assert.equal(sent[0].data.agreementVersion,"2026-12-13");assert.equal(sent[0].data.agreementLanguage,lang);
-   assert.equal(sent[0].data.username,'lena-work');assert.equal(sent[0].data.password,'My edited Pw1234');
+   assert.equal(sent[0].data.username,'ab12');assert.equal(sent[0].data.password,'MyEditedPw1234');
    assert.equal(await page.locator('#continueButton').isDisabled(),true);
    assert.equal(await page.locator('#signupPassword').inputValue(),'');
    const storage=await page.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}));
-   assert(!storage.includes('My edited')&&!storage.includes('TEST-CODE'));
+   assert(!storage.includes('MyEdited')&&!storage.includes('TEST-CODE'));
    const downloadPromise=page.waitForEvent('download');await page.locator('#downloadCredentialsButton').click();
    const download=await downloadPromise;const file=await download.path();
-   const content=fs.readFileSync(file,'utf8');assert(content.includes('lena-work'));assert(content.includes('My edited Pw1234'));assert(content.includes('TOLF-TEST'));
+   const content=fs.readFileSync(file,'utf8');assert(content.includes('ab12'));assert(content.includes('MyEditedPw1234'));assert(content.includes('TOLF-TEST'));
    assert.equal(await page.locator('#copyCredentialsButton,#copyRecoveryButton').count(),0);
    assert.equal(await page.locator('#recoveryCodePanel button').count(),2);
    assert(content.includes('https://vpn.tolf.is/auth/'));
-   assert.equal(download.suggestedFilename(),'lena-work_TOLF_credentials.txt');
+   assert.equal(download.suggestedFilename(),'ab12_TOLF_credentials.txt');
    await page.locator('#credentialsSaved').check();assert.equal(await page.locator('#continueButton').isEnabled(),true);
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);assert(!overflow);
    assert.deepEqual(errors,[]);
@@ -98,7 +120,7 @@ const root=path.resolve(__dirname,'../..');
    await page.goto(base+'/auth/?mode=recover&lang='+lang);
    await page.locator('#recoverPanel [data-auth-method="password"]').click();
    await page.locator('#recoveryCode').fill('TOLF-OLD-CODE');
-   await page.locator('#resetUsername').fill('lena-work');await page.locator('#resetPassword').fill('New test PW5678');
+   await page.locator('#resetUsername').fill('ab12');await page.locator('#resetPassword').fill('New test PW5678');
    await page.locator('#passwordResetForm button[type=submit]').click();
    await page.locator('#newRecoveryCode').waitFor({state:'visible'});
    assert.equal(sent.at(-1).path,'/password/recover');assert.equal(sent.at(-1).data.recoveryCode,'TOLF-OLD-CODE');
