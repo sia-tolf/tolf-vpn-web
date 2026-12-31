@@ -2,34 +2,34 @@
 'use strict';
 const srTexts={
 ru:{
- title:'Доступы Shadowrocket',intro:'Логин и пароль AnyConnect войдут в файл настройки.',taken:'Такой логин уже занят. Измени название устройства.',invalid:'Укажи название устройства с буквами или цифрами. Логин с названием устройства должен уместиться в 32 знака.',unavailable:'Не сохранён',passwordLabel:'Пароль',
+ title:'Доступы Shadowrocket',intro:'Логин и пароль AnyConnect войдут в файл настройки.',taken:'Такой логин уже занят. Измени название устройства.',invalid:'Укажи название устройства с буквами или цифрами. Логин с названием устройства должен уместиться в 32 знака.',
  name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',
- details:'Показать реквизиты подключения',closeDetails:'Скрыть реквизиты подключения',active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
- user:'Логин',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
+ active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
+ user:'Логин',
  private:'Сохрани файл в надёжном месте. В нём есть пароль.',
  install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Загрузить',revoke:'Отозвать доступ',
  askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
- wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
+ wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.'
 },
 en:{
- title:'Shadowrocket devices',intro:'The configuration file includes your AnyConnect username and password.',taken:'Username already taken. Change the device name.',invalid:'Use letters or digits in the device name. The full username must fit in 32 characters.',unavailable:'Not saved',passwordLabel:'Password',
+ title:'Shadowrocket devices',intro:'The configuration file includes your AnyConnect username and password.',taken:'Username already taken. Change the device name.',invalid:'Use letters or digits in the device name. The full username must fit in 32 characters.',
  name:'Device name',placeholder:'For example, iPad',add:'Create access',
- details:'Show connection details',closeDetails:'Hide connection details',active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
- user:'Username',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
+ active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
+ user:'Username',
  private:'Save the file securely. It contains your password.',
  install:'Install in Shadowrocket',link:'Prepare installation',download:'Download',revoke:'Revoke access',
  askRevoke:'Revoke access for this device only? Its connection will be closed.',
- wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
+ wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.'
 },
 lv:{
- title:'Shadowrocket ierīces',intro:'AnyConnect lietotājvārds un parole būs konfigurācijas failā.',taken:'Lietotājvārds jau ir aizņemts. Maini ierīces nosaukumu.',invalid:'Ierīces nosaukumā izmanto burtus vai ciparus. Kopējais lietotājvārda garums nedrīkst pārsniegt 32 rakstzīmes.',unavailable:'Nav saglabāta',passwordLabel:'Parole',
+ title:'Shadowrocket ierīces',intro:'AnyConnect lietotājvārds un parole būs konfigurācijas failā.',taken:'Lietotājvārds jau ir aizņemts. Maini ierīces nosaukumu.',invalid:'Ierīces nosaukumā izmanto burtus vai ciparus. Kopējais lietotājvārda garums nedrīkst pārsniegt 32 rakstzīmes.',
  name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',
- details:'Rādīt savienojuma datus',closeDetails:'Paslēpt savienojuma datus',active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
- user:'Lietotājvārds',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
+ active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
+ user:'Lietotājvārds',
  private:'Glabā failu drošā vietā. Tajā ir parole.',
  install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt',revoke:'Atsaukt piekļuvi',
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
- wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
+ wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.'
 }};
 function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRouting){
   const path='/oc/shadowrocket/devices';
@@ -172,45 +172,6 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
       await refresh(gen,true);
     },action==='create'?'access':'revoke');
   }
-  const paths={
-    copy:'M9 10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1Z M15 6V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2',
-    done:'M4 13l5 5L20 6',
-    show:'M2 12Q12 -4 22 12Q12 28 2 12Z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
-    hide:'M3 3l18 18 M9.5 4.7Q17 3 22 12q-1 2-3.1 4 M15.5 19Q7 22 2 12q1-2 3.2-4.3 M9 10a3.5 3.5 0 0 0 5 5'
-  };
-  function icon(button,action,key){
-    const ns='http://www.w3.org/2000/svg';
-    const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
-    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
-    path.setAttribute('d',paths[action]);svg.append(path);button.replaceChildren(svg);
-    button.title=t(action)+' · '+t(key);button.setAttribute('aria-label',button.title);
-    button.dataset.icon=action;
-  }
-  function field(key,value,hidden=false){
-    const box=el('div','sr-field'),row=el('div','sr-d-line'),input=el('input');
-    input.type=hidden?'password':'text';input.readOnly=true;input.autocomplete='off';input.spellcheck=false;
-    input.setAttribute('aria-label',t(key));input.value=value||'';
-    box.append(el('span','',t(key)),row);
-    row.append(input);
-    if(!value){input.placeholder=t('unavailable');return box;}
-    if(hidden){
-      row.classList.add('sr-d-secret');
-      const toggle=btn('show',()=>{
-        input.type=input.type==='password'?'text':'password';
-        icon(toggle,input.type==='password'?'show':'hide',key);
-      },'sr-d-icon sr-d-eye');
-      icon(toggle,'show',key);row.append(toggle);
-    }
-    let feedback;
-    const copy=btn('copy',async()=>{
-      try{
-        await navigator.clipboard.writeText(value);
-        clearTimeout(feedback);icon(copy,'done',key);
-        feedback=setTimeout(()=>icon(copy,'copy',key),1500);
-      }catch{input.focus();input.select();status('nocopy');}
-    },'sr-d-icon');
-    icon(copy,'copy',key);row.append(copy);return box;
-  }
   function titleFor(r){
     const norm=s=>s.trim().replace(/\s+/gu,' ').toLowerCase().replace(/ё/g,'е');
     const label=norm(r.label),owner=norm(displayName);
@@ -222,15 +183,6 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
     state.append(el('span','',t(r.state)));
     box.append(el('h4','',titleFor(r)),state);
     if(r.state==='revoking')return box;
-    const details=el('details','sr-d-credentials'),summary=el('summary','',t('details'));
-    const fields=el('div','sr-d-fields');
-    details.append(summary,fields);
-    details.ontoggle=()=>{
-      summary.textContent=t(details.open?'closeDetails':'details');
-      fields.replaceChildren();
-      if(!details.open)return;
-      fields.append(field('user',r.username),field('passwordLabel',pw,true));
-    };
     const actions=el('div','sr-actions');
     if(pw){
       box.append(note('private'));
@@ -246,7 +198,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
     }
     const manage=el('div','sr-actions sr-d-manage');
     manage.append(btn('revoke',()=>mutate('revoke',r),'secondary sr-d-revoke'));
-    box.append(manage,details);return box;
+    box.append(manage);return box;
   }
   function render(){
     if(!enabled)return;

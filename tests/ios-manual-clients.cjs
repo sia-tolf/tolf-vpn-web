@@ -214,6 +214,7 @@ if(require.main===module)(async()=>{
   assert.equal(config.type,'text/plain');
   assert.equal(config.name,'TOLF Shadowrocket.conf');
   assert.match(await config.text(),/user=existing-user[.]ipad,/);
+  assert((await config.text()).includes('password='+'Aa12'.repeat(4)));
   assert.equal(dev.files.length,0);
   nav.share=async()=>{throw new dev.w.DOMException('Cancelled','AbortError');};
   button.click();await dev.settle();
@@ -235,6 +236,10 @@ if(require.main===module)(async()=>{
   const devices=dev.q('srDevices');
   for(const [lang,revoke] of [['en','Revoke access'],['lv','Atsaukt piekļuvi'],['ru','Отозвать доступ']]){
    dev.d.documentElement.lang=lang;await dev.settle();
+   const card=devices.querySelector('article');
+   assert.equal(card.querySelector('details,summary,input,[data-icon]'),null);
+   assert(!card.innerHTML.includes('existing-user.ipad'));
+   assert(!card.innerHTML.includes('Aa12'.repeat(4)));
    assert.deepEqual([...devices.querySelectorAll('article .sr-d-manage button')].map(b=>b.textContent),[revoke]);
   }
   const revoke=devices.querySelector('.sr-d-revoke');
