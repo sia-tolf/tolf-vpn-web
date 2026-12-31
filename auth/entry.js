@@ -13,18 +13,22 @@
   const otherMethods = document.getElementById('signupBackButton');
   if (!loginMethods || !signupMethods || !loginLink || !signupLink || !otherMethods) return;
 
-  // Keep the two original actions distinct. An existing customer can sign in
-  // from the registration screen without submitting any registration fields.
-  const existing = document.createElement('div');
-  existing.className = 'existing-account';
-  const prompt = document.createElement('span');
-  const shortcut = document.createElement('a');
-  shortcut.id = 'existingTelegramLogin';
-  shortcut.className = 'button secondary';
-  shortcut.rel = 'noreferrer';
-  otherMethods.removeAttribute('data-i18n');
-  existing.append(prompt, shortcut, otherMethods);
-  signup.prepend(existing);
+  // Direct VPN registration still offers the existing-customer shortcuts.
+  // On the project page a single control above both forms handles that choice.
+  const project = Boolean(login.closest('.project-account'));
+  let prompt, shortcut;
+  if (!project) {
+    const existing = document.createElement('div');
+    existing.className = 'existing-account';
+    prompt = document.createElement('span');
+    shortcut = document.createElement('a');
+    shortcut.id = 'existingTelegramLogin';
+    shortcut.className = 'button secondary';
+    shortcut.rel = 'noreferrer';
+    otherMethods.removeAttribute('data-i18n');
+    existing.append(prompt, shortcut, otherMethods);
+    signup.prepend(existing);
+  }
 
   // auth.js owns the URLs, language, trial flag and destination. It refreshes
   // both link labels on every mode and language change.
@@ -56,7 +60,7 @@
   // that can scroll both Telegram choices out of view before the user sees them.
   signup.tabIndex = -1;
   function showSignupChoices() {
-    if (signup.classList.contains('hidden')) return;
+    if (project || signup.classList.contains('hidden')) return;
     requestAnimationFrame(() => {
       if (signup.classList.contains('hidden')) return;
       const focused = document.activeElement;
@@ -83,14 +87,16 @@
     const [signInLabel, signupLabel, question, other] = labels[lang] || labels.en;
     loginMethods.setAttribute('aria-label', signInLabel);
     signupMethods.setAttribute('aria-label', signupLabel);
-    prompt.textContent = question;
-    otherMethods.textContent = other;
+    if (!project) {
+      prompt.textContent = question;
+      otherMethods.textContent = other;
+    }
   }
   localize();
   new MutationObserver(localize).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 
   // Let the existing capability check and method handler select password.
-  if (query.get('method') === 'password') {
+  if (!project && query.get('method') === 'password') {
     const panel = query.get('mode') === 'signup' ? signup : login;
     const password = panel.querySelector('[data-auth-method="password"]');
     const observer = new MutationObserver(selectPassword);

@@ -3,6 +3,8 @@ const API = "https://api.tolf.is";
 const copy = {
   en: {
     account: "My account",
+    accountTitle: "TOLF account",
+    chooseSignIn: "Sign in",
     signInTitle: "Sign in to TOLF",
     signInDescription: "Use your Passkey to access your TOLF account.",
     signIn: "Sign in with Passkey",
@@ -41,6 +43,8 @@ const copy = {
   },
   ru: {
     account: "Личный кабинет",
+    accountTitle: "Аккаунт TOLF",
+    chooseSignIn: "Войти",
     signInTitle: "Вход в TOLF",
     signInDescription: "Используйте Passkey для входа в аккаунт TOLF.",
     signIn: "Войти с Passkey",
@@ -79,6 +83,8 @@ const copy = {
   },
   lv: {
     account: "Mans konts",
+    accountTitle: "TOLF konts",
+    chooseSignIn: "Ienākt",
     signInTitle: "Pieteikšanās TOLF",
     signInDescription: "Izmantojiet Passkey, lai piekļūtu savam TOLF kontam.",
     signIn: "Pieteikties ar Passkey",
@@ -289,9 +295,14 @@ if (!["en", "ru", "lv"].includes(language)) {
   language = browser.startsWith("ru") ? "ru" : browser.startsWith("lv") ? "lv" : "en";
 }
 
-let currentMode = ["signin", "signup", "recover"].includes(requestedMode)
-  ? requestedMode
-  : "signin";
+// Only the project header starts with a choice. Direct setup links already have an intent.
+const accountChoice = landing === "home" && url.searchParams.get("from") === "project"
+  && !location.pathname.includes("/welcome-preview/") ? document.getElementById("accountChoice") : null;
+const modeButtons = accountChoice ? accountChoice.querySelectorAll("[data-account-mode]") : [];
+if (accountChoice) accountChoice.closest(".auth-card").classList.add("project-account");
+const allowedModes = ["signin", "signup", "recover"];
+if (accountChoice) allowedModes.push("choose");
+let currentMode = allowedModes.includes(requestedMode) ? requestedMode : "signin";
 let recoverReturnMode = "signin";
 
 function text(key) {
@@ -333,6 +344,7 @@ function setLanguage(nextLanguage) {
   if (!["en", "ru", "lv"].includes(nextLanguage)) return;
   language = nextLanguage;
   document.documentElement.lang = language;
+  if (accountChoice) document.title = text("accountTitle");
   updateTelegramLink();
   const tg=document.getElementById('telegramLogin');
   if(tg)tg.textContent=({ru:'Войти через Telegram',en:'Sign in with Telegram',lv:'Pierakstīties ar Telegram'})[language];
@@ -362,6 +374,12 @@ function setLanguage(nextLanguage) {
 
 function setMode(mode, updateUrl = true) {
   currentMode = mode;
+  if (accountChoice) {
+    accountChoice.hidden = mode === "recover" || mode === "recovery";
+    for (const button of modeButtons) {
+      button.setAttribute("aria-pressed", String(mode === button.dataset.accountMode));
+    }
+  }
   updateTelegramLink();
   Object.entries(panels).forEach(([key, panel]) => {
     panel.classList.toggle("hidden", key !== mode);
@@ -373,7 +391,7 @@ function setMode(mode, updateUrl = true) {
     history.replaceState(null, "", nextUrl.pathname + nextUrl.search);
   }
 
-  if (mode === "signup") requestAnimationFrame(() => (authMethod === "password" ? document.getElementById("signupUsername") : passkeyName).focus());
+  if (mode === "signup" && !accountChoice) requestAnimationFrame(() => (authMethod === "password" ? document.getElementById("signupUsername") : passkeyName).focus());
   if (mode === "recover") requestAnimationFrame(() => recoveryCode.focus());
 }
 
@@ -467,6 +485,15 @@ signInButton.addEventListener("click", async () => {
     setBusy(false);
   }
 });
+
+for (const button of modeButtons) {
+  button.addEventListener("click", () => {
+    if (busy || accountChoice.hidden || button.dataset.accountMode === currentMode) return;
+    setMessage("signInMessage");
+    setMessage("signupMessage");
+    setMode(button.dataset.accountMode);
+  });
+}
 
 goSignupButton.addEventListener("click", () => {
   setMessage("signInMessage");
@@ -610,6 +637,7 @@ Object.entries(langButtons).forEach(([lang, button]) => {
 // No account passwords or recovery codes are stored in browser storage.
 let authMethod = 'passkey';
 let passwordReady = false;
+let preferPassword = Boolean(accountChoice && url.searchParams.get("method") !== "passkey");
 let busy = false;
 let savedCredentials = null;
 const credentialsSaved = document.getElementById('credentialsSaved');
@@ -627,7 +655,9 @@ function updateMethod() {
 }
 document.querySelectorAll('[data-auth-method]').forEach(button => {
   button.addEventListener('click', () => {
-    if (busy || !passwordReady) return;
+    if (busy) return;
+    if (button.dataset.authMethod === "passkey") preferPassword = false;
+    if (!passwordReady) return;
     authMethod = button.dataset.authMethod;
     updateMethod();
     ['signInMessage','signupMessage','recoverMessage'].forEach(id => setMessage(id));
@@ -726,6 +756,10 @@ async function checkPasswordCapability() {
     const result = await apiRequest('/password/capabilities', {method:'GET', signal:AbortSignal.timeout(8000)});
     passwordReady = result?.version === 1;
   } catch { passwordReady = false; }
+  if (passwordReady && preferPassword && !busy) {
+    authMethod = "password";
+    updateMethod();
+  }
   document.querySelectorAll('[data-method-selector]').forEach(element => element.classList.toggle('hidden', !passwordReady));
 }
 

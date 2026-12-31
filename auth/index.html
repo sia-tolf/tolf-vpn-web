@@ -12,12 +12,12 @@
   <script defer src="../js/webauthn.js?v=auth-20260917-1"></script>
   <meta name="referrer" content="no-referrer">
   <script defer src="/auth/return.js?v=20261231-1"></script>
-<script defer src="auth.js?v=20261231-shared"></script>
+<script defer src="auth.js?v=20261231-choice"></script>
 <link rel="stylesheet" href="../tolf-buttons.20260917-3.css">
 <script defer src="../tolf-wordmark.20260917-3.js"></script>
 <link rel="stylesheet" href="../tolf-header.20260919-1.css?v=languages-2">
-<link rel="stylesheet" href="/css/return-control.css?v=20261005-header-match"><script defer src="/js/return-control.js?v=20261005"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261213-detail"></script><link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"><script defer src="/js/agreement.js?v=lv-en"></script><link rel="stylesheet" href="/auth/entry.css?v=1">
-<script defer src="/auth/entry.js?v=2"></script>
+<link rel="stylesheet" href="/css/return-control.css?v=20261005-header-match"><script defer src="/js/return-control.js?v=20261005"></script><link rel="stylesheet" href="/css/visits.css?v=20261026-2"><script defer src="/js/visits.js?v=20261213-detail"></script><link rel="stylesheet" href="/segmented-controls.css?v=20261127-selected-hover"><script defer src="/js/agreement.js?v=lv-en"></script><link rel="stylesheet" href="/auth/entry.css?v=2">
+<script defer src="/auth/entry.js?v=3"></script>
 </head>
 <body>
   <header class="topbar">
@@ -35,7 +35,15 @@
     <section class="auth-card" aria-live="polite">
       <p class="eyebrow" data-i18n="account">My account</p>
 
-      <section id="signInPanel" class="panel">
+      <div id="accountChoice" hidden>
+        <h1 id="accountTitle" data-i18n="accountTitle">TOLF account</h1>
+        <div class="account-switch" role="group" aria-labelledby="accountTitle">
+          <button type="button" data-account-mode="signin" aria-controls="signInPanel" aria-pressed="false" data-i18n="chooseSignIn">Sign in</button>
+          <button type="button" data-account-mode="signup" aria-controls="signupPanel" aria-pressed="false" data-i18n="createAccount">Create account</button>
+        </div>
+      </div>
+
+      <section id="signInPanel" class="panel hidden">
         <h1 data-i18n="signInTitle">Sign in to TOLF</h1>
         <p class="description" data-i18n="signInDescription">Use your Passkey to access your TOLF account.</p>
         <div class="auth-methods hidden" data-method-selector role="group" aria-label="Sign-in method">

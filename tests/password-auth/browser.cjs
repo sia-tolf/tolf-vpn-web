@@ -33,6 +33,32 @@ const root=path.resolve(__dirname,'../..');
     else {status=404;}
     await route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(body)});
    });
+   // Homepage entry asks for one intent before displaying any form.
+   await page.goto(base+'/auth/?mode=choose&next=home&from=project&method=password&lang='+lang);
+   const choice=page.locator('#accountChoice');
+   const signIn=choice.locator('[data-account-mode="signin"]');
+   const register=choice.locator('[data-account-mode="signup"]');
+   await choice.waitFor({state:'visible'});
+   assert.equal(await choice.locator('button:visible').count(),2);
+   assert.equal(await choice.locator('[aria-pressed=true]').count(),0);
+   assert.equal(await page.locator('.panel:visible, .auth-card input:visible').count(),0);
+   await signIn.click();
+   await page.locator('#passwordLoginForm').waitFor({state:'visible'});
+   assert.equal(await page.locator('#signInPanel [data-method-selector] > :visible').count(),3);
+   assert.equal(await signIn.getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#goSignupButton').isVisible(),false);
+   await register.click();
+   assert.equal(await page.locator('#passwordSignupForm').isVisible(),true);
+   assert.equal(await page.locator('#acceptAgreement').isVisible(),true);
+   assert.equal(await page.locator('#signInPanel, #signupBackButton, #existingTelegramLogin').filter({visible:true}).count(),0);
+   assert.equal(await register.getAttribute('aria-pressed'),'true');
+   assert.equal(new URL(page.url()).searchParams.get('mode'),'signup');
+   await signIn.click();
+   await page.locator('#goRecoverButton').click();
+   assert.equal(await choice.isVisible(),false);
+   await page.locator('#recoverBackButton').click();
+   assert.equal(await signIn.getAttribute('aria-pressed'),'true');
+   assert.equal(sent.length,0);
    await page.goto(base+'/auth/?mode=signup&lang='+lang+'&next=quick');
    for(const target of ['en','lv','ru',lang]) {
     await page.locator('#lang'+target[0].toUpperCase()+target.slice(1)).click();
