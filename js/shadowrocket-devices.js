@@ -7,8 +7,7 @@ ru:{
  details:'Показать реквизиты подключения',closeDetails:'Скрыть реквизиты подключения',active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
  user:'Логин',show:'Показать',hide:'Скрыть',copy:'Копировать',done:'Скопировано',
  private:'Сохрани файл в надёжном месте. В нём есть пароль.',
- install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Загрузить',rotate:'Сменить пароль',revoke:'Отозвать доступ',
- askRotate:'Сменить пароль AnyConnect? После синхронизации установи новую конфигурацию. Старый файл перестанет работать.',
+ install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Загрузить',revoke:'Отозвать доступ',
  askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
  wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.',nocopy:'Выдели и скопируй значение вручную.'
 },
@@ -18,8 +17,7 @@ en:{
  details:'Show connection details',closeDetails:'Hide connection details',active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
  user:'Username',show:'Show',hide:'Hide',copy:'Copy',done:'Copied',
  private:'Save the file securely. It contains your password.',
- install:'Install in Shadowrocket',link:'Prepare installation',download:'Download',rotate:'Change password',revoke:'Revoke access',
- askRotate:'Change the AnyConnect password? After synchronization, install the new configuration. The old file will stop working.',
+ install:'Install in Shadowrocket',link:'Prepare installation',download:'Download',revoke:'Revoke access',
  askRevoke:'Revoke access for this device only? Its connection will be closed.',
  wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.',nocopy:'Select and copy the value manually.'
 },
@@ -29,8 +27,7 @@ lv:{
  details:'Rādīt savienojuma datus',closeDetails:'Paslēpt savienojuma datus',active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
  user:'Lietotājvārds',show:'Rādīt',hide:'Slēpt',copy:'Kopēt',done:'Nokopēts',
  private:'Glabā failu drošā vietā. Tajā ir parole.',
- install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt',rotate:'Mainīt paroli',revoke:'Atsaukt piekļuvi',
- askRotate:'Vai mainīt šīs AnyConnect paroli? Pēc sinhronizācijas instalē jauno konfigurāciju. Vecais fails vairs nedarbosies.',
+ install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt',revoke:'Atsaukt piekļuvi',
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
  wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
 }};
@@ -156,7 +153,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
     return suffix?loginBase+'.'+suffix:'';
   }
   function mutate(action,r){
-    if(r&&!window.confirm(titleFor(r)+'\n\n'+t(action==='rotate'?'askRotate':'askRevoke')))return;
+    if(r&&!window.confirm(titleFor(r)+'\n\n'+t('askRevoke')))return;
     const username=deviceLogin();
     if(action==='create'&&(!draft.trim()||!loginBase||!username||username.length>32)){
       status('invalid');ui.input.focus();return;
@@ -170,10 +167,10 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
       const device=answer.device;
       operation.id=device.id;operation.revision=device.revision;
       rows=rows.filter(old=>old.id!==device.id).concat(device);
-      if(action!=='revoke')secrets.set(keyOf(device),answer.password);
+      if(action==='create')secrets.set(keyOf(device),answer.password);
       deadline=Date.now()+150000;
       await refresh(gen,true);
-    },({create:'access',rotate:'settings',revoke:'revoke'})[action]);
+    },action==='create'?'access':'revoke');
   }
   const paths={
     copy:'M9 10a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1Z M15 6V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2',
@@ -248,7 +245,6 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
       box.append(actions);
     }
     const manage=el('div','sr-actions sr-d-manage');
-    if(r.state==='active')manage.append(btn('rotate',()=>mutate('rotate',r)));
     manage.append(btn('revoke',()=>mutate('revoke',r),'secondary sr-d-revoke'));
     box.append(manage,details);return box;
   }

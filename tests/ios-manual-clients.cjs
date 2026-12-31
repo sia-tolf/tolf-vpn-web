@@ -26,6 +26,12 @@ async function fixture({pilot=false,deviceState='pending',existing=false,country
    if(path==='/password/account')return {enabled:Boolean(login),username:login,shadowDevices:pilot};
    if(pilot&&path==='/oc/shadowrocket/devices'){
      if(!body)return {enabled:true,displayName:'Test Owner',devices:pilotRows};
+     if(body.action==='revoke'){
+       const [device]=pilotRows;
+       assert.deepEqual(body,{action:'revoke',id:device.id,revision:device.revision});
+       pilotRows=[];
+       return {device:{...device,state:'revoking',revision:device.revision+1}};
+     }
      assert.equal(body.action,'create');
      pilotRows=[{id:'test',state:deviceState,revision:1,label:body.label,username:body.username,spb:'tolf-oc-'+'3'.repeat(32)}];
      return {device:pilotRows[0],password:'Aa12'.repeat(4)};
@@ -226,6 +232,24 @@ if(require.main===module)(async()=>{
   assert.equal(dev.files.length,1);
   assert.equal(dev.files[0].name,config.name);
   assert.equal(await dev.files[0].text(),await config.text());
+  const devices=dev.q('srDevices');
+  for(const [lang,revoke] of [['en','Revoke access'],['lv','Atsaukt piekļuvi'],['ru','Отозвать доступ']]){
+   dev.d.documentElement.lang=lang;await dev.settle();
+   assert.deepEqual([...devices.querySelectorAll('article .sr-d-manage button')].map(b=>b.textContent),[revoke]);
+  }
+  const revoke=devices.querySelector('.sr-d-revoke');
+  dev.w.confirm=()=>false;
+  revoke.click();await dev.settle();
+  assert.equal(dev.calls.filter(c=>c.body?.action==='revoke').length,0);
+  assert(devices.contains(revoke));
+  dev.w.confirm=()=>true;
+  revoke.click();await dev.settle();
+  assert.equal(devices.querySelector('article'),null);
+  const next=devices.querySelector('form input');
+  next.value='iPad';next.dispatchEvent(new dev.w.Event('input'));
+  devices.querySelector('form button').click();await dev.settle();
+  assert(devices.querySelector('article .sr-d-revoke'));
+  assert.deepEqual(dev.calls.filter(c=>c.path==='/oc/shadowrocket/devices'&&c.body).map(c=>c.body.action),['create','revoke','create']);
  }finally{dev.w.close();}
  console.log('PASS: Shadowrocket device file sharing, cancellation and download fallback');
  console.log('PASS: iOS card order, protocol-free manual entry, existing controls, new/existing credentials, validation, local downloads, four-server import, explicit password fallback, platform resets and secret cleanup');
