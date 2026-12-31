@@ -27,7 +27,7 @@ function fixture() {
       classList:{add(v){elements[id].classes.add(v);},remove(v){elements[id].classes.delete(v);}},
       addEventListener(k,v){this.listeners[k]=v;}};
   }
-  const c = {document:{getElementById:el,addEventListener(){},hidden:false},
+  const c = {URL, URLSearchParams, currentLanguage:'ru', document:{getElementById:el,addEventListener(){},hidden:false},
     window:{addEventListener(){}},t:k=>k, applyServerAccess(){},showVpn(){c.shown++;},
     showSignedOut(){c.signedOut++;}, updateInvitationAccount:async()=>{},shown:0,signedOut:0};
   for(const id of ['createAccountButton','cancelRegisterButton','signedOutMainActions','signedOutMessage',
@@ -58,4 +58,24 @@ test('concurrent loads are deduplicated and invitations do not block loading', a
   c.updateInvitationAccount=()=>new Promise(()=>{});
   const first=c.loadAccount(); await c.loadAccount(); assert.equal(calls,1);
   finish({vpn:{configured:true}}); await first; assert.equal(c.shown,1);
+});
+
+test('expired setup sessions return to sign-in while preserving the requested client', async()=>{
+  const {c}=fixture();
+  let redirect;
+  c.window.location={pathname:'/my-vpn/',search:'?mode=manual&client=shadowrocket',replace:href=>{ redirect=href; }};
+  c.apiRequest=async()=>{throw Object.assign(new Error(),{status:401});};
+  await c.loadAccount();
+  const url=new URL(redirect,'https://vpn.tolf.is/');
+  assert.equal(url.pathname,'/auth/');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{mode:'signin',next:'vpn',from:'vpn',lang:'ru',client:'shadowrocket'});
+  assert.equal(c.signedOut,0);
+});
+test('pending invitations remain available when signing in is required',async()=>{
+  const {c}=fixture();
+  c.window.location={pathname:'/my-vpn/',search:'',replace:()=>assert.fail('unexpected redirect')};
+  c.vpnInvitation='a'.repeat(43);
+  c.apiRequest=async()=>{throw Object.assign(new Error(),{status:401});};
+  await c.loadAccount();
+  assert.equal(c.signedOut,1);
 });

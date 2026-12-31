@@ -79,16 +79,18 @@ async function loadAccount() {
     Promise.resolve().then(() => updateInvitationAccount(data)).catch(() => {});
   } catch (error) {
     if (error.status === 401) {
-      const entry = new URL(location.href);
-      const linking = (typeof vpnInvitation !== 'undefined' && vpnInvitation) ||
-        (typeof invitationMessageKey !== 'undefined' && invitationMessageKey) || entry.searchParams.get('link') === 'existing';
-      if (entry.pathname.startsWith('/my-vpn/') && !linking && !entry.searchParams.has('action')) {
-        const query = new URLSearchParams({mode:'signin', next:'vpn', from:'vpn', lang:currentLanguage});
-        if (entry.searchParams.get('client') === 'shadowrocket') query.set('client','shadowrocket');
-        const device = entry.searchParams.get('ocDevice');
-        if (/^[A-Za-z0-9_-]{1,128}$/.test(device || '')) query.set('ocDevice',device);
-        window.location.replace('/auth/?' + query);
-        return;
+      if (window.location?.pathname?.startsWith('/my-vpn/')) {
+        const params = new URLSearchParams(window.location.search);
+        const linking = (typeof vpnInvitation !== 'undefined' && vpnInvitation) ||
+          (typeof invitationMessageKey !== 'undefined' && invitationMessageKey) || params.get('link') === 'existing';
+        if (!linking && !['signup','signin'].includes(params.get('action'))) {
+          const query = new URLSearchParams({mode:'signin', next:'vpn', from:'vpn', lang:currentLanguage});
+          if (params.get('client') === 'shadowrocket') query.set('client','shadowrocket');
+          const device = params.get('ocDevice');
+          if (/^[A-Za-z0-9_-]{1,128}$/.test(device || '')) query.set('ocDevice',device);
+          window.location.replace('/auth/?' + query);
+          return;
+        }
       }
       showSignedOut();
       handleEntryAction();
