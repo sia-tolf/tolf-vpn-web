@@ -18,11 +18,18 @@ function assertRuRoute(content,route) {
     lines.filter(line=>line.startsWith('DOMAIN-SUFFIX,'+suffix+',')),['DOMAIN-SUFFIX,'+suffix+','+route]);
   assert.deepEqual(lines.filter(line=>line.startsWith('DOMAIN-SET,')),
     [1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,'+route));
-  assert(lines.includes('FINAL,TOLF'));
+  assert(lines.includes('FINAL,TOLF_Riga'));assert(lines.includes('GEOIP,US,TOLF_New_York'));
 }
 (async()=>{
   for(const country of ['RU','LV','US',null]) {
     const f=await open({country});
+    assert(!f.q('srKeepCountries').checked&&f.q('srRegionOptions').hidden);
+    assert.match(f.q('srAutoRoute').textContent,/Нью-Йорк.*Ригу/);
+    const test=await download(f);
+    assert(!test.includes('Moscow_First')&&!test.includes('RU-1.txt'));
+    assert(test.includes('GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga'));
+    f.q('srBack').click();
+    check(f,'srKeepCountries',true);
     assert.equal(f.q('srDirectRuRecommended').hidden,country!=='RU');
     assert.equal(f.q('srDirectLvRecommended').hidden,country!=='LV');
     assert.equal(f.q('srDirectHint').hidden,!['RU','LV'].includes(country));
@@ -32,9 +39,10 @@ function assertRuRoute(content,route) {
   }
   const f=await open({country:'LV',directPreferences:['RU']});
   assert(f.q('srDirectRu').checked&&!f.q('srDirectLv').checked,'Saved preference beats a changed IP suggestion');
-  check(f,'srDirectLv',true);
+  assert(!f.q('srKeepCountries').checked,'Old preferences cannot silently enable regional routes');
+  check(f,'srKeepCountries',true);check(f,'srDirectLv',true);
   const stored=f.w.localStorage.getItem('tolfShadowrocketDirect:v1:account-one');
-  assert.deepEqual(JSON.parse(stored),{version:1,countries:['RU','LV']});
+  assert.deepEqual(JSON.parse(stored),{version:1,countries:['RU','LV'],keepCountries:true});
   const content=await download(f);
   assertRuRoute(content,'DIRECT');
   assert(content.includes('DOMAIN-SUFFIX,lv,DIRECT'));
@@ -52,6 +60,7 @@ function assertRuRoute(content,route) {
     const off=await open({country:'RU',directPreferences:lv?['LV']:[]});
     assert(!off.q('srDirectRu').checked,'Saved RU opt-out survives a Russian IP suggestion');
     assert(off.q('srDirectSummary').hidden);
+    check(off,'srKeepCountries',true);
     const config=await download(off);
     assertRuRoute(config,'Moscow_First');
     assert.equal(config.includes('DOMAIN-SUFFIX,lv,DIRECT'),lv);
@@ -61,7 +70,8 @@ function assertRuRoute(content,route) {
   }
   const device=await open({pilot:true,deviceState:'active'});
   assert(device.q('srDevices').contains(device.q('srDirectSettings')));
-  assert.equal(device.q('srDirectSettings').querySelectorAll('input,select').length,2);
+  assert.equal(device.q('srDirectSettings').querySelectorAll('input,select').length,3);
+  check(device,'srKeepCountries',true);
   for(const [lang,pattern] of [['en',/directly.*unchecked.*Moscow.*Saint Petersburg/],['lv',/tieši.*nav atzīmēta.*Maskavu.*Sanktpēterburgā/]]) {
     device.d.documentElement.lang=lang;await device.settle();
     assert.match(device.q('srDirectRu').closest('label').textContent,pattern);

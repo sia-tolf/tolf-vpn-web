@@ -78,7 +78,7 @@ if(require.main===module)(async()=>{
  assert.equal(q('srManualInstructions').open,false);
  assert.equal(q('srManualInstructions').querySelector('summary').textContent,'Ручная установка файла');
  q('srShareConfig').click();assert.equal(files[1].name,'TOLF Shadowrocket.conf');
- const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/FINAL,TOLF/);
+ const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga/);assert(!text.includes('Moscow_First'));
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  const cards=q('androidManualClients').querySelectorAll('button.ios-manual-client-head');
@@ -127,7 +127,7 @@ if(require.main===module)(async()=>{
  assert(!direct.q('srAdditionalInfo').contains(direct.q('srLinkHelp')));
  assert(direct.q('srAdditionalInfo').contains(direct.q('srDirectHelp')));
  direct.q('srInstalled').checked=true;direct.q('srPassword').value='Personal-Test42';
- direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srDirectLv').checked=true;
+ direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srKeepCountries').click();direct.q('srDirectLv').checked=true;
  direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepare')}));
  await direct.settle();
  assert(!direct.q('srInstallLinkRow').hidden);
@@ -141,7 +141,7 @@ if(require.main===module)(async()=>{
  assert.equal(sharedFile.name,'TOLF Shadowrocket.conf');
  assert.equal(direct.files.length,0,'Use native file sharing when supported');
  assert.equal(direct.q('srInstallLink').getAttribute('href'),'shadowrocket://config/add/https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF%20Shadowrocket.conf');
- assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
+ assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],keepCountries:true,manualPassword:false});
  direct.q('srInstallLink').addEventListener('click',event=>event.preventDefault());
  direct.q('srInstallLink').click();await direct.settle();
  assert(direct.q('srInstallLink').hidden);
@@ -166,7 +166,7 @@ if(require.main===module)(async()=>{
  assert(!direct.q('srInstallLink').hidden&&direct.q('srRenewInstallLink').hidden);
  assert.match(direct.q('srInstallLink').getAttribute('href'),new RegExp('/'+'B'.repeat(43)+'/'));
  assert.equal(direct.calls.filter(item=>item.path==='/password/verify').length,2);
- assert.deepEqual(direct.calls.filter(item=>item.path==='/password/verify').at(-1).body.shadowrocketInstall,{directCountries:['LV'],manualPassword:false});
+ assert.deepEqual(direct.calls.filter(item=>item.path==='/password/verify').at(-1).body.shadowrocketInstall,{directCountries:['LV'],keepCountries:true,manualPassword:false});
  const originalNow=direct.w.Date.now;
  direct.w.Date.now=()=>originalNow()+301000;
  direct.d.documentElement.lang='ru';await direct.settle();

@@ -55,6 +55,8 @@ body.ios-manual-setup .ios-manual-client-body > #iosManualShared > .vpn-entry-fi
 }
 
 #shadowrocketSetup .sr-direct-settings { min-width:0;margin:4px 0;padding:12px 0 0;border:0;border-top:1px solid var(--border); }
+#shadowrocketSetup #srAutoRoute { margin:2px 0 6px;line-height:1.45;color:var(--text); }
+#shadowrocketSetup .sr-direct-settings .sr-regional { min-height:32px;margin:6px 0 0; }
 #shadowrocketSetup .sr-direct-settings legend { padding:0 8px 0 0;color:var(--text);font-size:15px;font-weight:600; }
 #shadowrocketSetup .sr-direct-option { align-items:flex-start;min-height:48px;margin:8px 0;cursor:pointer; }
 #shadowrocketSetup .sr-direct-option input { margin:3px 0 0;accent-color:var(--tolf-blue); }
@@ -63,7 +65,7 @@ body.ios-manual-setup .ios-manual-client-body > #iosManualShared > .vpn-entry-fi
 #shadowrocketSetup .sr-direct-badge { display:inline-block;padding:1px 6px;border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:11px;vertical-align:middle; }
 
 @media (min-width: 760px) {
- #shadowrocketSetup .sr-direct-settings { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px; }
+ #shadowrocketSetup #srRegionOptions:not([hidden]) { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px; }
 }
 
 .ike-bundle-options {margin:12px 0;}

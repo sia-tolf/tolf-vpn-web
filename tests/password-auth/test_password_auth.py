@@ -63,14 +63,14 @@ class PasswordTests(unittest.TestCase):
         for countries in ([], ['LV'], ['RU'], ['LV', 'RU']):
             with self.subTest(countries=countries):
                 text = mod.shadowrocket_content('test-user', '', {
-                    'directCountries': countries, 'manualPassword': True})
+                    'directCountries': countries, 'keepCountries': True, 'manualPassword': True})
                 lines = text.splitlines()
                 for marker in slots:
                     self.assertEqual(lines.count(marker), 1)
                 for start, end in (slots[:2], slots[2:]):
                     self.assertEqual(lines.index(start) + 1, lines.index(end))
                 order = ['[Proxy]', *slots[:2], '[Proxy Group]', '[Rule]',
-                         'IP-CIDR,10.254.0.53/32,TOLF,no-resolve', *slots[2:],
+                         'IP-CIDR,10.254.0.53/32,TOLF_Riga,no-resolve', *slots[2:],
                          'DOMAIN-SUFFIX,lan,DIRECT', 'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve',
                          'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
                          'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve']
@@ -80,16 +80,31 @@ class PasswordTests(unittest.TestCase):
                 self.assertEqual([x for x in lines if x.startswith('DOMAIN-SET,')], sets)
                 self.assertEqual([x for x in lines if x.startswith(('DOMAIN-SUFFIX,ru,', 'DOMAIN-SUFFIX,su,', 'DOMAIN-SUFFIX,xn--p1ai,'))], suffixes)
                 self.assertEqual([x.split(', url=')[0] for x in lines if x.startswith('Moscow_First = ')],
-                                 ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg'])
-                order.extend(suffixes + sets + ['FINAL,TOLF', '[Host]'])
+                                 [] if 'RU' in countries else ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg'])
+                order.extend(['DOMAIN-SUFFIX,gov,TOLF_New_York'] + suffixes + sets + ['GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga', '[Host]'])
                 indices = [lines.index(item) for item in order]
                 self.assertEqual(indices, sorted(indices))
-                self.assertEqual(lines.count('FINAL,TOLF'), 1)
+                self.assertEqual(lines.count('FINAL,TOLF_Riga'), 1)
                 self.assertEqual('DOMAIN-SUFFIX,lv,DIRECT' in lines, 'LV' in countries)
+
+    def test_shadowrocket_default(self):
+        for manual in (False, True):
+            text = mod.shadowrocket_content('test-user', PASS, {'manualPassword':manual,'directCountries':[]})
+            self.assertIn('oc-us.tolf.is, 4443,', text)
+            self.assertNotIn('oc-us-moscow', text)
+            rules = text.split('[Rule]')[1]
+            self.assertIn('DOMAIN-SUFFIX,chase.com,TOLF_New_York', rules)
+            self.assertIn('DOMAIN-SUFFIX,mil,TOLF_New_York', rules)
+            self.assertIn('GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga', rules)
+            self.assertNotIn('Moscow',rules)
+            self.assertNotIn('google.com,',rules)
+            self.assertEqual(PASS in text, not manual)
+        with self.assertRaises(HTTPException):
+            mod.shadowrocket_content('test-user', PASS, {'manualPassword':False,'directCountries':[],'keepCountries':'no'})
 
     def test_shadowrocket_one_time_download(self):
         self.register()
-        options = {'directCountries':['RU','LV'], 'manualPassword':False}
+        options = {'directCountries':['RU','LV'], 'manualPassword':False, 'keepCountries':True}
         result = self.post('verify', {'password':PASS, 'shadowrocketInstall':options}).json()
         self.assertEqual(result['shadowrocketInstallExpiresIn'], 300)
         url = result['shadowrocketInstallUrl']
@@ -101,7 +116,7 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store',response.headers['cache-control'])
         expected = subprocess.check_output(['node','-e',
-            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lena-work','Personal-Test42',false,['RU','LV']));"],cwd=ROOT,text=True)
+            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lena-work','Personal-Test42',false,['RU','LV'],true));"],cwd=ROOT,text=True)
         self.assertEqual(response.text,expected)
         self.assertEqual(guest.get(url).status_code,404)
 

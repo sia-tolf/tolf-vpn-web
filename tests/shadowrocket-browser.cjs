@@ -17,7 +17,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const origin='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
  try{
   for(const [width,lang,colorScheme] of [[320,'ru','light'],[375,'ru','light'],[390,'lv','light'],[1024,'en','light'],[390,'ru','dark']]){
    const context=await browser.newContext({viewport:{width,height:1000},colorScheme,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
@@ -33,6 +33,7 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await reference.screenshot({path:'/tmp/tolf-shadowrocket-reference-'+width+'-'+colorScheme+'.png',fullPage:true});
    const page=await context.newPage(),errors=[],unknown=new Set();let login=null;
    const buttonAudit=[];
+   let deviceMode=false,devices=[],routingPayload=null;
    const auditButtons=async phase=>buttonAudit.push({phase,buttons:await page.locator('#quickSetupCard').evaluate(root=>{
     const appearance=el=>{const css=getComputedStyle(el);return Object.fromEntries(['backgroundColor','borderTopColor','color','opacity','borderTopWidth','borderRadius','fontSize','fontWeight','minHeight'].map(key=>[key,css[key]]));};
     return [...root.querySelectorAll('button,a.button-link')].map(el=>{
@@ -65,7 +66,16 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
      case '/vpn/capabilities':data={mobileIkev2NewYork:true,servers:['riga','moscow','us']};break;
      case '/entry-point-recommendation':data={entryPoint:'moscow'};break;
      case '/password/capabilities':data={version:1,verifyAccountPassword:true,createOnly:true,shadowrocketInstall:true};break;
-     case '/password/account':data={enabled:Boolean(login),username:login};break;
+     case '/password/account':data={enabled:Boolean(login),username:login,shadowDevices:deviceMode};break;
+     case '/oc/shadowrocket/devices':
+       if(payload.action==='create'){
+        devices=[{id:'sample',state:'active',revision:1,label:payload.label,username:payload.username,spb:'tolf-oc-'+'3'.repeat(32)}];
+        data={device:{...devices[0],state:'pending'},password:'Test_only_2026'};
+       }else if(payload.action==='link'){
+        routingPayload=payload;
+        data={url:'https://config.tolf.is/shadowrocket-install/'+'A'.repeat(43)+'/TOLF%20Shadowrocket.conf',expiresIn:300};
+       }else data={enabled:true,devices};
+       break;
      case '/password/set':assert.equal(payload.createOnly,true);login=payload.username;data={username:login};break;
      case '/password/verify':assert.equal(payload.password,'Test_only_2026');data={username:login,shadowrocketInstallUrl:'https://config.tolf.is/shadowrocket-install/'+'A'.repeat(43)+'/TOLF%20Shadowrocket.conf',shadowrocketInstallExpiresIn:300};break;
      default:unknown.add(url.pathname);status=404;data={detail:'test_endpoint_not_required'};
@@ -137,6 +147,11 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    await page.screenshot({path:'/tmp/tolf-shadowrocket-password-visible-'+width+'-'+colorScheme+'.png',fullPage:true});
    await page.locator('#srPasswordToggle').click();
    await auditButtons('shadowrocket-settings');
+   assert.equal(await page.locator('#srKeepCountries').isChecked(),false);
+   assert.equal(await page.locator('#srRegionOptions').isVisible(),false);
+   assert.match(await page.locator('#srAutoRoute').innerText(),/Нью-Йорк|New York|Ņujork/);
+   await page.locator('#srKeepCountries').check();
+   assert.equal(await page.locator('#srRegionOptions').isVisible(),true);
    assert.equal(await page.locator('#srDirectRu').isChecked(),false,'Country hint must not enable a bypass');
    assert.equal(await page.locator('#srDirectLv').isChecked(),false,'Country hint is optional');
    await page.locator(width===390?'#srDirectLvRecommended':'#srDirectRuRecommended').waitFor({state:'visible'});
@@ -188,7 +203,38 @@ const http=require('node:http'),fs=require('node:fs'),fsp=require('node:fs/promi
    const downloadPromise=page.waitForEvent('download');await page.locator('#srShareConfig').click();const download=await downloadPromise;
    assert.equal(download.suggestedFilename(),'TOLF Shadowrocket.conf');const content=fs.readFileSync(await download.path(),'utf8');assert.equal((content.match(/password=Test_only_2026/g)||[]).length,4);
    for(const suffix of ['ru','su','xn--p1ai','lv']) {
-    const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('FINAL,TOLF'));
+    const rule='DOMAIN-SUFFIX,'+suffix+',DIRECT';assert(content.includes(rule));assert(content.indexOf(rule)<content.indexOf('GEOIP,US,TOLF_New_York'));assert(content.includes('FINAL,TOLF_Riga'));
+   }
+   if(width===1024||width===320){
+    deviceMode=true;
+    await page.evaluate(()=>localStorage.removeItem('tolfShadowrocketDirect:v1:test-only-account'));
+    const oldPath=width===1024?'editor.html':'';
+    await page.goto(origin+'/shadowrocket-preview/'+oldPath+'?lang=ru&v=4#google.com');
+    await page.waitForURL(/client=shadowrocket/);
+    await page.locator('#srDevices form input').first().waitFor({state:'visible',timeout:8500});
+    assert.equal(new URL(page.url()).pathname,'/');
+    assert.equal(await page.locator('#srKeepCountries').isChecked(),false);
+    assert.equal(await page.locator('#srRegionOptions').isVisible(),false);
+    assert.equal(await page.locator('#demo,#workspace').count(),0);
+    await page.locator('#srDevices form input').first().fill('iPad');
+    await page.locator('#srDevices form button').click();
+    await page.locator('#srDevices article a[href^="shadowrocket:"]').waitFor({state:'visible',timeout:8500});
+    assert.equal(routingPayload.keepCountries,false);
+    assert.deepEqual(routingPayload.directCountries,[]);
+    await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:undefined}));
+    page.once('dialog',dialog=>dialog.accept());
+    const dl=page.waitForEvent('download',{timeout:8500});
+    await page.locator('#srDevices article .sr-actions:not(.sr-d-manage) button.secondary').click();
+    const out=fs.readFileSync(await (await dl).path(),'utf8');
+    assert.match(out,/oc-us\.tolf\.is, 4443/);
+    assert.match(out,/GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga/);
+    assert(!out.includes('Moscow_First')&&!out.includes('/RU-1.txt'));
+    assert.equal(out.split('user=tolf-oc-'+'3'.repeat(32)+',').length,2);
+    await page.locator('#srKeepCountries').check();
+    assert.equal(await page.locator('#srDevices article a[href^="shadowrocket:"]').count(),0);
+    await page.locator('#srDevices article .sr-actions:not(.sr-d-manage) button.primary').click();
+    await page.locator('#srDevices article a[href^="shadowrocket:"]').waitFor({state:'visible',timeout:8500});
+    assert.equal(routingPayload.keepCountries,true);
    }
    for(const platform of ['Android','Windows']){
     await page.locator('#platform'+platform).click();

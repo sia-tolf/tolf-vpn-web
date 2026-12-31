@@ -34,13 +34,13 @@ lv:{
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
  wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.',nocopy:'Atlasi un nokopē vērtību manuāli.'
 }};
-function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries){
+function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRouting){
   const path='/oc/shadowrocket/devices';
   const t=k=>(srTexts[document.documentElement.lang]||srTexts.en)[k];
   const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;};
   const btn=(key,fn,cls='secondary')=>{const n=el('button',cls,t(key));n.type='button';n.onclick=fn;return n;};
   const note=k=>el('p','sr-note',t(k));
-  let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',direct=[],link=null;
+  let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',routing=null,link=null;
   let displayName='',ui=null,background=false,directVersion=0;
   let loginBase='';
   let polling=0,operation=null;
@@ -61,7 +61,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries)
   const cards=new Map();
   function routesChanged(){
     if(!enabled)return;
-    direct=countries();directVersion++;link=null;render();
+    routing=selectedRouting();directVersion++;link=null;render();
   }
   shared?.addEventListener('change',routesChanged);
   const secrets=new Map();
@@ -78,7 +78,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries)
   }
   function keyOf(r){return r.id+'/'+r.revision;}
   function file(r,pw){
-    const text=TolfShadowrocketConfig.build(r.username,pw,false,direct).split('\n').map(l=>
+    const text=TolfShadowrocketConfig.build(r.username,pw,false,routing.directCountries,routing.keepCountries).split('\n').map(l=>
       l.startsWith('TOLF_Saint_Petersburg = openconnect,')?l.replace('user='+r.username+',','user='+r.spb+','):l
     ).join('\n').replace('Contains your account password.','Contains your VPN password.');
     if(!/^tolf-oc-[0-9a-f]{32}$/.test(r.spb)||text.split('user='+r.spb+',').length!==2||text.split('user='+r.username+',').length!==4)throw Error('template');
@@ -87,7 +87,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries)
   function post(body){return apiRequest(path,{method:'POST',body:JSON.stringify(body),cache:'no-store',timeoutMs:30000});}
   async function prepare(r,pw,gen,ticket=polling){
     const version=directVersion;
-    const res=await post({action:'link',id:r.id,revision:r.revision,password:pw,directCountries:direct});
+    const res=await post({action:'link',id:r.id,revision:r.revision,password:pw,...routing});
     if(gen!==generation||version!==directVersion||ticket!==polling)return;
     const prefix='https://config.tolf.is/shadowrocket-install/';
     if(typeof res.url!=='string'||!res.url.startsWith(prefix)||!res.url.endsWith('/'+encodeURIComponent(TolfShadowrocketConfig.fileName))||
@@ -309,7 +309,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,countries)
   }
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   return {reset,start(login=''){
-    reset();if(!login||typeof login!=='string')return;enabled=true;loginBase=login;direct=countries();legacy.open=false;
+    reset();if(!login||typeof login!=='string')return;enabled=true;loginBase=login;routing=selectedRouting();legacy.open=false;
     legacy.hidden=true;root.hidden=false;reload();
   },visible(v){root.hidden=!enabled||!v;legacy.hidden=!v||enabled;}};
 }

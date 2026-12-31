@@ -50,16 +50,17 @@ password creation from becoming an accidental reset. `/password/verify` checks
 only the authenticated account and leaves credentials and sessions unchanged.
 The verification shares login rate limits and rechecks the session after hashing.
 
-Configuration and optional sign-in text files are assembled locally. Passwords
-are kept only in the current page and cleared on account changes or pagehide.
-The server never stores generated files or plaintext passwords. Three tested
-OpenConnect endpoints use own DNS 10.254.0.53 and the built-in PROXY policy so
-Home controls the selected server. New York uses the Moscow relay.
+Configuration downloads and optional sign-in text are assembled locally.
+The one-time import URL uses the same rules in the API and expires within
+five minutes. The API holds the file in memory during that interval.
+Profiles include four nodes. By default US-listed domains and US IPs use
+a direct New York connection. The remaining IPs and TOLF DNS use Riga.
+See [site routing](README-direct-domains.md) for optional regional settings.
 
 The tested unquoted node syntax is used without guessing password escaping.
 For separators, quotes or whitespace, the user explicitly chooses a file without
 passwords and supplies the password in each server after import. Generated
-24-character passwords use the URL-safe alphabet and support complete import.
+16-character passwords use the URL-safe alphabet and support complete import.
 
 ## Deploy
 
