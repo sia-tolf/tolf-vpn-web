@@ -9,6 +9,9 @@
   .sticky-footer .tolf-visits-settings { min-height:40px }
   .has-footer-menu.menu-open .footer-links { overflow-y:auto; max-height:72svh }
 }
-@media(max-width:700px) {
-  .woot-widget-bubble,.woot--bubble-holder { bottom:calc(58px + env(safe-area-inset-bottom))!important }
+
+@media(min-width:1260px) and (max-width:1359px) {
+  .sticky-footer .footer-inner { padding-inline:16px; gap:12px }
+  .sticky-footer .footer-links { gap:8px }
+  .sticky-footer .footer-links a,.sticky-footer .tolf-visits-settings { font-size:13px }
 }
