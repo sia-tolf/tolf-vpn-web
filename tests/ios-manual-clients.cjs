@@ -238,13 +238,16 @@ if(require.main===module)(async()=>{
    dev.d.documentElement.lang=lang;await dev.settle();
    const card=devices.querySelector('article');
    assert.equal(card.querySelector('details,summary,input,[data-icon]'),null);
-   assert(!card.innerHTML.includes('existing-user.ipad'));
+   assert.equal(card.querySelector('h4').textContent,'Test Owner · iPad (existing-user.ipad)');
+   assert(!card.innerHTML.includes('tolf-oc-'));
    assert(!card.innerHTML.includes('Aa12'.repeat(4)));
    assert.deepEqual([...devices.querySelectorAll('article .sr-d-manage button')].map(b=>b.textContent),[revoke]);
   }
   const revoke=devices.querySelector('.sr-d-revoke');
-  dev.w.confirm=()=>false;
+  let confirmation;
+  dev.w.confirm=message=>{confirmation=message;return false;};
   revoke.click();await dev.settle();
+  assert.equal(confirmation.split('\n')[0],devices.querySelector('article h4').textContent);
   assert.equal(dev.calls.filter(c=>c.body?.action==='revoke').length,0);
   assert(devices.contains(revoke));
   dev.w.confirm=()=>true;

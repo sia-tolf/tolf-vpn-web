@@ -175,7 +175,8 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
   function titleFor(r){
     const norm=s=>s.trim().replace(/\s+/gu,' ').toLowerCase().replace(/ё/g,'е');
     const label=norm(r.label),owner=norm(displayName);
-    return owner&&!label.includes(owner)?displayName+' · '+r.label:r.label;
+    const title=owner&&!label.includes(owner)?displayName+' · '+r.label:r.label;
+    return r.username?title+' ('+r.username+')':title;
   }
   function card(r){
     const box=el('article','sr-d-card'),pw=secrets.get(keyOf(r));
