@@ -10,19 +10,20 @@ const referral = 'abcdefghijklmnopqrstuvwx';
 const value = async locator => (await locator.innerText()).replace(/\s/g, '').replace(',', '.');
 const saved = process.env.PREVIEW_SCREENSHOTS;
 
-async function session(browser, width, height, options={}) {
+async function session(browser, width, height, options={}, publicPage=false) {
  const context = await browser.newContext({viewport:{width,height}, hasTouch:width<1100, ...options});
  const page = await context.newPage();
  page.setDefaultTimeout(4500);
  const failures = [];
  page.on('pageerror', e=>failures.push(e.message));
  page.on('console', m=>{if(/Content Security Policy|Refused to/.test(m.text()))failures.push(m.text())});
+ if(publicPage)await page.addInitScript(()=>localStorage.setItem('tolfAnalyticsExcluded','1'));
  let missing = false;
  await page.route('**/*', route=>{
   const request = route.request(), u = new URL(request.url());
   if(request.method()==='GET' && u.href==='https://api.tolf.is/me' && !page.url().includes('/prices/'))
    return route.fulfill({status:401,headers:{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Credentials':'true'},json:{}});
-  if(request.method()!=='GET'||u.origin!==origin||(!u.pathname.startsWith('/welcome-preview/')&&u.pathname!=='/billing/pricing-curve.js')){
+  if(request.method()!=='GET'||u.origin!==origin||(!publicPage&&!u.pathname.startsWith('/welcome-preview/')&&u.pathname!=='/billing/pricing-curve.js')){
    failures.push(request.method()+' '+u.origin+u.pathname);
    return route.abort();
   }
@@ -57,6 +58,56 @@ const destinations={
  en:[['Russian websites','Moscow, Russia'],['US websites','New York, USA'],['European websites','Riga, Latvia']],
  lv:[['Krievijas vietnes','Maskava, Krievija'],['ASV vietnes','Ņujorka, ASV'],['Eiropas vietnes','Rīga, Latvija']]
 };
+
+// The public VPN page has a separate, two-way animation from the archived preview.
+async function twoWayRoutes(browser){
+ const app=await session(browser,892,783,{reducedMotion:'reduce'},true);
+ const {page,fit}=app;
+ for(const [lang,legend] of Object.entries({
+  ru:['От вас к сайту','От сайта к вам'],
+  en:['To the website','Back to you'],
+  lv:['Uz vietni','No vietnes']
+ })){
+  await page.goto(origin+'/?lang='+lang+'#routing');
+  await page.waitForSelector('#routing-example[open] .fork .arrow');
+  assert.equal(await page.locator('#motion.stopped').count(),1);
+  assert.deepEqual(await page.locator('.route-legend [data-example]').allTextContents(),legend);
+  assert.equal(await page.locator('.fork .arrow').count(),6);
+  for(const [width,height] of [[892,783],[390,844],[320,568]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   await fit('two-way '+lang,true);
+   const aligned=await page.evaluate(()=>{
+    const cards=document.querySelectorAll('.sites .site');
+    return [...document.querySelectorAll('.fork .route')].every((route,i)=>{
+     const card=cards[i].getBoundingClientRect();
+     const [out,back]=[...route.querySelectorAll('.lane')].map(path=>
+      path.getPointAtLength(path.getTotalLength()).matrixTransform(path.getScreenCTM()));
+     return Math.abs(out.x-card.left)<1 && Math.abs(back.x-card.left)<1 &&
+      out.y<back.y && Math.abs((out.y+back.y)/2-(card.top+card.height/2))<1;
+    });
+   });
+   assert.ok(aligned,'Lane alignment '+lang+' '+width);
+  }
+ }
+ const frames=await page.evaluate(async()=>{
+  const xs=()=>[...document.querySelectorAll('.fork .arrow')].map(el=>el.getScreenCTM().e);
+  const tick=()=>new Promise(r=>requestAnimationFrame(r));
+  const motion=document.getElementById('motion');
+  const start=xs();
+  motion.click();
+  await tick();await tick();await tick();
+  motion.click();
+  const stopped=xs();
+  await tick();await tick();
+  return {start,stopped,later:xs()};
+ });
+ assert.ok(frames.stopped.every((x,i)=>i%2 ? x<frames.start[i] : x>frames.start[i]));
+ assert.deepEqual(frames.later,frames.stopped);
+ await page.keyboard.press('Escape');
+ await page.waitForSelector('dialog[open]',{state:'detached'});
+ await app.end();
+}
 
 async function examples(browser){
  for(const [width,height] of [[1280,720],[1366,890],[1024,768],[768,1024],[390,844],[320,568]]){
@@ -220,6 +271,7 @@ async function interactions(browser){
 (async()=>{
  const browser=await chromium.launch({headless:true,...process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}});
  try{
+  await twoWayRoutes(browser);
   await interactions(browser);
   await examples(browser);
   console.log('PASS routing, reduced motion, balance, tariff matching, annual cash comparison, language, layout, navigation and no personal data sent');
