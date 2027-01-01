@@ -14,10 +14,10 @@
   if (!loginMethods || !signupMethods || !loginLink || !signupLink || !otherMethods) return;
 
   // Direct VPN registration still offers the existing-customer shortcuts.
-  // On the project page a single control above both forms handles that choice.
-  const project = Boolean(login.closest('.project-account'));
+  // Header entry uses the switch above both forms for that choice.
+  const hasChoice = Boolean(login.closest('.project-account'));
   let prompt, shortcut;
-  if (!project) {
+  if (!hasChoice) {
     const existing = document.createElement('div');
     existing.className = 'existing-account';
     prompt = document.createElement('span');
@@ -60,7 +60,7 @@
   // that can scroll both Telegram choices out of view before the user sees them.
   signup.tabIndex = -1;
   function showSignupChoices() {
-    if (project || signup.classList.contains('hidden')) return;
+    if (hasChoice || signup.classList.contains('hidden')) return;
     requestAnimationFrame(() => {
       if (signup.classList.contains('hidden')) return;
       const focused = document.activeElement;
@@ -87,7 +87,7 @@
     const [signInLabel, signupLabel, question, other] = labels[lang] || labels.en;
     loginMethods.setAttribute('aria-label', signInLabel);
     signupMethods.setAttribute('aria-label', signupLabel);
-    if (!project) {
+    if (!hasChoice) {
       prompt.textContent = question;
       otherMethods.textContent = other;
     }
@@ -96,7 +96,7 @@
   new MutationObserver(localize).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 
   // Let the existing capability check and method handler select password.
-  if (!project && query.get('method') === 'password') {
+  if (!hasChoice && query.get('method') === 'password') {
     const panel = query.get('mode') === 'signup' ? signup : login;
     const password = panel.querySelector('[data-auth-method="password"]');
     const observer = new MutationObserver(selectPassword);

@@ -59,6 +59,38 @@ const root=path.resolve(__dirname,'../..');
    await page.locator('#recoverBackButton').click();
    assert.equal(await signIn.getAttribute('aria-pressed'),'true');
    assert.equal(sent.length,0);
+   // Follow the public VPN header through the same chooser, keeping its return destination.
+   await page.goto(base+'/?lang='+lang);
+   const overview=page.locator('.benefits');
+   const benefits=await overview.innerText();
+   assert.equal(await overview.locator('a:visible').count(),3);
+   assert.equal(await page.locator('#member-billing-link').isVisible(),false);
+   const entry=new URL(await page.locator('[data-route=account-signin]').getAttribute('href'));
+   assert.equal(entry.pathname,'/auth/');
+   for(const [key,value] of Object.entries({mode:'choose',next:'welcome',from:'vpn',lang}))
+    assert.equal(entry.searchParams.get(key),value);
+   await page.goto(base+entry.pathname+entry.search);
+   await choice.waitFor({state:'visible'});
+   assert.equal(await choice.locator('button:visible').count(),2);
+   assert.equal(await page.locator('.panel:visible, .auth-card input:visible').count(),0);
+   await signIn.click();
+   await page.locator('#passwordLoginForm').waitFor({state:'visible'});
+   assert.equal(await page.locator('#goSignupButton').isVisible(),false);
+   assert.equal(new URL(await page.locator('#telegramLogin').getAttribute('href'),base).searchParams.get('next'),'welcome');
+   await register.click();
+   assert.equal(await page.locator('#passwordSignupForm').isVisible(),true);
+   assert.equal(await page.locator('#signInPanel').isVisible(),false);
+   assert.equal(await page.locator('#backHome').getAttribute('href'),'https://vpn.tolf.is/?lang='+lang);
+   session=true;
+   await page.goto(base+'/?lang='+lang);
+   await page.locator('[data-account-entry].is-signed-in').waitFor();
+   assert.equal(await page.locator('#page-title').innerText(),{ru:'Мой VPN',en:'My VPN',lv:'Mans VPN'}[lang]);
+   assert.equal(await overview.innerText(),benefits);
+   assert.equal(await overview.locator('a:visible').count(),3);
+   assert.equal(await page.locator('[data-prices]:visible').count(),1);
+   assert.equal(await page.locator('#member-billing-link').isVisible(),true);
+   assert.equal(await page.locator('[data-path]:visible').count(),2);
+   session=false;
    await page.goto(base+'/auth/?mode=signup&lang='+lang+'&next=quick');
    for(const target of ['en','lv','ru',lang]) {
     await page.locator('#lang'+target[0].toUpperCase()+target.slice(1)).click();

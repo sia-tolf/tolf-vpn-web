@@ -18,12 +18,12 @@
 <link rel="stylesheet" href="/landing/welcome.css?v=1"><link rel="stylesheet" href="/landing/chrome.css?v=1">
 <link rel="stylesheet" href="/landing/examples.css?v=1">
 <script defer src="/landing/chrome.js?v=1"></script>
-<script defer src="/account-entry.js?v=20270101-cabinet"></script>
-<script defer src="/landing/welcome.js?v=20270101-cabinet"></script>
+<script defer src="/account-entry.js?v=20270101-vpn-entry"></script>
+<script defer src="/landing/welcome.js?v=20270101-vpn-entry"></script>
 <script defer src="/landing/examples.js?v=1"></script>
 <script defer src="/search-metadata.js?v=20261109"></script>
 <link rel="stylesheet" href="/css/visits.css?v=20261026-2">
-<link rel="stylesheet" href="/landing/live.css?v=3">
+<link rel="stylesheet" href="/landing/live.css?v=20270101-vpn-entry">
 <link rel="stylesheet" href="/account-entry.css?v=20261231-1">
 <script defer src="/js/visits.js?v=20261213-detail"></script>
 <script defer src="/landing/support.js?v=1"></script>
@@ -36,7 +36,7 @@
   <div class="top-actions">
    <nav class="languages tolf-language language" aria-label="Язык"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-lang="lv" lang="lv">LV</button></nav>
    <div data-account-entry="vpn">
-    <a class="account-link" data-route="account-signin" href="https://vpn.tolf.is/auth/?mode=signin&amp;method=password&amp;next=welcome&amp;from=vpn&amp;lang=ru"><span class="account-label">Войти</span><span id="client" hidden></span></a>
+    <a class="account-link" data-route="account-signin" href="https://vpn.tolf.is/auth/?mode=choose&amp;method=password&amp;next=welcome&amp;from=vpn&amp;lang=ru"><span class="account-label">Войти</span><span id="client" hidden></span></a>
     <button type="button" class="account-link" id="logout" hidden>Выйти</button>
    </div>
   </div>
@@ -44,7 +44,10 @@
 </header>
 <main class="shell welcome-main">
  <section id="welcome-intro" class="intro" aria-labelledby="page-title">
-  <h1 id="page-title" data-copy="title">VPN без подписки и лишних переключений</h1>
+  <div class="welcome-heading">
+   <h1 id="page-title" data-copy="title">VPN без подписки и лишних переключений</h1>
+   <a class="member-link" id="member-billing-link" href="https://vpn.tolf.is/billing/?lang=ru" data-copy="billing" hidden>Трафик и оплата →</a>
+  </div>
   <div class="benefits" aria-label="Преимущества TOLF">
    <article class="benefit">
     <h2 data-copy="benefit1Title">Автоматическая маршрутизация</h2>
@@ -78,10 +81,6 @@
     <span class="card-bottom" data-copy="manualFoot">Для тех, кто хочет управлять деталями <span aria-hidden="true">→</span></span>
    </button>
   </section>
-  <nav id="member-links" hidden>
-   <a class="member-link" id="member-billing-link" href="https://vpn.tolf.is/billing/" data-copy="billing">Трафик и оплата →</a>
-   <a class="member-link learn" href="prices/?lang=ru" data-prices data-copy="benefit2Action">Цены и калькулятор</a>
-  </nav>
  </div>
 </main>
 <footer class="sticky-footer">

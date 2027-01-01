@@ -21,7 +21,8 @@
     const url = new URL(active ? 'https://vpn.tolf.is/account/' : 'https://vpn.tolf.is/auth/');
     if (!active) {
       const ref = new URL(location.href).searchParams.get('ref');
-      url.search = new URLSearchParams({mode:'signin',method:'password',next,from:origin});
+      const mode = origin === 'project' || origin === 'vpn' ? 'choose' : 'signin';
+      url.search = new URLSearchParams({mode,method:'password',next,from:origin});
       if (/^[A-Za-z0-9_-]{24}$/.test(ref || '')) url.searchParams.set('ref',ref);
     }
     url.searchParams.set('lang',lang);

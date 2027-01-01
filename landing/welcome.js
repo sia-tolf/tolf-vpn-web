@@ -97,8 +97,7 @@ function render(){
  $('member-billing-link').href='https://vpn.tolf.is/billing/?lang='+lang;
  document.querySelector('.benefits').setAttribute('aria-label',({ru:'Преимущества TOLF',en:'TOLF benefits',lv:'TOLF priekšrocības'})[lang]);
  document.querySelector('.paths').setAttribute('aria-label',t('pathsTitle'));
- $('member-links').hidden=!member;
- document.querySelector('.benefits').hidden=member;
+ $('member-billing-link').hidden=!member;
  $('page-title').textContent=t(member?'memberTitle':'title');
  const quick=document.querySelector('[data-path=quick]');
  quick.querySelector('.path-title').textContent=t(member?'connect':'quickTitle');

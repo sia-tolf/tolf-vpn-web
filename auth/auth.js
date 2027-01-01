@@ -298,9 +298,12 @@ if (!["en", "ru", "lv"].includes(language)) {
   language = browser.startsWith("ru") ? "ru" : browser.startsWith("lv") ? "lv" : "en";
 }
 
-// Only the project header starts with a choice. Direct setup links already have an intent.
-const accountChoice = landing === "home" && url.searchParams.get("from") === "project"
-  && !location.pathname.includes("/welcome-preview/") ? document.getElementById("accountChoice") : null;
+// The two header links share a chooser. Direct setup links already have an intent.
+const sourcePage = url.searchParams.get("from");
+const headerEntry = (landing === "home" && sourcePage === "project")
+  || (landing === "welcome" && sourcePage === "vpn");
+const accountChoice = headerEntry && !location.pathname.includes("/welcome-preview/")
+  ? document.getElementById("accountChoice") : null;
 const modeButtons = accountChoice ? accountChoice.querySelectorAll("[data-account-mode]") : [];
 if (accountChoice) accountChoice.closest(".auth-card").classList.add("project-account");
 const allowedModes = ["signin", "signup", "recover"];
