@@ -1,49 +1,38 @@
 # Shadowrocket site routing
 
-The My VPN form at `/?client=shadowrocket` creates a configuration locally or
+The My VPN form at `/my-vpn/?mode=manual&client=shadowrocket` creates a configuration locally or
 requests a single-use import link. Both include a single RULE-SET reference to
 [US.list](https://files.tolf.is/SR/US.list). Shadowrocket fetches the list separately.
 Profiles with the old inline snapshot require a one-time reimport. Subsequent
 changes at this URL apply when the client refreshes its rule set.
 The old preview and editor URLs only redirect here.
 
-## Order in Global Routing → Config
+## Routing in Global Routing → Config
 
-1. Preserve DIRECT for tolf.is and local networks, retain the two insertion
-   slots for personal proxy and LAN rules. Route TOLF DNS via TOLF_Riga.
-2. Send .gov, .mil and all listed US suffixes including subdomains directly
-   to TOLF_New_York at oc-us.tolf.is:4443.
-3. Apply regional rules only if the user explicitly enables them. See below.
-4. Send other US IPs to TOLF_New_York with GEOIP,US.
-5. FINAL selects TOLF_Riga, including when GeoIP has no match.
+The four independent checkboxes start unchecked. A checked category goes
+directly to the destination. Each unchecked category has its own route.
 
-Four named nodes remain available to preserve credentials and personal
-configurations. The default TOLF group contains only Riga and New York.
-The rules do not fall back to Russian nodes. GeoIP uses the client's database
-and the address for each connection. There is no global rule for .us, .bank,
-.insurance, Google, BBC, or Zoom. Third-party resources match independently.
-
-## Regional options
-
-The shared fieldset starts with `keepCountries=false`. The two country
-checkboxes are shown when the separate country rules are enabled.
-
-| Sites with regional options enabled | Checked | Unchecked |
+| Site category | Match | Unchecked route |
 | --- | --- | --- |
-| .ru, .su, .рф and RU-1, RU-2 and RU-3 | DIRECT | Moscow_First, backup Saint Petersburg |
-| .lv | DIRECT | GeoIP then Riga |
+| Russia | .ru, .su, .рф and RU-1, RU-2 and RU-3 | Moscow, then Saint Petersburg on failure |
+| Latvia | .lv | Riga |
+| US | TOLF US.list (including .gov and .mil) and GeoIP US | New York |
+| All other sites | FINAL, including unknown IP locations | Riga |
 
-The old country choices remain available per account in local storage.
-A region is never enabled automatically by a country hint or an old preference.
-With the master switch off, both clients send an empty directCountries array.
-For older requests, an explicitly checked direct country remains DIRECT.
-Moscow is only enabled by an explicit keepCountries boolean. The optional
-RU lists also contain shared hosts such as storage.googleapis.com.
+Preserve the local and tolf.is bypasses, TOLF DNS via Riga, and the two
+personal rule slots. Match US.list before RU and LV domains, then check
+GeoIP US, then FINAL. In particular, .lv always has an explicit route.
+US.list and GeoIP US always use the same policy. There is no global rule
+for .us, .bank, .insurance, Google, BBC, or Zoom. The Russian lists include
+some shared hosts such as storage.googleapis.com.
 
-The checkboxes affect newly generated configurations. Installed profiles are
-unchanged until reimported. No generated credentials are kept in local storage.
-The device link handler on the live service passes keepCountries and
-directCountries on to the same template used by the account link handler.
+Only active legacy RU and LV choices carry over. Preferences stay in this
+browser per account. A changed selection requires a new file or import
+link and a new import. Preferences contain no passwords.
+
+The device and account import links use routingVersion 2 and a
+directCountries array with any subset of RU, LV, US, OTHER. Deploy the API
+first. Pages without a version retain the old keepCountries semantics.
 
 ## Rule sources
 
@@ -66,7 +55,7 @@ and [Maryland](https://insurance.maryland.gov/Consumer/Pages/AutoRateGuide-Insur
 
 Run the following from the repository root. Each output line has the form
 `DOMAIN-SUFFIX,domain`. The client profile assigns the policy once and
-keeps the US rule ahead of the optional regional rules and GeoIP.
+keeps the US rule ahead of the regional rules and GeoIP.
 
 ```sh
 python3 setup/shadowrocket/build-routes.py --output /tmp/US.list

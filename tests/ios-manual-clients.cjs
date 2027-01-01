@@ -1,10 +1,11 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.TOLF_JSDOM||'jsdom');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-async function fixture({pilot=false,deviceState='pending',existing=false,country=null,directPreferences=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
+async function fixture({pilot=false,deviceState='pending',existing=false,country=null,directPreferences=null,legacyEnabled=true,directV2=null,storageUnavailable=false,remoteInstall=false,sessionResume=null}={}) {
  const dom=new JSDOM(fs.readFileSync('my-vpn/index.html','utf8'),{url:'https://vpn.tolf.is/',runScripts:'outside-only'});
  const w=dom.window,d=w.document,calls=[],files=[];let login=existing?'existing-user':null,transport='',issuedLinks=0;
- if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences}));
+ if(directPreferences!==null)w.localStorage.setItem('tolfShadowrocketDirect:v1:account-one',JSON.stringify({version:1,countries:directPreferences,keepCountries:legacyEnabled}));
+ if(directV2!==null)w.localStorage.setItem('tolfShadowrocketDirect:v2:account-one',JSON.stringify({version:2,countries:directV2}));
  if(sessionResume)w.sessionStorage.setItem('tolfShadowrocketInstallResume',sessionResume);
  if(storageUnavailable)Object.defineProperty(w,'localStorage',{get(){throw new Error('storage_unavailable');}});
  w.currentPlatform='ios';w.lastVpnState={configured:true};w.tolfAccountState={authenticated:true,userId:'account-one'};
@@ -84,7 +85,7 @@ if(require.main===module)(async()=>{
  assert.equal(q('srManualInstructions').open,false);
  assert.equal(q('srManualInstructions').querySelector('summary').textContent,'Ручная установка файла');
  q('srShareConfig').click();assert.equal(files[1].name,'TOLF Shadowrocket.conf');
- const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga/);assert(!text.includes('Moscow_First'));
+ const text=await files[1].text();assert.equal((text.match(/password=Test_only-2026!@/g)||[]).length,4);assert.match(text,/GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga/);assert(text.includes('Moscow_First = fallback,'));
  w.currentPlatform='android';w.dispatchEvent(new w.Event('vpnplatformchange'));await f.settle();
  assert(q('iosManualClients').hidden);assert.equal(q('iosManualShared').parentElement,q('vpnCard').querySelector('.card-content'));assert(q('iosManualShared').hidden);assert(!q('srInstalled').checked);
  const cards=q('androidManualClients').querySelectorAll('button.ios-manual-client-head');
@@ -126,14 +127,14 @@ if(require.main===module)(async()=>{
  assert.equal(direct.q('srConfigForm').querySelectorAll('button[type=submit]').length,1);
  assert.equal(direct.q('srPrepare').textContent,'Prepare Configuration');
  assert.equal(direct.q('srAdditionalInfo').open,false);
- assert.equal(direct.q('srAdditionalInfo').querySelector('summary').textContent,'Additional information');
+ assert.equal(direct.q('srAdditionalInfo').querySelector('summary').textContent,'How does routing work?');
  assert.equal(direct.q('srLinkHelp').textContent,'The one-time link is valid for 5 minutes.');
  assert(!direct.q('srLinkHelp').hidden);
  assert(direct.q('srAdditionalInfo').contains(direct.q('srLinkStorage')));
- assert(!direct.q('srAdditionalInfo').contains(direct.q('srLinkHelp')));
+ assert(direct.q('srAdditionalInfo').contains(direct.q('srLinkHelp')));
  assert(direct.q('srAdditionalInfo').contains(direct.q('srDirectHelp')));
  direct.q('srInstalled').checked=true;direct.q('srPassword').value='Personal-Test42';
- direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srKeepCountries').click();direct.q('srDirectLv').checked=true;
+ direct.q('srPassword').dispatchEvent(new direct.w.Event('input'));direct.q('srDirectLv').checked=true;
  direct.q('srConfigForm').dispatchEvent(new direct.w.SubmitEvent('submit',{cancelable:true,submitter:direct.q('srPrepare')}));
  await direct.settle();
  assert(!direct.q('srInstallLinkRow').hidden);
@@ -147,7 +148,7 @@ if(require.main===module)(async()=>{
  assert.equal(sharedFile.name,'TOLF Shadowrocket.conf');
  assert.equal(direct.files.length,0,'Use native file sharing when supported');
  assert.equal(direct.q('srInstallLink').getAttribute('href'),'shadowrocket://config/add/https://config.tolf.is/shadowrocket-install/'+('A'.repeat(43))+'/TOLF%20Shadowrocket.conf');
- assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],keepCountries:true,manualPassword:false});
+ assert.deepEqual(direct.calls.find(item=>item.path==='/password/verify').body.shadowrocketInstall,{directCountries:['LV'],routingVersion:2,manualPassword:false});
  direct.q('srInstallLink').addEventListener('click',event=>event.preventDefault());
  direct.q('srInstallLink').click();await direct.settle();
  assert(direct.q('srInstallLink').hidden);
@@ -172,7 +173,7 @@ if(require.main===module)(async()=>{
  assert(!direct.q('srInstallLink').hidden&&direct.q('srRenewInstallLink').hidden);
  assert.match(direct.q('srInstallLink').getAttribute('href'),new RegExp('/'+'B'.repeat(43)+'/'));
  assert.equal(direct.calls.filter(item=>item.path==='/password/verify').length,2);
- assert.deepEqual(direct.calls.filter(item=>item.path==='/password/verify').at(-1).body.shadowrocketInstall,{directCountries:['LV'],keepCountries:true,manualPassword:false});
+ assert.deepEqual(direct.calls.filter(item=>item.path==='/password/verify').at(-1).body.shadowrocketInstall,{directCountries:['LV'],routingVersion:2,manualPassword:false});
  const originalNow=direct.w.Date.now;
  direct.w.Date.now=()=>originalNow()+301000;
  direct.d.documentElement.lang='ru';await direct.settle();

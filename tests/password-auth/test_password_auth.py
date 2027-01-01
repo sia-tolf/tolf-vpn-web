@@ -1,4 +1,5 @@
 import hashlib
+import json
 import importlib.util
 import secrets
 import sqlite3
@@ -104,9 +105,29 @@ class PasswordTests(unittest.TestCase):
         with self.assertRaises(HTTPException):
             mod.shadowrocket_content('test-user', PASS, {'manualPassword':False,'directCountries':[],'keepCountries':'no'})
 
+    def test_shadowrocket_four_routes(self):
+        codes = ('RU', 'LV', 'US', 'OTHER')
+        inputs = [['test-user', PASS, manual, [c for i, c in enumerate(codes) if mask & (1 << i)]]
+                  for mask in range(16) for manual in (False, True)]
+        js = ("require('./js/shadowrocket-config.js');"
+              "const cases=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(cases.map(a=>TolfShadowrocketConfig.build(...a))));")
+        browser = json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT, text=True, input=json.dumps(inputs)))
+        self.assertEqual(len(browser), 32)
+        for args, expected in zip(inputs, browser):
+            name, password, manual, direct = args
+            with self.subTest(direct=direct, manual=manual):
+                options = {'routingVersion':2, 'directCountries':direct, 'manualPassword':manual}
+                self.assertEqual(mod.shadowrocket_content(name, password, options), expected)
+        for version, direct in [(2,['US','US']), (2,['XX']), (2,['OTHER\nFINAL,DIRECT']), (2,[{}]),
+                                (1,['OTHER']), (1,['US']), (True,[]), (3,[]), ('2',[])]:
+            with self.assertRaises(HTTPException):
+                mod.shadowrocket_content('test-user', PASS, {'routingVersion':version,
+                                         'directCountries':direct,'manualPassword':False})
+
     def test_shadowrocket_one_time_download(self):
         self.register()
-        options = {'directCountries':['RU','LV'], 'manualPassword':False, 'keepCountries':True}
+        options = {'directCountries':['RU','LV'], 'manualPassword':False, 'routingVersion':2}
         result = self.post('verify', {'password':PASS, 'shadowrocketInstall':options}).json()
         self.assertEqual(result['shadowrocketInstallExpiresIn'], 300)
         url = result['shadowrocketInstallUrl']
@@ -118,7 +139,7 @@ class PasswordTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store',response.headers['cache-control'])
         expected = subprocess.check_output(['node','-e',
-            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lenawork','PersonalTest42',false,['RU','LV'],true));"],cwd=ROOT,text=True)
+            "require('./js/shadowrocket-config.js'); process.stdout.write(TolfShadowrocketConfig.build('lenawork','PersonalTest42',false,['RU','LV']));"],cwd=ROOT,text=True)
         self.assertEqual(response.text,expected)
         self.assertEqual(response.text.count('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York'), 1)
         self.assertNotIn('chase.com', response.text)

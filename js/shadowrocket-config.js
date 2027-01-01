@@ -14,17 +14,16 @@
       !/[,;#"'\\\s\u0000-\u001f\u007f\u2028\u2029]/u.test(value);
   }
   const healthCheck = 'url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8';
-  function build(username, password, manualPassword = false, directCountries = [], keepCountries = false) {
+  function build(username, password, manualPassword = false, directCountries = []) {
     if (!/^[a-z0-9][a-z0-9_.-]{2,31}$/.test(username)) throw new Error('invalid_username');
     if (!manualPassword && !supportsPassword(password)) throw new Error('manual_password_required');
-    if (!Array.isArray(directCountries) || directCountries.some(country => !['RU','LV'].includes(country))) throw new Error('invalid_direct_country');
-    if (typeof keepCountries !== 'boolean') throw new Error('invalid_shadowrocket_options');
-    const ruPolicy = directCountries.includes('RU') ? 'DIRECT' : 'Moscow_First';
-    const countryRules = (keepCountries || directCountries.includes('RU')) ? [
-      ...['ru','su','xn--p1ai'].map(tld => 'DOMAIN-SUFFIX,'+tld+','+ruPolicy),
-      ...[1,2,3].map(id => 'DOMAIN-SET,https://files.tolf.is/SR/RU-'+id+'.txt,'+ruPolicy)
-    ] : [];
-    if (directCountries.includes('LV')) countryRules.push('DOMAIN-SUFFIX,lv,DIRECT');
+    const allowed = ['RU','LV','US','OTHER'];
+    if (!Array.isArray(directCountries) || directCountries.length > allowed.length ||
+        new Set(directCountries).size !== directCountries.length ||
+        directCountries.some(country => !allowed.includes(country))) throw new Error('invalid_direct_country');
+    const policy = (code, route) => directCountries.includes(code) ? 'DIRECT' : route;
+    const ruPolicy = policy('RU', 'Moscow_First');
+    const usPolicy = policy('US', 'TOLF_New_York');
     const lines = nodes.map(node => node.name+' = openconnect, '+node.host+', '+node.port+
       ', user='+username+', password='+(manualPassword?'':password)+', udp=1');
     return [
@@ -41,7 +40,7 @@
       '# TOLF-PROXY BEGIN v1',
       '# TOLF-PROXY END v1',
       '', '[Proxy Group]',
-      ...(keepCountries && ruPolicy === 'Moscow_First'
+      ...(ruPolicy === 'Moscow_First'
         ? ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+healthCheck] : []),
       'TOLF = select, TOLF_Riga, TOLF_New_York, select=0',
       '', '[Rule]',
@@ -53,8 +52,13 @@
       'IP-CIDR,127.0.0.0/8,DIRECT,no-resolve', 'IP-CIDR,169.254.0.0/16,DIRECT,no-resolve',
       'IP-CIDR,10.0.0.0/8,DIRECT,no-resolve', 'IP-CIDR,172.16.0.0/12,DIRECT,no-resolve',
       'IP-CIDR,192.168.0.0/16,DIRECT,no-resolve', 'IP-CIDR,224.0.0.0/4,DIRECT,no-resolve',
-      'RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York',
-      ...countryRules, 'GEOIP,US,TOLF_New_York', 'FINAL,TOLF_Riga', '', '[Host]', 'localhost = 127.0.0.1', '', '[MITM]', 'enable = false', ''
+      'RULE-SET,https://files.tolf.is/SR/US.list,'+usPolicy,
+      ...['ru','su','xn--p1ai'].map(tld => 'DOMAIN-SUFFIX,'+tld+','+ruPolicy),
+      ...[1,2,3].map(id => 'DOMAIN-SET,https://files.tolf.is/SR/RU-'+id+'.txt,'+ruPolicy),
+      'DOMAIN-SUFFIX,lv,'+policy('LV', 'TOLF_Riga'),
+      'GEOIP,US,'+usPolicy,
+      'FINAL,'+policy('OTHER', 'TOLF_Riga'),
+      '', '[Host]', 'localhost = 127.0.0.1', '', '[MITM]', 'enable = false', ''
     ].join('\n');
   }
   function credentialsText(username, password) {

@@ -44,7 +44,7 @@ if args.check:
         raise SystemExit(f'{args.output} differs from the reviewed rules')
     for source in (root / 'js/shadowrocket-config.js', root / 'setup/password-auth/tolf_password_auth.py'):
         text = source.read_text(encoding='utf-8')
-        if text.count('RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York') != 1 or any(
+        if text.count('RULE-SET,https://files.tolf.is/SR/US.list,') != 1 or any(
                 marker in text for marker in ('chase.com', 'DOMAIN-SUFFIX,gov,', 'SHADOWROCKET_US_DOMAINS', 'usDomains')):
             raise SystemExit(f'Expected one external US rule and no inline list in {source}')
 else:

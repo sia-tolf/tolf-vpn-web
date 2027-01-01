@@ -12,18 +12,15 @@ assert(content.includes('[Proxy Group]'));
 assert.match(content,/FINAL,TOLF/);
 const groups = content.split('[Proxy Group]\n')[1].split('\n\n')[0].split('\n');
 const check = 'url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8';
-assert.deepEqual(groups, ['TOLF = select, TOLF_Riga, TOLF_New_York, select=0']);
+assert.deepEqual(groups, ['Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+check,
+  'TOLF = select, TOLF_Riga, TOLF_New_York, select=0']);
 const rules=content.split('[Rule]\n')[1].split('\n\n')[0].split('\n');
 assert.deepEqual(rules.slice(-2),['GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga']);
-assert(!rules.some(l=>/Moscow|Petersburg|RU-[123]|,TOLF$/.test(l)));
 const usSet='RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York';
-assert.deepEqual(rules.slice(-3),[usSet,'GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga']);
 assert.deepEqual(rules.filter(l=>l.startsWith('RULE-SET,')),[usSet]);
 assert(!rules.some(l=>l.startsWith('DOMAIN-SUFFIX,')&&l.endsWith(',TOLF_New_York')));
 assert(Buffer.byteLength(content,'utf8')<4096);
 for(const d of ['google.com','bbc.com','zoom.us','us','bank','insurance','citi.com','apple.com'])assert(!rules.some(l=>l.includes(','+d+',')));
-assert.throws(()=>config.build('test-user','secret',false,[],'true'));
-assert(!config.build('test-user','secret',false,['LV']).includes('Moscow_First'));
 assert(content.includes('IP-CIDR,10.254.0.53/32,TOLF_Riga,no-resolve'));
 assert(content.includes('dns-server = 10.254.0.53#proxy=TOLF_Riga'));
 assert(content.includes('fallback-dns-server = 10.254.0.53#proxy=TOLF_Riga'));
@@ -42,9 +39,14 @@ assert(credentials.includes('https://vpn.tolf.is/auth/'));
 assert(credentials.includes('test-user')&&credentials.includes('Test_only-2026!@'));
 console.log('PASS: four endpoints, direct New York, GeoIP fallback to Riga, own DNS, direct public service domains, credential injection prevention and explicit manual fallback');
 
-for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
- const output=config.build('test-user','Test_only-2026!@',false,countries,true);
- const policy=countries.includes('RU')?'DIRECT':'Moscow_First';
+for(let mask=0;mask<16;mask++) {
+ const countries=['RU','LV','US','OTHER'].filter((_,bit)=>mask&(1<<bit));
+ const output=config.build('test-user','Test_only-2026!@',false,countries);
+ const policy=mask&1?'DIRECT':'Moscow_First';
+ const lv=mask&2?'DIRECT':'TOLF_Riga';
+ const us=mask&4?'DIRECT':'TOLF_New_York';
+ const other=mask&8?'DIRECT':'TOLF_Riga';
+ const list='RULE-SET,https://files.tolf.is/SR/US.list,'+us;
  const sets=[1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,'+policy);
  const suffixes=['ru','su','xn--p1ai'].map(tld=>'DOMAIN-SUFFIX,'+tld+','+policy);
  const lines=output.split('\n');
@@ -53,7 +55,7 @@ for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  assert.equal(lines.filter(x=>x==='Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, '+check).length,policy==='DIRECT'?0:1);
  const order=['[Proxy]','# TOLF-PROXY BEGIN v1','# TOLF-PROXY END v1','[Proxy Group]','[Rule]',
    'IP-CIDR,10.254.0.53/32,TOLF_Riga,no-resolve','# TOLF-LAN BEGIN v1','# TOLF-LAN END v1',
-   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',usSet,...suffixes,...sets,'GEOIP,US,TOLF_New_York','FINAL,TOLF_Riga','[Host]'];
+   'DOMAIN-SUFFIX,lan,DIRECT','IP-CIDR,192.168.0.0/16,DIRECT,no-resolve',list,...suffixes,...sets,'DOMAIN-SUFFIX,lv,'+lv,'GEOIP,US,'+us,'FINAL,'+other,'[Host]'];
  let previous=-1;
  for(const row of order) {
   assert.equal(lines.filter(l=>l===row).length,1);
@@ -62,12 +64,14 @@ for(const countries of [[],['RU'],['LV'],['RU','LV'],['LV','RU','RU']]) {
  }
  for(const type of ['PROXY','LAN'])
   assert.equal(lines.indexOf('# TOLF-'+type+' BEGIN v1')+1,lines.indexOf('# TOLF-'+type+' END v1'));
- assert.deepEqual(lines.filter(x=>x.startsWith('DOMAIN-SUFFIX,lv,')),countries.includes('LV')?['DOMAIN-SUFFIX,lv,DIRECT']:[]);
+ assert.deepEqual(lines.filter(x=>/^(RULE-SET,|DOMAIN-SUFFIX,lv,|GEOIP,|FINAL,)/.test(x)),
+   [list,'DOMAIN-SUFFIX,lv,'+lv,'GEOIP,US,'+us,'FINAL,'+other]);
+ assert(Buffer.byteLength(output)<4096);
  assert.match(output,/dns-direct-system = true/);
  assert(output.indexOf('10.254.0.53/32,TOLF')<output.indexOf('10.0.0.0\/8,DIRECT'));
 }
 assert.equal(new URL('https://пример.рф').hostname.split('.').pop(),'xn--p1ai');
-for(const bad of [null,'RU',['US'],['RU\nFINAL,DIRECT']])assert.throws(()=>config.build('test-user','Test_only-2026!@',false,bad));
+for(const bad of [null,'RU',['CA'],['US','US'],['other'],['RU\nFINAL,DIRECT']])assert.throws(()=>config.build('test-user','Test_only-2026!@',false,bad));
 const manualDirect=config.build('test-user','unsafe,password',true,['RU','LV']);
 assert(!manualDirect.includes('unsafe,password'));assert(manualDirect.includes('DOMAIN-SUFFIX,lv,DIRECT'));
-console.log('PASS: opt-in country combinations, canonical Cyrillic TLD, rule priority, DNS via Riga, no duplicate rules and country input validation');
+console.log('PASS: 16 independent routing combinations, canonical Cyrillic TLD, rule priority, DNS via Riga, no duplicate rules and country input validation');

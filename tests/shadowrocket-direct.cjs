@@ -12,82 +12,76 @@ async function download(f) {
   assert(!f.q('srReady').hidden&&!f.q('srDirectSummary').hidden);
   f.q('srShareConfig').click();return f.files.at(-1).text();
 }
-function assertRuRoute(content,route) {
-  const lines=content.split('\n');
-  for(const suffix of ['ru','su','xn--p1ai'])assert.deepEqual(
-    lines.filter(line=>line.startsWith('DOMAIN-SUFFIX,'+suffix+',')),['DOMAIN-SUFFIX,'+suffix+','+route]);
-  assert.deepEqual(lines.filter(line=>line.startsWith('DOMAIN-SET,')),
-    [1,2,3].map(i=>'DOMAIN-SET,https://files.tolf.is/SR/RU-'+i+'.txt,'+route));
-  assert(lines.includes('FINAL,TOLF_Riga'));assert(lines.includes('GEOIP,US,TOLF_New_York'));
+const ids=['srDirectRu','srDirectLv','srDirectUs','srDirectOther'];
+const codes=['RU','LV','US','OTHER'];
+const selected=f=>codes.filter((_,i)=>f.q(ids[i]).checked);
+async function useAccount(f,userId){
+  f.w.dispatchEvent(new f.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId}}));
+  await f.settle();
 }
 (async()=>{
-  for(const country of ['RU','LV','US',null]) {
-    const f=await open({country});
-    assert(!f.q('srKeepCountries').checked&&f.q('srRegionOptions').hidden);
-    assert.match(f.q('srAutoRoute').textContent,/Нью-Йорк.*Ригу/);
-    const test=await download(f);
-    assert(!test.includes('Moscow_First')&&!test.includes('RU-1.txt'));
-    assert(test.includes('GEOIP,US,TOLF_New_York\nFINAL,TOLF_Riga'));
-    f.q('srBack').click();
-    check(f,'srKeepCountries',true);
-    assert.equal(f.q('srDirectRuRecommended').hidden,country!=='RU');
-    assert.equal(f.q('srDirectLvRecommended').hidden,country!=='LV');
-    assert.equal(f.q('srDirectHint').hidden,!['RU','LV'].includes(country));
-    assert.equal(f.q('srDirectRu').checked,false,'A recommendation is not consent');
-    assert.equal(f.q('srDirectLv').checked,false,'No country is automatically bypassed');
-    f.dom.window.close();
+  const f=await open({country:'LV'});
+  assert.equal(f.q('srKeepCountries'),null);
+  const fieldset=f.q('srDirectSettings'),help=f.q('srAdditionalInfo');
+  assert.equal(fieldset.querySelectorAll('input').length,4);
+  assert.equal(fieldset.querySelectorAll('small,[title]').length,0);
+  assert.deepEqual(ids.map(id=>f.q(id).closest('label').textContent),[
+    'Российские сайты напрямую','Латвийские сайты напрямую',
+    'Американские сайты напрямую','Все остальные сайты напрямую'
+  ]);
+  assert.equal(fieldset.querySelectorAll('details').length,1);
+  assert.equal(help.open,false);
+  assert.equal(help.querySelector('summary').textContent,'Как работает маршрутизация?');
+  for(const name of ['.ru','.su','.рф','RU-1','RU-2','RU-3','Москву','Санкт-Петербург','.lv','Ригу','.gov','.mil','Нью-Йорк','GeoIP'])
+    assert(help.textContent.includes(name),name);
+  assert(!f.calls.some(c=>c.path==='/client-country'));
+  assert.deepEqual(selected(f),[]);
+  for(let mask=0;mask<16;mask++){
+    ids.forEach((id,i)=>check(f,id,Boolean(mask&(1<<i))));
+    const countries=codes.filter((_,i)=>mask&(1<<i));
+    assert.deepEqual(selected(f),countries);
+    const config=await download(f);
+    const policy=(bit,route)=>mask&bit?'DIRECT':route;
+    const ru=policy(1,'Moscow_First'),us=policy(4,'TOLF_New_York');
+    assert(config.includes('RULE-SET,https://files.tolf.is/SR/US.list,'+us+'\n'));
+    for(const suffix of ['ru','su','xn--p1ai'])assert(config.includes('DOMAIN-SUFFIX,'+suffix+','+ru+'\n'));
+    for(const i of [1,2,3])assert(config.includes('/RU-'+i+'.txt,'+ru+'\n'));
+    assert(config.includes('DOMAIN-SUFFIX,lv,'+policy(2,'TOLF_Riga')+'\nGEOIP,US,'+us+'\nFINAL,'+policy(8,'TOLF_Riga')+'\n'));
+    assert(f.q('srManualInstructions').contains(f.q('srDirectSummary')));
+    assert.deepEqual(JSON.parse(f.w.localStorage.getItem('tolfShadowrocketDirect:v2:account-one')),{version:2,countries});
+    f.q('srBack').click();await f.settle();
+    assert.deepEqual(selected(f),countries);
   }
-  const f=await open({country:'LV',directPreferences:['RU']});
-  assert(f.q('srDirectRu').checked&&!f.q('srDirectLv').checked,'Saved preference beats a changed IP suggestion');
-  assert(!f.q('srKeepCountries').checked,'Old preferences cannot silently enable regional routes');
-  check(f,'srKeepCountries',true);check(f,'srDirectLv',true);
-  const stored=f.w.localStorage.getItem('tolfShadowrocketDirect:v1:account-one');
-  assert.deepEqual(JSON.parse(stored),{version:1,countries:['RU','LV'],keepCountries:true});
-  const content=await download(f);
-  assertRuRoute(content,'DIRECT');
-  assert(content.includes('DOMAIN-SUFFIX,lv,DIRECT'));
-  assert.match(f.q('srDirectRu').closest('label').textContent,/Российские сайты напрямую.*RU-1.*RU-2.*RU-3.*флажок снят.*Москву.*Санкт-Петербург/);
-  assert.equal(f.q('srDirectSummary').textContent,'Напрямую без VPN · .ru, .su, .рф, RU-1, RU-2, RU-3, .lv');
-  assert(!stored.includes('Secret')&&!stored.includes('existing-user'),'Persistence contains only non-secret country choices');
-  f.w.dispatchEvent(new f.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId:'account-two'}}));await f.settle();
-  assert(!f.q('srDirectRu').checked&&!f.q('srDirectLv').checked,'Another account does not inherit consent');
-  f.w.dispatchEvent(new f.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId:'account-one'}}));await f.settle();
-  assert(f.q('srDirectRu').checked&&f.q('srDirectLv').checked,'Returning to an account restores its selection');
-  f.d.documentElement.lang='lv';await f.settle();
-  assert.equal(f.q('srDirectLvRecommended').textContent,'Ieteicams');
+  await useAccount(f,'account-two');assert.deepEqual(selected(f),[]);
+  await useAccount(f,'account-one');assert.deepEqual(selected(f),codes);
   f.dom.window.close();
-  for(const lv of [false,true]) {
-    const off=await open({country:'RU',directPreferences:lv?['LV']:[]});
-    assert(!off.q('srDirectRu').checked,'Saved RU opt-out survives a Russian IP suggestion');
-    assert(off.q('srDirectSummary').hidden);
-    check(off,'srKeepCountries',true);
-    const config=await download(off);
-    assertRuRoute(config,'Moscow_First');
-    assert.equal(config.includes('DOMAIN-SUFFIX,lv,DIRECT'),lv);
-    assert.match(off.q('srDirectSummary').textContent,/Через Москву.*Санкт-Петербурге.*RU-1, RU-2, RU-3/);
-    assert.equal(off.q('srDirectSummary').textContent.includes('Напрямую без VPN · .lv'),lv);
-    off.dom.window.close();
+  for(const [options,expected] of [
+    [{directPreferences:['RU']},['RU']],
+    [{directPreferences:['RU','LV'],legacyEnabled:false},[]],
+    [{directPreferences:['US']},[]],
+    [{directPreferences:['RU'],directV2:[]},[]],
+    [{directV2:['US','OTHER']},['US','OTHER']],
+    [{directV2:['INVALID','RU']},[]]
+  ]){
+    const session=await open(options);
+    assert.deepEqual(selected(session),expected);
+    session.dom.window.close();
   }
   const device=await open({pilot:true,deviceState:'active'});
-  assert(device.q('srDevices').contains(device.q('srDirectSettings')));
-  assert.equal(device.q('srDirectSettings').querySelectorAll('input,select').length,3);
-  check(device,'srKeepCountries',true);
-  for(const [lang,pattern] of [['en',/directly.*unchecked.*Moscow.*Saint Petersburg/],['lv',/tieši.*nav atzīmēta.*Maskavu.*Sanktpēterburgā/]]) {
+  assert(device.q('srDevices').contains(device.q('srAdditionalInfo')));
+  assert.equal(device.q('srDevices').querySelectorAll('p.sr-note').length,0);
+  check(device,'srDirectOther',true);
+  for(const [lang,heading,route] of [['en','How does routing work?','New York'],['lv','Kā darbojas maršrutēšana?','Ņujorku']]){
     device.d.documentElement.lang=lang;await device.settle();
-    assert.match(device.q('srDirectRu').closest('label').textContent,pattern);
+    assert.equal(device.q('srAdditionalInfo').querySelector('summary').textContent,heading);
+    assert(device.q('srAdditionalInfo').textContent.includes(route));
+    assert.deepEqual(selected(device),['OTHER']);
   }
   device.dom.window.close();
-  const blocked=await open({country:'RU',storageUnavailable:true});
-  check(blocked,'srDirectRu',true);
-  blocked.w.dispatchEvent(new blocked.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId:'account-two'}}));await blocked.settle();
-  blocked.w.dispatchEvent(new blocked.w.CustomEvent('tolf:account-state',{detail:{authenticated:true,userId:'account-one'}}));await blocked.settle();
-  assert(blocked.q('srDirectRu').checked,'Storage failure keeps the in-page choice usable');blocked.dom.window.close();
-  const late=await fixture({existing:true});let resolveCountry;
-  const original=late.w.apiRequest;
-  late.w.apiRequest=(path,...args)=>path==='/client-country'?new Promise(resolve=>{resolveCountry=resolve;}):original(path,...args);
-  late.q('manualSetupLink').click();await late.settle();late.w.tolfIosManual.select('shadowrocket');await late.settle();
-  check(late,'srDirectRu',true);resolveCountry({countryCode:'LV'});await late.settle();
-  assert(late.q('srDirectRu').checked&&!late.q('srDirectLv').checked,'A delayed country hint cannot overwrite a manual selection');
-  late.dom.window.close();
-  console.log('PASS: RU direct and Moscow fallback, independent LV choice, translated controls, account isolation, storage failure and async country races');
+  const blocked=await open({storageUnavailable:true});
+  check(blocked,'srDirectUs',true);
+  await useAccount(blocked,'account-two');assert.deepEqual(selected(blocked),[]);
+  await useAccount(blocked,'account-one');assert.deepEqual(selected(blocked),['US']);
+  blocked.dom.window.close();
+  console.log('PASS: all 16 selections in the form, one translated routing disclosure, account isolation, migration and unavailable storage');
 })().catch(error=>{console.error(error);process.exit(1);});

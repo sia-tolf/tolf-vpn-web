@@ -108,9 +108,9 @@ IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
 IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
 IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
 IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
-RULE-SET,https://files.tolf.is/SR/US.list,TOLF_New_York
-__TOLF_DIRECT__GEOIP,US,TOLF_New_York
-FINAL,TOLF_Riga
+RULE-SET,https://files.tolf.is/SR/US.list,__TOLF_US__
+__TOLF_DIRECT__GEOIP,US,__TOLF_US__
+FINAL,__TOLF_OTHER__
 
 [Host]
 localhost = 127.0.0.1
@@ -118,7 +118,7 @@ localhost = 127.0.0.1
 [MITM]
 enable = false
 """
-SHADOWROCKET_MARKERS = re.compile(r'__TOLF_(?:HEADER|USERNAME|PASSWORD|DIRECT|RU_GROUP)__')
+SHADOWROCKET_MARKERS = re.compile(r'__TOLF_(?:HEADER|USERNAME|PASSWORD|DIRECT|RU_GROUP|US|OTHER)__')
 
 
 def shadowrocket_content(name, value, options):
@@ -126,28 +126,37 @@ def shadowrocket_content(name, value, options):
         raise HTTPException(400, 'invalid_shadowrocket_options')
     countries = options.get('directCountries')
     manual = options.get('manualPassword')
+    # Older pages can still request profiles without the regional rules.
+    version = options.get('routingVersion', 1)
     keep = options.get('keepCountries', False)
-    if not isinstance(keep, bool):
+    if type(version) is not int or version not in (1, 2) or not isinstance(keep, bool) or not isinstance(manual, bool):
         raise HTTPException(400, 'invalid_shadowrocket_options')
-    if not isinstance(countries, list) or len(countries) > 2 or any(c not in ('RU', 'LV') for c in countries) or not isinstance(manual, bool):
+    allowed = ('RU', 'LV', 'US', 'OTHER') if version == 2 else ('RU', 'LV')
+    if (not isinstance(countries, list) or len(countries) > len(allowed) or
+            any(c not in allowed for c in countries) or len(set(countries)) != len(countries)):
         raise HTTPException(400, 'invalid_shadowrocket_options')
+    regional = version == 2 or keep
     if not re.fullmatch(r'[a-z0-9][a-z0-9_.-]{2,31}', name):
         raise HTTPException(400, 'invalid_username')
     if not manual and (not value or value != value.strip() or any(ch.isspace() or ord(ch) < 32 or ord(ch) in (34, 35, 39, 44, 59, 92, 127, 65279) for ch in value)):
         raise HTTPException(400, 'manual_password_required')
     ru_policy = 'DIRECT' if 'RU' in countries else 'Moscow_First'
     country_rules = []
-    if keep or 'RU' in countries:
+    if regional or 'RU' in countries:
         country_rules.extend(f'DOMAIN-SUFFIX,{suffix},{ru_policy}' for suffix in ('ru', 'su', 'xn--p1ai'))
         country_rules.extend(f'DOMAIN-SET,https://files.tolf.is/SR/RU-{i}.txt,{ru_policy}' for i in (1, 2, 3))
     if 'LV' in countries:
         country_rules.append('DOMAIN-SUFFIX,lv,DIRECT')
+    elif version == 2:
+        country_rules.append('DOMAIN-SUFFIX,lv,TOLF_Riga')
     values = {
         '__TOLF_HEADER__': '# Enter the account password in each server before connecting.' if manual else '# Contains your account password. Keep this file private.',
         '__TOLF_USERNAME__': name,
         '__TOLF_PASSWORD__': '' if manual else value,
         '__TOLF_RU_GROUP__': ('Moscow_First = fallback, TOLF_Moscow, TOLF_Saint_Petersburg, url=https://captive.apple.com/hotspot-detect.html, interval=60, timeout=8\n'
-                              if keep and ru_policy == 'Moscow_First' else ''),
+                              if regional and ru_policy == 'Moscow_First' else ''),
+        '__TOLF_US__': 'DIRECT' if 'US' in countries else 'TOLF_New_York',
+        '__TOLF_OTHER__': 'DIRECT' if 'OTHER' in countries else 'TOLF_Riga',
         '__TOLF_DIRECT__': ''.join(rule+'\n' for rule in country_rules),
     }
     return SHADOWROCKET_MARKERS.sub(lambda match: values[match.group()], SHADOWROCKET_TEMPLATE)

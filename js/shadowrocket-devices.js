@@ -2,31 +2,28 @@
 'use strict';
 const srTexts={
 ru:{
- title:'Доступы Shadowrocket',intro:'Логин и пароль AnyConnect войдут в файл настройки.',taken:'Такой логин уже занят. Измени название устройства.',invalid:'Укажи название устройства с буквами или цифрами. Логин с названием устройства должен уместиться в 32 знака.',
+ title:'Доступы Shadowrocket',taken:'Такой логин уже занят. Измени название устройства.',invalid:'Укажи название устройства с буквами или цифрами. Логин с названием устройства должен уместиться в 32 знака.',
  name:'Название устройства',placeholder:'Например, iPad',add:'Создать доступ',
  active:'Доступ активен',pending:'Настраиваем доступ на четырёх серверах',revoking:'Отзываем доступ',slow:'Ждём подтверждения от серверов. Проверь статус позже.',retry:'Проверить ещё раз',
  user:'Логин',
- private:'Сохрани файл в надёжном месте. В нём есть пароль.',
  install:'Установить в Shadowrocket',link:'Подготовить установку',download:'Загрузить',revoke:'Отозвать доступ',
  askRevoke:'Отозвать доступ только этого устройства? Его соединение будет отключено.',
  wait:'Подожди…',error:'Не удалось получить подтверждение от сервера.',dup:'Такое название уже занято.',limit:'Достигнут лимит профилей.',rate:'Слишком много попыток. Попробуй позже.',expiry:'Ссылка одноразовая и действует 5 минут.',revoked:'Доступ отозван.',offline:'Проверь подключение и обнови статус.'
 },
 en:{
- title:'Shadowrocket devices',intro:'The configuration file includes your AnyConnect username and password.',taken:'Username already taken. Change the device name.',invalid:'Use letters or digits in the device name. The full username must fit in 32 characters.',
+ title:'Shadowrocket devices',taken:'Username already taken. Change the device name.',invalid:'Use letters or digits in the device name. The full username must fit in 32 characters.',
  name:'Device name',placeholder:'For example, iPad',add:'Create access',
  active:'Access active',pending:'Setting up access on four servers',revoking:'Revoking access',slow:'Still waiting for the servers. Check the status later.',retry:'Try again',
  user:'Username',
- private:'Save the file securely. It contains your password.',
  install:'Install in Shadowrocket',link:'Prepare installation',download:'Download',revoke:'Revoke access',
  askRevoke:'Revoke access for this device only? Its connection will be closed.',
  wait:'Please wait…',error:'The server has not confirmed the result.',dup:'This device name is taken.',limit:'Profile limit reached.',rate:'Too many attempts. Try later.',expiry:'The single-use link expires in 5 minutes.',revoked:'Access revoked.',offline:'Check your connection and refresh the status.'
 },
 lv:{
- title:'Shadowrocket ierīces',intro:'AnyConnect lietotājvārds un parole būs konfigurācijas failā.',taken:'Lietotājvārds jau ir aizņemts. Maini ierīces nosaukumu.',invalid:'Ierīces nosaukumā izmanto burtus vai ciparus. Kopējais lietotājvārda garums nedrīkst pārsniegt 32 rakstzīmes.',
+ title:'Shadowrocket ierīces',taken:'Lietotājvārds jau ir aizņemts. Maini ierīces nosaukumu.',invalid:'Ierīces nosaukumā izmanto burtus vai ciparus. Kopējais lietotājvārda garums nedrīkst pārsniegt 32 rakstzīmes.',
  name:'Ierīces nosaukums',placeholder:'Piemēram, iPad',add:'Izveidot piekļuvi',
  active:'Piekļuve aktīva',pending:'Iestatām piekļuvi četriem serveriem',revoking:'Piekļuve tiek atsaukta',slow:'Gaidām serveru apstiprinājumu. Pārbaudi statusu vēlāk.',retry:'Pārbaudīt vēlreiz',
  user:'Lietotājvārds',
- private:'Glabā failu drošā vietā. Tajā ir parole.',
  install:'Instalēt Shadowrocket',link:'Sagatavot instalēšanu',download:'Lejupielādēt',revoke:'Atsaukt piekļuvi',
  askRevoke:'Vai atsaukt tikai šīs ierīces piekļuvi? Savienojums tiks pārtraukts.',
  wait:'Lūdzu, uzgaidi…',error:'Serveris vēl nav apstiprinājis rezultātu.',dup:'Ierīces nosaukums jau tiek lietots.',limit:'Sasniegts profilu limits.',rate:'Pārāk daudz mēģinājumu. Mēģini vēlāk.',expiry:'Vienreizējā saite ir derīga 5 minūtes.',revoked:'Piekļuve atsaukta.',offline:'Pārbaudi savienojumu un atjaunini statusu.'
@@ -36,7 +33,6 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
   const t=k=>(srTexts[document.documentElement.lang]||srTexts.en)[k];
   const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n;};
   const btn=(key,fn,cls='secondary')=>{const n=el('button',cls,t(key));n.type='button';n.onclick=fn;return n;};
-  const note=k=>el('p','sr-note',t(k));
   let generation=0,enabled=false,working=false,timer,deadline=0,rows=[],draft='',msg='',routing=null,link=null;
   let displayName='',ui=null,background=false,directVersion=0;
   let loginBase='';
@@ -75,7 +71,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
   }
   function keyOf(r){return r.id+'/'+r.revision;}
   function file(r,pw){
-    const text=TolfShadowrocketConfig.build(r.username,pw,false,routing.directCountries,routing.keepCountries).split('\n').map(l=>
+    const text=TolfShadowrocketConfig.build(r.username,pw,false,routing.directCountries).split('\n').map(l=>
       l.startsWith('TOLF_Saint_Petersburg = openconnect,')?l.replace('user='+r.username+',','user='+r.spb+','):l
     ).join('\n').replace('Contains your account password.','Contains your VPN password.');
     if(!/^tolf-oc-[0-9a-f]{32}$/.test(r.spb)||text.split('user='+r.spb+',').length!==2||text.split('user='+r.username+',').length!==4)throw Error('template');
@@ -186,7 +182,6 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
     if(r.state==='revoking')return box;
     const actions=el('div','sr-actions');
     if(pw){
-      box.append(note('private'));
       if(r.state==='active'){
         if(link?.key===keyOf(r)&&link.until>Date.now()){
           const a=el('a','button-link primary',t('install'));a.href=link.href;a.rel='noreferrer';
@@ -251,7 +246,7 @@ function mountShadowDevices(root,legacy,apiRequest,shareConfiguration,selectedRo
     const notice=el('p','sr-message sr-d-notice'),message=el('span');
     message.setAttribute('role','status');notice.append(message);
     const retry=btn('retry',reload,'secondary sr-d-retry');
-    const children=[el('h3','',t('title')),note('intro')];
+    const children=[el('h3','',t('title'))];
     if(shared)children.push(shared);
     root.replaceChildren(...children,form,notice);
     ui={lang,input,login,notice,message,retry};
