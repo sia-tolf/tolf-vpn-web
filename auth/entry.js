@@ -73,7 +73,7 @@
   new MutationObserver(showSignupChoices).observe(signup, {attributes:true, attributeFilter:['class']});
 
   const labels = {
-    ru: ['Способ входа', 'Способ регистрации', 'Уже есть аккаунт?', 'Другой способ'],
+    ru: ['Способ входа', 'Способ регистрации', 'Уже есть личный кабинет?', 'Другой способ'],
     en: ['Sign-in method', 'Registration method', 'Already have an account?', 'Other methods'],
     lv: ['Pieteikšanās veids', 'Reģistrācijas veids', 'Jau ir konts?', 'Cits veids']
   };

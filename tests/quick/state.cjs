@@ -33,7 +33,7 @@ async function scenario(country,device='ios',credentialError=''){
  assert.equal(elements.register.disabled,false);
  assert.equal(elements.windowsPrep.hidden,true);
  assert.equal(elements.passkeyNameField.hidden,true);
- assert.equal(elements.register.textContent,'Создать аккаунт');
+ assert.equal(elements.register.textContent,'Создать личный кабинет');
  await elements.register.onclick();
  assert.equal(elements.destination.value,'/auth/?mode=signup&next=quick&lang=ru');
  assert.equal(storage.get('quickServer'),country==='moscow'?'moscow':'riga');

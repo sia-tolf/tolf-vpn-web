@@ -3,7 +3,7 @@
   'use strict';
   const api = 'https://api.tolf.is';
   const labels = {
-    ru: ['Войти','Мой аккаунт','Выйти','Не удалось выйти. Повторите попытку.'],
+    ru: ['Войти','Личный кабинет','Выйти','Не удалось выйти. Повторите попытку.'],
     en: ['Sign in','My account','Sign out','Sign-out failed. Try again.'],
     lv: ['Ienākt','Mans konts','Iziet','Neizdevās iziet. Mēģiniet vēlreiz.']
   };

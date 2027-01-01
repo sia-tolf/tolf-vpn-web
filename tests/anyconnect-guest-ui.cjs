@@ -27,7 +27,7 @@ async function scenario(unavailable=false){
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/anyconnect-setup.js'),'utf8'),context);await settle();
   const button=text=>{const result=all(root).find(n=>n.tagName==='button'&&n.textContent===text);assert(result,text);return result;};
   if(unavailable){assert(root.textContent.includes('Ссылка истекла'));assert.equal(calls.length,1);return;}
-  assert(root.textContent.includes('Guest iPad'));assert(root.textContent.includes('Вход в аккаунт не требуется'));
+  assert(root.textContent.includes('Guest iPad'));assert(root.textContent.includes('Вход в личный кабинет не требуется'));
   assert.equal(calls.length,1,'opening a link only reads metadata');
   const connection=all(root).find(n=>n.tagName==='a'&&n.textContent==='Добавить в AnyConnect');assert.equal(connection.href,info.connectionUri);
   assert(button('Получить сертификат').disabled);

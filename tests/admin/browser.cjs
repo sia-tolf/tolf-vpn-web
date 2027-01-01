@@ -72,7 +72,7 @@ const root=path.resolve(__dirname,'../..');
  await page.getByRole('button',{name:'Реестр VPN',exact:true}).click();
  await page.getByText('manual_user',{exact:true}).waitFor();
  role=false;await page.getByRole('button',{name:'Обновить',exact:true}).click();
- await page.getByText(/Номер вашего аккаунта: 1/).waitFor();
+ await page.getByText(/Номер вашего личного кабинета: 1/).waitFor();
  assert.equal(await page.locator('#workspace').isVisible(),false);
  assert.equal(await page.locator('#results tr').count(),0);
  assert.deepEqual(errors,[]);

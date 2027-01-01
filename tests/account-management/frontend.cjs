@@ -45,7 +45,7 @@ async function adminScenario({networkLoss=false,pending=false,failed=false}={}){
  }
  assert(!tick&&!poll);assert.equal(clock.textContent,'');
  if(failed){assert(!deleted);assert(!input.disabled);assert.match(button.textContent,/Повторить/);return;}
- assert.equal(deleted,true);assert.equal(elements.status.textContent,'Аккаунт удалён. · '+(pending?'01:05':'00:05'));
+ assert.equal(deleted,true);assert.equal(elements.status.textContent,'Личный кабинет удалён. · '+(pending?'01:05':'00:05'));
  // No destructive control for protected users.
  content.replaceChildren();context.fixture.accountActions({...user,deletion:{allowed:false,reason:'protected'}},content,1);assert(!walk(content).some(x=>x.className==='admin-delete-button'));
  elements.accountKindFilter.value='only';await context.fixture.matchingAccounts('',elements.accountKindFilter.value);assert(calls.some(x=>x.url.includes('trial=only')));

@@ -43,24 +43,24 @@ const copy = {
   },
   ru: {
     account: "Личный кабинет",
-    accountTitle: "Аккаунт TOLF",
+    accountTitle: "Личный кабинет TOLF",
     chooseSignIn: "Войти",
     signInTitle: "Вход в TOLF",
-    signInDescription: "Используйте Passkey для входа в аккаунт TOLF.",
+    signInDescription: "Используйте Passkey для входа в личный кабинет TOLF.",
     signIn: "Войти с Passkey",
-    createAccount: "Создать аккаунт",
-    recoverAccount: "Восстановить аккаунт",
-    signupTitle: "Создание аккаунта TOLF",
+    createAccount: "Создать личный кабинет",
+    recoverAccount: "Восстановить личный кабинет",
+    signupTitle: "Создание личного кабинета TOLF",
     signupDescription: "Создайте Passkey для этого устройства. После регистрации вы получите код восстановления.",
     passkeyName: "Имя Passkey",
     passkeyHelp: "Короткое имя поможет понять, какому устройству или ключу принадлежит Passkey.",
     createPasskey: "Создать Passkey",
     back: "Назад",
-    existingAccount: "Уже есть аккаунт? Войти",
-    recoverTitle: "Восстановление аккаунта TOLF",
+    existingAccount: "Уже есть личный кабинет? Войти",
+    recoverTitle: "Восстановление личного кабинета TOLF",
     recoverDescription: "Введите код восстановления. Будут созданы новый Passkey и новый код восстановления.",
     recoveryCode: "Код восстановления",
-    recoverAction: "Восстановить аккаунт",
+    recoverAction: "Восстановить личный кабинет",
     saveRecoveryTitle: "Сохраните код восстановления",
     saveRecoveryDescription: "Сохраните этот код в надёжном месте. Он понадобится, если доступ к Passkey будет потерян.",
     copyCode: "Скопировать код",
@@ -164,13 +164,13 @@ const passwordCopy = {
     "downloadNote": "Keep this file private. It contains account access details."
   },
   "ru": {
-    "signInDescription": "Выберите способ входа в аккаунт TOLF.",
+    "signInDescription": "Выберите способ входа в личный кабинет TOLF.",
     "signupDescription": "Выберите способ входа. Электронная почта и номер телефона не нужны.",
     "passwordMethod": "Логин и пароль",
     "passkeyAbout": "Passkey — удобный вход без пароля с защитой от фишинга. Ключ можно хранить в Google Password Manager, 1Password, Связке ключей iCloud или Windows Hello — в зависимости от устройства и его настроек. Если подходящий способ недоступен, выберите логин и пароль.",
     "usernameLabel": "Логин",
-    "passwordLabel": "Пароль аккаунта",
-    "newPassword": "Новый пароль аккаунта",
+    "passwordLabel": "Пароль личного кабинета",
+    "newPassword": "Новый пароль личного кабинета",
     "usernameHelp": "4–16 латинских букв или цифр. Регистр не учитывается.",
     "registrationPasswordHelp": "8–16 латинских букв или цифр. Регистр учитывается.",
     "passwordHelp": "От 8 до 16 символов. В пароле регистр букв важен.",
@@ -178,15 +178,15 @@ const passwordCopy = {
     "hidePassword": "Скрыть пароль",
     "generatePassword": "Сгенерировать",
     "passwordSignIn": "Войти",
-    "saveCredentialsHint": "Перед продолжением сохраните логин и пароль в менеджере паролей. Это пароль аккаунта TOLF; у VPN-подключений отдельные пароли.",
-    "resetHelp": "Введите сохранённый логин, код восстановления и новый пароль. Прежние сеансы входа в аккаунт будут закрыты. VPN-профили и существующие Passkey сохранятся.",
+    "saveCredentialsHint": "Перед продолжением сохраните логин и пароль в менеджере паролей. Это пароль для входа в личный кабинет TOLF. У VPN-подключений отдельные пароли.",
+    "resetHelp": "Введите сохранённый логин, код восстановления и новый пароль. Прежние сеансы входа в личный кабинет будут закрыты. VPN-профили и существующие Passkey сохранятся.",
     "passwordRecoverDescription": "Используйте код, сохранённый при регистрации с логином и паролем.",
     "resetPassword": "Задать новый пароль",
-    "saveRecoveryDescription": "Сохраните код в надёжном месте. Он даёт доступ к аккаунту, поэтому никому его не передавайте. По почте мы его не отправляем.",
-    "recoveryInstructions": "Если потеряете доступ, откройте TOLF → Войти → Восстановить аккаунт. Выберите свой способ входа и введите этот код; для восстановления пароля также укажите логин. После восстановления сохраните новый код: старый перестанет действовать. Если потерять и данные для входа, и код, восстановить аккаунт не получится.",
+    "saveRecoveryDescription": "Сохраните код в надёжном месте. Он даёт доступ к личному кабинету, поэтому никому его не передавайте. По почте мы его не отправляем.",
+    "recoveryInstructions": "Если потеряете доступ, откройте TOLF → Войти → Восстановить личный кабинет. Выберите свой способ входа и введите этот код; для восстановления пароля также укажите логин. После восстановления сохраните новый код: старый перестанет действовать. Если потерять и данные для входа, и код, восстановить личный кабинет не получится.",
     "downloadCredentials": "Скачать данные для входа",
     "savedAcknowledgement": "Я сохранил данные для входа и код восстановления.",
-    "savingAccount": "Создание аккаунта…",
+    "savingAccount": "Создание личного кабинета…",
     "signingIn": "Вход…",
     "savedRequired": "Сохраните данные для входа и код, затем отметьте это галочкой.",
     "invalid_username": "Проверьте логин.",
@@ -199,8 +199,8 @@ const passwordCopy = {
     "try_later": "Повторите через несколько секунд.",
     "invalid_origin": "Перезагрузите страницу входа TOLF и повторите попытку.",
     "passwordUnavailable": "Вход по паролю временно недоступен. Попробуйте позже.",
-    "passwordSessionExpired": "Войдите снова с логином и паролем. Аккаунт уже создан.",
-    "downloadNote": "Храните этот файл в тайне: он содержит данные доступа к аккаунту."
+    "passwordSessionExpired": "Войдите снова с логином и паролем. Личный кабинет уже создан.",
+    "downloadNote": "Храните этот файл в тайне: он содержит данные доступа к личному кабинету."
   },
   "lv": {
     "signInDescription": "Izvēlieties, kā pieteikties savā TOLF kontā.",
@@ -245,7 +245,7 @@ const passwordCopy = {
 Object.keys(passwordCopy).forEach(lang => Object.assign(copy[lang], passwordCopy[lang]));
 
 Object.assign(copy.en, {"saveRecoveryTitle":"Save your account details","saveRecoveryDescription":"Download a text file with your sign-in and recovery details. Keep it somewhere safe and do not share it.","downloadCredentials":"Download sign-in and recovery details","savedAcknowledgement":"I saved the file.","savedContinue":"Continue"});
-Object.assign(copy.ru, {"saveRecoveryTitle":"Сохраните данные аккаунта","saveRecoveryDescription":"Скачайте текстовый файл с данными для входа и восстановления. Храните его в надёжном месте и никому не передавайте.","downloadCredentials":"Скачать данные для входа и восстановления","savedAcknowledgement":"Я сохранил файл.","savedContinue":"Продолжить"});
+Object.assign(copy.ru, {"saveRecoveryTitle":"Сохраните данные личного кабинета","saveRecoveryDescription":"Скачайте текстовый файл с данными для входа и восстановления. Храните его в надёжном месте и никому не передавайте.","downloadCredentials":"Скачать данные для входа и восстановления","savedAcknowledgement":"Я сохранил файл.","savedContinue":"Продолжить"});
 Object.assign(copy.lv, {"saveRecoveryTitle":"Saglabājiet konta datus","saveRecoveryDescription":"Lejupielādējiet teksta failu ar pieteikšanās un atkopšanas datiem. Glabājiet to drošā vietā un neizpaudiet citiem.","downloadCredentials":"Lejupielādēt pieteikšanās un atkopšanas datus","savedAcknowledgement":"Es saglabāju failu.","savedContinue":"Turpināt"});
 
 const panels = {
@@ -342,7 +342,7 @@ function updateTelegramLink() {
   const note=document.getElementById('telegramSignupNote');if(note)note.textContent=({ru:'При регистрации через Telegram соглашение подтверждается в боте.',en:'For Telegram registration, accept the agreement in the bot.',lv:'Reģistrējoties ar Telegram, apstipriniet līgumu botā.'})[language];
 }
 
-const trialNoticeCopy = {ru:"После регистрации начислим 1 ГБ пробного трафика бесплатно, один раз на аккаунт.",en:"Registration includes 1 GB of free trial traffic, once per account.",lv:"Pēc reģistrācijas piešķirsim 1 GB bezmaksas izmēģinājuma datu, vienu reizi katram kontam."};
+const trialNoticeCopy = {ru:"После регистрации бесплатно начислим 1 ГБ пробного трафика. Пакет выдаётся один раз на личный кабинет.",en:"Registration includes 1 GB of free trial traffic, once per account.",lv:"Pēc reģistrācijas piešķirsim 1 GB bezmaksas izmēģinājuma datu, vienu reizi katram kontam."};
 function setLanguage(nextLanguage) {
   if (!["en", "ru", "lv"].includes(nextLanguage)) return;
   language = nextLanguage;

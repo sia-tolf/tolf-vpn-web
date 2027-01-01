@@ -117,7 +117,7 @@ def country_info(c,reference):
 LABELS={
 'ru':{'title':'Подтверждение покупки','requested':'Подтверждение покупки с реквизитами','correction':'Подтверждение возврата',
       'test':'ТЕСТОВЫЙ ДОКУМЕНТ - SANDBOX','note':'Реальные деньги не списывались. Документ не является налоговым счётом.',
-      'seller':'Продавец','buyer':'Покупатель','account':'Аккаунт TOLF','date':'Дата (UTC)','order':'Заказ',
+      'seller':'Продавец','buyer':'Покупатель','account':'Личный кабинет TOLF','date':'Дата (UTC)','order':'Заказ',
       'service':'Предоплаченный пакет VPN-трафика','total':'Итого','refund':'Возврат','tax':'Режим НДС: не настроен для реальных продаж.',
       'end':'Начисление пакета и бухгалтерское признание выручки учитываются раздельно.'},
 'en':{'title':'Purchase confirmation','requested':'Purchase confirmation with billing details','correction':'Refund confirmation',
@@ -383,7 +383,7 @@ EXPORT_FIELDS = {
  'tax_country':('Страна для налогов','Tax country','Nodokļu valsts'),
  'country_status':('Статус страны','Country status','Valsts statuss'),
  'event':('Идентификатор события','Event ID','Notikuma ID'),
- 'account':('Идентификатор аккаунта','Account ID','Konta ID'),
+ 'account':('Идентификатор личного кабинета','Account ID','Konta ID'),
  'kind':('Тип операции','Movement type','Darījuma veids'),
  'bytes':('Изменение трафика','Traffic change','Datu izmaiņa'),
  'eur':('Изменение суммы, EUR','Amount change, EUR','Summas izmaiņa, EUR'),

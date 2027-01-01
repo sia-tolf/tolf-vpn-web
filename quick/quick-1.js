@@ -44,7 +44,7 @@ for(const [language,messages] of Object.entries({
   ocCheck:'Не удалось проверить доступность AnyConnect.',
   ocPointInvalid:'Для выбранной точки входа нет корректного адреса AnyConnect.',
   recommendationFailed:'Не удалось определить рекомендуемую точку входа.',
-  accountFailed:'Не удалось загрузить данные аккаунта.',
+  accountFailed:'Не удалось загрузить данные личного кабинета.',
   setupFailed:'Не удалось загрузить параметры быстрой установки.'
  },
  en:{
@@ -79,7 +79,7 @@ function statusText(key){
  if(key!=='ocPaused')return t(key);
  return [...unavailableNodes.map(n=>t(n.id)+' — '+t(n.issue==='device_config'?'device_config':'node_unavailable')),t(key)].join(' ');
 }
-const accountText = {en:['Create account','Sign in','Choose Passkey or username and password. No email address is required.'],ru:['Создать аккаунт','Войти','Выберите Passkey или логин и пароль. Электронная почта не нужна.'],lv:['Izveidot kontu','Pieteikties','Izvēlieties Passkey vai lietotājvārdu un paroli. E-pasts nav nepieciešams.']};
+const accountText = {en:['Create account','Sign in','Choose Passkey or username and password. No email address is required.'],ru:['Создать личный кабинет','Войти','Выберите Passkey или логин и пароль. Электронная почта не нужна.'],lv:['Izveidot kontu','Pieteikties','Izvēlieties Passkey vai lietotājvārdu un paroli. E-pasts nav nepieciešams.']};
 const OC_WINDOWS_TEXT={
  ru:{copy:'Копировать',start:'Откройте OpenConnect GUI. Нажмите шестерёнку → New profile (advanced).',fields:'Скопируйте значения в одноимённые поля:',defaults:'VPN protocol: Cisco AnyConnect or OpenConnect.\nUsername, Groupname, CA Certificate, User Key — оставьте пустыми. Остальные параметры оставьте без изменений.\nНажмите Save, затем здесь — «Соединение добавлено».',certificate:'1. Нажмите «Получить сертификат», скопируйте пароль и скачайте файл .p12.\n2. В OpenConnect GUI выберите профиль → шестерёнка → Edit selected profile.\n3. Откройте Local Certificate. Нажмите … у User Certificate и выберите скачанный .p12. Поле User Key оставьте пустым.\n4. Введите пароль сертификата, когда программа его запросит. Нажмите Save.',enable:'В OpenConnect GUI выберите профиль и нажмите Connect. Если появится запрос пароля сертификата, вставьте пароль с этой страницы.',help:'Скачайте .p12 и выберите его в Local Certificate → User Certificate.'},
  en:{copy:'Copy',start:'Open OpenConnect GUI. Select the gear → New profile (advanced).',fields:'Copy these values into the matching fields:',defaults:'VPN protocol: Cisco AnyConnect or OpenConnect.\nLeave Username, Groupname, CA Certificate and User Key empty. Keep the other settings unchanged.\nSelect Save, then “Connection added” here.',certificate:'1. Get the certificate, copy its password and download the .p12 file.\n2. In OpenConnect GUI select the profile → gear → Edit selected profile.\n3. Open Local Certificate. Select … beside User Certificate and choose the downloaded .p12. Leave User Key empty.\n4. Enter the certificate password when prompted. Select Save.',enable:'Select the profile in OpenConnect GUI and select Connect. If prompted for the certificate password, paste the password from this page.',help:'Download the .p12 and select it under Local Certificate → User Certificate.'},

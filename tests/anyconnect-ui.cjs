@@ -446,7 +446,7 @@ async function settle() { for (let i = 0; i < 10; i++) await new Promise(resolve
   devices.length=0;
   window.setAnyConnectAccount({authenticated:true,userId:'different-owner'});await settle();
   assert.equal(window.ocAccess.selected(),null);
-  assert(ids.anyConnectAccess.textContent.includes('Этот доступ недоступен в текущем аккаунте'));
+  assert(ids.anyConnectAccess.textContent.includes('В текущем личном кабинете нет этого доступа'));
   assert(!descendants(ids.anyConnectAccess).some(n=>n.tagName==='button'&&n.textContent==='Получить сертификат'));
 
   // Windows manual delivery uses the shared setup and the selected applied route.
